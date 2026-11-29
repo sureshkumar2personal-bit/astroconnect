@@ -9,7 +9,7 @@ function Login() {
       <section className="card login-1">
         {app.login1 ? (
           <>
-            <h1 className="login-2">Welcome to Astrum</h1>
+            <h1 className="login-2">Welcome to AstroConnect</h1>
             <p className="u-23">Log in to ask questions and book consultations.</p>
             <label className="u-7" htmlFor="ph">Mobile number</label>
             <input className="inp" id="ph" placeholder="Enter your number" />
