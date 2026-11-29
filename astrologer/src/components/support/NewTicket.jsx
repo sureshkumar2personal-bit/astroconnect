@@ -14,8 +14,8 @@ const short = (s, n = 34) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s 
 export function refsFor(cat, R) {
   const top = (list, k) => list.slice().sort(by(k)).slice(0, 3);
   switch (cat) {
-    case 'Text Questions': return { label: 'Question ID', items: top(R.questions, 'recv').map((q) => [q.id, `${q.type} question, ${fmtDate(q.recv).slice(0, 6)}`]) };
-    case 'Text Question Disputes/Clarifications': {
+    case 'Written Guidance': return { label: 'Question ID', items: top(R.questions, 'recv').map((q) => [q.id, `${q.type} question, ${fmtDate(q.recv).slice(0, 6)}`]) };
+    case 'Written Guidance Disputes/Clarifications': {
       const d = R.questions.filter((q) => q.dispute);
       return d.length ? { label: 'Question ID', items: top(d, 'disputeAt').map((q) => [q.id, `Disputed, ${fmtDate(q.disputeAt).slice(0, 6)}`]) } : null;
     }

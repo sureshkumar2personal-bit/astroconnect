@@ -58,8 +58,8 @@ export default function useAvailability(answeredToday) {
   if (dnd) note = 'DND is on: your whole profile is hidden and no new service can be booked or submitted. Confirmed appointments stay valid; submitted questions keep their 30-day deadlines.';
   else if (mode === null) note = 'DND is off. Choose Online or Offline to resume.';
   else if (mode === 'offline')
-    note = 'Offline: Text Questions and Appointments can still arrive. Instant Call and Chat cannot.';
-  else note = 'DND stops all new services. Offline still allows Text Questions and Appointments.';
+    note = 'Offline: Written Guidance and Appointments can still arrive. Instant Call and Chat cannot.';
+  else note = 'DND stops all new services. Offline still allows Written Guidance and Appointments.';
 
   return {
     mode, call, chat, dnd, goal, pu,

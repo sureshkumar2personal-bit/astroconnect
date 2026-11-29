@@ -212,7 +212,15 @@
 .cs .cs-sample:hover { transform: translateY(-1px); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--cs-gold); }
 .cs .cs-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-radius: 12px; background: var(--cs-wash); } .cs .cs-toggle > div { display: flex; flex-direction: column; gap: 2px; }
 .cs .cs-progress { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; } .cs .cs-progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--cs-pri), var(--cs-gold)); transition: width 0.3s; }
-.cs .cs-rasis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cs .cs-rasis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+/* Rasi group: two Rasis under one shared prediction. */
+.cs .cs-rgrp { border-radius: 14px; border: 1px solid var(--cs-hair); background: var(--cs-wash); } .cs .cs-rgrp.is-open { background: var(--card); border-color: var(--cs-pri); box-shadow: 0 4px 14px color-mix(in srgb, var(--cs-pri) 10%, transparent); }
+.cs .cs-rgrp__h { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
+.cs .cs-rgrp__no { flex: none; min-width: 54px; padding-top: 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--cs-mut); }
+.cs .cs-rgrp__pair { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.cs .cs-rgrp__r { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .cs .cs-rgrp__r + .cs-rgrp__r { border-left: 1px solid var(--cs-hair); padding-left: 16px; }
+.cs .cs-rgrp__chev { flex: none; margin-top: 2px; transition: transform 0.2s; } .cs .cs-rgrp.is-open .cs-rgrp__chev { transform: rotate(180deg); }
+.cs .cs-rgrp__mix { margin: 0 0 8px; } .cs .cs-rgrp .cs-rasi__b .cs-note { margin: 8px 0 0; }
 .cs .cs-rasi__b .cs-textarea { display: block; field-sizing: content; }
 .cs .cs-rasi { border-radius: 14px; border: 1px solid var(--cs-hair); background: var(--cs-wash); } .cs .cs-rasi.is-open { background: var(--card); border-color: var(--cs-pri); box-shadow: 0 4px 14px color-mix(in srgb, var(--cs-pri) 10%, transparent); }
 .cs .cs-rasi__h { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 12px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
@@ -281,7 +289,7 @@
   .cs .cs-tr .cs-td--strong:first-child, .cs .cs-tr .cs-td--detail { grid-column: 1 / -1; } .cs .r { text-align: left; }
   .cs .cs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cs .cs-metric { border-left: 0; border-top: 1px solid var(--cs-hair); } .cs .cs-metric:nth-child(-n+2) { border-top: 0; } .cs .cs-metric:nth-child(odd) { border-right: 1px solid var(--cs-hair); }
   .cs .cs-brow__line { grid-template-columns: 1fr auto; } .cs .cs-brow__t { grid-column: 1; } .cs .cs-brow__ctl { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; align-items: flex-end; }
-  .cs .cs-edbar__act { width: 100%; } .cs .cs-edbar__act .cs-btn { flex: 1 1 auto; } .cs .cs-rasis { grid-template-columns: 1fr; } .cs .cs-types { grid-template-columns: 1fr 1fr; }
+  .cs .cs-edbar__act { width: 100%; } .cs .cs-edbar__act .cs-btn { flex: 1 1 auto; } .cs .cs-rasis { grid-template-columns: 1fr; } .cs .cs-rgrp__h { flex-wrap: wrap; } .cs .cs-rgrp__no { flex-basis: 100%; padding-top: 0; } .cs .cs-rgrp__pair { grid-template-columns: minmax(0, 1fr); gap: 8px; } .cs .cs-rgrp__r + .cs-rgrp__r { border-left: 0; padding-left: 0; border-top: 1px solid var(--cs-hair); padding-top: 8px; } .cs .cs-types { grid-template-columns: 1fr 1fr; }
   .cs .cs-pvgrid { gap: 16px; } .cs .cs-pvshow { padding: 16px 10px; } .cs .cs-device { padding: 8px; border-radius: 36px; } .cs .cs-device .cs-phone { border-radius: 28px; } .cs .cs-phone { width: 100%; }
   .cs .cs-pc .cs-sechead .cs-seg { width: 100%; } .cs .cs-pc .cs-sechead .cs-seg button { flex: 1 1 auto; } .cs .cs-drop { min-height: 180px; padding: 22px 14px; }
   .cs .cs-bedit .cs-field { flex-basis: 100%; } .cs .cs-bedit__act { width: 100%; } .cs .cs-bedit__act .cs-btn { flex: 1; }

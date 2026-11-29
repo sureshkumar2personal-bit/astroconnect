@@ -30,7 +30,7 @@ export function availabilityChip(a, online = 'Online') {
 // Service shortcuts only — pricing and availability live in each module (AD-84, PRF-02).
 // Instant Call / Instant Chat show their real On/Off switch from the Home Dashboard (AD-04 – AD-06).
 const SERVICES = [
-  { name: 'Text Questions', href: '#/work/questions' },
+  { name: 'Written Guidance', href: '#/work/questions' },
   { name: 'Appointments', href: '#/work/appointments' },
   { name: 'Instant Call', href: '#/calls', sw: 'call' },
   { name: 'Instant Chat', href: '#/calls', sw: 'chat' },

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AUD, BG_COLORS, EMOJIS, EVENTS, RASIS, SAMPLES, TEXT_COLORS, TYPES } from '@/data/mockStudio.js';
+import { AUD, BG_COLORS, EMOJIS, EVENTS, RASIS, RASI_GROUPS, SAMPLES, TEXT_COLORS, TYPES } from '@/data/mockStudio.js';
 import * as C from '@/hooks/useStudio.js';
 import { Ic, artStyle } from './csShared.jsx';
 import PhonePost, { previewFacts } from './PhonePost.jsx';
@@ -17,6 +17,7 @@ export default function PostEditor({ s, id }) {
   const patch = C.patchDraft;
   const val = (k) => (e) => patch({ [k]: e.target.value });
   const filled = RASIS.filter((r) => (d.preds?.[r.id] || '').trim()).length;
+  const groupsFilled = RASI_GROUPS.filter((g) => g.ids.every((i) => (d.preds?.[i] || '').trim())).length;
   const cdLabel = { general: 'Date & time', daily: 'Prediction date', weekly: 'Week starting', monthly: 'Month starting', special: 'Occasion date & time', event: 'Transit date & time' }[d.type];
   const bodyHeading = showRasi ? 'Introduction' : isPrediction ? 'Prediction' : 'Post content';
   const bodyPh = showRasi ? 'A short introduction shown above the Rasi sections (optional)…' : isPrediction ? 'Write your prediction…' : 'Share something with your audience…';
@@ -139,21 +140,39 @@ export default function PostEditor({ s, id }) {
           {showRasi && (
             <section className="cs-card cs-pad cs-stack" aria-labelledby="cs-rasi-h">
               <div className="cs-sechead">
-                <div><h3 className="cs-h3" id="cs-rasi-h">Rasi &amp; Nakshatra predictions</h3><span className="cs-note cs-note--sm">{filled} of 12 Rasis written · Nakshatras are listed with their pada (quarter) where a Nakshatra spans two Rasis</span></div>
+                <div><h3 className="cs-h3" id="cs-rasi-h">Rasi &amp; Nakshatra predictions</h3><span className="cs-note cs-note--sm">{groupsFilled} of 6 Rasi groups written ({filled} of 12 Rasis) · Nakshatras are listed with their pada (quarter) where a Nakshatra spans two Rasis</span></div>
                 <div className="cs-chips"><button type="button" className="cs-btn cs-btn--sm" onClick={() => C.setAll(Object.fromEntries(RASIS.map((r) => [r.id, true])))}>Expand all</button><button type="button" className="cs-btn cs-btn--sm" onClick={() => C.setAll({})}>Collapse all</button></div>
               </div>
               <div className="cs-progress"><i style={{ width: `${Math.round((filled / 12) * 100)}%` }} /></div>
               <div className="cs-rasis">
-                {RASIS.map((r) => {
-                  const open = !!d.open?.[r.id]; const text = d.preds?.[r.id] || '';
+                {RASI_GROUPS.map((g, gi) => {
+                  const [ra, rb] = g.rasis; const ta = d.preds?.[ra.id] || ''; const tb = d.preds?.[rb.id] || '';
+                  const open = g.ids.some((i) => d.open?.[i]); const mixed = ta !== tb; const text = mixed ? (ta.trim() ? ta : tb) : ta;
+                  const both = ta.trim() && tb.trim();
                   return (
-                    <div className={`cs-rasi${open ? ' is-open' : ''}`} key={r.id}>
-                      <button type="button" className="cs-rasi__h" aria-expanded={open} onClick={() => C.setOpen(r.id)}>
-                        <span className="cs-rasi__t"><span className="cs-rasi__n"><b lang="ta">{r.ta}</b><span>– {r.en}</span>{text.trim() && <span className="cs-pill sm s-published"><Ic n="check" size={11} />Written</span>}</span>
-                          <span className="cs-rasi__s" lang="ta"><Ic n="star" size={12} />{r.nta}</span><span className="cs-rasi__e">{r.nen}</span></span>
-                        <Ic n="chevronDown" size={18} className="cs-rasi__chev" />
+                    <div className={`cs-rgrp${open ? ' is-open' : ''}`} key={g.id}>
+                      <button type="button" className="cs-rgrp__h" aria-expanded={open} aria-controls={`cs-grp-${g.id}`} onClick={() => C.setGroupOpen(g.ids)}>
+                        <span className="cs-rgrp__no">Group {gi + 1}</span>
+                        <span className="cs-rgrp__pair">
+                          {g.rasis.map((r) => (
+                            <span className="cs-rgrp__r" key={r.id}>
+                              <span className="cs-rasi__n"><b lang="ta">{r.ta}</b><span>– {r.en}</span></span>
+                              <span className="cs-rasi__s" lang="ta"><Ic n="star" size={12} />{r.nta}</span><span className="cs-rasi__e">{r.nen}</span>
+                            </span>
+                          ))}
+                        </span>
+                        {both ? <span className="cs-pill sm s-published"><Ic n="check" size={11} />Written</span> : null}
+                        <Ic n="chevronDown" size={18} className="cs-rgrp__chev" />
                       </button>
-                      {open && <div className="cs-rasi__b"><label className="cs-sr" htmlFor={`cs-pred-${r.id}`}>Prediction for {r.en}</label><textarea id={`cs-pred-${r.id}`} className="cs-textarea" rows={4} value={text} onChange={(e) => C.setPred(r.id, e.target.value)} placeholder={`Write the prediction for ${r.ta} (${r.en})…`} /></div>}
+                      {open && (
+                        <div className="cs-rasi__b" id={`cs-grp-${g.id}`}>
+                          <label className="cs-sr" htmlFor={`cs-pred-${g.id}`}>Prediction for {ra.en} and {rb.en}</label>
+                          {mixed && (ta.trim() || tb.trim()) && <p className="cs-note cs-note--sm cs-rgrp__mix">{ra.en} and {rb.en} currently have different text. Typing here saves the same text for both.</p>}
+                          <textarea id={`cs-pred-${g.id}`} className="cs-textarea" rows={4} value={text} onChange={(e) => C.setGroupPred(g.ids, e.target.value)}
+                            placeholder={`Write one prediction for ${ra.ta} (${ra.en}) and ${rb.ta} (${rb.en})…`} />
+                          <p className="cs-note cs-note--sm">This text is saved for both <span lang="ta">{ra.ta}</span> ({ra.en}) and <span lang="ta">{rb.ta}</span> ({rb.en}).</p>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

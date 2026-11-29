@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Field, Note, PendingTag } from '@/components/ui/sectionKit.jsx';
-import { campTotal, fmtDate, isOpen } from '@/lib/textQuestions.js';
+import { QUOTA_MSG, campTotal, fmtDate, isOpen } from '@/lib/textQuestions.js';
 
 // Campaign Management dialogs (reference A.cSlots, A.cRealloc, A.cExtend, A.cCancel, A.cDelete;
 // AD-27, AD-31, AD-57, AD-58). Deleting keeps the earlier rule while AP-02-24 is open.
@@ -23,24 +23,25 @@ export function SlotsBody({ c, free, onCancel, onSave }) {
     const gv = c.G ? +g : 0;
     const pv = c.P ? +p : 0;
     if (gv < 0 || pv < 0) return setErr('Slots can’t be negative.');
-    if (gv + pv - campTotal(c) > free) return setErr('Not enough free quota.');
+    if (!Number.isInteger(gv) || !Number.isInteger(pv)) return setErr('Slots must be whole numbers.');
+    if (gv + pv - campTotal(c) > free) return setErr(QUOTA_MSG);
     onSave(gv, pv);
   };
   return (
     <div className="cm-dlg">
       <p className="cm-sub"><b>{c.name}</b></p>
       <div className="form">
-        {c.G && <Field label={`General slots (sold ${c.gSold})`}><input type="number" value={g} onChange={(e) => { setG(e.target.value); setErr(''); }} /></Field>}
-        {c.P && <Field label={`Personal slots (sold ${c.pSold})`}><input type="number" value={p} onChange={(e) => { setP(e.target.value); setErr(''); }} /></Field>}
+        {c.G && <Field label={`General slots (sold ${c.gSold})`}><input type="number" min="0" step="1" max={campTotal(c) + free} value={g} onChange={(e) => { setG(e.target.value); setErr(''); }} /></Field>}
+        {c.P && <Field label={`Personal slots (sold ${c.pSold})`}><input type="number" min="0" step="1" max={campTotal(c) + free} value={p} onChange={(e) => { setP(e.target.value); setErr(''); }} /></Field>}
         <div className="cm-alloc" aria-live="polite">
           <div><div className="l">Current total</div><div className="v">{campTotal(c)}</div></div>
           <div><div className="l">Change</div><div className="v">{change > 0 ? '+' : change < 0 ? '−' : ''}{Math.abs(change)}</div></div>
           <div><div className="l">Quota left after</div><div className={`v ${left < 0 ? 'neg' : 'pos'}`}>{left}</div></div>
         </div>
         <p className="muted sm">You may go below the number sold; purchased questions are not cancelled and must still be answered.</p>
-        <p className="warn-t sm cm-form-err" role="alert">{err}</p>
+        <p className="warn-t sm cm-form-err" role="alert">{err || (left < 0 ? QUOTA_MSG : '')}</p>
       </div>
-      <Actions onCancel={onCancel}><button type="button" className="btn btn-p" onClick={save}>Update slots</button></Actions>
+      <Actions onCancel={onCancel}><button type="button" className="btn btn-p" disabled={left < 0} onClick={save}>Update slots</button></Actions>
     </div>
   );
 }

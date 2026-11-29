@@ -236,7 +236,7 @@ export default function CampaignsPage({ tq, onAction, onEditOpen, onCreate, onEd
           <div className="cm-stats">
             <div className="cm-stat"><div className="v">{num(tq.answeredMonth)}</div><div className="l">Answered</div></div>
             <div className="cm-stat"><div className="v">{num(tq.target)}</div><div className="l">Target</div></div>
-            <div className="cm-stat good"><div className="v">{num(1000)}</div><div className="l">Quota status</div></div>
+            <div className="cm-stat good"><div className="v">{num(tq.quota)}</div><div className="l">Quota status</div></div>
           </div>
           <p className="cm-note">{needed ? `${num(needed)} more answers needed by ${MONTH_END.getDate()} ${MONTH_END.toLocaleDateString('en-GB', { month: 'short' })}.` : 'Target met for this month.'}</p>
           <details className="cm-rules">
@@ -245,7 +245,7 @@ export default function CampaignsPage({ tq, onAction, onEditOpen, onCreate, onEd
               <li>Miss {num(tq.target)} in a month: the <b>following</b> month's quota is 900 (−10%).</li>
               <li>Miss twice in a row: the next quota is 800 (−20%).</li>
               <li>Meet the reduced target: quota returns to 1,000.</li>
-              <li>Miss three times in a row: only Text-Based Questions pause for 3 months.</li>
+              <li>Miss three times in a row: only Written Guidance pauses for 3 months.</li>
             </ul>
           </details>
         </article>

@@ -34,7 +34,7 @@ export default function ProfilePreview({ s, ctx }) {
   const p15 = ctx?.apt?.settings?.p15 ?? 300;
   const live = (sw) => !!a?.[sw] && a?.mode === 'online' && !a?.dnd;
   const services = [
-    { name: 'Text Questions', price: `from ${inr(TQ_FROM_PRICE)}` },
+    { name: 'Written Guidance', price: `from ${inr(TQ_FROM_PRICE)}` },
     { name: 'Appointment (voice)', price: `${inr(p15)} / 15 min` },
     { name: 'Instant Call', price: pk(CALL_CHAT_PACKAGES.call), on: live('call') },
     { name: 'Instant Chat', price: pk(CALL_CHAT_PACKAGES.chat), on: live('chat') },

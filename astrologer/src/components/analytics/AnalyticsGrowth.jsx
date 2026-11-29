@@ -8,7 +8,7 @@ import Chg, { Stat, prevTxt } from './Metric.jsx';
 // for Daily, per week for long ranges). Tap a category card to show or hide it; hover a point for its
 // numbers, click it for the breakdown.
 const GS = [
-  { id: 'tq', name: 'Text Questions', c: C.pri, f: (D, b) => inB(D.Q, b).length },
+  { id: 'tq', name: 'Written Guidance', c: C.pri, f: (D, b) => inB(D.Q, b).length },
   { id: 'ap', name: 'Appointments', c: C.sec, f: (D, b) => inB(D.A, b).length },
   { id: 'call', name: 'Instant Calls', c: C.c4, f: (D, b) => inB(D.I, b).filter((x) => x.svc === 'call').length },
   { id: 'chat', name: 'Instant Chats', c: C.c3, f: (D, b) => inB(D.I, b).filter((x) => x.svc === 'chat').length },

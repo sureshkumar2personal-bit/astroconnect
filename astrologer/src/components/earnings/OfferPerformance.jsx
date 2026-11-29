@@ -21,7 +21,7 @@ export default function OfferPerformance({ campaigns }) {
             key: o.name,
             cells: [o.name, `${o.pct}%`, inr2(o.orig), inr2(o.disc), inr2(o.coll), <PendingTag id="AP-08-02" />, '—', o.sold],
           }))} />
-        <p className="muted sm">Offer usage and month-wise performance; Text Question commission rate is pending, so net isn't shown yet.</p>
+        <p className="muted sm">Offer usage and month-wise performance; Written Guidance commission rate is pending, so net isn't shown yet.</p>
       </Sec>
     </>
   );

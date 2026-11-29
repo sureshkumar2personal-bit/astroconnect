@@ -70,7 +70,7 @@ export default function WorkOverview({ questions, appointments, onAptTab, tq, ap
       <div className="wk-stats">
         <Stat hero icon="briefcase" title="Total Work" value={tOpen + upcoming.length}
           sub={`${tOpen} question${tOpen === 1 ? '' : 's'} + ${upcoming.length} appointment${upcoming.length === 1 ? '' : 's'}`} />
-        <Stat icon="chatQuestion" title="Text Questions" sub="Pending, all question types" value={tOpen} href={routes.list} />
+        <Stat icon="chatQuestion" title="Written Guidance" sub="Pending, all question types" value={tOpen} href={routes.list} />
         <Stat icon="calendar" title="Appointments" sub="Upcoming" value={upcoming.length} href={routes.appointments} onClick={() => onAptTab?.('upcoming')} />
         <Stat icon="history" title="History" value={appointments.filter((a) => !isUpcoming(a)).length} toggle on={showHistory} onClick={onOpenHistory} />
       </div>
@@ -78,7 +78,7 @@ export default function WorkOverview({ questions, appointments, onAptTab, tq, ap
       {showHistory ? <WorkHistory tq={tq} apt={apt} mobile={mobile} openDialog={openDialog} toast={toast} /> : (
       <Grid size="lg">
         <section className="card sec wk-card">
-          <CardHead icon="chatQuestion" title="Text Questions" count={tOpen} unit="pending" />
+          <CardHead icon="chatQuestion" title="Written Guidance" count={tOpen} unit="pending" />
           <span className="wk-sub">Needs attention</span>
           <div className="wk-tiles wk-tiles--2">
             <Tile icon="flag" tone="red" title="Priority 1" sub="20–30 days waiting" value={critical(questions)} valueTone="red" />
@@ -90,7 +90,7 @@ export default function WorkOverview({ questions, appointments, onAptTab, tq, ap
             <span className="wk-chip"><Icon name="megaphone" size={16} />Campaign · {campQ}</span>
           </div>
           <div className="wk-actions">
-            <a className="wk-cta" href={`#${routes.list}`}>Open Text Questions<Icon name="chevronRight" size={18} stroke={2.2} /></a>
+            <a className="wk-cta" href={`#${routes.list}`}>Open Written Guidance<Icon name="chevronRight" size={18} stroke={2.2} /></a>
             <LinkIc href={routes.campaigns} icon="megaphone">Campaign Management</LinkIc>
             <LinkIc href={routes.view('templates')} icon="book">Answer Templates</LinkIc>
           </div>

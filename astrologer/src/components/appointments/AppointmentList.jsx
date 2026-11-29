@@ -15,16 +15,12 @@ const TABS = [
   ['cancelled', 'Cancelled', (a) => a.status === 'Cancelled'],
   ['all', 'All', () => true],
 ];
-const SORTS = [['date-asc', 'Date · earliest'], ['date-desc', 'Date · latest'], ['amt-desc', 'Amount · high to low'], ['amt-asc', 'Amount · low to high'], ['status', 'Status']];
 const tabKey = (t) => (TABS.some(([k]) => k === t) ? t : t === 'history' ? 'all' : 'upcoming');
 
 export default function AppointmentList({ apt, ui, expanded, setExpanded, onJoin, onCancel, onProfile }) {
   const tab = tabKey(apt.tab);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('all');
-  const [dur, setDur] = useState('all');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
   const [sort, setSort] = useState('date-asc');
   const [page, setPage] = useState(1);
   const reset = (fn) => (v) => { fn(v); setPage(1); setExpanded(null); };
@@ -34,8 +30,6 @@ export default function AppointmentList({ apt, ui, expanded, setExpanded, onJoin
   const rows = apt.list.filter(test)
     .filter((a) => !qq || `${a.id} ${a.user} ${a.uid}`.toLowerCase().includes(qq))
     .filter((a) => status === 'all' || a.status === status)
-    .filter((a) => dur === 'all' || String(a.dur) === dur)
-    .filter((a) => (!from || dateOfA(a) >= from) && (!to || dateOfA(a) <= to))
     .sort((x, y) => {
       if (sort === 'date-desc') return new Date(y.at) - new Date(x.at);
       if (sort === 'amt-desc') return y.amt - x.amt || new Date(x.at) - new Date(y.at);
@@ -55,12 +49,6 @@ export default function AppointmentList({ apt, ui, expanded, setExpanded, onJoin
       <div className="filters">
         <label className="fld srch"><span className="sr">Search</span><Ico n="search" /><input className="inp" type="search" placeholder="Search appointment ID or client" value={q} onChange={(e) => reset(setQ)(e.target.value)} /></label>
         <label className="fld">Status<select className="inp" value={status} onChange={(e) => reset(setStatus)(e.target.value)}><option value="all">All statuses</option>{Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}</select></label>
-        <label className="fld">Duration<select className="inp" value={dur} onChange={(e) => reset(setDur)(e.target.value)}><option value="all">Any</option><option value="15">15 min</option><option value="30">30 min</option></select></label>
-        <label className="fld">From<input className="inp" type="date" value={from} onChange={(e) => reset(setFrom)(e.target.value)} /></label>
-        <label className="fld">To<input className="inp" type="date" value={to} onChange={(e) => reset(setTo)(e.target.value)} /></label>
-        <label className="fld">Sort by<select className="inp" value={sort} onChange={(e) => reset(setSort)(e.target.value)}>{SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        {/* Clear resets every filter and shows the complete list (All tab). */}
-        <button type="button" className="btn btn-ghost" onClick={() => { setQ(''); setStatus('all'); setDur('all'); setFrom(''); setTo(''); setSort('date-asc'); setPage(1); setExpanded(null); apt.setTab('all'); }}>Clear</button>
       </div>
       <div className="tbl">
         <div className="tr th">
@@ -88,7 +76,7 @@ export default function AppointmentList({ apt, ui, expanded, setExpanded, onJoin
             </Fragment>
           );
         })}
-        {!rows.length && <div className="empty"><strong>No appointments match.</strong><div className="muted">Try another section or clear the filters.</div></div>}
+        {!rows.length && <div className="empty"><strong>No appointments match.</strong><div className="muted">Try another section or search.</div></div>}
       </div>
       <div className="pager">
         <span className="muted">{rows.length ? `Showing ${(pg - 1) * PER + 1}–${(pg - 1) * PER + slice.length} of ${rows.length}` : 'No results'}</span>

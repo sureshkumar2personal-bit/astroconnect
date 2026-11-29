@@ -2,8 +2,14 @@
 // Sample values come from the reference prototype (astro-converse-app-*.html, "05 Appointments").
 // Replace with real API responses later; components keep this shape.
 
+// Illustrative booking times (when the client booked) for the upcoming sample appointments.
+const BOOKED = {
+  'APT-5012': '2026-11-14T09:20', 'APT-5013': '2026-11-16T18:45', 'APT-5014': '2026-11-17T21:10',
+  'APT-5015': '2026-11-18T11:05', 'APT-5016': '2026-11-19T15:30',
+};
+
 const apt = (id, uid, user, at, dur, amt, status, purpose, extra = {}) => ({
-  id, uid, user, at, dur, amt, status, purpose,
+  id, uid, user, at, dur, amt, status, purpose, bookedAt: BOOKED[id] || null,
   pay: 'Paid', horo: 'Birth-chart.pdf', saved: 'Main horoscope', birth: null,
   unotes: '', pnotes: '', att: [], opened: false,
   ...extra,

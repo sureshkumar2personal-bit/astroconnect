@@ -9,7 +9,7 @@ import { DataTable, Disc, TableFoot, usePager } from './AnalyticsTable.jsx';
 // before platform commission. Tap a service to filter the transactions. Net earnings, wallet balance and
 // payouts stay in the Earnings module (View Earnings).
 const ES = [
-  { id: 'tq', name: 'Text Questions', c: C.pri },
+  { id: 'tq', name: 'Written Guidance', c: C.pri },
   { id: 'ap', name: 'Appointments', c: C.sec },
   { id: 'call', name: 'Instant Call', c: C.c4 },
   { id: 'chat', name: 'Instant Chat', c: C.c3 },
@@ -69,7 +69,7 @@ export default function AnalyticsEarnings({ D, P, cur = '' }) {
         ) : <div className="empty">No transactions {P.word}.</div>}
       </div>
       <Disc label={'revenue by ' + P.unit}>
-        <DataTable tall cols={[P.unit === 'hour' ? 'Hour' : P.unit === 'week' ? 'Week' : 'Day', ['Text Questions', 'r'], ['Appointments', 'r'], ['Instant Call', 'r'], ['Instant Chat', 'r'], ['Total', 'r'], ['Previous total', 'r']]}
+        <DataTable tall cols={[P.unit === 'hour' ? 'Hour' : P.unit === 'week' ? 'Week' : 'Day', ['Written Guidance', 'r'], ['Appointments', 'r'], ['Instant Call', 'r'], ['Instant Chat', 'r'], ['Total', 'r'], ['Previous total', 'r']]}
           rows={P.coarse.map((b, i) => {
             const v = ES.map((x) => sum(recs(x.id, b))); const pv = ES.reduce((a, x) => a + sum(recs(x.id, P.coarseP[i])), 0);
             return { key: i, cells: [b.long, [r(v[0]), 'r num'], [r(v[1]), 'r num'], [r(v[2]), 'r num'], [r(v[3]), 'r num'], [<b key="t">{r(v.reduce((a, y) => a + y, 0))}</b>, 'r num'], [r(pv), 'r num muted']] };

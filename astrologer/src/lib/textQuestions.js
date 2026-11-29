@@ -56,7 +56,7 @@ export const STATUS_KIND = {
 export const statusLabel = (s) => (s === 'New' ? 'New / Received' : s);
 
 // ---- Categories and tabs (AD-46, AD-72) ----
-export const CATEGORIES = [['text', 'Text-Based Questions'], ['sub', 'Subscription Questions']];
+export const CATEGORIES = [['text', 'Written Guidance'], ['sub', 'Subscription Questions']];
 /** Four main lifecycle tabs, then the secondary tabs Drafts and Expired (AD-46). */
 export const TABS = [
   { key: 'received', label: 'Received Questions', test: (q) => isOpen(q) },
@@ -136,6 +136,13 @@ export const campSold = (c) => (c.G ? c.gSold : 0) + (c.P ? c.pSold : 0);
 /** Allocated slots: every campaign that is not cancelled/deleted/draft, plus Open Questions. */
 export const allocated = (campaigns, open) =>
   campaigns.filter((c) => !['Cancelled', 'Deleted', 'Draft'].includes(c.status)).reduce((s, c) => s + campTotal(c), 0) + open.gSlots + open.pSlots;
+/** One astrologer = at most 1,000 question slots per month, shared by every campaign and Open Questions (AD-24, AD-57).
+ *  Reductions (AD-70) can only lower it. This is the single source for the limit. */
+export const MONTHLY_QUOTA_MAX = 1000;
+export const QUOTA_MSG = 'Monthly quota cannot exceed 1,000 questions per astrologer.';
+export const effectiveQuota = (q) => Math.max(0, Math.min(MONTHLY_QUOTA_MAX, Math.floor(+q) || 0));
+/** Slot values that are safe to store: whole numbers, never negative. */
+export const validSlots = (n) => Number.isInteger(n) && n >= 0;
 /** Final payable price after an optional discount (AD-56). */
 export const finalPrice = (p, d) => (d && d.on && d.pct ? Math.round(p * (100 - d.pct)) / 100 : p);
 /** Name for a question's campaign id: a campaign, 'open' (Open Questions) or 'tier:<Tier>' (subscription). */
