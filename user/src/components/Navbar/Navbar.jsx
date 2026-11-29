@@ -19,6 +19,7 @@ function Navbar() {
     { label: "Following and Subscriptions", paths: ["/follow"], go: () => navigate("/follow") },
     { label: "Birth Profiles and Kundli", paths: ["/kundli"], go: app.goKundli },
     { label: "Notifications", paths: ["/notifs"], go: app.goNotifs },
+    { label: "Perks & Benefits", paths: ["/perks"], go: () => navigate("/perks") },
   ];
   const itemOn = (it) => it.paths.some((p) => pathname === p || pathname.startsWith(p + "/"));
   const moreOn = moreItems.some(itemOn) || (!!activity && / on\b/.test(activity.cls));

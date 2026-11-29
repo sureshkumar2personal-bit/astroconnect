@@ -23,6 +23,7 @@ import Session from "./pages/Session/Session";
 import Kundli from "./pages/Kundli/Kundli";
 import Following from "./pages/Following/Following";
 import Notifications from "./pages/Notifications/Notifications";
+import Perks from "./pages/Perks/Perks";
 import Remedy from "./pages/Remedy/Remedy";
 import AnswerDetail from "./pages/AnswerDetail/AnswerDetail";
 import EditProfile from "./pages/EditProfile/EditProfile";
@@ -75,6 +76,7 @@ function Shell() {
             <Route path="/kundli/*" element={<Kundli />} />
             <Route path="/follow" element={<Following />} />
             <Route path="/notifs" element={<Notifications />} />
+            <Route path="/perks" element={<Perks />} />
             <Route path="/remedy" element={<Remedy />} />
             <Route path="/remedy/:id" element={<Remedy />} />
             <Route path="/answer" element={<AnswerDetail />} />
