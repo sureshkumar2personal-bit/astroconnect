@@ -63,6 +63,10 @@ export function ensureEditor(id) {
 export const patchDraft = (p) => patchS((s) => ({ draft: { ...s.draft, ...p }, err: '' }));
 export const setOpen = (id) => patchS((s) => ({ draft: { ...s.draft, open: { ...s.draft.open, [id]: !s.draft.open?.[id] } } }));
 export const setPred = (id, v) => patchS((s) => ({ draft: { ...s.draft, preds: { ...s.draft.preds, [id]: v } } }));
+/** A Rasi pair counts as open when either of its Rasis is open; toggling opens or closes both. */
+export const setGroupOpen = (ids) => patchS((s) => { const o = s.draft.open || {}; const on = !ids.some((i) => o[i]); return { draft: { ...s.draft, open: { ...o, ...Object.fromEntries(ids.map((i) => [i, on])) } } }; });
+/** One shared text for a Rasi pair: the same text is stored for each of its Rasis. */
+export const setGroupPred = (ids, v) => patchS((s) => ({ draft: { ...s.draft, preds: { ...s.draft.preds, ...Object.fromEntries(ids.map((i) => [i, v])) } } }));
 export const setAll = (open) => patchS((s) => ({ draft: { ...s.draft, open } }));
 export const pickType = (id) => {
   const d = S().draft; const p = { type: id };

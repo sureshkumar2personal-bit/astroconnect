@@ -11,7 +11,7 @@ const APT_PAGE = 5;
 const PAST_STATUSES = ['Completed', 'Cancelled', 'Missed / No-show'];
 const APT_COLS = ['User', 'Appointment ID', 'Type', 'Date & time', 'Duration', 'Amount', 'Status'];
 
-const TABS = [['apt', 'Appointment History'], ['text', 'Text-Based Questions History']];
+const TABS = [['apt', 'Appointment History'], ['text', 'Written Guidance History']];
 
 // My Work → History panel: the existing Appointment history (the Appointments list's History filter,
 // rows expand in place) and the existing Text-Based Questions History, as two tabs on the same page.
@@ -29,7 +29,7 @@ export default function WorkHistory({ tq, apt, mobile, openDialog, toast }) {
           <AppointmentHistory apt={apt} mobile={mobile} openDialog={openDialog} toast={toast} />
         </div>
       ) : (
-        <div className="wk-hist__body" role="tabpanel" aria-label="Text-Based Questions History">
+        <div className="wk-hist__body" role="tabpanel" aria-label="Written Guidance History">
           <HistoryPage tq={tq} cat="text" toast={toast} />
         </div>
       )}

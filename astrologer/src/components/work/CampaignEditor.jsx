@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge, Field, Sec } from '@/components/ui/sectionKit.jsx';
-import { campTotal, fmtDate, fmtDateTime, TODAY } from '@/lib/textQuestions.js';
+import { MONTHLY_QUOTA_MAX, QUOTA_MSG, campTotal, fmtDate, fmtDateTime, TODAY } from '@/lib/textQuestions.js';
 import Discount from './Discount.jsx';
 import { PriceText } from './bits.jsx';
 
@@ -24,7 +24,7 @@ export function validateCampaign(cf, max) {
   if (!cf.G && !cf.P) return 'Choose at least one question type.';
   if (cf.end < cf.start) return 'Expiry date must be after the start date.';
   if (!(campTotal(cf) > 0)) return 'Allocate slots for the selected types.';
-  if (campTotal(cf) > max) return `Only ${max} slots are available in your monthly quota.`;
+  if (campTotal(cf) > max) return QUOTA_MSG;
   if ((cf.G && !(cf.pg > 0)) || (cf.P && !(cf.pp > 0))) return 'Set a price for each selected type.';
   if ([cf.G && cf.gDisc, cf.P && cf.pDisc].some((d) => d && d.on && !d.pct)) return 'Choose a discount percentage (1–99%) or turn the discount off.';
   return '';
@@ -49,7 +49,9 @@ export default function CampaignEditor({ campaign, free, onCancel, onSave, dialo
   const [cf, setCf] = useState(() => (campaign ? JSON.parse(JSON.stringify(campaign)) : { ...BLANK }));
   const [err, setErr] = useState('');
   const set = (patch) => { setCf((c) => ({ ...c, ...patch })); setErr(''); };
-  const max = free + (campaign ? campTotal(campaign) : 0);
+  // Slots this campaign already holds are only counted back if it is currently reserving them (not a draft / cancelled).
+  const holds = campaign && !['Cancelled', 'Deleted', 'Draft'].includes(campaign.status) ? campTotal(campaign) : 0;
+  const max = Math.max(0, Math.min(MONTHLY_QUOTA_MAX, free + holds));
 
   const isDraft = cf.status === 'Draft';
   const [schedOpen, setSchedOpen] = useState(false);
@@ -120,15 +122,15 @@ export default function CampaignEditor({ campaign, free, onCancel, onSave, dialo
         <section className="cm-fsec">
           <h3>Slot allocation <small>From your shared monthly quota</small></h3>
           <div className="grid2">
-            {cf.G && <Field label="General slots" req><input type="number" min="0" value={cf.gSlots || ''} onChange={(e) => set({ gSlots: +e.target.value || 0 })} placeholder="e.g. 150" />{dialog && cf.gSold > 0 && <span className="ce-hint">{cf.gSold} sold</span>}</Field>}
-            {cf.P && <Field label="Personal slots" req><input type="number" min="0" value={cf.pSlots || ''} onChange={(e) => set({ pSlots: +e.target.value || 0 })} placeholder="e.g. 50" />{dialog && cf.pSold > 0 && <span className="ce-hint">{cf.pSold} sold</span>}</Field>}
+            {cf.G && <Field label="General slots" req><input type="number" min="0" max={max} step="1" value={cf.gSlots || ''} onChange={(e) => set({ gSlots: +e.target.value || 0 })} placeholder="e.g. 150" />{dialog && cf.gSold > 0 && <span className="ce-hint">{cf.gSold} sold</span>}</Field>}
+            {cf.P && <Field label="Personal slots" req><input type="number" min="0" max={max} step="1" value={cf.pSlots || ''} onChange={(e) => set({ pSlots: +e.target.value || 0 })} placeholder="e.g. 50" />{dialog && cf.pSold > 0 && <span className="ce-hint">{cf.pSold} sold</span>}</Field>}
           </div>
           <div className="cm-alloc" aria-live="polite">
             <div><div className="l">Available quota</div><div className="v">{max}</div></div>
             <div><div className="l">This campaign</div><div className="v">{total}</div></div>
             <div><div className="l">Remaining after</div><div className={`v ${rem < 0 ? 'neg' : total ? 'pos' : ''}`}>{rem}</div></div>
           </div>
-          {rem < 0 && <p className="cm-form-err show">This campaign needs {total} slots but only {max} are available. Reduce General or Personal slots.</p>}
+          {rem < 0 && <p className="cm-form-err show" role="alert">{QUOTA_MSG} This campaign needs {total} slots but only {max} are available. Reduce General or Personal slots.</p>}
           <p className="muted sm">You may reduce below slots already sold; purchased questions still must be answered.</p>
         </section>
         {(cf.G || cf.P) && (
@@ -147,7 +149,7 @@ export default function CampaignEditor({ campaign, free, onCancel, onSave, dialo
             <button type="button" className="btn btn-o" onClick={onCancel}>Cancel</button>
             {(!cf.id || isDraft) && <button type="button" className="btn btn-o" onClick={saveDraft}>Save as draft</button>}
             {dialog && (!cf.id || isDraft) && <button type="button" className="btn btn-o" aria-expanded={schedOpen} onClick={() => { setSchedOpen((o) => !o); setErr(''); }}>Schedule</button>}
-            <button type="button" className="btn btn-p" onClick={save}>{cf.id && !isDraft ? 'Save Changes' : 'Create Campaign'}</button>
+            <button type="button" className="btn btn-p" disabled={rem < 0} onClick={save}>{cf.id && !isDraft ? 'Save Changes' : 'Create Campaign'}</button>
           </div>
           {dialog && schedOpen && (
             <div className="ce-schedrow">
@@ -155,7 +157,7 @@ export default function CampaignEditor({ campaign, free, onCancel, onSave, dialo
                 <input type="datetime-local" value={schedAt} min={`${TODAY_ISO}T00:00`} onChange={(e) => { setSchedAt(e.target.value); setErr(''); }} />
               </Field>
               <div className="ce-schedbtns">
-                <button type="button" className="btn btn-p" onClick={setSchedule}>Set Schedule</button>
+                <button type="button" className="btn btn-p" disabled={rem < 0} onClick={setSchedule}>Set Schedule</button>
                 <button type="button" className="btn btn-o" onClick={() => { setSchedOpen(false); setErr(''); }}>Discard</button>
               </div>
             </div>

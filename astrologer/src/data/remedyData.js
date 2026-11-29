@@ -6,7 +6,7 @@
 import { TODAY, addD, plural, nowT } from '@/lib/remedyModel.js';
 
 export { TODAY };
-export const SERVICES = { text: 'Text Questions', appt: 'Appointments', chat: 'Instant Chat', call: 'Instant Call' };
+export const SERVICES = { text: 'Written Guidance', appt: 'Appointments', chat: 'Instant Chat', call: 'Instant Call' };
 export const TONES = ['tone-saffron', 'tone-teal', 'tone-rose', 'tone-gold', 'tone-indigo'];
 export const TIMES = ['06:42', '19:15', '07:05', '18:30', '21:10', '06:55', '20:20'];
 export const CATEGORIES = ['Homam', 'Pooja', 'Parihara', 'Mantra'];

@@ -1,106 +1,142 @@
+import { useState } from 'react';
 import Card from '@/components/ui/Card.jsx';
 import Icon from '@/components/ui/Icon.jsx';
-import { Badge } from '@/components/ui/primitives.jsx';
 import { TODAY, dt, fmtDate, fmtDateTime, fmtTime, sameDay } from '@/lib/format.js';
-import { STATUS_KIND, isUpcoming } from '@/hooks/useAppointments.js';
-import { answeredToday, critical, disputeDue, openDisputes, pendingToday, receivedToday } from '@/lib/textQuestions.js';
-
-// Today's Work (AD-17 – AD-19), as in the reference Home: Appointments (today's count + next 3
-// upcoming), Text-Based Questions with the Daily Answer Goal, Subscription Questions (shown
-// separately), Campaign Questions and open Disputes (shown separately).
+import { answerBy, answeredToday, disputeDue, isOpen, openDisputes, priority, receivedToday } from '@/lib/textQuestions.js';
+import { isUpcoming } from '@/hooks/useAppointments.js';
 
 const ViewAll = ({ href, children = 'View All' }) => (
   <a href={href} className="ac-viewall">{children}<Icon name="chevronRight" size={16} stroke={2.2} /></a>
 );
 
-function Counts({ items }) {
-  return (
-    <div className="ac-counts ac-tw__counts">
-      {items.map(([label, value, cls]) => (
-        <div key={label}><div className="ac-work__label">{label}</div><div className={`ac-count ${cls || ''}`}>{value}</div></div>
-      ))}
-    </div>
-  );
-}
+const isCampaign = (q) => q.cat === 'text' && /^c\d/.test(q.camp || '');
 
 export default function TodaysWorkSection({ tq, apt, a }) {
+  const [openApt, setOpenApt] = useState(null);
   const qs = tq.questions;
   const appts = apt.list;
-  const todayCount = appts.filter((x) => sameDay(x.at, TODAY) && x.status !== 'Cancelled').length;
-  const next3 = appts.filter((x) => isUpcoming(x) && dt(x.at) >= TODAY).sort((x, y) => dt(x.at) - dt(y.at)).slice(0, 3);
-  const done = answeredToday(qs, 'text');
-  const rcv = receivedToday(qs, 'text');
-  const crit = critical(qs);
   const disputes = openDisputes(qs);
-  const bars = [['ok', 'Received today', rcv], ['goal', 'Daily goal', a.goal], ['bad', 'Critical (Priority 1)', crit]];
-  const max = Math.max(rcv, a.goal, crit, 1);
+  const p1 = qs.filter((q) => q.cat === 'text' && isOpen(q) && priority(q) === 1)
+    .sort((x, y) => answerBy(x) - answerBy(y));
+  const p2 = qs.filter((q) => q.cat === 'text' && isOpen(q) && priority(q) === 2).length;
+  const todayCount = appts.filter((x) => sameDay(x.at, TODAY) && x.status !== 'Cancelled').length;
+  const done = answeredToday(qs, 'text');
+  const goal = Number(a.goal);
+  const remaining = Math.max(0, goal - done);
+  const pct = Math.min(100, Math.round((done / goal) * 100));
+
+  const campaignQs = qs.filter(isCampaign);
+  const campaignReceived = campaignQs.filter((q) => sameDay(q.recv, TODAY)).length;
+  const campaignAnswered = campaignQs.filter((q) => q.answeredAt && sameDay(q.answeredAt, TODAY)).length;
+  const campaignBacklog = campaignQs.filter(isOpen).length;
+
+  // The next three upcoming appointments (including later today), soonest first.
+  const upcoming = appts.filter((x) => isUpcoming(x) && dt(x.at) > TODAY)
+    .sort((x, y) => dt(x.at) - dt(y.at));
+  const upcomingShown = upcoming.slice(0, 3);
+
+  // Each row: lead (P1 / P2 / A / Q) · title and detail · status (where one exists) · arrow.
+  const tasks = [
+    {
+      key: 'disputes', tone: 'p1', lead: 'P1', title: 'Disputes awaiting answer',
+      detail: disputes.length ? `Answer by ${fmtDateTime(disputeDue(disputes[0]))}` : 'No open disputes',
+      href: disputes.length ? `#/work/questions/${disputes[0].id}` : '#/work/questions',
+    },
+    {
+      key: 'priority1', tone: 'p1', lead: 'P1', title: 'Priority 1 questions',
+      detail: p1.length ? `${p1.length} near deadline · first by ${fmtDate(answerBy(p1[0]))}` : 'Nothing at Priority 1',
+      href: '#/work/questions',
+    },
+    {
+      key: 'priority2', tone: 'p2', lead: 'P2', title: 'Priority 2 questions',
+      detail: `${p2} answers still open`, href: '#/work/questions',
+    },
+    {
+      key: 'appointments', tone: 'type', lead: 'A', status: 'On track', title: 'Appointments today',
+      detail: `${todayCount} scheduled for today`, href: '#/work/appointments',
+    },
+    {
+      key: 'answers', tone: 'type', lead: 'Q', status: 'Completed', title: 'Answers completed today',
+      detail: `${done} answers submitted`, href: '#/work/history',
+    },
+  ];
+
+  // Daily Answer Goal: one compact line in the Your Work heading.
+  const goalLine = (
+    <div className="ac-goalc">
+      <span className="ac-goalc__t" title="Dispute answers don’t count toward this goal.">Daily Answer Goal</span>
+      <span className="ac-goalc__n"><b>{done}</b> of {goal} completed</span>
+      <div role="progressbar" aria-label="Daily answer goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} className="ac-progress ac-goalc__bar">
+        <div className="ac-progress__fill" style={{ '--pct': `${pct}%` }} />
+      </div>
+      <label className="ac-select">
+        <span className="ac-sr">Daily goal</span>
+        <select value={a.goal} onChange={(e) => a.setGoal(e.target.value)}>
+          {[5, 10, 15].map((v) => <option key={v} value={v}>{v} per day</option>)}
+        </select>
+      </label>
+    </div>
+  );
 
   return (
-    <Card id="h-work" icon="briefcase" title="Today's Work" className="ac-tw-section">
+    <Card id="h-work" icon="briefcase" title="Your Work" className="ac-tw-section" extra={goalLine}>
       <div className="ac-tw">
-        <div className="ac-tw__card ac-tw__card--appt">
-          <div className="ac-tw__head"><b>Appointments · {todayCount} today</b><ViewAll href="#/work/appointments" /></div>
+        <section className="ac-tw__card ac-tw__card--priority">
+          <div className="ac-tw__head"><b>Priority tasks</b><span className="ac-tw__hint">Ordered by urgency</span></div>
+          <div className="ac-tasklist">
+            {tasks.map((t) => (
+              <a key={t.key} href={t.href} className="ac-task">
+                <span className={`ac-task__badge ac-task__badge--${t.tone}`}>{t.lead}</span>
+                <span className="ac-task__body"><b>{t.title}</b><span>{t.detail}</span></span>
+                <span className={`ac-task__status${t.status ? ' is-ok' : ''}`}>{t.status || ''}</span>
+                <Icon name="chevronRight" size={16} className="ac-task__go" />
+              </a>
+            ))}
+          </div>
+          <div className="ac-cq">
+            <b>Campaign Questions</b>
+            <span>Received today <b>{campaignReceived}</b></span>
+            <span>Answered today <b className="ac-up">{campaignAnswered}</b></span>
+            <span className="is-backlog">Pending backlog <b>{campaignBacklog}</b></span>
+            <ViewAll href="#/work/questions">Open</ViewAll>
+          </div>
+          <p className="ac-tw__foot">Subscription today · {receivedToday(qs, 'sub')} received · {answeredToday(qs, 'sub')} answered</p>
+        </section>
+
+        <section className="ac-tw__card ac-tw__card--appt">
+          <div className="ac-tw__head"><b>Upcoming appointments</b><ViewAll href="#/work/appointments" /></div>
+          <p className="ac-tw__countline">{upcoming.length} upcoming · next {upcomingShown.length} shown</p>
           <div className="ac-tw__timeline">
-          {next3.length ? next3.map((x) => (
-            <a key={x.id} href={`#/work/appointments/${x.id}`} className="ac-tw__row">
-              <span className="ac-tw__time">{fmtTime(x.at)}</span>
-              <span className="ac-tw__main"><b>{x.user}</b><span className="ac-tw__sub">{fmtDate(dt(x.at))} · {x.dur} min · Voice call · {x.id}</span></span>
-              <span className="tq ac-tw__badge"><Badge kind={STATUS_KIND[x.status]}>{x.status}</Badge></span>
-            </a>
-          )) : <span className="ac-tw__sub">No upcoming appointments</span>}
+            {upcomingShown.length ? upcomingShown.map((x) => {
+              const open = openApt === x.id;
+              return (
+                <div key={x.id} className={`ac-tw__item${open ? ' is-open' : ''}`}>
+                  <div className="ac-tw__itemtop">
+                    <a href={`#/work/appointments/${x.id}`} className="ac-tw__row ac-tw__row--upcoming">
+                      <span className="ac-tw__time">{fmtTime(x.at)}<small>{fmtDate(dt(x.at))}</small></span>
+                      <span className="ac-tw__main">
+                        <b>{x.user}</b>
+                        <span className="ac-tw__sub">{x.dur} min · Voice call · {x.id}</span>
+                      </span>
+                      <span className={`ac-apt__status${x.status === 'Confirmed' ? ' is-confirmed' : ''}`}>{x.status}</span>
+                    </a>
+                    <button type="button" className="ac-tw__toggle" aria-expanded={open} aria-controls={`apt-det-${x.id}`}
+                      aria-label={`${open ? 'Hide' : 'Show'} details for ${x.user}`} onClick={() => setOpenApt(open ? null : x.id)}>
+                      <Icon name="chevronDown" size={16} />
+                    </button>
+                  </div>
+                  {open && (
+                    <dl id={`apt-det-${x.id}`} className="ac-tw__det">
+                      <div><dt>Booked by</dt><dd>{x.user}</dd></div>
+                      <div><dt>Booked on</dt><dd>{x.bookedAt ? fmtDateTime(dt(x.bookedAt)) : '—'}</dd></div>
+                      <div><dt>Appointment</dt><dd>{fmtDateTime(dt(x.at))}</dd></div>
+                    </dl>
+                  )}
+                </div>
+              );
+            }) : <span className="ac-tw__sub">No upcoming appointments</span>}
           </div>
-        </div>
-
-        <div className="ac-tw__card ac-tw__card--text">
-          <div className="ac-tw__head"><b>Text-Based Questions · today</b><ViewAll href="#/work/questions">Open</ViewAll></div>
-          <Counts items={[['Received', rcv], ['Answered', done, 'ac-up'], ['Pending', pendingToday(qs, 'text'), 'ac-heading']]} />
-          <div className="ac-goal__top">
-            <div className="ac-goal__titlebox">
-              <div className="ac-goal__title">Daily Answer Goal</div>
-              <div className="ac-goal__sub">{done} / {a.goal} completed</div>
-            </div>
-            <label className="ac-select">
-              <span className="ac-sr">Daily goal</span>
-              <select value={a.goal} onChange={(e) => a.setGoal(e.target.value)}>
-                {[5, 10, 15].map((v) => <option key={v} value={v}>{v} per day</option>)}
-              </select>
-            </label>
-          </div>
-          <div className="ac-goal__bar">
-            <div role="progressbar" aria-label="Daily answer goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={a.pct} className="ac-progress">
-              <div className="ac-progress__fill" style={{ '--pct': `${a.pct}%` }} />
-            </div>
-            <span className="ac-goal__pct">{a.pct}%</span>
-          </div>
-          <div className="ac-goal__text">{a.goalText} · Dispute answers don't count.</div>
-        </div>
-
-        <div className="ac-tw__card ac-tw__card--sub">
-          <div className="ac-tw__head"><b>Subscription Questions · today</b><ViewAll href="#/work/subscriptions">Open</ViewAll></div>
-          <Counts items={[['Received', receivedToday(qs, 'sub')], ['Answered', answeredToday(qs, 'sub'), 'ac-up'], ['Pending', pendingToday(qs, 'sub'), 'ac-heading']]} />
-        </div>
-
-        <div className="ac-tw__card ac-tw__card--camp">
-          <div className="ac-tw__head"><b>Campaign Questions</b></div>
-          {bars.map(([k, label, v]) => (
-            <div key={k} className="ac-tw__bar">
-              <span className="ac-tw__barlabel"><span className={`ac-tw__dot ac-tw__dot--${k}`} />{label}</span>
-              <span className="ac-tw__track"><span className={`ac-tw__fill ac-tw__fill--${k}`} style={{ '--pct': `${(v / max) * 100}%` }} /></span>
-              <b>{v}</b>
-            </div>
-          ))}
-        </div>
-
-        <div className="ac-tw__card ac-tw__card--bad ac-tw__card--disp">
-          <div className="ac-tw__head"><b>Disputes · {disputes.length} open</b></div>
-          {disputes.length ? disputes.map((q) => (
-            <a key={q.id} href={`#/work/questions/${q.id}`} className="ac-tw__row">
-              <span className="ac-tw__time ac-tw__time--bad">!</span>
-              <span className="ac-tw__main"><b>{q.id} · {q.name}</b><span className="ac-tw__sub">Answer by {fmtDateTime(disputeDue(q))} · else Admin Review</span></span>
-              <span className="ac-viewall">Dispute Details<Icon name="chevronRight" size={16} stroke={2.2} /></span>
-            </a>
-          )) : <span className="ac-tw__sub">No open disputes</span>}
-        </div>
+        </section>
       </div>
     </Card>
   );

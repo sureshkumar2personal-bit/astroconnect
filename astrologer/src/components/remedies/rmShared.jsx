@@ -32,7 +32,7 @@ export const Search = ({ value, onChange, label, placeholder, style }) => (
 export const Sel = ({ value, onChange, label, options }) => (
   <label><span className="rm-sr">{label}</span><select className="rm-sel" value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
 );
-export const SEL_SERVICE = [['all', 'All Services'], ['text', 'Text Questions'], ['appt', 'Appointments'], ['chat', 'Instant Chat'], ['call', 'Instant Call']];
+export const SEL_SERVICE = [['all', 'All Services'], ['text', 'Written Guidance'], ['appt', 'Appointments'], ['chat', 'Instant Chat'], ['call', 'Instant Call']];
 export const SEL_CATEGORY = [['all', 'All Categories'], ['Homam', 'Homam'], ['Pooja', 'Pooja'], ['Parihara', 'Parihara'], ['Mantra', 'Mantra']];
 
 /** Segmented control: items = [{label, count?, on, onClick}]. */

@@ -1,7 +1,6 @@
 import Icon from '@/components/ui/Icon.jsx';
 import Logo from '@/components/ui/Logo.jsx';
 import { mainNav, secondaryNav, navHref, workNav } from '@/data/mockHome.js';
-import { PendingTag } from '@/components/ui/primitives.jsx';
 
 // Desktop/tablet navigation: the five main tabs (AD-03) and the "More" pages.
 // My Work shows its sub-pages while it is active.
@@ -39,7 +38,6 @@ export default function Sidebar({ theme, active = 'home', workView }) {
           {n.label}
         </a>
       ))}
-      <span className="ac-sidebar__pend"><PendingTag id="AP-GL-02 placement" /></span>
     </nav>
   );
 }

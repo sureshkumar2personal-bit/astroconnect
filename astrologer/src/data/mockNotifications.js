@@ -5,7 +5,7 @@
 
 export const NCAT = {
   A: 'New Activity & Customers',
-  B: 'Text Questions',
+  B: 'Written Guidance',
   C: 'Appointments',
   D: 'Instant Call & Chat',
   E: 'Content',

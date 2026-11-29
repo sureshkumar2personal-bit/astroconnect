@@ -58,27 +58,13 @@ export default function QHeader({ tq, cat, toolbar }) {
 
           <SumCard title="Questions Overview" icon="bars" tone="info">
             <Part icon="inbox" label="Received" value={countTab(q, cat, 'received')} on={is('received')} onClick={() => show('received')} />
-            <Part icon={isText ? 'crown' : 'chat'} label={isText ? 'Subscription' : 'Text-Based'} value={openCount(q, other)} on={false} onClick={() => switchCat(other)} />
+            <Part icon={isText ? 'crown' : 'chat'} label={isText ? 'Subscription' : 'Written Guidance'} value={openCount(q, other)} on={false} onClick={() => switchCat(other)} />
             <Part icon="scales" label="Disputes" value={countTab(q, cat, 'dispute')} on={is('dispute')} onClick={() => show('dispute')} />
           </SumCard>
 
         </div>
 
-        <div className={`tq-sum__row2${isText ? '' : ' tq-sum__row2--2'}`}>
-          {isText && (
-            <SumCard title="Monthly Target" icon="target">
-              <div className="tq-sum__part tq-sum__part--static">
-                <span className="sm">Monthly Answer Target</span>
-                <b>{tq.answeredMonth}<span className="tq-sum__of"> / {tq.target}</span></b>
-                <Prog pct={(tq.answeredMonth / tq.target) * 100} />
-              </div>
-              <a className="tq-sum__part" href={`#${routes.campaigns}`}>
-                <span className="sm">Monthly Slot Quota</span>
-                <b>{tq.quota.toLocaleString('en-IN')}</b>
-                <span className="sm">{tq.alloc} allocated · <span className="ok-t">{tq.free} free</span></span>
-              </a>
-            </SumCard>
-          )}
+        <div className="tq-sum__row2 tq-sum__row2--2">
           <SumCard title="Quick Links" icon="bolt" tone="quick">
             <div className="tq-sum__chips">
               {TABS.slice(4).map((t) => (

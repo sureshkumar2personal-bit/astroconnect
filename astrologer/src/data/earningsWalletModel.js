@@ -22,7 +22,7 @@ const ASTRO = { name: 'Pt. Ramesh Iyer', id: 'AST-1042', initials: 'RI' };
 // sampleDays for CALL/CHAT/SUB settlement. They exist only so the UI can show complete sample values;
 // replace them with the decided rules before any production use.
 const SERVICES = [
-  { key: 'TQ',   name: 'Text Questions', short: 'Text Question', color: '#8E4B7A', commission: null, samplePct: 10, settleDays: 7 },
+  { key: 'TQ',   name: 'Written Guidance', short: 'Written Guidance', color: '#8E4B7A', commission: null, samplePct: 10, settleDays: 7 },
   { key: 'APT',  name: 'Appointments',   short: 'Appointment',   color: '#0F6E6E', commission: 3, settleDays: 3 },
   { key: 'CHAT', name: 'Instant Chat',   short: 'Instant Chat',  color: '#3D5A99', commission: 2, settleDays: null, sampleDays: 3 },
   { key: 'CALL', name: 'Instant Call',   short: 'Instant Call',  color: '#B8862B', commission: 2, settleDays: null, sampleDays: 3 },

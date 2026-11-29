@@ -7,7 +7,7 @@ import LiveService from '@/components/services/LiveService.jsx';
 // Service Management (reference "Astrologer Portal: Service Management"). Routes:
 //   #/services                 overview
 //   #/services/text | appointments | call | chat | live
-const TITLES = { text: 'Text-Based Questions', appointments: 'Appointments', call: 'Instant Call', chat: 'Instant Chat', live: 'Live Sessions' };
+const TITLES = { text: 'Written Guidance', appointments: 'Appointments', call: 'Instant Call', chat: 'Instant Chat', live: 'Live Sessions' };
 
 export function meta(route) {
   const k = route.parts[0];

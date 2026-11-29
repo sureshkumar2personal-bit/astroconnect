@@ -3,7 +3,7 @@ import { navigate } from '@/lib/router.js';
 import { Chip } from './svShared.jsx';
 
 const SERVICES = [
-  { key: 'text', icon: 'chatQuestion', title: 'Text-Based Questions', mode: 'Editable', desc: 'Answer written questions from users, priced by question type and category.', tags: ['Categories', 'Pricing', 'Guidelines'] },
+  { key: 'text', icon: 'chatQuestion', title: 'Written Guidance', mode: 'Editable', desc: 'Answer written questions from users, priced by question type and category.', tags: ['Categories', 'Pricing', 'Guidelines'] },
   { key: 'appointments', icon: 'calendar', title: 'Appointments', mode: 'Editable', desc: 'Scheduled voice consultations that users book and pay for in advance.', tags: ['Durations & prices', 'Weekly schedule', 'Time slots'] },
   { key: 'call', icon: 'phone', title: 'Instant Call', mode: 'Editable', desc: 'On-demand voice calls, billed per minute from prepaid packages.', tags: ['Per-minute rate'] },
   { key: 'chat', icon: 'chat', title: 'Instant Chat', mode: 'Editable', desc: 'On-demand text chat, billed per minute from prepaid packages.', tags: ['Per-minute rate'] },

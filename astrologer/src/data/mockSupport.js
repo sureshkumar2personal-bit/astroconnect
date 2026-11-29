@@ -3,7 +3,7 @@
 
 // AD-159 — Other/General Support is always available (SUP-02).
 export const SUPPORT_CATEGORIES = [
-  'Account/Profile/KYC', 'Text Questions', 'Text Question Disputes/Clarifications', 'Campaigns/Quota', 'Appointments',
+  'Account/Profile/KYC', 'Written Guidance', 'Written Guidance Disputes/Clarifications', 'Campaigns/Quota', 'Appointments',
   'Instant Call/Chat', 'Wallet/Earnings/Commission/Settlement/Withdrawal', 'Subscription/Offers', 'Ratings & Reviews',
   'Audience/Customers', 'Live Sessions', 'Content/Posts', 'Remedies/Reports', 'Rewards/Notifications', 'App/Technical',
   'Other/General Support',
@@ -14,14 +14,14 @@ export const SUBCATEGORIES = ['General'];
 
 // Icon per category (reference "Help & Support"); icon paths live in components/support/TicketDetail.jsx.
 export const CAT_ICON = {
-  'Account/Profile/KYC': 'user', 'Text Questions': 'question', 'Text Question Disputes/Clarifications': 'scale', 'Campaigns/Quota': 'mega',
+  'Account/Profile/KYC': 'user', 'Written Guidance': 'question', 'Written Guidance Disputes/Clarifications': 'scale', 'Campaigns/Quota': 'mega',
   Appointments: 'cal', 'Instant Call/Chat': 'phone', 'Wallet/Earnings/Commission/Settlement/Withdrawal': 'wallet', 'Subscription/Offers': 'tag',
   'Ratings & Reviews': 'star', 'Audience/Customers': 'users', 'Live Sessions': 'live', 'Content/Posts': 'post', 'Remedies/Reports': 'leaf',
   'Rewards/Notifications': 'bell', 'App/Technical': 'device', 'Other/General Support': 'buoy',
 };
 // Guidance shown in the New Ticket form (reference). Disputes are answered inside Text Questions (AD-162).
 export const CAT_NOTE = {
-  'Text Question Disputes/Clarifications': 'If a user is disputing your answer, respond inside Text Questions → Dispute Questions tab. Use this category only for your own clarifications with Platform Admin.',
+  'Written Guidance Disputes/Clarifications': 'If a user is disputing your answer, respond inside Written Guidance → Dispute Questions tab. Use this category only for your own clarifications with Platform Admin.',
 };
 export const CAT_HINT = {
   'App/Technical': 'No reference needed. Mention your app version and device in the description.',
@@ -56,7 +56,7 @@ export const ticketsSeed = [
 
 // "Which channel to use" (AD-162). Links point at the owning pages. kind / tag: the reference's destination tag.
 export const CHANNELS = [
-  { situation: 'A user disputes a Text Question answer', channel: ['Answer it inside ', ['Text Questions', '/work/questions'], ' (Dispute Questions tab)'], kind: 'module', tag: 'Inside Text Questions' },
+  { situation: 'A user disputes a Written Guidance answer', channel: ['Answer it inside ', ['Written Guidance', '/work/questions'], ' (Dispute Questions tab)'], kind: 'module', tag: 'Inside Written Guidance' },
   { situation: 'User feedback on Appointments, Calls, Chats', channel: [['Ratings & Reviews', '/reviews'], ' — there is no dispute section for these'], kind: 'module', tag: 'Inside Ratings & Reviews' },
   { situation: 'User-raised disputes generally', channel: ['Handled by Platform Admin'], kind: 'admin', tag: 'No action from you' },
   { situation: 'Your own platform issue, or a request to block a user', channel: ['A Help & Support ticket'], kind: 'ticket', tag: 'Raise a ticket here' },

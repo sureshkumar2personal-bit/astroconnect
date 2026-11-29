@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   NOW_MIN, STATUS, TODAY_ISO, addDays, dOf, dateOfA, dayHours, fmtDShort, fmtDW, freeSlots, hm12, isoOf,
-  stOf, startOf, toMin, wdFull, wdShort, whenShort,
+  nextAppointment, stOf, startOf, toMin, wdFull, wdShort, whenShort,
 } from '@/lib/appointments.js';
 
 // Appointments calendar (reference "AstroConnect – Astrologer Appointments"): Day / Week / Month views of the real
@@ -21,7 +21,7 @@ export const Ico = ({ n, s = 16 }) => (
 );
 
 // The calendar's view, date and find text are shared by both screens (kept while navigating).
-const mem = { view: 'week', anchor: TODAY_ISO };
+const mem = { view: 'week', anchor: TODAY_ISO, sel: TODAY_ISO };
 const mondayOf = (iso) => addDays(iso, -((dOf(iso).getDay() + 6) % 7));
 const y = (min) => (min - H0 * 60) / 60 * PX;
 const clampBand = (a, b) => [Math.max(a, H0 * 60), Math.min(b, H1 * 60)];
@@ -33,15 +33,43 @@ function rangeLabel(view, anchor) {
   return sd.getMonth() === ed.getMonth() ? `${sd.getDate()} – ${fmtDShort(e)} ${ed.getFullYear()}` : `${fmtDShort(s)} – ${fmtDShort(e)} ${ed.getFullYear()}`;
 }
 
-function Column({ iso, list, settings, selId, onOpen, dayView }) {
+const REV_NOTE = 'Under review: the booking details have been opened. It can still be joined as usual.';
+
+/** The selected date's schedule (Month view's details area): appointments with times, breaks and unavailability. */
+export function DaySchedule({ iso, list, settings, selId, onOpen }) {
+  const { closed, ranges } = dayHours(settings, iso);
+  const evs = list.filter((a) => dateOfA(a) === iso).sort((p, q) => startOf(p) - startOf(q));
+  const items = [
+    ...evs.map((a) => ({ k: 'a', t: startOf(a), a })),
+    ...(closed || !ranges.length ? [] : settings.breaks.map(([f, e], i) => ({ k: 'b', t: toMin(f), f: toMin(f), e: toMin(e), name: (settings.breakNames || [])[i] || 'Break' }))),
+  ].sort((p, q) => p.t - q.t);
+  return (
+    <div className="ds">
+      <div className="ds-h"><strong>{fmtDW(iso)}</strong><span className="muted">{closed ? 'Unavailable' : !ranges.length ? 'Unavailable (no hours)' : `${evs.filter((a) => a.status !== 'Cancelled').length} booked · IST`}</span></div>
+      {closed && <div className="ds-blk ds-off">Unavailable all day{(settings.closedNotes || {})[iso] ? ` · ${settings.closedNotes[iso]}` : ''}</div>}
+      {!closed && !ranges.length && <div className="ds-blk ds-off">Unavailable all day</div>}
+      <ul className="ds-l">
+        {items.map((it) => it.k === 'b'
+          ? <li key={'b' + it.t} className="ds-blk ds-brk"><span className="ds-t">{hm12(it.f)} – {hm12(it.e)}</span><span>{it.name} · not available for bookings</span></li>
+          : (() => { const st = stOf(it.a); return (
+            <li key={it.a.id}><button type="button" className={'ds-a ' + st.e + (selId === it.a.id ? ' sel' : '')} onClick={() => onOpen(it.a.id)} title={it.a.status === 'Under Review' ? REV_NOTE : undefined}>
+              <span className="ds-t">{hm12(it.t)} – {hm12(it.t + it.a.dur)}</span><span className="ds-n">{it.a.user}</span><span className="ds-m">{it.a.id} · {it.a.dur} min</span><span className="ev-st">{it.a.status === 'Under Review' ? '⚑ ' : ''}{st.label}</span>
+            </button></li>); })())}
+      </ul>
+      {!evs.length && <div className="muted ds-empty">No appointments for this date</div>}
+    </div>
+  );
+}
+
+function Column({ iso, list, settings, selId, onOpen, dayView, nextId }) {
   const { closed, ranges, override } = dayHours(settings, iso);
   const bands = [];
-  if (closed) bands.push({ cls: 'bg-closed', a: H0 * 60, b: H1 * 60, label: (settings.closedNotes || {})[iso] ? `Closed · ${settings.closedNotes[iso]}` : 'Closed' });
+  if (closed) bands.push({ cls: 'bg-closed', a: H0 * 60, b: H1 * 60, label: (settings.closedNotes || {})[iso] ? `Unavailable · ${settings.closedNotes[iso]}` : 'Unavailable' });
   else if (!ranges.length) bands.push({ cls: 'bg-closed', a: H0 * 60, b: H1 * 60, label: 'Unavailable' });
   else {
     ranges.forEach(([a, b]) => bands.push({ cls: 'bg-av', a, b, label: '' }));
     settings.breaks.map(([a, b], i) => [toMin(a), toMin(b), (settings.breakNames || [])[i] || 'Break']).forEach(([b0, b1, name]) => {
-      ranges.forEach(([a, b]) => { const s = Math.max(a, b0), e = Math.min(b, b1); if (s < e) bands.push({ cls: 'bg-brk', a: s, b: e, label: e - s >= 30 ? name : '' }); });
+      ranges.forEach(([a, b]) => { const s = Math.max(a, b0), e = Math.min(b, b1); if (s < e) bands.push({ cls: 'bg-brk', a: s, b: e, label: e - s >= 30 ? `${name} · ${hm12(b0)} – ${hm12(b1)}` : '' }); });
     });
   }
   if (iso < TODAY_ISO) bands.push({ cls: 'bg-past', a: H0 * 60, b: H1 * 60, label: '' });
@@ -53,9 +81,9 @@ function Column({ iso, list, settings, selId, onOpen, dayView }) {
       {evs.map((a) => {
         const s = startOf(a), st = stOf(a);
         return (
-          <button key={a.id} type="button" className={`ev ${st.e}${a.dur <= 15 ? ' ev-15' : ''}${selId === a.id ? ' sel' : ''}`} style={{ top: y(s), height: Math.max(18, y(s + a.dur) - y(s)) }}
-            aria-label={`${a.id} · ${a.user} · ${whenShort(a)} · ${st.label}`} onClick={() => onOpen(a.id)}>
-            <span className="ev-t">{dayView ? `${hm12(s)} – ${hm12(s + a.dur)}` : hm12(s)}</span>
+          <button key={a.id} type="button" title={a.status === 'Under Review' ? REV_NOTE : undefined} className={`ev ${st.e}${a.dur <= 15 ? ' ev-15' : ''}${selId === a.id ? ' sel' : ''}${nextId === a.id ? ' nxt' : ''}`} style={{ top: y(s), height: Math.max(18, y(s + a.dur) - y(s)) }}
+            aria-label={`${a.id} · ${a.user} · ${whenShort(a)} · ${st.label}${nextId === a.id ? ' · next appointment' : ''}`} onClick={() => onOpen(a.id)}>
+            <span className="ev-t">{a.status === 'Under Review' && <b className="ev-flag" aria-hidden="true">⚑ </b>}{dayView ? `${hm12(s)} – ${hm12(s + a.dur)}` : hm12(s)}{nextId === a.id && <b className="ev-next"> · Next</b>}</span>
             <span className="ev-n">{a.user}</span>
             <span className="ev-m"><Ico n="phone" s={11} />{a.id} · {a.dur} min · Voice</span>
             <span className="ev-st">{st.label}</span>
@@ -67,10 +95,17 @@ function Column({ iso, list, settings, selId, onOpen, dayView }) {
   );
 }
 
-export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: settingsProp }) {
+// With `side` (the Appointments screen) the calendar sits beside a details area: choosing a date in Month view only
+// selects it, and `side({ view, date })` renders the adjacent panel. `mobile` swaps the 7-column week for the day view.
+export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: settingsProp, side, mobile, onDate, nextCue }) {
   const settings = settingsProp || apt.settings;
-  const [view, setViewS] = useState(mem.view);
+  const [viewRaw, setViewS] = useState(mem.view);
+  const view = mobile && viewRaw === 'week' ? 'day' : viewRaw;
   const [anchor, setAnchorS] = useState(mem.anchor);
+  const [sel, setSelS] = useState(mem.sel);
+  const setSel = (d) => { mem.sel = d; setSelS(d); };
+  const pickDate = (iso) => { setSel(iso); setAnchor(iso); onDate?.(iso); };
+  const next = side ? nextAppointment(apt.list) : null;
   const [findQ, setFindQ] = useState('');
   const setView = (v) => { mem.view = v; setViewS(v); };
   const setAnchor = (d) => { mem.anchor = d; setAnchorS(d); };
@@ -80,7 +115,10 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
   const step = (dir) => {
     if (view === 'day') setAnchor(addDays(anchor, dir));
     else if (view === 'week') setAnchor(addDays(anchor, 7 * dir));
-    else { const d = dOf(anchor); setAnchor(isoOf(new Date(d.getFullYear(), d.getMonth() + dir, 1))); }
+    else {
+      const d = dOf(anchor), first = isoOf(new Date(d.getFullYear(), d.getMonth() + dir, 1));
+      setAnchor(first); if (side) setSel(first.slice(0, 7) === TODAY_ISO.slice(0, 7) ? TODAY_ISO : first);
+    }
   };
   const q = findQ.trim().toLowerCase();
   const found = q ? list.filter((a) => `${a.id} ${a.user}`.toLowerCase().includes(q)).slice(0, 6) : [];
@@ -99,7 +137,7 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
       const cx = items.length - live.length;
       const { closed, ranges, override } = dayHours(settings, iso);
       const tags = [];
-      if (closed) tags.push(['t-closed', 'Closed']);
+      if (closed) tags.push(['t-closed', 'Unavailable']);
       else if (iso >= TODAY_ISO) {
         const n = freeSlots(settings, list, iso).length;
         if (n) tags.push(['t-open', `${n} slot${n > 1 ? 's' : ''} open`]);
@@ -111,13 +149,13 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
     });
   }, [view, anchor, list, settings]);
 
-  return (
+  const calendar = (
     <section className="cal">
       <div className="cal-bar">
         <div className="cal-nav">
           <button type="button" className="icon-btn" aria-label="Previous period" onClick={() => step(-1)}><Ico n="left" /></button>
           <button type="button" className="icon-btn" aria-label="Next period" onClick={() => step(1)}><Ico n="right" /></button>
-          <button type="button" className="btn btn-sm" onClick={() => setAnchor(TODAY_ISO)}>Today</button>
+          <button type="button" className="btn btn-sm" onClick={() => pickDate(TODAY_ISO)}>Today</button>
           <div className="cal-range">{rangeLabel(view, anchor)}</div>
         </div>
         <div className="cal-tools">
@@ -126,7 +164,7 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
             {q && (
               <div className="find-res">
                 {found.map((a) => (
-                  <button key={a.id} type="button" onClick={() => { setAnchor(dateOfA(a)); setFindQ(''); onOpen(a.id); }}>
+                  <button key={a.id} type="button" onClick={() => { setAnchor(dateOfA(a)); setSel(dateOfA(a)); setFindQ(''); onOpen(a.id); }}>
                     <strong>{a.id} · {a.user}</strong><span>{fmtDShort(dateOfA(a))}, {hm12(startOf(a))}</span>
                   </button>
                 ))}
@@ -135,9 +173,9 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
             )}
           </div>
           <label className="sr" htmlFor="apx-go-date">Go to date</label>
-          <input id="apx-go-date" className="inp inp-sm date-in" type="date" value={anchor} onChange={(e) => e.target.value && setAnchor(e.target.value)} />
+          <input id="apx-go-date" className="inp inp-sm date-in" type="date" value={anchor} onChange={(e) => e.target.value && pickDate(e.target.value)} />
           <div className="seg seg-sm" role="group" aria-label="Calendar view">
-            {[['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(([k, l]) => (
+            {[['day', 'Day'], ['week', 'Week'], ['month', 'Month']].filter(([k]) => !(mobile && k === 'week')).map(([k, l]) => (
               <button key={k} type="button" className={view === k ? 'on' : ''} aria-pressed={view === k} onClick={() => setView(k)}>{l}</button>
             ))}
           </div>
@@ -146,10 +184,10 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
       <div className="cal-sub">
         <span className="src-tag"><Ico n="clock" s={14} />{srcLabel}</span>
         <div className="legend">
-          {Object.values(STATUS).map((s) => <span key={s.label} className="lg"><i className={'l-' + s.e.slice(2)} />{s.label}</span>)}
+          {Object.values(STATUS).map((s) => <span key={s.label} className="lg" title={s.label === 'Under review' ? REV_NOTE : undefined}><i className={'l-' + s.e.slice(2)} />{s.label}</span>)}
           <span className="lg"><i className="l-av" />Available</span>
           <span className="lg"><i className="l-brk" />Break</span>
-          <span className="lg"><i className="l-off" />Closed / unavailable</span>
+          <span className="lg"><i className="l-off" />Unavailable</span>
         </div>
       </div>
       {view !== 'month' ? (
@@ -160,7 +198,7 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
               {days.map((iso) => {
                 const { closed, ranges } = dayHours(settings, iso);
                 const items = list.filter((a) => dateOfA(a) === iso), live = items.filter((a) => a.status !== 'Cancelled').length, cx = items.length - live;
-                const count = closed ? 'Closed' : live || cx ? `${live} booked${cx ? ` · ${cx} cxl` : ''}` : ranges.length ? 'Open' : 'Off';
+                const count = closed ? 'Unavailable' : live || cx ? `${live} booked${cx ? ` · ${cx} cancelled` : ''}` : ranges.length ? 'Open' : 'Unavailable';
                 return (
                   <button key={iso} type="button" className={'tg-dh' + (iso === TODAY_ISO ? ' today' : iso < TODAY_ISO ? ' past' : '')} onClick={() => openDay(iso)} aria-label={`Open ${fmtDW(iso)}`}>
                     <span className="tg-dw">{view === 'day' ? wdFull(iso) : wdShort(iso)}</span><span className="tg-dn">{dOf(iso).getDate()}</span><span className="tg-dc">{count}</span>
@@ -170,7 +208,7 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
             </div>
             <div className="tg-body">
               <div className="tg-gut">{Array.from({ length: H1 - H0 }, (_, i) => { const h = H0 + i; return <div key={h} className="tg-hr">{String(h % 12 || 12).padStart(2, '0')} {h >= 12 ? 'PM' : 'AM'}</div>; })}</div>
-              {days.map((iso) => <Column key={iso} iso={iso} list={list} settings={settings} selId={selId} onOpen={onOpen} dayView={view === 'day'} />)}
+              {days.map((iso) => <Column key={iso} iso={iso} list={list} settings={settings} selId={selId} onOpen={onOpen} dayView={view === 'day'} nextId={next?.a.id} />)}
             </div>
           </div>
         </div>
@@ -179,7 +217,7 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
           <div className="mo-h">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d}>{d}</div>)}</div>
           <div className="mo-g">
             {cells.map((m) => (
-              <button key={m.iso} type="button" className={'mo-c ' + m.cls} onClick={() => openDay(m.iso)} aria-label={`Open ${fmtDW(m.iso)}`}>
+              <button key={m.iso} type="button" className={'mo-c ' + m.cls + (side && sel === m.iso ? ' sel' : '')} aria-pressed={side ? sel === m.iso : undefined} onClick={() => (side ? pickDate(m.iso) : openDay(m.iso))} aria-label={`${side ? 'Select' : 'Open'} ${fmtDW(m.iso)}`}>
                 <span className="mo-top"><span className="mo-n">{dOf(m.iso).getDate()}</span><span className="mo-cnt">{m.count ? `${m.count} appt${m.count > 1 ? 's' : ''}` : ''}</span></span>
                 <span className="mo-bar">{m.items.map((a) => <i key={a.id} className={stOf(a).d} />)}</span>
                 <span className="mo-tags">{m.tags.map(([c, l]) => <span key={l} className={'mo-tag ' + c}>{l}</span>)}</span>
@@ -189,5 +227,21 @@ export default function CalendarGrid({ apt, onOpen, selId, srcLabel, settings: s
         </div>
       )}
     </section>
+  );
+  if (!side) return calendar;
+  return (
+    <div className="cal-split">
+      <div className="cal-main">
+        {nextCue !== false && (
+          <div className="nx" role="status">
+            {next
+              ? <><strong>Next</strong><span>{next.a.user} · {fmtDShort(dateOfA(next.a))}, {hm12(startOf(next.a))} IST</span><button type="button" className="link-btn" onClick={() => { setAnchor(dateOfA(next.a)); setSel(dateOfA(next.a)); onDate?.(dateOfA(next.a)); onOpen(next.a.id); }}>View</button></>
+              : <><strong>Next</strong><span className="muted">No upcoming appointments</span></>}
+          </div>
+        )}
+        {calendar}
+      </div>
+      <aside className="cal-side" aria-label="Appointment details">{side({ view, date: sel })}</aside>
+    </div>
   );
 }

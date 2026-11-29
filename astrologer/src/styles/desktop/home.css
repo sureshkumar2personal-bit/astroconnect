@@ -1,28 +1,11 @@
-/* Home + app shell — desktop and tablet rules (screens wider than 760px).
-   Loaded after common/home.css. */
-
-/* Two-row, three-card dashboard (reference proportions) on wide screens. */
-@media (min-width: 1200px) {
-  .ac-header + .ac-grid { grid-template-columns: 1.2fr 1fr; }
-  .ac-grid + .ac-grid { grid-template-columns: 1.35fr 1fr 0.85fr; }
-  .ac-grid--two { grid-template-columns: 1.4fr 1fr; }
-}
-/* Dark uses a portrait nebula; on landscape screens shift it down so the mountain ridge
-   sits towards the bottom instead of mid-screen. */
 @media (min-width: 761px) and (orientation: landscape) {
   :root[data-theme='dark'] .ac-app { background-position: center calc(100% + 20vh); }
 }
-/* Portrait tablets: the portrait artwork fits better than the landscape scene (light only). */
+
 @media (min-width: 761px) and (max-width: 1199px) and (orientation: portrait) {
   :root[data-theme='light'] .ac-app { background-image: var(--bg-img-mobile); }
 }
-/* Laptop / large tablet: two columns, the third card spans the row. */
-@media (min-width: 900px) and (max-width: 1199px) {
-  .ac-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ac-grid > :nth-child(3) { grid-column: 1 / -1; }
-}
 
-/* ---------- Narrow desktop / tablet ---------- */
 @media (max-width: 1024px) {
   .ac-app { grid-template-columns: 200px minmax(0, 1fr); }
   .ac-main { padding: 22px 20px 28px; }
@@ -32,90 +15,55 @@
   .ac-header__sub { font-size: 16px; }
 }
 
-/* Three-column desktop: keep labels on one line at the narrower card widths. */
-@media (min-width: 1200px) {
-  .ac-counts { min-width: 190px; }
-}
-
-/* Recent Activity + Quick Actions row (after the full-width Today's Work). */
-@media (min-width: 900px) and (max-width: 1199px) {
-  .ac-grid--two > :nth-child(3) { grid-column: auto; }
-}
-
-/* Desktop/tablet: the sidebar already shows the logo, so the header brand is hidden (one logo only). */
 @media (min-width: 761px) {
   .ac-topbar .ac-brand { display: none; }
   .ac-topbar__controls { margin-left: 0; }
 }
-/* Home sticky header: one row from 1480px; below that the availability rail takes a full-width second row. */
+
 @media (min-width: 761px) and (max-width: 1479px) {
   .ac-topbar__controls { order: 3; width: 100%; margin-left: 0; justify-content: space-between; }
 }
+
 @media (min-width: 761px) and (max-width: 1023px) {
   .ac-earnchip__spark { display: none; }
 }
+
 @media (min-width: 761px) and (max-width: 899px) {
   .ac-topbar .ac-datechip, .ac-topbar__planned-label { display: none; }
   .ac-tpill__long { display: none; }
   .ac-tpill__short { display: inline; }
 }
 
-/* ---------- Home layout (desktop/tablet) ---------- */
-/* Compact greeting band, so Today's Work starts higher on the page. */
 @media (min-width: 761px) {
   .ac-avatar-ring { width: 76px; height: 76px; border-width: 2px; padding: 3px; }
   .ac-avatar { font-size: 28px; }
   .ac-h1 { font-size: 32px; }
   .ac-header__sub { margin-top: 4px; font-size: 15px; }
-  /* Earnings and Peak Demand share a row: their footnotes line up at the bottom. */
   .ac-header + .ac-grid .ac-card__caption { margin-top: auto; }
 }
-/* Today's Work as a gap-free grid: Appointments (the day's timeline) spans two rows on the left,
-   question cards fill the rest. Below 900px the cards stack in their reading order. */
+
 @media (min-width: 900px) {
-  .ac-tw { align-items: stretch; }
+  .ac-tw {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'priority appt';
+    align-items: stretch;
+    gap: 8px;
+  }
+  .ac-tw__card--priority { grid-area: priority; }
   .ac-tw__card--appt { grid-area: appt; }
-  .ac-tw__card--text { grid-area: text; }
-  .ac-tw__card--sub { grid-area: sub; }
-  .ac-tw__card--camp { grid-area: camp; }
-  .ac-tw__card--disp { grid-area: disp; }
-  /* The timeline spreads the day's appointments over the full card height. */
-  .ac-tw__card--appt .ac-tw__timeline { flex: 1 1 auto; }
-  .ac-tw__card--appt .ac-tw__timeline > .ac-tw__row { flex: 1 1 auto; }
-  /* Disputes sits in a narrow column: "Dispute Details" goes under the text. */
-  .ac-tw__card--disp .ac-tw__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
-  .ac-tw__card--disp .ac-tw__time { grid-row: span 2; }
-  .ac-tw__card--disp .ac-tw__row > .ac-viewall { grid-column: 2; justify-self: start; }
-}
-@media (min-width: 900px) and (max-width: 1199px) {
-  .ac-tw { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'appt text' 'appt sub' 'camp disp'; }
-}
-@media (min-width: 1200px) {
-  /* Row 1: Appointments | Text-Based | Subscription + Disputes stacked (natural heights match closely).
-     Row 2: Campaign Questions across the full width, its three bars side by side. */
-  .ac-tw { grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)); grid-template-areas: 'appt text sub' 'appt text disp' 'camp camp camp'; }
-  .ac-tw__card--camp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 28px; align-content: start; }
-  .ac-tw__card--camp > .ac-tw__head { grid-column: 1 / -1; }
-}
-/* Earnings Overview matches the height of the cards beside it: the 2x2 tiles share the extra height
-   evenly and centre their text, instead of leaving a blank area at the bottom of the card. */
-@media (min-width: 900px) {
-  .ac-grid--triple > :first-child .ac-eo { flex: 1 1 auto; grid-auto-rows: 1fr; }
-  .ac-grid--triple > :first-child .ac-eo__tile { justify-content: center; }
+  .ac-tw__card--priority .ac-tasklist { flex: 1 1 auto; }
 }
 
-/* Greeting with the Quick Actions beside it (wide screens) or below it. */
+@media (min-width: 1100px) {
+  .ac-main > .ac-grid.ac-grid--dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ac-grid--dashboard > .ac-card { padding: 16px; }
+  .ac-grid--dashboard .ac-eo { grid-auto-rows: 1fr; }
+  .ac-grid--dashboard .ac-eo__tile { justify-content: center; }
+}
+
 @media (min-width: 1200px) {
   .ac-header { flex-wrap: nowrap; gap: 28px; }
   .ac-header .ac-h1 { font-size: 40px; }
   .ac-header .ac-header__sub { max-width: 460px; font-size: 16px; }
   .ac-qa { flex: 0 1 680px; }
-}
-@media (min-width: 761px) and (max-width: 1199px) {
-  .ac-header { row-gap: 18px; }
-}
-
-/* Recent Reviews + Recent Activity: two equal columns from 900px. */
-@media (min-width: 900px) {
-  .ac-grid.ac-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -73,6 +73,12 @@ export const back = (fallback = PATH.overview) => {
   patch({ stack: st, modal: null });
   navigate(to);
 };
+/** Keeps the navigation stack in step with the address bar: arriving at the screen on top of the stack (header Back,
+ *  browser Back) means that screen has been returned to, so it is removed; otherwise Back would keep returning to it. */
+export const syncStack = () => {
+  const st = S().stack;
+  if (st.length && st[st.length - 1] === here()) patch({ stack: st.slice(0, -1) });
+};
 export const openRemedy = (id) => { patch({ lq: '', lservice: 'all', lstatus: 'all', lfrom: '', lto: '', lpage: 1 }); nav(PATH.remedy(id)); };
 export const openA = (id) => { patch({ noteDraft: '', editNoteId: null, modal: null }); nav(PATH.assignment(id)); };
 export const set = (p) => patch(p);

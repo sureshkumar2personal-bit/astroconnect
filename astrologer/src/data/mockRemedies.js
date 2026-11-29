@@ -7,7 +7,7 @@
 // (completion and upload are set by the User only, AD-22), matched by appointment + text.
 
 export const remedySeed = [
-  { id: 'RM-0405', uid: 'U-38877', user: 'Arun R.', src: 'Text Question', ref: 'TQ-97821', text: 'Offer water to the Sun every morning for 21 days.', date: '2026-11-04T12:00', done: false, file: '' },
+  { id: 'RM-0405', uid: 'U-38877', user: 'Arun R.', src: 'Written Guidance', ref: 'TQ-97821', text: 'Offer water to the Sun every morning for 21 days.', date: '2026-11-04T12:00', done: false, file: '' },
   { id: 'RM-0399', uid: 'U-37710', user: 'Kavya M.', src: 'Dispute Answer', ref: 'TQ-97702', text: 'Light a ghee lamp on Fridays for 11 weeks.', date: '2026-10-24T09:00', done: false, file: '' },
 ];
 
