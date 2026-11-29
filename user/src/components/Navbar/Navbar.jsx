@@ -54,7 +54,7 @@ function Navbar() {
               transform="rotate(45 12 12)"
             />
           </svg>
-          <span className="navbar-3">ASTRUM</span>
+          <span className="navbar-3">ASTROCONNECT</span>
         </button>
         <div className="navbar-4">
           {["Home", "Explore", "Services"].map((l) => byLabel(l) && (
