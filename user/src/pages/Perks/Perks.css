@@ -1,0 +1,93 @@
+:root .perks-page { max-width: 1100px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+:root .perks-page .pk-top { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+:root .perks-page .pk-h1 { margin: 0; font: 600 40px var(--font-head); font-variant-numeric: lining-nums; }
+:root .perks-page .pk-h2 { margin: 10px 0 6px; font: 600 26px var(--font-head); font-variant-numeric: lining-nums; }
+:root .perks-page .pk-h3 { margin: 10px 0 4px; font: 600 21px var(--font-head); font-variant-numeric: lining-nums; }
+:root .perks-page .pk-sec { margin: 32px 0 12px; font: 600 26px var(--font-head); font-variant-numeric: lining-nums; }
+:root .perks-page .pk-sec.first { margin-top: 4px; }
+:root .perks-page .pk-p { margin: 0 0 10px; }
+:root .perks-page .pk-mut { color: var(--subtle); font-size: 14px; }
+:root .perks-page .pk-note { margin: 10px 0 0; }
+
+/* tabs */
+:root .perks-page .pk-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(var(--ln), .25); margin-bottom: 20px; }
+:root .perks-page .pk-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; font-size: 16px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+:root .perks-page .pk-tab.on { color: var(--em); border-bottom-color: var(--acc2); }
+:root .perks-page .pk-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }
+
+/* cards and layout */
+:root .perks-page .pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+:root .perks-page .pk-card { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+:root .perks-page .pk-narrow { max-width: 520px; }
+:root .perks-page .pk-row { display: flex; align-items: center; gap: 12px; }
+:root .perks-page .pk-row.pk-end { margin-top: 6px; }
+:root .perks-page .pk-sp { flex: 1; }
+:root .perks-page .pk-who b { display: block; font-size: 16px; }
+:root .perks-page .pk-who small { color: var(--subtle); font-size: 14px; }
+:root .perks-page .pk-price { font: 600 24px var(--font-head); font-variant-numeric: lining-nums; color: var(--em); }
+:root .perks-page .pk-ben { margin: 4px 0 6px; padding-left: 20px; font-size: 15px; color: var(--muted); }
+:root .perks-page .pk-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+:root .perks-page .pk-acts.pk-col { flex-direction: column; align-items: stretch; }
+:root .perks-page .pk-sm { padding: 8px 18px; min-height: 44px; font-size: 15px; border-radius: 10px; }
+:root .perks-page .btn-p, :root .perks-page .btn-g, :root .perks-page .chip { border-radius: 10px; }
+:root .perks-page button:disabled { opacity: .55; cursor: default; filter: none; }
+:root .perks-page .pk-empty { padding: 24px; text-align: center; color: var(--muted); }
+:root .perks-page .pk-empty b { color: var(--ink); font-size: 18px; }
+:root .perks-page .pk-empty p { margin: 6px 0 12px; }
+:root .perks-page .pk-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(var(--ln), .25); font-size: 15px; }
+:root .perks-page .pk-kv span:first-child { color: var(--subtle); }
+:root .perks-page .pk-bar { height: 6px; border-radius: 9px; background: rgba(var(--ln), .25); overflow: hidden; margin: 4px 0; }
+:root .perks-page .pk-bar i { display: block; height: 100%; background: var(--acc2); }
+
+/* tags */
+:root .perks-page .pk-tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(var(--ln), .4); color: var(--em); white-space: nowrap; }
+:root .perks-page .pk-tag.pk-cat { align-self: flex-start; color: var(--subtle); margin: 4px 0 8px; }
+:root .perks-page .pk-ok { color: var(--green); border-color: var(--green); }
+:root .perks-page .pk-warn { color: var(--gold); border-color: var(--gold); }
+:root .perks-page .pk-bad { color: var(--redb); border-color: var(--redb); }
+:root .perks-page .pk-v-public { color: var(--green); border-color: var(--green); }
+:root .perks-page .pk-v-gold, :root .perks-page .pk-v-platinum { color: var(--gold); border-color: var(--gold); }
+
+/* posts */
+:root .perks-page .pk-feed { display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
+:root .perks-page .pk-detail { max-width: 640px; margin: 0 auto; width: 100%; }
+:root .perks-page .pk-post { padding: 16px; display: flex; flex-direction: column; }
+:root .perks-page .pk-title { background: none; border: 0; padding: 0; margin: 10px 0 4px; text-align: left; font: 600 24px var(--font-head); font-variant-numeric: lining-nums; color: var(--ink); }
+:root .perks-page .pk-pv { margin: 0 0 10px; color: var(--muted); }
+:root .perks-page .pk-im { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 10px; background: none; }
+:root .perks-page .pk-im.static { margin-top: 10px; }
+:root .perks-page .pk-im img { width: 100%; height: 100%; object-fit: cover; display: block; }
+:root .perks-page .pk-im.blur img { filter: blur(9px) brightness(.7); }
+:root .perks-page .pk-lk { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; }
+:root .perks-page .pk-lock { border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: rgba(var(--gl), .12); border-left: 4px solid var(--acc2); }
+:root .perks-page .pk-lock b { display: block; }
+:root .perks-page .pk-lock span { color: var(--muted); font-size: 15px; }
+:root .perks-page .pk-ft { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; border-top: 1px solid rgba(var(--ln), .25); padding-top: 8px; }
+:root .perks-page .pk-count { color: var(--subtle); font-size: 14px; margin-right: auto; }
+:root .perks-page .pk-ib { background: none; border: 0; border-radius: 10px; padding: 8px 10px; min-height: 40px; font-size: 14px; color: var(--muted); }
+:root .perks-page .pk-ib:hover { background: rgba(var(--gl), .15); }
+:root .perks-page .pk-ib.on { color: var(--acc); font-weight: 600; }
+:root .perks-page .pk-body p { margin: 0 0 10px; }
+:root .perks-page .pk-evt { background: rgba(var(--gl), .12); border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
+:root .perks-page .pk-evt ul { margin: 6px 0 0; padding-left: 20px; color: var(--muted); }
+:root .perks-page .pk-rg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+:root .perks-page .pk-rg div { background: rgba(var(--gl), .12); border-radius: 12px; padding: 9px 11px; font-size: 14px; line-height: 1.45; }
+:root .perks-page .pk-rg b { display: block; color: var(--em); }
+:root .perks-page .pk-cm { padding: 10px 0; border-top: 1px solid rgba(var(--ln), .25); font-size: 15px; }
+:root .perks-page .pk-rp { margin: 6px 0 0 20px; padding-left: 10px; border-left: 2px solid rgba(var(--ln), .3); }
+:root .perks-page .pk-cin { display: flex; gap: 8px; margin-top: 10px; }
+:root .perks-page .pk-cin .inp { flex: 1; min-width: 0; }
+
+/* modal and toast */
+:root .perks-page .pk-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(10, 5, 30, .6); }
+:root .perks-page .pk-sheet { width: 100%; max-width: 480px; max-height: 86vh; overflow: auto; padding: 20px; border-radius: 22px 22px 0 0; background: var(--surf); }
+:root .perks-page .pk-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; background: var(--toastbg); color: var(--toastfg); padding: 10px 18px; border-radius: 999px; max-width: 92vw; text-align: center; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+@media (min-width: 560px) {
+  :root .perks-page .pk-modal { align-items: center; }
+  :root .perks-page .pk-sheet { border-radius: 22px; }
+}
+@media (max-width: 600px) {
+  :root .perks-page .pk-h1 { font-size: 32px; }
+  :root .perks-page .pk-grid { grid-template-columns: 1fr; }
+  :root .perks-page .pk-rg { grid-template-columns: 1fr; }
+}
