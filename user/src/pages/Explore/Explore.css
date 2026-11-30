@@ -146,3 +146,4 @@
 :root .ic-dot.off { background:#7b7a90; }
 :root .ic-link { background:none; border:0; padding:0; color:var(--acc); font-weight:600; font-size:14px; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 
+:root .ic-card { position: relative; } :root .ic-top .sa-bm { margin: -4px -6px 0 0; }

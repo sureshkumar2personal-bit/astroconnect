@@ -78,3 +78,23 @@
 
 .kd-listhead { display:flex; align-items:center; justify-content:space-between; gap:12px 20px; flex-wrap:wrap; }
 .kd-listhead .kd-h { margin-top:0; }
+
+/* Compact birth profile rows */
+.kd-rows { border-radius:16px; }
+.kd-rowi { display:flex; align-items:center; gap:12px; padding:10px 14px; }
+.kd-rowi .kd-av { width:40px; height:40px; font-size:15px; }
+.kd-rowi .kd-name { font-size:17px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.kd-rowi .kd-rt { gap:1px; }
+.kd-sm { min-height:38px; padding:0 14px; font-size:14px; }
+.kd-mw { position:relative; flex:none; }
+.kd-dots { width:38px; height:38px; font-size:20px; line-height:1; }
+.kd-menu { position:absolute; right:0; top:42px; z-index:20; min-width:140px; background:var(--surf); border:1px solid rgba(var(--ln), .35); border-radius:12px; padding:4px; box-shadow:0 8px 24px rgba(8,4,30,.5); display:flex; flex-direction:column; }
+.kd-menu button { display:flex; align-items:center; gap:8px; min-height:40px; padding:0 12px; border:0; border-radius:8px; background:none; color:var(--ink); font-size:14px; font-weight:600; text-align:left; }
+.kd-menu button:hover { background:rgba(var(--gl), .15); }
+.kd-menu button.kd-danger { color:var(--red); background:none; border:0; }
+.kd-panel { padding:14px 16px; gap:10px; }
+.kd-wrap { gap:12px; }
+.kd-chartwrap { gap:16px; }
+@media (max-width:560px) { .kd-rowi { gap:10px; padding:10px 12px; } .kd-sm { padding:0 12px; } .kd-rowi .kd-name { font-size:16px; } }
+.kd-row .kd-t { overflow-wrap:anywhere; min-width:0; }
+.kd-row .kd-rt { flex:1 1 120px; }

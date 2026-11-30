@@ -47,7 +47,7 @@ function InstantDetails() {
   };
   const useSample = () => { setFileErr(""); startUpload({ name: "sample-birth-chart.png", kind: "img", sizeTxt: "42 KB", url: "", sample: true }); };
   const f = det.file;
-  const next = () => { if (validate()) navigate("/services/instant/pay"); };
+  const next = () => { if (validate()) navigate(wl ? "/services/instant/pay" : "/services/instant/request"); };
   return (
     <div className="in-page page">
       <div><button className="in-crumb" onClick={() => navigate("/services/" + bk.kind)}>{"‹  " + (wl ? "Waiting-list booking" : k.label)}</button></div>
@@ -98,7 +98,7 @@ function InstantDetails() {
         <div className="in-footwho"><AstroAvatar id={a.id} size={44} name={a.name} /><div><small>{a.name}</small><b>{k.label + (wl ? " waiting list" : "")}</b></div></div>
         <div className="in-footacts">
           <button className="btn-g" onClick={() => navigate("/services/" + bk.kind)}>Back</button>
-          <button className="btn-p" onClick={next}>Continue to Payment</button>
+          <button className="btn-p" onClick={next}>{wl ? "Continue" : "Send Request"}</button>
         </div>
       </div>
       {preview && f ? (

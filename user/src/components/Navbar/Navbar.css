@@ -84,3 +84,7 @@
 :root .navbar .navbar-morebtn.on .navbar-caretbox.open { background-image:none; color:#fff; }
 :root .navbar .navbar-more-menu { min-width:280px; }
 :root .navbar .navbar-more-menu .navbar-item.on { background:#5a3cc0; color:#fff; }
+
+/* Notification bell badge */
+.navbar-bell { position: relative; }
+.navbar-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f6c244; color: #26175c; font: 700 11px/18px var(--font-body); text-align: center; box-sizing: border-box; border: 2px solid var(--surf); line-height: 14px; }

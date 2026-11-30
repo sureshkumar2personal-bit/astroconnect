@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useProfiles, useDocs } from "../../data/savedProfiles";
-import { PLACES, RELS, CHARTS, TYPES, SEED_SHARES, ini, fmtD, fmtT, typeLbl, fsize, describe, chartCells } from "./kundliData";
+import { PLACES, RELS, CHARTS, TYPES, SEED_SHARES, ini, fmtD, fmtT, fsize, describe, chartCells } from "./kundliData";
 import "./Kundli.css";
 
 const Ic = ({ d, size = 18, w = 1.9 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>);
@@ -24,6 +24,7 @@ function Kundli() {
   const [chart, setChart] = useState("Rasi");
   const [docOpen, setDocOpen] = useState("");
   const [delId, setDelId] = useState("");
+  const [menu, setMenu] = useState("");
   const [toast, setToast] = useState("");
   const tt = useRef(null);
   const flash = (m) => { setToast(m); clearTimeout(tt.current); tt.current = setTimeout(() => setToast(""), 2600); };
@@ -33,6 +34,13 @@ function Kundli() {
     if (mode === "edit") { const p = profiles.find((x) => x.id === pid); if (p) setBf({ ...p }); setBErr(""); }
     if (mode === "view") { setChart("Rasi"); setDocOpen(""); }
   }, [mode, pid]);
+  useEffect(() => {
+    if (!menu) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setMenu(""); };
+    const onDown = (e) => { if (!e.target.closest || !e.target.closest(".kd-mw")) setMenu(""); };
+    document.addEventListener("keydown", onKey); document.addEventListener("mousedown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
+  }, [menu]);
   useEffect(() => {
     if (!delId) return undefined;
     const onKey = (e) => { if (e.key === "Escape") setDelId(""); };
@@ -56,14 +64,24 @@ function Kundli() {
   };
   const confirmDelete = () => { setProfiles((l) => l.filter((p) => p.id !== delId)); setDelId(""); flash("Birth profile deleted"); if (mode === "view") navigate("/kundli"); };
 
+  const relLbl = (p) => (p.type === "Self" ? "Myself" : p.type === "Family Member" ? "Family · " + p.rel : "Other" + (p.rel && p.rel !== "Other" ? " · " + p.rel : ""));
   const card = (p) => (
-    <article key={p.id} className="kd-card">
-      <div className="kd-chead">
-        <div className="kd-av">{ini(p.name)}</div>
-        <div className="kd-rt"><div className="kd-name">{p.name}</div><div className="kd-badges"><span className="kd-b nt">{typeLbl(p)}</span>{p.sample ? null : <span className="kd-b ok">Added by you</span>}</div></div>
+    <article key={p.id} className="kd-rowi">
+      <div className="kd-av">{ini(p.name)}</div>
+      <div className="kd-rt">
+        <div className="kd-name">{p.name}<span className="kd-b nt">{relLbl(p)}</span></div>
+        <div className="kd-mut">{fmtD(p.dob) + " · " + describe(p).place}</div>
       </div>
-      <div className="kd-mut">{fmtD(p.dob) + " · " + fmtT(p) + " · " + describe(p).place}</div>
-      <div className="kd-btns"><button className="kd-btn2" onClick={() => navigate("/kundli/" + p.id)}><Ic d={P.eye} size={16} />View Details</button><button className="kd-btn2" onClick={() => navigate("/kundli/" + p.id + "/edit")}><Ic d={P.edit} size={16} />Edit</button><button className="kd-btn2 kd-danger" onClick={() => setDelId(p.id)}><Ic d={P.trash} size={16} />Delete</button></div>
+      <button className="kd-btn kd-sm" onClick={() => navigate("/kundli/" + p.id)}>View Kundli</button>
+      <div className="kd-mw">
+        <button className="kd-ib kd-dots" aria-label={"More actions for " + p.name} aria-haspopup="menu" aria-expanded={menu === p.id} onClick={() => setMenu(menu === p.id ? "" : p.id)}>⋮</button>
+        {menu === p.id ? (
+          <div className="kd-menu" role="menu">
+            <button role="menuitem" onClick={() => { setMenu(""); navigate("/kundli/" + p.id + "/edit"); }}><Ic d={P.edit} size={16} />Edit</button>
+            <button role="menuitem" className="kd-danger" onClick={() => { setMenu(""); setDelId(p.id); }}><Ic d={P.trash} size={16} />Delete</button>
+          </div>
+        ) : null}
+      </div>
     </article>
   );
 
@@ -81,7 +99,7 @@ function Kundli() {
             <>
               <div className="kd-top"><button className="kd-ib" aria-label="Back to Profile" onClick={() => navigate("/profile")}><Ic d={P.back} size={20} /></button><h1>Birth Profiles &amp; Kundli</h1></div>
               <div className="kd-listhead"><h2 className="kd-h">{"Saved birth profiles (" + profiles.length + ")"}</h2><button className="kd-btn" onClick={() => navigate("/kundli/new")}><Ic d={P.plus} />Add Birth Profile</button></div>
-              <div className="kd-grid">{profiles.map(card)}</div>
+              <div className="kd-panel kd-list kd-rows">{profiles.map(card)}</div>
               {profiles.length === 0 ? (<div className="kd-empty"><span className="kd-eico"><Ic d={P.star} size={26} /></span><div className="kd-t">No birth profiles yet</div><div className="kd-mut">Add your own or a family member’s birth details to generate a Kundli.</div><button className="kd-btn" onClick={() => navigate("/kundli/new")}>Add Birth Profile</button></div>) : null}
             </>
           ) : null}
@@ -115,12 +133,11 @@ function Kundli() {
               {!prof ? <div className="kd-note">This profile was not found.</div> : (
                 <>
                   <section className="kd-panel">
-                    <div className="kd-chead"><div className="kd-av lg">{ini(prof.name)}</div><div className="kd-rt"><div className="kd-name">{prof.name}</div><div className="kd-badges"><span className="kd-b nt">{typeLbl(prof)}</span>{prof.sample ? null : <span className="kd-b ok">Added by you</span>}</div></div><button className="kd-btn2" onClick={() => navigate("/kundli/" + prof.id + "/edit")}><Ic d={P.edit} size={16} />Edit</button></div>
+                    <div className="kd-chead"><div className="kd-av lg">{ini(prof.name)}</div><div className="kd-rt"><div className="kd-name">{prof.name}</div><div className="kd-badges"><span className="kd-b nt">{relLbl(prof)}</span>{prof.sample ? null : <span className="kd-b ok">Added by you</span>}</div></div><button className="kd-btn2" onClick={() => navigate("/kundli/" + prof.id + "/edit")}><Ic d={P.edit} size={16} />Edit</button></div>
                     <dl className="kd-kv"><dt>Date of birth</dt><dd>{fmtD(prof.dob)}</dd><dt>Time of birth</dt><dd>{fmtT(prof)}</dd><dt>Birth place</dt><dd>{info.placeFull}</dd><dt>Gender</dt><dd>{info.gender}</dd></dl>
                   </section>
 
-                  <h2 className="kd-h">{"Kundli · " + prof.name}</h2>
-                  <section className="kd-panel">
+                                    <section className="kd-panel">
                     <div className="kd-pills" role="tablist" aria-label="Chart">{CHARTS.map((c) => (<button key={c} role="tab" aria-selected={chart === c} className={"kd-pill" + (chart === c ? " on" : "")} onClick={() => setChart(c)}>{c}</button>))}</div>
                     <div className="kd-chartwrap">
                       <div className="kd-chart" aria-label={chart + " chart"}>
