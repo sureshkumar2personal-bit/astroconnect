@@ -1,7 +1,7 @@
 import Icon from '@/components/ui/Icon.jsx';
 import { inr } from '@/lib/format.js';
 import { CALL_CHAT_PACKAGES, TQ_FROM_PRICE } from '@/data/mockProfile.js';
-import { fieldOf, publicValue } from '@/hooks/useProfile.js';
+import { fieldOf, isVisible, publicValue } from '@/hooks/useProfile.js';
 import { availabilityChip, initials } from './ProfileOverview.jsx';
 
 // Profile Preview (AD-86): the profile as users see it in the User App (reference "Profile Preview ·
@@ -26,10 +26,15 @@ export default function ProfilePreview({ s, ctx }) {
   const a = ctx?.availability;
   const name = v('personal', 'Full Name');
   const first = name.split(/\s+/)[0];
-  const years = v('professional', 'Years of Experience');
-  const langs = v('expertise', 'Consultation languages');
-  const types = list(v('expertise', 'Astrology types'));
-  const bio = v('personal', 'About Me / Bio');
+  // Details the astrologer hid in Edit Profile are not shown here (the stored values are kept).
+  const show = (key, label) => isVisible(s, key, label);
+  const hid = (key, label) => (show(key, label) ? v(key, label) : '');
+  const years = hid('professional', 'Years of Experience');
+  const langs = hid('expertise', 'Consultation languages');
+  const types = list(hid('expertise', 'Astrology types'));
+  const bio = hid('personal', 'About Me / Bio');
+  const intro = hid('professional', 'Professional Introduction');
+  const spoken = hid('professional', 'Languages');
   const chip = availabilityChip(a, 'Online now');
   const p15 = ctx?.apt?.settings?.p15 ?? 300;
   const live = (sw) => !!a?.[sw] && a?.mode === 'online' && !a?.dnd;
@@ -39,7 +44,17 @@ export default function ProfilePreview({ s, ctx }) {
     { name: 'Instant Call', price: pk(CALL_CHAT_PACKAGES.call), on: live('call') },
     { name: 'Instant Chat', price: pk(CALL_CHAT_PACKAGES.chat), on: live('chat') },
   ];
-  const quals = [['Education', v('professional', 'Education')], ['Certification', v('professional', 'Certifications')]];
+  const quals = [
+    show('professional', 'Education') && ['Education', v('professional', 'Education')],
+    show('professional', 'Certifications') && ['Certification', v('professional', 'Certifications')],
+    intro && intro !== EMPTY && ['Introduction', intro],
+    spoken && spoken !== EMPTY && ['Languages', spoken],
+  ].filter(Boolean);
+  const chips = [
+    ['Astrology types', types],
+    ['Specializations', list(hid('expertise', 'Specializations'))],
+    ['Expertise areas', list(hid('expertise', 'Expertise areas'))],
+  ].filter(([l]) => show('expertise', l));
 
   return (
     <div className="pfx pv">
@@ -78,17 +93,23 @@ export default function ProfilePreview({ s, ctx }) {
               <p className="pv-bio">{bio}</p>
             </>
           )}
-          <h2 id="pv-exp" className="pv-h">Expertise</h2>
-          <ChipRow label="Astrology types" items={types} />
-          <ChipRow label="Specializations" items={list(v('expertise', 'Specializations'))} />
-          <ChipRow label="Expertise areas" items={list(v('expertise', 'Expertise areas'))} last />
-          <h2 className="pv-h pv-h--gap">Qualifications</h2>
-          {quals.map(([l, val], i) => (
-            <div key={l} className={`pv-q${i === quals.length - 1 ? ' pv-q--last' : ''}`}><span className="muted">{l}</span><b>{val && val !== EMPTY ? val : '—'}</b></div>
-          ))}
+          {chips.length > 0 && (
+            <>
+              <h2 id="pv-exp" className="pv-h">Expertise</h2>
+              {chips.map(([l, items], i) => <ChipRow key={l} label={l} items={items} last={i === chips.length - 1} />)}
+            </>
+          )}
+          {quals.length > 0 && (
+            <>
+              <h2 className={`pv-h${chips.length ? ' pv-h--gap' : ''}`}>Qualifications</h2>
+              {quals.map(([l, val], i) => (
+                <div key={l} className={`pv-q${i === quals.length - 1 ? ' pv-q--last' : ''}`}><span className="muted">{l}</span><b>{val && val !== EMPTY ? val : '—'}</b></div>
+              ))}
+            </>
+          )}
         </section>
 
-        <section className="pf-card pv-side" aria-labelledby="pv-svc">
+        {show('services', 'Consultation Services') && <section className="pf-card pv-side" aria-labelledby="pv-svc">
           <h2 id="pv-svc" className="pv-h">Consult with {first}</h2>
           {services.map((x) => (
             <div key={x.name} className="pv-svc">
@@ -99,7 +120,7 @@ export default function ProfilePreview({ s, ctx }) {
               <span className="muted sm">{x.price}</span>
             </div>
           ))}
-        </section>
+        </section>}
       </div>
     </div>
   );

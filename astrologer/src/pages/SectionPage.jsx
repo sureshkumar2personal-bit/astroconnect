@@ -82,6 +82,7 @@ export default function SectionPage({ route, path, mobile, ctx, theme, onToggleT
         unread={unread}
         availability={availability}
         profile={astrologerProfile}
+        showTools={false}
       />
       <div className={`pg pg--${key}${mobile ? ' screen' : ''}`}>
         {!mobile && m.parent && (

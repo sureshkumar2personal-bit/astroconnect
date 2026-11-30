@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { navigate } from '@/lib/router.js';
-import { profileActions } from '@/hooks/useProfile.js';
+import { hasVisibility, isVisible, profileActions, visKey } from '@/hooks/useProfile.js';
 import { lastTab, stepOf, tabOf } from './ProfileTabs.jsx';
 import VerificationCard from './VerificationCard.jsx';
 import { ServiceList } from './ProfileOverview.jsx';
@@ -35,7 +35,23 @@ function FieldInput({ f, i, value, onChange }) {
   return <input id={idOf(i)} value={value} disabled={f.kind === 'locked'} onChange={(e) => onChange(e.target.value)} />;
 }
 
-function SectionForm({ sectionKey, section, ui }) {
+// Visible to Users / Hidden from Users switch. Hiding never deletes the value.
+function VisToggle({ on, onChange, name }) {
+  return (
+    <div className={`pf-vis${on ? ' on' : ''}`}>
+      <button type="button" role="switch" aria-checked={on} aria-label={`${name}: ${on ? 'Visible to Users' : 'Hidden from Users'}`} className="pf-switch" onClick={() => onChange(!on)}><span /></button>
+      <span className="pf-vis__t">{on ? 'Visible to Users' : 'Hidden from Users'}</span>
+    </div>
+  );
+}
+
+function SectionForm({ sectionKey, section, ui, vis0 }) {
+  const [vis, setVis] = useState(() => drafts[`vis:${sectionKey}`] || vis0);
+  const setV = (label, v) => setVis((s) => {
+    const next = { ...s, [label]: v };
+    drafts[`vis:${sectionKey}`] = next;
+    return next;
+  });
   const [values, setValues] = useState(
     () => drafts[sectionKey] || Object.fromEntries(section.fields.map((f) => [f.label, f.value])),
   );
@@ -45,8 +61,9 @@ function SectionForm({ sectionKey, section, ui }) {
     return next;
   });
   const save = () => {
-    profileActions.saveSection(sectionKey, values);
+    profileActions.saveSection(sectionKey, values, Object.fromEntries(Object.entries(vis).map(([l, v]) => [visKey(sectionKey, l), v])));
     delete drafts[sectionKey];
+    delete drafts[`vis:${sectionKey}`];
     ui.toast('Section saved');
     lastTab.key = sectionKey;
     navigate('/profile');
@@ -60,13 +77,40 @@ function SectionForm({ sectionKey, section, ui }) {
     <>
       <div className="pf-form">
         {section.fields.map((f, i) => (
-          <div key={f.label} className={`pf-field${f.kind === 'long' ? ' pf-field--wide' : ''}`}>
+          <div key={f.label} className={`pf-field${f.kind === 'long' ? ' pf-field--wide' : ''}${f.label in vis ? ` pf-vcard${vis[f.label] ? '' : ' is-hidden'}` : ''}`}>
             <label htmlFor={idOf(i)}>{f.label}{f.kind === 'locked' && <span className="muted"> · cannot be changed</span>}</label>
             <FieldInput f={f} i={i} value={values[f.label]} onChange={(v) => set(f.label, v)} />
+            {f.label in vis && <VisToggle name={f.label} on={vis[f.label]} onChange={(v) => setV(f.label, v)} />}
           </div>
         ))}
       </div>
       <p className="muted sm pf-formnote">Some important changes need Platform Admin approval; until then users see the previously verified details.</p>
+      <div className="pf-actions">
+        <button type="button" className="btn btn-o" onClick={cancel}>Cancel</button>
+        <button type="button" className="btn pf-btn-p" onClick={save}>Save Changes</button>
+      </div>
+    </>
+  );
+}
+
+// Services tab: one switch for the whole Consultation Services card shown on the public profile.
+function ServicesVisibility({ s, ui, done }) {
+  const k = visKey('services', 'Consultation Services');
+  const [on, setOn] = useState(() => drafts[`vis:services`] ?? isVisible(s, 'services', 'Consultation Services'));
+  const change = (v) => { drafts['vis:services'] = v; setOn(v); };
+  const save = () => {
+    profileActions.saveVisibility({ [k]: on });
+    delete drafts['vis:services'];
+    ui.toast('Section saved');
+    done();
+  };
+  const cancel = () => { clearDrafts(); done(); };
+  return (
+    <>
+      <div className={`pf-field pf-vcard${on ? '' : ' is-hidden'}`}>
+        <label>Consultation Services on your public profile</label>
+        <VisToggle name="Consultation Services" on={on} onChange={change} />
+      </div>
       <div className="pf-actions">
         <button type="button" className="btn btn-o" onClick={cancel}>Cancel</button>
         <button type="button" className="btn pf-btn-p" onClick={save}>Save Changes</button>
@@ -90,13 +134,16 @@ export default function ProfileEdit({ sectionKey, s, ui, ctx }) {
       </div>
       <div className="pf-card__b">
         {section ? (
-          <SectionForm key={sectionKey} sectionKey={sectionKey} section={section} ui={ui} />
+          <SectionForm key={sectionKey} sectionKey={sectionKey} section={section} ui={ui}
+            vis0={Object.fromEntries(section.fields.filter((f) => hasVisibility(sectionKey, f.label)).map((f) => [f.label, isVisible(s, sectionKey, f.label)]))} />
         ) : (
           <>
             {sectionKey === 'verification' ? <VerificationCard s={s} ui={ui} /> : <ServiceList ctx={ctx} />}
-            <div className="pf-actions">
-              <button type="button" className="btn btn-o" onClick={done}>Done</button>
-            </div>
+            {sectionKey === 'services' ? <ServicesVisibility s={s} ui={ui} done={done} /> : (
+              <div className="pf-actions">
+                <button type="button" className="btn btn-o" onClick={done}>Done</button>
+              </div>
+            )}
           </>
         )}
       </div>

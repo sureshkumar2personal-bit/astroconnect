@@ -67,7 +67,7 @@ export default function ContentPage({ route, mobile, ui }) {
             <button type="button" role="tab" key={id} className="cs-tab" aria-selected={tab === id} onClick={() => go(id)}><Ic n={ic} size={18} />{label}</button>
           ))}
         </div>
-        {tab === 'content' ? <StudioContent s={s} /> : <BenefitsOffers s={s} />}
+        {tab === 'content' ? <StudioContent s={s} ui={ui} /> : <BenefitsOffers s={s} />}
       </div>
     </div>
   );

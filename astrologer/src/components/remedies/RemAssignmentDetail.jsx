@@ -32,8 +32,6 @@ export default function RemAssignmentDetail({ s, d, id }) {
         </div>
         <div className="rm-facts">{facts.map(([l, v]) => <div className="rm-fact" key={l}><span>{l}</span><b>{v}</b></div>)}</div>
         <div className="rm-dactions">
-          {cd.active && <button type="button" className="rm-btn rm-btn--s rm-btn--sm" onClick={R.openEdit}>Edit Assignment</button>}
-          <button type="button" className={`rm-btn rm-btn--s rm-btn--sm${a.followUp ? ' rm-btn--gold' : ''}`} onClick={R.toggleFollow}>{a.followUp ? 'Remove follow-up' : 'Mark for follow-up'}</button>
           <button type="button" className="rm-btn rm-btn--s rm-btn--sm" onClick={R.assignAgain}>Assign Again</button>
           {cd.active && cd.started && <button type="button" className="rm-btn rm-btn--dt rm-btn--sm" onClick={R.stopRemedy}>Stop Remedy</button>}
           {cd.active && !cd.started && <button type="button" className="rm-btn rm-btn--dt rm-btn--sm" onClick={R.cancelAssignment}>Cancel Assignment</button>}
