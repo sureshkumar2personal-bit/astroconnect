@@ -5,6 +5,7 @@ import AdminDashboard from '../pages/AdminDashboard/AdminDashboard.jsx';
 import ModulePlaceholder from '../pages/ModulePlaceholder/ModulePlaceholder.jsx';
 import UsersPage from '../pages/Users/UsersPage.jsx';
 import UserProfilePage from '../pages/UserProfile/UserProfilePage.jsx';
+import { applyTheme, getInitialTheme } from './ThemeToggle.jsx';
 // Astrologer screens load on demand to keep the initial bundle small.
 const AstrologersPage = lazy(() => import('../pages/Astrologers/AstrologersPage.jsx'));
 const AstrologerProfilePage = lazy(() => import('../pages/AstrologerProfile/AstrologerProfilePage.jsx'));
@@ -40,6 +41,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import './AdminLayout.css';
 
 const DRAWER_QUERY = '(max-width: 1023px)';
+const SIDEBAR_COLLAPSE_KEY = 'ac-pa-sidebar-collapsed';
 
 // Shared Platform Admin shell: sidebar, header and the routed page.
 export default function AdminLayout({ session, onSignOut }) {
@@ -47,9 +49,18 @@ export default function AdminLayout({ session, onSignOut }) {
   const route = findRoute(path);
   const isDrawer = useMediaQuery(DRAWER_QUERY);
   const [navOpen, setNavOpen] = useState(false);
+  const [theme, setTheme] = useState(getInitialTheme);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return window.localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === '1'; } catch { return false; }
+  });
   const mainRef = useRef(null);
   const firstRender = useRef(true);
   const navId = 'admin-sidebar';
+
+  useEffect(() => { applyTheme(theme); }, [theme]);
+  useEffect(() => {
+    try { window.localStorage.setItem(SIDEBAR_COLLAPSE_KEY, sidebarCollapsed ? '1' : '0'); } catch { /* ignore */ }
+  }, [sidebarCollapsed]);
 
   const title = route?.label ?? 'Page not found';
 
@@ -142,7 +153,7 @@ export default function AdminLayout({ session, onSignOut }) {
   else page = <ModulePlaceholder route={route} path={path} reference={params.get('ref')} />;
 
   return (
-    <div className="shell">
+    <div className={`shell${!isDrawer && sidebarCollapsed ? ' shell--collapsed' : ''}`}>
       <a className="skip-link" href="#admin-main" onClick={(e) => {
         e.preventDefault();
         mainRef.current?.focus();
@@ -155,6 +166,7 @@ export default function AdminLayout({ session, onSignOut }) {
         isDrawer={isDrawer}
         isOpen={isDrawer && navOpen}
         onClose={closeNav}
+        collapsed={!isDrawer && sidebarCollapsed}
       />
       {isDrawer && navOpen && (
         <div className="shell__scrim" aria-hidden="true" onClick={closeNav} />
@@ -168,6 +180,11 @@ export default function AdminLayout({ session, onSignOut }) {
           navOpen={navOpen}
           navId={navId}
           onOpenNav={() => setNavOpen(true)}
+          isDrawer={isDrawer}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebarCollapse={() => setSidebarCollapsed((v) => !v)}
         />
         <main id="admin-main" ref={mainRef} tabIndex={-1} className="content">
           <Suspense

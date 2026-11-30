@@ -22,6 +22,7 @@ export default function ContentTab({ profile, notify }) {
     { header: 'Published / Scheduled', value: (p) => dt(p.publishedAt ?? p.scheduledFor ?? p.createdAt), width: 20 },
     { header: 'Likes', value: (p) => p.likes, width: 8 },
     { header: 'Comments', value: (p) => p.comments, width: 10 },
+    { header: 'Replies', value: (p) => p.replies?.length ?? 0, width: 10 },
   ];
   return (
     <div className="p-stack">
@@ -29,10 +30,11 @@ export default function ContentTab({ profile, notify }) {
         label="Content overview"
         items={[
           ['Total Posts', posts.length, 'gold'],
-          ['Published', posts.filter((p) => p.status === 'Published').length, 'green'],
+          ['Published', posts.filter((p) => p.status === 'Published' && !p.hidden).length, 'green'],
           ['Scheduled', posts.filter((p) => p.status === 'Scheduled').length],
           ['Drafts', posts.filter((p) => p.status === 'Draft').length],
           ['Hidden', posts.filter((p) => p.hidden).length],
+          ['Astrologer Replies', posts.reduce((n, p) => n + (p.replies?.length ?? 0), 0)],
         ]}
       />
       <Section id="ac-posts" title="Posts" description="Text and image posts. Audience: Public, Followers, Subscribers or a subscription tier." actions={<ExportButtons title="Content" astrologer={astrologer} columns={columns} rows={rows} fileBase="astrologer-content" notify={notify} label="posts" />}>
@@ -52,6 +54,7 @@ export default function ContentTab({ profile, notify }) {
             { key: 'status', header: 'Status', render: (p) => <span className="p-inline"><Pill value={p.status} />{p.hidden && <span className="a-hidden-tag">Hidden</span>}</span> },
             { key: 'date', header: 'Published / Scheduled', render: (p) => dt(p.publishedAt ?? p.scheduledFor ?? p.createdAt) },
             { key: 'eng', header: 'Likes / Comments', className: 'is-num', render: (p) => `${p.likes} / ${p.comments}` },
+            { key: 'replies', header: 'Replies', className: 'is-num', render: (p) => p.replies?.length ?? 0 },
             { key: 'actions', header: 'Details', render: (p) => <ViewButton onClick={() => setOpen(p)} /> },
           ]}
         />
@@ -73,7 +76,26 @@ export default function ContentTab({ profile, notify }) {
       </Section>
       {open && (
         <DetailPanel title={open.title} subtitle={`${open.id} · ${open.kind} post`} onClose={() => setOpen(null)}>
-          <Fields columns={2} items={[['Audience', open.audience], ['Status', open.status + (open.hidden ? ' · Hidden by Admin' : '')], ['Created', dt(open.createdAt)], ['Published', dt(open.publishedAt)], ['Scheduled For', dt(open.scheduledFor)], ['Likes / Comments', `${open.likes} / ${open.comments}`]]} />
+          <Fields columns={2} items={[['Audience', open.audience], ['Status', open.status + (open.hidden ? ' · Hidden by Admin' : '')], ['Created', dt(open.createdAt)], ['Published', dt(open.publishedAt)], ['Scheduled For', dt(open.scheduledFor)], ['Likes / Comments', `${open.likes} / ${open.comments}`], ['Astrologer Replies', open.replies?.length ?? 0]]} />
+          <SubHeading>Astrologer Replies</SubHeading>
+          {open.replies?.length ? (
+            <ul className="p-responses">
+              {open.replies.map((reply) => (
+                <li key={reply.id}>
+                  <p className="p-responses__from">{reply.from} · {dt(reply.at)}</p>
+                  <p className="p-responses__text">{reply.text}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="p-muted">No replies recorded.</p>
+          )}
+          <SubHeading>Moderation History</SubHeading>
+          {open.moderationLog?.length ? (
+            <Timeline items={open.moderationLog.map((m) => ({ at: m.at, text: `${m.action} by ${m.by?.name ?? m.by} — ${m.reason}` }))} />
+          ) : (
+            <p className="p-muted">No moderation actions recorded.</p>
+          )}
           <SubHeading>Edit / Publish / Schedule History</SubHeading>
           <Timeline items={open.history} />
           <p className="p-small p-muted p-panel__foot">Moderation is handled in Content Management.</p>

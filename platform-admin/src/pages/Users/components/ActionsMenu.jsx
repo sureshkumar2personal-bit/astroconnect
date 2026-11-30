@@ -14,12 +14,13 @@ const ACTION_ICONS = {
 // Row actions: View Profile plus only the status actions valid for the
 // user's current status. The menu is positioned "fixed" so a scrolling
 // table never clips it.
-export default function ActionsMenu({ user, onAction, profileHref, actionList }) {
+export default function ActionsMenu({ user, onAction, profileHref, actionList, showProfileLink = true, variant = 'more' }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
   const menuId = useId();
+  const manage = variant === 'manage';
   // `actionList` ([{ key, label, icon, danger }]) lets other screens supply
   // their own documented actions; otherwise the Users transitions apply.
   const actions = actionList ?? (TRANSITIONS[user.status] ?? []).map((key) => ({ key, label: ACTIONS[key].label, icon: ACTION_ICONS[key], danger: key === 'block' }));
@@ -85,14 +86,14 @@ export default function ActionsMenu({ user, onAction, profileHref, actionList })
       <button
         ref={buttonRef}
         type="button"
-        className="u-more"
-        aria-label={`Actions for ${user.name}`}
+        className={manage ? 'u-manage' : 'u-more'}
+        aria-label={manage ? `Manage ${user.name}` : `Actions for ${user.name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        <Icon name="more" size={18} />
+        {manage ? 'Manage' : <Icon name="more" size={18} />}
       </button>
       {open && (
         <div
@@ -103,11 +104,13 @@ export default function ActionsMenu({ user, onAction, profileHref, actionList })
           className="u-menu"
           style={pos ? { top: pos.top, right: pos.right } : { visibility: 'hidden' }}
         >
-          <a role="menuitem" className="u-menu__item" href={profileHref ?? href(userProfilePath(user.id))}>
-            <Icon name="eye" size={17} />
-            View Profile
-          </a>
-          {actions.length > 0 && <div className="u-menu__sep" role="separator" />}
+          {showProfileLink && (
+            <a role="menuitem" className="u-menu__item" href={profileHref ?? href(userProfilePath(user.id))}>
+              <Icon name="eye" size={17} />
+              View Profile
+            </a>
+          )}
+          {showProfileLink && actions.length > 0 && <div className="u-menu__sep" role="separator" />}
           {actions.map(({ key, label, icon, danger }) => (
             <button
               key={key}

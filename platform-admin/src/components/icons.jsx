@@ -35,6 +35,15 @@ const PATHS = {
     </>
   ),
   activity: <path d="M3 12h4l2.5-6 5 12 2.5-6h4" />,
+  chart: <path d="M4 19.5h16M6.5 16.5v-5M12 16.5v-9M17.5 16.5v-7" />,
+  assistant: (
+    <>
+      <path d="M4 13a8 8 0 0 1 16 0" />
+      <rect x="3" y="13" width="3.5" height="5" rx="1.2" />
+      <rect x="17.5" y="13" width="3.5" height="5" rx="1.2" />
+      <path d="M7.5 18.5a3 3 0 0 0 3 2h1" />
+    </>
+  ),
   document: (
     <>
       <path d="M6 2.5h8l4.5 4.5v14.5H6Z" />
@@ -89,6 +98,32 @@ const PATHS = {
     <>
       <circle cx="11" cy="11" r="6.5" />
       <path d="m16 16 4.5 4.5" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 16.5h12l-1.5-1.7V10a4.5 4.5 0 0 0-9 0v4.8Z" />
+      <path d="M10 16.5a2 2 0 0 0 4 0M10 5.2V4M14 5.2V4" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />,
+  panelLeft: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <path d="M9 4.5v15" />
+    </>
+  ),
+  filter: <path d="M4 5.5h16l-6.5 7v5l-3 2v-7Z" />,
+  calendarDays: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 9.5h17M8 3v4M16 3v4M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" />
     </>
   ),
   download: (

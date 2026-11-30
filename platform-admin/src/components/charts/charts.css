@@ -10,35 +10,12 @@
   overflow: visible;
 }
 
-.chart__grid {
-  stroke: #efe6d4;
-  stroke-width: 1;
-}
-
-.chart__axis {
-  stroke: var(--line-strong);
-  stroke-width: 1;
-}
-
-.chart__tick {
-  font-size: 11px;
-  fill: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.chart__tick.is-strong {
-  fill: var(--text);
-  font-weight: 600;
-}
-
-.chart__hover {
-  fill: rgba(201, 150, 46, 0.09);
-}
-
-.chart__guide {
-  stroke: var(--line-strong);
-  stroke-dasharray: 3 3;
-}
+.chart__grid { stroke: var(--chart-grid); stroke-width: 1; }
+.chart__axis { stroke: var(--line-strong); stroke-width: 1; }
+.chart__tick { font-size: 11px; fill: var(--text-faint); font-variant-numeric: tabular-nums; }
+.chart__tick.is-strong { fill: var(--text); font-weight: 600; }
+.chart__hover { fill: color-mix(in srgb, var(--gold) 12%, transparent); }
+.chart__guide { stroke: var(--line-strong); stroke-dasharray: 3 3; }
 
 .chart__hit {
   fill: transparent;
@@ -52,18 +29,9 @@
 }
 
 .chart-tooltip {
-  position: absolute;
-  top: 0;
-  z-index: 5;
-  min-width: 150px;
-  padding: 8px 10px;
-  background: var(--text);
-  color: #fbf6ec;
-  border-radius: 8px;
-  box-shadow: 0 8px 20px rgba(43, 33, 24, 0.22);
-  font-size: 12.5px;
-  pointer-events: none;
-  white-space: nowrap;
+  position: absolute; top: 0; z-index: 5; min-width: 150px; padding: 8px 10px;
+  background: var(--chart-tooltip-bg); color: var(--chart-tooltip-text);
+  border-radius: 8px; box-shadow: var(--shadow-elev); font-size: 12.5px; pointer-events: none; white-space: nowrap;
 }
 
 .chart-tooltip__title {
@@ -88,11 +56,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.chart-tooltip__total {
-  margin-top: 4px;
-  padding-top: 4px;
-  border-top: 1px solid rgba(251, 246, 236, 0.2);
-}
+.chart-tooltip__total { margin-top: 4px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--chart-tooltip-text) 20%, transparent); }
 
 .chart-swatch {
   width: 10px;
