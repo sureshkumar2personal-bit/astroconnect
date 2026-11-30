@@ -1,7 +1,9 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { appointments as seedAppointments, availabilitySettings } from '@/data/mockAppointments.js';
 import { TODAY, dt } from '@/lib/textQuestions.js';
-import { cfgFromSettings, cloneCfg, conflictsOf, settingsFromCfg } from '@/lib/appointments.js';
+import { cfgFromSettings, settingsFromCfg } from '@/lib/appointments.js';
+import { createStore } from '@/lib/store.js';
+import { seedSchedule } from '@/lib/appointmentSchedule.js';
 
 // Appointments state and rules (spec 05_APPOINTMENTS.md). Prototype only: everything
 // lives in memory and resets on reload — nothing is sent to a server.
@@ -37,8 +39,17 @@ export const isUpcoming = (a) => ['Confirmed', 'Under Review'].includes(a.status
 // Event times (activity log, cancellation, sharing) on the app's clock: its fixed today plus the time since the page opened.
 const LOADED = Date.now();
 export const appNow = () => TODAY.getTime() + (Date.now() - LOADED);
-// Schedule versions start from the current live settings as "v1 · Current hours" (no invented history).
+// Live appointment settings (hours, breaks, buffer, closed dates) used by the bookings calendar.
 const V1_CFG = cfgFromSettings(availabilitySettings);
+
+/** Appointment Schedule page state (AD-187), kept while navigating away and back. Starts from the live settings. */
+const SEED = seedSchedule(availabilitySettings);
+export const scheduleStore = createStore({
+  dur: SEED.liveK, data: SEED.data, saved: JSON.parse(JSON.stringify(SEED.data)), dirty: { 15: false, 30: false },
+  act: { 15: SEED.data['15'].periods[0].id, 30: SEED.data['30'].periods[0].id }, leave: null, step: 'period', expDay: 0,
+  calMonth: null, view: 'month', sel: null, pmode: 'mine', prange: 7, appDate: null, appSlot: null, tab: 'drafts', toast: null, issues: null,
+  modal: null, modalIssues: [], schedDate: null, schedTime: '09:00', editDate: null, wmsg: null, actMsg: null, lvS: '', lvE: '', lvN: '', pk: null, del: null, activity: [],
+});
 
 const TAB_TEST = {
   upcoming: isUpcoming,
@@ -58,10 +69,6 @@ export function joinWindow(a) {
 export default function useAppointments() {
   const [list, setList] = useState(seedAppointments);
   const [settings, setSettings] = useState(() => settingsFromCfg(V1_CFG));
-  const [versions, setVersions] = useState(() => [{ id: 'v1', num: 1, title: 'Current hours', status: 'published', cfg: cloneCfg(V1_CFG), publishedAt: null, publishAt: null, updatedAt: null, endedAt: null, failReason: '' }]);
-  const [schedHistory, setSchedHistory] = useState([]); // { at, action, detail, cls }
-  const versionsRef = useRef(versions); versionsRef.current = versions;
-  const seqRef = useRef(1);
   const [tab, setTab] = useState('upcoming');
   const [query, setQuery] = useState('');
   const [calView, setCalView] = useState('Weekly');
@@ -140,58 +147,20 @@ export default function useAppointments() {
       : a)));
   }, [set]);
 
-  // ---- Schedule versions (Calendar & Availability) ----
-  const hist = (action, detail, cls) => setSchedHistory((h) => [{ at: appNow(), action, detail, cls }, ...h]);
-  /** Save (create or update) a version; returns its id. */
-  const upsert = (v, patchFields) => {
-    const cur = versionsRef.current;
-    const exists = v.id && cur.some((x) => x.id === v.id);
-    const num = exists ? null : Math.max(0, ...cur.map((x) => x.num), seqRef.current) + 1;
-    const id = exists ? v.id : `v${num}`;
-    if (!exists) seqRef.current = num; // never reuse a version number, even after a delete
-    setVersions((vs) => (exists
-      ? vs.map((x) => (x.id === id ? { ...x, title: v.title, cfg: cloneCfg(v.cfg), updatedAt: appNow(), ...patchFields } : x))
-      : [...vs, { id, num, title: v.title, cfg: cloneCfg(v.cfg), status: 'draft', publishedAt: null, publishAt: null, updatedAt: appNow(), endedAt: null, failReason: '', ...patchFields }]));
-    return id;
-  };
-  const saveDraft = useCallback((v) => { const id = upsert(v, { status: 'draft', publishAt: null, failReason: '' }); hist('Saved as draft', `${v.title}`, 'h-draft'); return id; }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  /** Publish: becomes the live schedule. Dates it closes that have bookings: each client is offered a reschedule or a full refund (AD-94). */
-  const publishVersion = useCallback((v, auto = false) => {
-    const { closing } = conflictsOf(v.cfg, list, settings.closed);
-    const id = upsert(v, { status: 'published', publishedAt: appNow(), publishAt: null, failReason: '' });
-    setVersions((vs) => vs.map((x) => (x.id !== id && x.status === 'published' ? { ...x, status: 'superseded', endedAt: appNow() } : x)));
-    setSettings(settingsFromCfg(v.cfg));
-    if (closing.length) {
-      const days = new Set(closing.map((a) => isoDay(a.at)));
-      setList((l) => l.map((a) => (days.has(isoDay(a.at)) && isUpcoming(a)
+  /** Appointment Schedule published (AD-187): the live hours follow it, and bookings on dates the astrologer closed
+   *  are cancelled with each client offered a reschedule or a full Wallet refund (AD-94). */
+  const applySchedule = useCallback((next, closeIds = []) => {
+    if (next) setSettings(next);
+    if (closeIds.length) {
+      const ids = new Set(closeIds);
+      setList((l) => l.map((a) => (ids.has(a.id) && isUpcoming(a)
         ? { ...a, status: 'Cancelled', cancelBy: 'Date closed by astrologer — user offered reschedule or full Wallet refund', pay: 'Refund / reschedule offered', cancelAt: appNow() }
         : a)));
     }
-    hist(auto ? 'Published automatically' : 'Published', `${v.title} is now the live schedule${closing.length ? ` · ${closing.length} booking(s) on closed dates offered reschedule or refund` : ''}`, 'h-pub');
-    return id;
-  }, [list, settings]); // eslint-disable-line react-hooks/exhaustive-deps
-  const scheduleVersion = useCallback((v, at) => { const id = upsert(v, { status: 'scheduled', publishAt: at, failReason: '' }); hist('Publication scheduled', `${v.title}`, 'h-sched'); return id; }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const unscheduleVersion = useCallback((id) => { setVersions((vs) => vs.map((x) => (x.id === id ? { ...x, status: 'draft', publishAt: null } : x))); hist('Scheduled publication cancelled', id, 'h-cx'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const deleteVersion = useCallback((id) => { setVersions((vs) => vs.filter((x) => x.id !== id)); hist('Version deleted', id, 'h-cx'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  /** Publish versions whose scheduled time has passed; a version with booking conflicts fails instead (live schedule unchanged). */
-  const runScheduled = useCallback(() => {
-    const due = versions.filter((x) => x.status === 'scheduled' && x.publishAt <= appNow());
-    const results = [];
-    due.forEach((x) => {
-      const { conflicts } = conflictsOf(x.cfg, list);
-      if (conflicts.length) {
-        const c = conflicts[0];
-        const reason = `Not published: ${c.a.id} (${c.a.user}) — ${c.reason}${conflicts.length > 1 ? ` (+${conflicts.length - 1} more)` : ''}.`;
-        setVersions((vs) => vs.map((y) => (y.id === x.id ? { ...y, status: 'failed', failReason: reason } : y)));
-        hist('Publication failed', `${x.id} · ${x.title} · booking conflict`, 'h-fail'); results.push({ id: x.id, ok: false });
-      } else { publishVersion(x, true); results.push({ id: x.id, ok: true }); }
-    });
-    return results;
-  }, [versions, list, publishVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
-    versions, schedHistory, saveDraft,
-    nextVersionNum: () => Math.max(0, ...versionsRef.current.map((x) => x.num), seqRef.current) + 1, publishVersion, scheduleVersion, unscheduleVersion, deleteVersion, runScheduled,
+    applySchedule,
     list, visible, counts, settings, tab, setTab, query, setQuery, calView, setCalView,
     byId, open, setNote, cancel, addAttachment, startCall, endCall, completeAppointment, confirmedOn, closeDate, shareItems, logEvent,
     setDuration: (dur) => set({ dur }),
