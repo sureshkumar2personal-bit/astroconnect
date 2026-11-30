@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { VerificationBadge } from '../../Astrologers/components/AstroBits.jsx';
-import { DataTable, DetailPanel, Empty, Fields, Section, ViewButton, dt } from '../../UserProfile/components/ui.jsx';
+import { DataTable, DetailPanel, Empty, Fields, Section, Timeline, ViewButton, d, dt } from '../../UserProfile/components/ui.jsx';
 
 // Tab 2 — Documents & Verification (§5). View only: required documents and
 // the verification workflow are not finalised (PP-07, PP-08); documents are
@@ -26,18 +26,21 @@ export default function DocumentsTab({ profile }) {
           </div>
         </div>
       </Section>
-      <Section id="ad-docs" title="Submitted Documents">
+      <Section id="ad-docs" title="Documents and Verification Records" description="Includes records not yet submitted. Dates are bounded by the astrologer's registration and last active time.">
         <DataTable
-          caption="Submitted documents"
+          caption="Documents and verification records"
           rows={profile.documents}
-          empty={<Empty icon="document" title="No documents submitted" />}
+          empty={<Empty icon="document" title="No document records" />}
           columns={[
             { key: 'name', header: 'Document', primary: true, render: (x) => <span className="p-file">{x.name}</span> },
             { key: 'type', header: 'Document Type', render: (x) => x.type },
             { key: 'related', header: 'Related Verification', render: (x) => x.related },
-            { key: 'status', header: 'Recorded Status', render: (x) => (x.status === '—' ? '—' : <VerificationBadge value={x.status} />) },
-            { key: 'at', header: 'Uploaded Date / Time', render: (x) => dt(x.uploadedAt) },
-            { key: 'by', header: 'Uploaded By', render: (x) => x.uploadedBy },
+            { key: 'status', header: 'Recorded Status', render: (x) => <VerificationBadge value={x.status} /> },
+            { key: 'uploaded', header: 'Uploaded', render: (x) => dt(x.uploadedAt) },
+            { key: 'submitted', header: 'Submitted', render: (x) => dt(x.submittedAt) },
+            { key: 'reviewed', header: 'Reviewed', render: (x) => dt(x.reviewedAt) },
+            { key: 'expiry', header: 'Expiry', render: (x) => (x.expiryAt ? d(x.expiryAt) : '—') },
+            { key: 'reviewer', header: 'Reviewed By', render: (x) => x.reviewedBy },
             { key: 'actions', header: 'Preview', render: (x) => <ViewButton label="Preview" onClick={() => setPreview(x)} /> },
           ]}
         />
@@ -55,10 +58,17 @@ export default function DocumentsTab({ profile }) {
               ['Related Astrologer', `${a.name} (${a.id})`],
               ['Uploaded', dt(preview.uploadedAt)],
               ['Uploaded By', preview.uploadedBy],
+              ['Submitted', dt(preview.submittedAt)],
+              ['Reviewed', dt(preview.reviewedAt)],
+              ['Reviewed By', preview.reviewedBy],
+              ['Expiry', preview.expiryAt ? d(preview.expiryAt) : '—'],
               ['Related Verification', preview.related],
               ['Recorded Status', preview.status],
+              ['Rejection Reason', preview.rejectionReason || '—', { wide: true }],
             ]}
           />
+          <h4 className="p-subhead">Verification History</h4>
+          <Timeline items={preview.history} />
         </DetailPanel>
       )}
     </div>

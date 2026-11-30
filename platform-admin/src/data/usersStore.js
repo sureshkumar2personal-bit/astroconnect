@@ -11,7 +11,7 @@ import { generateUsers } from './mock/usersMock.js';
 const STORAGE_KEY = 'astroconnect.demo.userStatus';
 
 export const STATUSES = ['Active', 'Suspended', 'Blocked'];
-export const ACCOUNT_TYPES = ['Guest', 'Registered'];
+export const ACCOUNT_TYPES = ['Registered'];
 
 // Approved transitions (2026-11-28): Active → Suspend / Block;
 // Suspended → Reactivate / Block; Blocked → Unblock. Reason always required.

@@ -94,7 +94,7 @@ function Stat({ label, value, note, tone, muted }) {
 }
 
 function ServiceEarnings({ wallet }) {
-  const rows = TYPES.map((t) => {
+  const rows = wallet.earnings.length ? TYPES.map((t) => {
     const list = wallet.earnings.filter((e) => e.service.type === t);
     const completed = list.filter((e) => e.service.completed);
     const known = t !== 'Text Question';
@@ -108,12 +108,13 @@ function ServiceEarnings({ wallet }) {
       released: t === 'Appointment' ? sum(completed.filter((e) => e.state === 'Released'), 'net') : null,
       awaiting: t === 'Appointment' ? sum(completed.filter((e) => e.state === 'Awaiting release'), 'net') : null,
     };
-  });
+  }) : [];
   return (
     <Section id="aw-service" title="Service-wise Earnings and Commission" description="Commission is calculated on the amount the user actually paid: Instant Call 2%, Instant Chat 2%, Appointment 3%. No earnings for appointments cancelled by the astrologer.">
       <DataTable
         caption="Service-wise earnings"
         rows={rows}
+        empty={<Empty icon="finance" title="No service earnings recorded" />}
         rowKey={(r) => r.type}
         columns={[
           { key: 'type', header: 'Service', primary: true, render: (r) => r.type },

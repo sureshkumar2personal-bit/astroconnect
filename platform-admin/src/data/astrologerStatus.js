@@ -4,6 +4,7 @@
 // and status). Same approved transitions and mandatory reason as Users.
 
 import { generateAstrologers, astrologerById } from './mock/astrologersMock.js';
+import { DAY, hashString, iso, snapshotTime } from './mock/seed.js';
 import { ACTIONS, TRANSITIONS } from './usersStore.js';
 
 const STATUS_KEY = 'astroconnect.astrologerStatus';
@@ -182,4 +183,69 @@ export function addAstrologerNote(id, text, admin) {
   const note = { id: newId('NOTE'), astrologerId: id, text: text.trim(), by: { id: admin.accountId, name: admin.fullName, role: ADMIN_ROLE }, at: new Date().toISOString() };
   if (!write(NOTES_KEY, [...read(NOTES_KEY, []), note])) return { ok: false, error: 'The note could not be saved.' };
   return { ok: true, note };
+}
+
+function seedWindow(id) {
+  const a = astrologerById(id);
+  if (!a) return null;
+  const snapshot = snapshotTime();
+  const joined = new Date(a.joinedAt).getTime();
+  const last = Math.max(joined, Math.min(new Date(a.lastActiveAt).getTime(), snapshot));
+  const span = Math.max(last - joined, 1000);
+  return { a, snapshot, joined, last, span, at: (fraction) => joined + Math.floor(span * Math.min(Math.max(fraction, 0), 1)) };
+}
+
+export function getSeedAudit(id) {
+  const s = seedWindow(id);
+  if (!s || s.a.status === 'Active') return [];
+  const reasons = {
+    Suspended: 'Multiple service quality complaints were received and reviewed.',
+    Blocked: 'Repeated policy violations were confirmed after account review.',
+  };
+  const previousStatus = s.a.status === 'Blocked' ? 'Suspended' : 'Active';
+  const action = s.a.status === 'Blocked' ? 'Blocked' : 'Suspended';
+  return [{
+    id: `SEED-AUD-${id}-1`,
+    userId: id,
+    userName: s.a.name,
+    action,
+    previousStatus,
+    newStatus: s.a.status,
+    reason: reasons[s.a.status] ?? 'Account restriction applied after review.',
+    notes: 'Decision recorded in the astrologer account review.',
+    adminId: 'ADM-SEED-01',
+    adminName: 'Super Admin',
+    at: iso(s.at(0.82)),
+  }];
+}
+
+export function getSeedEdits(id) {
+  const s = seedWindow(id);
+  if (!s || s.span < 45 * DAY) return [];
+  return [{
+    id: `SEED-EDIT-${id}-1`,
+    astrologerId: id,
+    changes: [{ field: 'bio', label: 'Bio', from: 'Initial profile biography', to: s.a.bio }],
+    reason: 'Professional details clarified after onboarding review.',
+    adminId: 'ADM-SEED-01',
+    adminName: 'Super Admin',
+    at: iso(s.at(0.38)),
+  }];
+}
+
+export function getSeedNotes(id) {
+  const s = seedWindow(id);
+  if (!s || s.span < 30 * DAY) return [];
+  const notes = [
+    'Service quality and response times reviewed; no further action required at this time.',
+    'Profile and verification documents reviewed during periodic account check.',
+    'Follow-up noted after service quality review; monitoring continues.',
+  ];
+  return [{
+    id: `SEED-NOTE-${id}-1`,
+    astrologerId: id,
+    text: notes[hashString(`${id}:note`) % notes.length],
+    by: { id: 'ADM-SEED-01', name: 'Super Admin', role: ADMIN_ROLE },
+    at: iso(s.at(0.56)),
+  }];
 }

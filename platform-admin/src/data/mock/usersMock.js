@@ -8,9 +8,11 @@
 // - registrations for the last 14 days follow registrations.users, so
 //   exactly 46 users registered today;
 // - Meena Krishnan registered today at 14:26 (Recent Activity).
-// User ID format is a placeholder (PP-15). Account Type: Guest / Registered.
+// User ID format is a placeholder (PP-15). All user accounts are Registered; Registration Method is separate.
 
 import { accounts, registrations, SNAPSHOT_TIME } from './dashboardMock.js';
+import { generateAstrologers } from './astrologersMock.js';
+import { usersForAstrologer } from '../astrologerLinks.js';
 
 const SEED = 20261128;
 const HISTORY_DAYS = 1095; // registrations spread over roughly three years
@@ -51,7 +53,46 @@ function startOfToday(now = new Date()) {
 }
 
 const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 const DAY = 24 * 60 * MINUTE;
+
+function alignAstrologerWindows(users, now, snapshot) {
+  const astrologers = generateAstrologers(now);
+  const byId = new Map(users.map((user) => [user.id, user]));
+  const ts = (value) => new Date(value).getTime();
+  for (const astrologer of astrologers) {
+    const from = ts(astrologer.joinedAt);
+    const to = Math.min(ts(astrologer.lastActiveAt), snapshot.getTime());
+    if (to - from <= MINUTE) continue;
+    const linked = usersForAstrologer(astrologer.id).map((id) => byId.get(id)).filter(Boolean);
+    const overlapping = linked.filter((user) => Math.min(ts(user.lastActiveAt), to) > Math.max(ts(user.registeredAt), from) + MINUTE);
+    if (overlapping.length >= 3) continue;
+    const needed = 3 - overlapping.length;
+    const candidates = astrologer.status === 'Active'
+      ? [...linked].sort((x, y) => ts(y.lastActiveAt) - ts(x.lastActiveAt))
+      : [...linked].sort((x, y) => Number(x.status === 'Active') - Number(y.status === 'Active') || ts(x.registeredAt) - ts(y.registeredAt));
+    let changed = 0;
+    for (const user of candidates) {
+      if (changed >= needed) break;
+      if (overlapping.includes(user)) continue;
+      if (astrologer.status === 'Active') {
+        const registered = ts(user.registeredAt);
+        if (registered >= to - MINUTE) continue;
+        if (to - MINUTE <= from + 2 * MINUTE) continue;
+        const lastActive = Math.max(from + 2 * MINUTE, to - MINUTE);
+        user.lastActiveAt = new Date(lastActive).toISOString();
+      } else {
+        const span = to - from;
+        const registered = from + Math.max(MINUTE, Math.floor((span * (changed + 1)) / (needed + 1)));
+        if (registered >= to - MINUTE) continue;
+        user.registeredAt = new Date(registered).toISOString();
+        user.lastActiveAt = new Date(Math.min(to - MINUTE, registered + 7 * DAY)).toISOString();
+      }
+      changed += 1;
+    }
+  }
+  return users;
+}
 
 /**
  * Generate the full user list (oldest registration first).
@@ -115,7 +156,7 @@ export function generateUsers(now = new Date()) {
   function makeUser(index, registeredAt, given, family, forced = {}) {
     const statusRoll = rand();
     const status = forced.status ?? (statusRoll < 0.028 ? 'Suspended' : statusRoll < 0.045 ? 'Blocked' : 'Active');
-    const accountType = forced.accountType ?? (rand() < 0.12 ? 'Guest' : 'Registered');
+    const accountType = 'Registered';
     // Last Active: between registration and the snapshot; restricted
     // accounts stopped being active some time ago.
     const span = Math.max(0, snapshot.getTime() - registeredAt);
@@ -148,5 +189,5 @@ export function generateUsers(now = new Date()) {
     })
   );
 
-  return users;
+  return alignAstrologerWindows(users, now, snapshot);
 }

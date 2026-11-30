@@ -1,17 +1,13 @@
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/icons.jsx';
 import { formatNumber } from '../../components/charts/chartUtils.js';
-import { href } from '../../router/useHashRoute.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { ACTIONS, formatDate } from '../../data/usersStore.js';
 import { changeAstrologerStatus } from '../../data/astrologerStatus.js';
 import {
-  AVAILABILITY,
   EXPERIENCE_BANDS,
   RATING_BANDS,
   SERVICE_KEYS,
-  SPECIALIZATIONS,
-  VERIFICATION,
   countAstrologers,
   filterAstrologers,
   loadAstrologers,
@@ -54,7 +50,6 @@ const CARDS = [
   { key: 'all', label: 'Total Astrologers', icon: 'people', tone: 'gold', count: (c) => c.total, hint: () => 'All accounts', apply: { status: 'all', availability: 'all' } },
   { key: 'Active', label: 'Active', icon: 'userCheck', tone: 'green', count: (c) => c.Active, hint: () => 'Can log in and provide services', apply: { status: 'Active', availability: 'all' } },
   { key: 'restricted', label: 'Restricted', icon: 'userBlock', tone: 'amber', count: (c) => c.restricted, hint: (c) => `${formatNumber(c.Suspended)} suspended · ${formatNumber(c.Blocked)} blocked`, apply: { status: 'restricted', availability: 'all' } },
-  { key: 'available', label: 'Available Now', icon: 'phone', tone: 'blue', count: (c) => c.available, hint: () => 'Accepting instant requests', apply: { status: 'all', availability: 'Available' } },
 ];
 
 export default function AstrologersPage({ session }) {
@@ -197,7 +192,7 @@ export default function AstrologersPage({ session }) {
     const onAction = (user, action) => setDialog({ user, action });
     body = (
       <>
-        {isMobile ? <AstroCardList rows={rows} onAction={onAction} /> : <AstroTable rows={rows} sort={sort} onSort={onSort} onAction={onAction} />}
+        {isMobile ? <AstroCardList rows={rows} onAction={onAction} /> : <AstroTable rows={rows} sort={sort} onSort={onSort} onAction={onAction} page={currentPage} pageSize={pageSize} />}
         <Pagination page={currentPage} pageSize={pageSize} total={sorted.length} onPage={(p) => setPage(Math.min(Math.max(1, p), pageCount))} onPageSize={(n) => { setPageSize(n); setPage(1); }} itemLabel="astrologers" />
       </>
     );
@@ -221,15 +216,6 @@ export default function AstrologersPage({ session }) {
   return (
     <div className="users astrologers">
       <header className="u-head">
-        <nav aria-label="Breadcrumb" className="u-crumbs">
-          <ol>
-            <li>
-              <a href={href('/dashboard')}>Dashboard</a>
-            </li>
-            <li>People Management</li>
-            <li aria-current="page">Astrologers</li>
-          </ol>
-        </nav>
         <div className="u-head__row">
           <div>
             <h1 className="u-head__title">Astrologers</h1>
@@ -276,8 +262,8 @@ export default function AstrologersPage({ session }) {
           )}
         </div>
 
-        <div className="u-toolbar a-toolbar">
-          <div className="a-toolbar__row">
+        <div className="u-toolbar">
+          <div className="u-toolbar__filters">
             <div className="u-field u-field--search">
               <label htmlFor={`${uid}-q`} className="visually-hidden">
                 Search astrologers
@@ -312,46 +298,19 @@ export default function AstrologersPage({ session }) {
                 ))}
               </select>
             </div>
-            <div className="u-toolbar__export" role="group" aria-label="Export filtered astrologers">
-              <button type="button" className="u-btn" onClick={() => onExport('pdf')} disabled={!sorted.length || Boolean(exporting) || load.status !== 'ready'}>
-                <Icon name="download" size={16} />
-                {exporting === 'pdf' ? 'Preparing PDF…' : 'Export PDF'}
-              </button>
-              <button type="button" className="u-btn" onClick={() => onExport('excel')} disabled={!sorted.length || Boolean(exporting) || load.status !== 'ready'}>
-                <Icon name="download" size={16} />
-                {exporting === 'excel' ? 'Preparing Excel…' : 'Export Excel'}
-              </button>
-            </div>
-          </div>
-          <div className="a-filters">
             {select('status', 'Account Status', [['all', 'All'], ['Active', 'Active'], ['Suspended', 'Suspended'], ['Blocked', 'Blocked'], ...(filters.status === 'restricted' ? [['restricted', 'Suspended + Blocked']] : [])])}
-            {select('availability', 'Availability', [['all', 'All'], ...AVAILABILITY.map((v) => [v, v])])}
-            {select('specialization', 'Specialization', [['all', 'All'], ...SPECIALIZATIONS.map((v) => [v, v])])}
-            {select('service', 'Service Type', [['all', 'All'], ...SERVICE_KEYS])}
-            {select('experience', 'Experience', [['all', 'All'], ...EXPERIENCE_BANDS.map((b) => [b[0], b[1]])])}
-            {select('verification', 'Verification (KYC)', [['all', 'All'], ...VERIFICATION.map((v) => [v, v])])}
-            {select('rating', 'Rating', [['all', 'All'], ...RATING_BANDS.map((b) => [b[0], b[1]])])}
-            <div className="u-field u-dates" role="group" aria-labelledby={`${uid}-joined`}>
-              <span id={`${uid}-joined`} className="u-label">
-                Joined Date
-              </span>
-              <div className="u-dates__row">
-                <label htmlFor={`${uid}-from`} className="visually-hidden">
-                  Joined from
-                </label>
-                <input id={`${uid}-from`} type="date" className={`u-input u-date${dateError ? ' has-error' : ''}`} value={filters.from} max={filters.to || undefined} onChange={(e) => set({ from: e.target.value })} />
-                <span className="u-dates__sep" aria-hidden="true">
-                  to
-                </span>
-                <label htmlFor={`${uid}-to`} className="visually-hidden">
-                  Joined to
-                </label>
-                <input id={`${uid}-to`} type="date" className={`u-input u-date${dateError ? ' has-error' : ''}`} value={filters.to} min={filters.from || undefined} onChange={(e) => set({ to: e.target.value })} />
-              </div>
-              {dateError && <p className="u-field__error">{dateError}</p>}
-            </div>
             <button type="button" className="u-btn u-btn--ghost" onClick={() => set(EMPTY_FILTERS)} disabled={!hasFilters}>
               Clear filters
+            </button>
+          </div>
+          <div className="u-toolbar__export" role="group" aria-label="Export filtered astrologers">
+            <button type="button" className="u-btn" onClick={() => onExport('pdf')} disabled={!sorted.length || Boolean(exporting) || load.status !== 'ready'}>
+              <Icon name="download" size={16} />
+              {exporting === 'pdf' ? 'Preparing PDF…' : 'Export PDF'}
+            </button>
+            <button type="button" className="u-btn" onClick={() => onExport('excel')} disabled={!sorted.length || Boolean(exporting) || load.status !== 'ready'}>
+              <Icon name="download" size={16} />
+              {exporting === 'excel' ? 'Preparing Excel…' : 'Export Excel'}
             </button>
           </div>
         </div>

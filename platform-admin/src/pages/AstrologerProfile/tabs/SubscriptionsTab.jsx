@@ -34,6 +34,7 @@ export default function SubscriptionsTab({ profile, notify }) {
         label="Subscriptions overview"
         items={[
           ['Active', count('Active'), 'green'],
+          ['Pending', count('Pending')],
           ['Expired', count('Expired')],
           ['Cancelled', count('Cancelled')],
           ['Total Purchases', subscriptions.length, 'gold'],
@@ -50,7 +51,7 @@ export default function SubscriptionsTab({ profile, notify }) {
             { key: 'plan', header: 'Plan', primary: true, render: (p) => p },
             { key: 'amount', header: 'Recorded Amount', className: 'is-num', render: (p) => money(a.plans[p]) },
             { key: 'benefits', header: 'Benefit Questions', className: 'is-num', render: (p) => BENEFITS[p] },
-            { key: 'active', header: 'Active Subscribers', className: 'is-num', render: (p) => subscriptions.filter((s) => s.plan === p && s.status === 'Active').length },
+            { key: 'active', header: 'Active Subscribers', className: 'is-num', render: (p) => new Set(subscriptions.filter((s) => s.plan === p && s.status === 'Active').map((s) => s.user.id)).size },
           ]}
         />
       </Section>
@@ -100,7 +101,7 @@ export default function SubscriptionsTab({ profile, notify }) {
 function Details({ sub: s, all, onClose }) {
   const renewedBy = all.find((x) => x.renewalOf === s.id);
   const days = Math.round((new Date(s.expiryAt) - new Date(s.startAt)) / DAY);
-  const access = s.status === 'Active' ? `Available until ${d(s.expiryAt)}` : s.status === 'Cancelled' ? `Cancelled on ${d(s.cancelledAt)}` : `Ended on ${d(s.expiryAt)}`;
+  const access = s.status === 'Active' ? `Available until ${d(s.expiryAt)}` : s.status === 'Pending' ? `Starts on ${d(s.startAt)}` : s.status === 'Cancelled' ? `Cancelled on ${d(s.cancelledAt)}` : `Ended on ${d(s.expiryAt)}`;
   const pay = s.payments?.[0];
   return (
     <DetailPanel title={s.id} subtitle={`${s.plan} · ${s.user.name} (${s.user.id})`} onClose={onClose}>
