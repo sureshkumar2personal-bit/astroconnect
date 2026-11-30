@@ -194,7 +194,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
   };
   const durTabs = ['15', '30'].map((kk) => {
     const a = kk === k, d = S.data[kk];
-    return { kk, label: `${kk} minutes`, sub: `₹${d.price} per session${S.dirty[kk] ? ' · unsaved' : ''}`, active: a, bg: a ? 'var(--c-card)' : 'transparent', fg: a ? 'var(--c-pri)' : 'var(--c-soft)', shadow: a ? 'var(--c-tabsh)' : 'none',
+    return { kk, label: `${kk} minutes`, sub: `₹${d.price} per session${S.dirty[kk] ? ' · unsaved' : ''}`, active: a, bg: a ? 'var(--c-card)' : 'transparent', fg: a ? 'var(--c-pritext)' : 'var(--c-soft)', shadow: a ? 'var(--c-tabsh)' : 'none',
       pick: () => { if (kk === k) return; const pp = ap(S.data[kk], kk); set({ dur: kk, calMonth: pp.start.slice(0, 8) + '01', sel: pp.start, wmsg: null, editDate: null, appDate: null, appSlot: null, actMsg: null, issues: null }); } };
   });
 
@@ -225,7 +225,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
       if (r && pk.live && inR) r = null;
       let bg = 'transparent', fg = 'var(--c-ink)', rad = '10px', fw = '500', td = 'none', cur = 'pointer';
       if (r) { fg = 'var(--c-dis)'; td = 'line-through'; cur = 'not-allowed'; const rb = E.blockReason(S.data, k, iso, pk.id); if (rb && rb.kind !== 'past') bg = 'var(--st-none-bg)'; }
-      else if (inR) { bg = ep ? 'var(--c-pri)' : 'var(--c-ptint2)'; fg = ep ? 'var(--c-onpri)' : 'var(--c-pri)'; fw = '600'; rad = (!pk.to || pk.from === pk.to) ? '10px' : iso === pk.from ? '10px 0 0 10px' : iso === pk.to ? '0 10px 10px 0' : '0'; }
+      else if (inR) { bg = ep ? 'var(--c-pri)' : 'var(--c-ptint2)'; fg = ep ? 'var(--c-onpri)' : 'var(--c-pritext)'; fw = '600'; rad = (!pk.to || pk.from === pk.to) ? '10px' : iso === pk.from ? '10px 0 0 10px' : iso === pk.to ? '0 10px 10px 0' : '0'; }
       cells.push({ day: dn(iso), bg, fg, radius: rad, fw, td, cur, vis: inM ? 'visible' : 'hidden', dis: !!r, aria: fdl(iso) + (r ? ', not available' : inR ? ', selected' : ''), pick: () => pickDate(iso) });
     }
     const F = (key, label, val, locked) => { const a = pk.active === key && !locked; return { label, value: val ? fdl(val) : 'Select a date', active: a, locked: !!locked, lockNote: 'Already open for booking', bd: a ? 'var(--c-pri)' : 'var(--c-line4)', bg: locked ? 'var(--c-sub2)' : a ? 'var(--c-ptint)' : 'var(--c-card)', fg: val ? 'var(--c-ink)' : 'var(--c-mut2)', pick: () => { if (!locked) set({ pk: { ...S.pk, active: key, msg: null } }); } }; };
@@ -352,7 +352,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
   const pStart = p.start > TODAY_ISO ? p.start : add(TODAY_ISO, 1), pdays = []; for (let q = 0; q < S.prange; q++) pdays.push(add(pStart, q));
   const pinfo = pdays.map(info); let mAv = 0, mBk = 0, mOp = 0, mCl = 0;
   pinfo.forEach((d) => { if (d.status === 'none') return; mAv += d.total; mBk += d.booked; mOp += d.open; if (d.c.closed) mCl++; });
-  const metrics = [{ v: mAv, label: 'Available slots', c: 'var(--c-ink)' }, { v: mBk, label: 'Confirmed', c: 'var(--c-pri)' }, { v: mOp, label: 'Remaining', c: 'var(--st-av-c)' }, { v: mCl, label: 'Closed days', c: 'var(--c-mut)' }];
+  const metrics = [{ v: mAv, label: 'Available slots', c: 'var(--c-ink)' }, { v: mBk, label: 'Confirmed', c: 'var(--c-pritext)' }, { v: mOp, label: 'Remaining', c: 'var(--st-av-c)' }, { v: mCl, label: 'Closed days', c: 'var(--c-mut)' }];
   const pmodes = [['mine', 'My schedule'], ['user', 'User app']].map(([id, label]) => { const a = S.pmode === id, sg = seg(a); return { id, label, active: a, bg: sg.bg, shadow: sg.shadow, pick: () => set({ pmode: id }) }; });
   const pranges = [[7, '7 days'], [30, '30 days']].map(([id, label]) => { const a = S.prange === id, sg = seg(a); return { id, label, active: a, bg: sg.bg, shadow: sg.shadow, pick: () => set({ prange: id, appDate: null, appSlot: null }) }; });
   const prevRows = pinfo.map((d) => { const s = ST[d.status]; return { iso: d.iso, label: `${WD[dow(d.iso)]} ${fd(d.iso)}`, dot: s.c, stLabel: s.label + (d.c.modified ? ' · custom' : ''), chips: d.slots.map((sl) => chipOf(sl, false)), emptyText: d.c.kind === 'none' ? `Not in a ${k}-min period` : s.label + (d.conflicts.length ? ` · ${d.conflicts.length} confirmed booking kept` : ''), pick: () => set({ sel: d.iso, calMonth: d.iso.slice(0, 8) + '01' }) }; });
@@ -381,7 +381,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
       }
     });
   });
-  const recTabs = [['drafts', 'Drafts'], ['scheduled', 'Scheduled'], ['published', 'Published']].map(([id, label]) => { const a = S.tab === id; return { id, label, count: recs[id].length, active: a, fg: a ? 'var(--c-pri)' : 'var(--c-mut)', line: a ? 'var(--c-pri)' : 'transparent', cBg: a ? 'var(--c-pri)' : 'var(--c-num)', cFg: a ? 'var(--c-onpri)' : 'var(--c-soft)', pick: () => set({ tab: id }) }; });
+  const recTabs = [['drafts', 'Drafts'], ['scheduled', 'Scheduled'], ['published', 'Published']].map(([id, label]) => { const a = S.tab === id; return { id, label, count: recs[id].length, active: a, fg: a ? 'var(--c-pritext)' : 'var(--c-mut)', line: a ? 'var(--c-pri)' : 'transparent', cBg: a ? 'var(--c-pri)' : 'var(--c-num)', cFg: a ? 'var(--c-onpri)' : 'var(--c-soft)', pick: () => set({ tab: id }) }; });
   const recRows = recs[S.tab];
   const tagOf = (is) => (is.lvl === 'err' ? { tag: 'Fix', bg: 'var(--tq-badS)', fg: 'var(--tq-badT)' } : is.lvl === 'warn' ? { tag: 'Check', bg: 'var(--tq-warnS)', fg: 'var(--tq-warnT)' } : { tag: 'Info', bg: 'var(--tq-infoS)', fg: 'var(--tq-infoT)' });
   const mapIs = (arr) => (arr || []).map((is) => ({ text: is.text, ...tagOf(is) }));
@@ -456,7 +456,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                         <button type="button" onClick={pp.del} aria-label={`Delete ${pp.range}`} title="Delete" style={sx('width: 40px; height: 40px; flex: none; border: 0; background: none; border-radius: 8px; display: flex; align-items: center; justify-content: center')}><Svg w={17} stroke={pp.delFg} sw="1.8" d={ICON.del} /></button>
                       </div>
                     ))}
-                    <button type="button" onClick={() => openPicker('add')} style={sx('margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--c-pri); background: var(--c-card); border-radius: 10px; min-height: 44px; font-weight: 600; color: var(--c-pri)')}>
+                    <button type="button" onClick={() => openPicker('add')} style={sx('margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--c-pri); background: var(--c-card); border-radius: 10px; min-height: 44px; font-weight: 600; color: var(--c-pritext)')}>
                       <Svg stroke="var(--c-pri)" sw="2.2" d={ICON.plus} />Add New Period
                     </button>
                   </div>
@@ -482,7 +482,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                         {d.showApply && (
                           <label style={sx('display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; background: var(--c-ptint); cursor: pointer; min-height: 44px; box-sizing: border-box')}>
                             <input type="checkbox" className="cb" checked={!!p.applyAll} onChange={toggleApply} />
-                            <span style={sx('font-weight: 500; color: var(--c-pri)')}>Apply these settings to Monday–Sunday</span>
+                            <span style={sx('font-weight: 500; color: var(--c-pritext)')}>Apply these settings to Monday–Sunday</span>
                           </label>
                         )}
                       </div>
@@ -598,7 +598,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                             <span style={{ ...sx('width: 8px; height: 8px; border-radius: 50%; flex: none'), background: c.dot }} />
                           </span>
                           <span style={sx('display: flex; flex-direction: column; gap: 1px; min-width: 0')}>
-                            <span style={{ ...sx('font-size: 11px; font-weight: 600; color: var(--c-pri)'), visibility: c.tagVis }}>{c.tag}</span>
+                            <span style={{ ...sx('font-size: 11px; font-weight: 600; color: var(--c-pritext)'), visibility: c.tagVis }}>{c.tag}</span>
                             <span style={{ ...sx('font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis'), color: c.cntFg }}>{c.cnt}<span className="hide-sm">{c.cntSuffix}</span></span>
                           </span>
                         </button>
@@ -647,7 +647,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                     <>
                       <div style={sx('display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--c-line2); border-radius: 12px; background: var(--c-card)')}>
                         <div style={sx('padding: 10px 12px; display: flex; flex-direction: column')}><span style={sx('font-size: 20px; font-weight: 600')}>{dt.total}</span><span style={sx('font-size: 11.5px; color: var(--c-mut)')}>Total slots</span></div>
-                        <div style={sx('padding: 10px 12px; display: flex; flex-direction: column; border-left: 1px solid var(--c-line2)')}><span style={sx('font-size: 20px; font-weight: 600; color: var(--c-pri)')}>{dt.booked}</span><span style={sx('font-size: 11.5px; color: var(--c-mut)')}>Confirmed</span></div>
+                        <div style={sx('padding: 10px 12px; display: flex; flex-direction: column; border-left: 1px solid var(--c-line2)')}><span style={sx('font-size: 20px; font-weight: 600; color: var(--c-pritext)')}>{dt.booked}</span><span style={sx('font-size: 11.5px; color: var(--c-mut)')}>Confirmed</span></div>
                         <div style={sx('padding: 10px 12px; display: flex; flex-direction: column; border-left: 1px solid var(--c-line2)')}><span style={sx('font-size: 20px; font-weight: 600; color: var(--st-av-c)')}>{dt.open}</span><span style={sx('font-size: 11.5px; color: var(--c-mut)')}>Bookable</span></div>
                       </div>
                       <div style={sx('display: flex; flex-direction: column; gap: 8px; font-size: 13px')}>
@@ -829,7 +829,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
               <div style={sx('display: flex; flex-direction: column')}>
                 {recRows.map((rr) => (
                   <div key={rr.key} style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 18px; border-bottom: 1px solid var(--c-line3)')}>
-                    <span style={sx('font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--c-ptint2); color: var(--c-pri); flex: none')}>{rr.dur}</span>
+                    <span style={sx('font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--c-ptint2); color: var(--c-pritext); flex: none')}>{rr.dur}</span>
                     <div style={sx('flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column')}>
                       <span style={sx('font-weight: 600')}>{rr.range} <span style={sx('font-weight: 400; color: var(--c-mut)')}>· {rr.ver}</span></span>
                       <span style={sx('font-size: 12.5px; color: var(--c-soft)')}>{rr.note}</span>

@@ -149,7 +149,7 @@ export function PeriodPicker({ pk, wdShort }) {
         {pk.hasSummary && (
           <div style={sx('display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--c-ptint)')}>
             <Svg stroke="var(--c-pri)" sw="2.2" d={ICON.check} />
-            <span style={sx('font-size: 14px; color: var(--c-pri); font-weight: 600')}>{pk.summary}</span>
+            <span style={sx('font-size: 14px; color: var(--c-pritext); font-weight: 600')}>{pk.summary}</span>
           </div>
         )}
         {pk.hasNote && <p style={sx('margin: 0; font-size: 12.5px; color: var(--c-soft)')}>{pk.note}</p>}

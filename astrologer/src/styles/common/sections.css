@@ -1755,3 +1755,15 @@
 .tq .nc-empty__art { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--sf3); color: var(--link); margin-bottom: 14px; }
 .tq .nc-empty h2 { font-size: 18px; }
 .tq .nc-empty p { margin-top: 6px; color: var(--mut); max-width: 34ch; }
+
+/* UI audit: Ratings & Reviews table on tablets and small laptops (sidebar + 7 columns don't fit below ~1240px):
+   reuse the phone row layout so no column (including the actions) is cut off. */
+@media (min-width: 761px) and (max-width: 1240px) {
+  .tq .rr-thead { display: none; }
+  .tq .rr-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 18px; }
+  .tq .rr-who { grid-column: 1; grid-row: 1; }
+  .tq .rr-c-act { grid-column: 2; grid-row: 1; }
+  .tq .rr-c-svc, .tq .rr-c-rate, .tq .rr-c-fb, .tq .rr-c-st, .tq .rr-c-rep { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+  .tq .rr-c-fb { align-items: flex-start; }
+  .tq .rr-c-svc::before, .tq .rr-c-rate::before, .tq .rr-c-st::before, .tq .rr-c-rep::before { content: attr(data-label); flex: 0 0 62px; color: var(--mut); font-size: 12px; }
+}

@@ -275,7 +275,7 @@
 .rm .rm-note p{ font-size: 13.5px; white-space: pre-line; }
 .rm .rm-nmeta{ display: flex; align-items: center; gap: 4px; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--rm-mut); }
 .rm .rm-act{ display: flex; flex-direction: column; max-height: 420px; overflow-y: auto; padding-right: 4px; }
-.rm .rm-ai{ display: grid; grid-template-columns: 12px 1fr; gap: 12px; padding: 8px 0; position: relative; }
+.rm .rm-ai{ display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; padding: 8px 0; position: relative; }
 .rm .rm-ai::before{ content: ''; position: absolute; left: 5px; top: 22px; bottom: -8px; width: 2px; background: var(--rm-line2); }
 .rm .rm-ai:last-child::before{ display: none; }
 .rm .rm-adot{ width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--rm-line); background: var(--c-cancelled); position: relative; z-index: 1; }
@@ -510,7 +510,7 @@
 @container (max-width: 900px) { .rm .rm-dmasonry{ column-count: 1; } }
 .rm .rm-dsec__h{ font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
 .rm .rm-dsec{ border-top: 1px solid var(--rm-line2); padding-top: 12px; margin-top: 12px; }
-.rm .rm-act{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 32px; max-height: none; overflow: visible; padding-right: 0; }
+.rm .rm-act{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 0 32px; max-height: none; overflow: visible; padding-right: 0; }
 .rm .rm-ai::before{ display: none; }
 
 @container (min-width: 1101px) {
@@ -638,3 +638,6 @@
 .rm .rm-fcol .rm-fsec .rm-fbody > label textarea{ flex: 1 1 auto; min-height: 96px; }
 .rm .rm-fcol .rm-fsec .rm-fbody > .rm-dropzone, .rm .rm-fcol .rm-fsec .rm-fbody > .rm-imgwrap{ flex: 1 1 auto; }
 .rm .rm-fcol .rm-dropzone{ justify-content: center; min-height: 150px; }
+
+/* UI audit: long reason pills wrap on small phones instead of widening the page. */
+@media (max-width: 480px) { .rm .rm-reasons .rm-pill { white-space: normal; height: auto; min-height: 22px; max-width: 100%; padding-top: 3px; padding-bottom: 3px; } .rm .rm-ai div { overflow-wrap: anywhere; } }

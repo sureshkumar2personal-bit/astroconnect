@@ -684,7 +684,7 @@
    project theme here: the reference's indigo → Royal Burgundy, gold accents → Champagne Gold, neutrals → theme
    text / border / surface tokens. Status colours keep their meaning, with dark-mode versions. */
 .tq .asc {
-  --c-pri: #7a1f3a; --c-onpri: #fff; --c-ptext: #5a1830;
+  --c-pri: #7a1f3a; --c-pritext: var(--c-pri); --c-onpri: #fff; --c-ptext: #5a1830;
   --c-ink: var(--text); --c-mut: var(--muted); --c-soft: var(--text-soft); --c-mut2: color-mix(in srgb, var(--muted) 80%, transparent); --c-dis: color-mix(in srgb, var(--muted) 55%, transparent);
   --c-card: var(--card-surface, var(--card)); --c-solid: var(--card); --c-bar: color-mix(in srgb, var(--card) 97%, transparent);
   --c-line: color-mix(in srgb, var(--border) 70%, transparent); --c-line2: color-mix(in srgb, var(--border) 55%, transparent); --c-line3: color-mix(in srgb, var(--border) 42%, transparent);
@@ -706,7 +706,7 @@
   display: flex; flex-direction: column; min-width: 0; color: var(--c-ink); font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45;
 }
 :root[data-theme='dark'] .tq .asc {
-  --c-pri: #c23a63; --c-ptext: #f3c6d3; --c-gold: var(--accent); --c-toast: #173a2a; --c-frame: #0d0718; --c-scrim: rgba(5, 2, 15, .6);
+  --c-pri: #c23a63; --c-pritext: #f08aa8; --c-ptext: #f3c6d3; --c-gold: var(--accent); --c-toast: #173a2a; --c-frame: #0d0718; --c-scrim: rgba(5, 2, 15, .6);
   --c-ptint: color-mix(in srgb, #e0708f 14%, var(--card)); --c-ptint2: color-mix(in srgb, #e0708f 22%, var(--card)); --c-pline: color-mix(in srgb, #e0708f 45%, var(--card));
   --st-av-c: #4cc38a; --st-av-bg: rgba(76, 195, 138, .16); --st-av-fg: #8fe0b8; --st-mod-c: #7aa2ff; --st-mod-bg: rgba(122, 162, 255, .16); --st-mod-fg: #b5c9ff;
   --st-part-c: #f0b43c; --st-part-bg: rgba(240, 180, 60, .16); --st-part-fg: #ffd58a; --st-full-c: #ff8a70; --st-full-bg: rgba(255, 138, 112, .16); --st-full-fg: #ffb7a6;
@@ -734,3 +734,6 @@
 
 /* Appointment details opened over the Appointment Schedule (AD-187): the wrapper adds no layout of its own. */
 .tq .aps.aps-ov { display: contents; }
+
+/* UI audit: the My schedules status tabs wrap on narrow phones instead of widening the page. */
+.tq .asc [role='tablist'][aria-label='Schedule status'] { flex-wrap: wrap; }

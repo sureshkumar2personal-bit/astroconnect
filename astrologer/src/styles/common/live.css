@@ -156,7 +156,7 @@
   .lv-grid { grid-template-columns: minmax(0, 1fr); }
   .lv-moderow { flex-direction: column; align-items: stretch; }
   .lv-limit { align-items: flex-start; }
-  .lv-pill { white-space: normal; }
+  .lv-pill { white-space: normal; flex: 0 1 auto; max-width: 100%; }
   .lv-modes { align-self: stretch; }
   .lv-mode { flex: 1; }
   .lv-cta .lv-btn { width: 100%; }
