@@ -158,7 +158,7 @@ export default function BenefitsOffers({ s }) {
           <label className="cs-search"><span className="cs-sr">Search transactions</span><Ic n="search" size={16} /><input type="search" value={s.txQuery} onChange={txSel('txQuery')} placeholder="Search customer or offer" /></label>
           <select aria-label="Date" value={s.txRange} onChange={txSel('txRange')}><option value="all">All dates</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select>
           <select aria-label="Offer" value={s.txOffer} onChange={txSel('txOffer')}><option value="all">All offers</option>{OFFERS.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
-          <select aria-label="Service" value={s.txService} onChange={txSel('txService')}><option value="all">All services</option>{['Text Questions', 'Appointments', 'Instant Call', 'Instant Chat'].map((x) => <option key={x}>{x}</option>)}</select>
+          <select aria-label="Service" value={s.txService} onChange={txSel('txService')}><option value="all">All services</option>{['Written Guidance', 'Appointments', 'Instant Call', 'Instant Chat'].map((x) => <option key={x}>{x}</option>)}</select>
           <select aria-label="Status" value={s.txStatus} onChange={txSel('txStatus')}><option value="all">All statuses</option>{['Completed', 'Pending', 'Refunded'].map((x) => <option key={x}>{x}</option>)}</select>
         </div>
         <div className="cs-card">

@@ -12,7 +12,7 @@ export const AUDIENCE_TODAY = '2026-11-27';
 export const ACTIVITY_SINCE = '2025-11-27';
 export const PLAN_NAME = { 1: 'Monthly', 3: 'Quarterly', 6: 'Half-yearly' };
 export const TIER_RANK = { Silver: 1, Gold: 2, Platinum: 3 };
-export const LAST_LABEL = { chat: 'Instant chat session', call: 'Instant call', question: 'Text question', appt: 'Appointment completed', booked: 'Appointment booked', content: 'Content interaction', sub: 'Subscription purchased', follow: 'Followed you', unf: 'Unfollowed you' };
+export const LAST_LABEL = { chat: 'Instant chat session', call: 'Instant call', question: 'Written guidance', appt: 'Appointment completed', booked: 'Appointment booked', content: 'Content interaction', sub: 'Subscription purchased', follow: 'Followed you', unf: 'Unfollowed you' };
 
 // follow = follows the astrologer (free); sub = current subscription tier/status (paid, also follows — X-09);
 // inter = interactions [type, record ID, note]; blocked = block request context (AD-161), kept for the Instant Call sample.
@@ -23,7 +23,7 @@ export const LAST_LABEL = { chat: 'Instant chat session', call: 'Instant call', 
 export const audienceSeed = {
   filters: { f: 'all', q: '', sort: 'recent', from: '', to: '', subF: 'all', followF: 'all', page: 1 },
   list: [
-  { uid: 'U-44821', name: 'Divya S.', follow: true, sub: 'Gold', since: '2026-08-02', last: '2026-11-20', inter: [['Text Question', 'TQ-98241'], ['Appointment', 'APT-5012'], ['Instant Call', 'CON-7781']],
+  { uid: 'U-44821', name: 'Divya S.', follow: true, sub: 'Gold', since: '2026-08-02', last: '2026-11-20', inter: [['Written Guidance', 'TQ-98241'], ['Appointment', 'APT-5012'], ['Instant Call', 'CON-7781']],
     lastType: 'chat', subs: [['Silver', '2026-08-05', 1, '2026-09-05', 'Expired'], ['Gold', '2026-09-06', 3, '2026-12-06', 'Active']],
     events: [
       ['2026-11-20', '8:45 PM', 'chat', 'Instant chat session', '9 min · completed'],
@@ -35,7 +35,7 @@ export const audienceSeed = {
       ['2026-08-05', '9:45 AM', 'sub', 'Subscription purchased', 'Silver Monthly · 1 month'],
       ['2026-08-02', '5:05 PM', 'follow', 'Followed you', 'Started following your profile'],
     ] },
-  { uid: 'U-39017', name: 'Rahul K.', follow: true, sub: '', since: '2026-09-14', last: '2026-11-19', inter: [['Text Question', 'TQ-97790', '(Disputed)'], ['Appointment', 'APT-5013']],
+  { uid: 'U-39017', name: 'Rahul K.', follow: true, sub: '', since: '2026-09-14', last: '2026-11-19', inter: [['Written Guidance', 'TQ-97790', '(Disputed)'], ['Appointment', 'APT-5013']],
     lastType: 'call', subs: [],
     events: [
       ['2026-11-19', '11:30 AM', 'call', 'Instant call', '23 min · completed'],
@@ -46,7 +46,7 @@ export const audienceSeed = {
   { uid: 'U-41870', name: 'Hari K.', follow: true, sub: 'Gold', since: '2026-10-01', last: '2026-11-20', inter: [['Subscription Question', 'SQ-3011']],
     lastType: 'question', subs: [['Gold', '2026-10-01', 3, '2027-01-01', 'Active']],
     events: [
-      ['2026-11-20', '7:20 PM', 'question', 'Text question submitted', 'Topic: Finance & property · answered'],
+      ['2026-11-20', '7:20 PM', 'question', 'Written guidance request submitted', 'Topic: Finance & property · answered'],
       ['2026-10-22', '5:10 PM', 'chat', 'Instant chat session', '28 min · completed'],
       ['2026-10-22', '4:25 PM', 'chat', 'Instant chat session', '15 min · completed'],
       ['2026-10-01', '9:30 PM', 'follow', 'Followed you', 'Started following your profile'],
@@ -55,7 +55,7 @@ export const audienceSeed = {
   { uid: 'U-40011', name: 'Maya J.', follow: true, sub: 'Silver', since: '2026-07-21', last: '2026-11-18', inter: [['Subscription Question', 'SQ-3007']],
     lastType: 'question', subs: [['Silver', '2026-07-21', 1, '2026-08-21', 'Expired'], ['Silver', '2026-08-22', 6, '2027-02-22', 'Active']],
     events: [
-      ['2026-11-18', '1:30 PM', 'question', 'Text question submitted', 'Topic: Education · answered'],
+      ['2026-11-18', '1:30 PM', 'question', 'Written guidance request submitted', 'Topic: Education · answered'],
       ['2026-10-29', '1:50 PM', 'chat', 'Instant chat session', '12 min · completed'],
       ['2026-10-16', '7:00 PM', 'call', 'Instant call', '21 min · completed'],
       ['2026-09-11', '9:45 AM', 'chat', 'Instant chat session', '18 min · completed'],
@@ -68,7 +68,7 @@ export const audienceSeed = {
     lastType: 'content', subs: [['Gold', '2026-03-15', 3, '2026-06-15', 'Expired'], ['Platinum', '2026-07-20', 3, '2026-10-20', 'Expired']],
     events: [
       ['2026-11-20', '3:50 PM', 'content', 'Liked your post', '“Choosing an auspicious muhurat”'],
-      ['2026-11-10', '7:25 PM', 'question', 'Text question submitted', 'Topic: Education · answered'],
+      ['2026-11-10', '7:25 PM', 'question', 'Written guidance request submitted', 'Topic: Education · answered'],
       ['2026-10-23', '12:40 PM', 'saved', 'Saved your article', '“Mercury retrograde: what to expect”'],
       ['2026-10-20', '12:55 PM', 'expired', 'Subscription expired', 'Platinum Quarterly ended without renewal'],
       ['2026-10-01', '10:00 AM', 'content', 'Liked your post', '“Saturn transit, explained simply”'],
@@ -79,7 +79,7 @@ export const audienceSeed = {
       ['2026-03-15', '2:25 PM', 'sub', 'Subscription purchased', 'Gold Quarterly · 3 months'],
       ['2026-03-11', '3:20 PM', 'follow', 'Followed you', 'Started following your profile'],
     ] },
-  { uid: 'U-38877', name: 'Arun R.', follow: false, sub: '', since: '2026-10-20', last: '2026-11-19', inter: [['Appointment', 'APT-5009'], ['Text Question', 'TQ-97821']],
+  { uid: 'U-38877', name: 'Arun R.', follow: false, sub: '', since: '2026-10-20', last: '2026-11-19', inter: [['Appointment', 'APT-5009'], ['Written Guidance', 'TQ-97821']],
     lastType: 'chat', subs: [], block: { s: 'Requested', at: '2026-11-19', ref: 'HS-20931', reason: 'Inappropriate messages during a chat session' },
     events: [
       ['2026-11-19', '3:45 PM', 'chat', 'Instant chat session', '22 min · completed'],
@@ -107,7 +107,7 @@ export const moreCustomers = [
       ['2026-10-01', '5:30 PM', 'content', 'Liked your post', '“Full moon rituals for the month”'],
       ['2026-09-15', '8:35 PM', 'expired', 'Subscription expired', 'Gold Quarterly ended without renewal'],
       ['2026-08-24', '7:50 PM', 'content', 'Liked your post', '“Mercury retrograde: what to expect”'],
-      ['2026-08-15', '9:05 PM', 'question', 'Text question submitted', 'Topic: Family · answered'],
+      ['2026-08-15', '9:05 PM', 'question', 'Written guidance request submitted', 'Topic: Family · answered'],
       ['2026-06-20', '9:00 PM', 'call', 'Instant call', '15 min · completed'],
       ['2026-06-15', '11:50 AM', 'sub', 'Subscription purchased', 'Gold Quarterly · 3 months'],
       ['2026-06-12', '6:40 PM', 'follow', 'Followed you', 'Started following your profile'],
@@ -126,7 +126,7 @@ export const moreCustomers = [
     ] },
   { uid: 'U-43390', name: 'Sneha R.', follow: true, sub: '', since: '2026-10-25', last: '2026-11-16', lastType: 'question', subs: [],
     events: [
-      ['2026-11-16', '1:45 PM', 'question', 'Text question submitted', 'Topic: Career · answered'],
+      ['2026-11-16', '1:45 PM', 'question', 'Written guidance request submitted', 'Topic: Career · answered'],
       ['2026-11-01', '5:40 PM', 'call', 'Instant call', '18 min · completed'],
       ['2026-10-25', '10:45 AM', 'follow', 'Followed you', 'Started following your profile'],
     ] },
@@ -135,11 +135,11 @@ export const moreCustomers = [
       ['2026-08-08', '10:00 AM', 'chat', 'Instant chat session', '13 min · completed'],
       ['2026-07-02', '7:00 PM', 'unfollow', 'Unfollowed you', 'Stopped following your profile'],
       ['2026-06-23', '8:15 PM', 'content', 'Liked your post', '“Mercury retrograde: what to expect”'],
-      ['2026-05-24', '8:45 PM', 'question', 'Text question submitted', 'Topic: Finance & property · answered'],
+      ['2026-05-24', '8:45 PM', 'question', 'Written guidance request submitted', 'Topic: Finance & property · answered'],
       ['2026-05-10', '7:55 PM', 'expired', 'Subscription expired', 'Silver Quarterly ended without renewal'],
       ['2026-04-18', '12:30 PM', 'chat', 'Instant chat session', '12 min · completed'],
-      ['2026-04-05', '6:15 PM', 'question', 'Text question submitted', 'Topic: Finance & property · answered'],
-      ['2026-03-07', '11:30 AM', 'question', 'Text question submitted', 'Topic: Finance & property · answered'],
+      ['2026-04-05', '6:15 PM', 'question', 'Written guidance request submitted', 'Topic: Finance & property · answered'],
+      ['2026-03-07', '11:30 AM', 'question', 'Written guidance request submitted', 'Topic: Finance & property · answered'],
       ['2026-02-10', '12:20 PM', 'sub', 'Subscription purchased', 'Silver Quarterly · 3 months'],
       ['2026-02-03', '3:45 PM', 'follow', 'Followed you', 'Started following your profile'],
     ] },
@@ -159,16 +159,16 @@ export const moreCustomers = [
       ['2026-09-16', '7:20 PM', 'appt', 'Appointment completed', '20-min audio consultation'],
       ['2026-09-09', '6:15 PM', 'sub', 'Subscription purchased', 'Gold Half-yearly · 6 months'],
       ['2026-08-22', '1:15 PM', 'content', 'Liked your post', '“Reading your Navamsa chart”'],
-      ['2026-07-10', '7:45 PM', 'question', 'Text question submitted', 'Topic: Finance & property · answered'],
+      ['2026-07-10', '7:45 PM', 'question', 'Written guidance request submitted', 'Topic: Finance & property · answered'],
       ['2026-05-19', '3:20 PM', 'follow', 'Followed you', 'Started following your profile'],
     ] },
   { uid: 'U-31120', name: 'Vikram S.', follow: false, sub: '', since: '2025-06-10', last: '2025-09-12', lastType: 'question', subs: [],
     events: [
-      ['2025-09-12', '1:40 PM', 'question', 'Text question submitted', 'Topic: Career · answered'],
+      ['2025-09-12', '1:40 PM', 'question', 'Written guidance request submitted', 'Topic: Career · answered'],
       ['2025-08-17', '11:10 AM', 'call', 'Instant call', '19 min · completed'],
       ['2025-07-21', '7:45 PM', 'saved', 'Saved your article', '“Weekly horoscope · Leo”'],
       ['2025-06-21', '8:10 PM', 'saved', 'Saved your article', '“Choosing an auspicious muhurat”'],
-      ['2025-06-10', '7:00 PM', 'question', 'Text question submitted', 'Topic: Travel · answered'],
+      ['2025-06-10', '7:00 PM', 'question', 'Written guidance request submitted', 'Topic: Travel · answered'],
     ] },
   { uid: 'U-44107', name: 'Anjali D.', follow: true, sub: '', since: '2026-11-05', last: '2026-11-13', lastType: 'content', subs: [],
     events: [
@@ -204,7 +204,7 @@ export const moreCustomers = [
   { uid: 'U-42871', name: 'Nithya A.', follow: true, sub: 'Silver', since: '2026-07-30', last: '2026-11-12', lastType: 'chat', subs: [['Silver', '2026-11-01', 3, '2027-02-01', 'Active']],
     events: [
       ['2026-11-12', '6:20 PM', 'chat', 'Instant chat session', '20 min · completed'],
-      ['2026-11-09', '11:05 AM', 'question', 'Text question submitted', 'Topic: Finance & property · answered'],
+      ['2026-11-09', '11:05 AM', 'question', 'Written guidance request submitted', 'Topic: Finance & property · answered'],
       ['2026-11-01', '5:30 PM', 'sub', 'Subscription purchased', 'Silver Quarterly · 3 months'],
       ['2026-10-24', '9:15 PM', 'saved', 'Saved your article', '“Full moon rituals for the month”'],
       ['2026-08-15', '9:20 PM', 'appt', 'Appointment completed', '45-min birth chart reading'],
@@ -234,28 +234,28 @@ export const moreCustomers = [
     events: [
       ['2026-09-21', '8:55 PM', 'unfollow', 'Unfollowed you', 'Stopped following your profile'],
       ['2026-09-21', '6:45 PM', 'chat', 'Instant chat session', '22 min · completed'],
-      ['2026-09-11', '11:50 AM', 'question', 'Text question submitted', 'Topic: Career · answered'],
+      ['2026-09-11', '11:50 AM', 'question', 'Written guidance request submitted', 'Topic: Career · answered'],
       ['2026-07-28', '8:45 PM', 'appt', 'Appointment completed', '30-min compatibility reading'],
       ['2026-07-16', '7:35 PM', 'follow', 'Followed you', 'Started following your profile'],
     ] },
   { uid: 'U-43820', name: 'Fathima Z.', follow: true, sub: '', since: '2026-10-11', last: '2026-11-09', lastType: 'question', subs: [],
     events: [
-      ['2026-11-09', '6:05 PM', 'question', 'Text question submitted', 'Topic: Career · answered'],
+      ['2026-11-09', '6:05 PM', 'question', 'Written guidance request submitted', 'Topic: Career · answered'],
       ['2026-10-20', '9:45 AM', 'call', 'Instant call', '13 min · completed'],
       ['2026-10-11', '8:00 PM', 'follow', 'Followed you', 'Started following your profile'],
     ] },
   { uid: 'U-39981', name: 'Sanjay R.', follow: false, sub: '', since: '2026-10-02', last: '2026-10-27', lastType: 'question', subs: [], block: { s: 'Rejected', at: '2026-10-28', dec: '2026-10-31', ref: 'HS-20217', reason: 'Repeated duplicate questions' },
     events: [
-      ['2026-10-27', '2:20 PM', 'question', 'Text question submitted', 'Topic: Relationships · answered'],
+      ['2026-10-27', '2:20 PM', 'question', 'Written guidance request submitted', 'Topic: Relationships · answered'],
       ['2026-10-11', '6:30 PM', 'call', 'Instant call', '7 min · completed'],
-      ['2026-10-02', '8:25 PM', 'question', 'Text question submitted', 'Topic: Education · answered'],
+      ['2026-10-02', '8:25 PM', 'question', 'Written guidance request submitted', 'Topic: Education · answered'],
     ] },
   { uid: 'U-36650', name: 'Revathi K.', follow: true, sub: 'Platinum', since: '2026-02-06', last: '2026-11-19', lastType: 'appt', subs: [['Gold', '2026-02-10', 6, '2026-08-10', 'Expired'], ['Platinum', '2026-10-18', 6, '2027-04-18', 'Active']],
     events: [
       ['2026-11-19', '7:50 PM', 'appt', 'Appointment completed', '45-min birth chart reading'],
       ['2026-10-24', '9:20 PM', 'appt', 'Appointment completed', '20-min audio consultation'],
       ['2026-10-18', '12:15 PM', 'sub', 'Subscription purchased', 'Platinum Half-yearly · 6 months'],
-      ['2026-09-22', '6:40 PM', 'question', 'Text question submitted', 'Topic: Family · answered'],
+      ['2026-09-22', '6:40 PM', 'question', 'Written guidance request submitted', 'Topic: Family · answered'],
       ['2026-09-08', '7:45 PM', 'content', 'Liked your post', '“Reading your Navamsa chart”'],
       ['2026-08-10', '10:05 AM', 'expired', 'Subscription expired', 'Gold Half-yearly ended without renewal'],
       ['2026-04-25', '5:15 PM', 'saved', 'Saved your article', '“Mercury retrograde: what to expect”'],

@@ -1,4 +1,5 @@
-import useRemedies, { remedyStore, deriveAll } from '@/hooks/useRemedies.js';
+import { useEffect } from 'react';
+import useRemedies, { remedyStore, deriveAll, closeModal, syncStack } from '@/hooks/useRemedies.js';
 import { Toast } from '@/components/remedies/rmShared.jsx';
 import RemOverview from '@/components/remedies/RemOverview.jsx';
 import RemMethods from '@/components/remedies/RemMethods.jsx';
@@ -24,7 +25,9 @@ import RemModals from '@/components/remedies/RemModals.jsx';
 // Needs Attention it returns to the Overview; from the Overview it returns to Home.
 export const meta = (route) => {
   const p0 = route.parts[0];
-  const from = remedyStore.get().stack.slice(-1)[0];
+  // The screen to return to: the top of the navigation stack, skipping the screen we are already on.
+  const here = window.location.hash.replace(/^#/, '') || '/remedies';
+  const from = [...remedyStore.get().stack].reverse().find((x) => x !== here);
   const defaults = { remedy: '/remedies', assignment: '/remedies/assignments', form: '/remedies/methods' };
   const parent = p0 === 'remedy' || p0 === 'assignment' || p0 === 'form' ? (from || defaults[p0]) : p0 ? '/remedies' : '/';
   return { title: 'Remedy Tracker', parent };
@@ -33,7 +36,13 @@ export const meta = (route) => {
 export default function RemediesPage({ route, ctx, ui }) {
   const s = useRemedies();
   const d = deriveAll(s);
-  const [p0, p1] = route.parts;
+  const [rawP0, p1] = route.parts;
+  // An unknown sub-route (e.g. #/remedies/xyz) shows the Overview with its heading and tabs, like #/remedies.
+  const p0 = ['methods', 'assignments', 'remedy', 'assignment', 'attention', 'history', 'form'].includes(rawP0) ? rawP0 : undefined;
+  // A modal belongs to the screen that opened it: leaving that screen with the browser's Back / Forward closes it.
+  const screen = route.parts.join('/');
+  useEffect(() => { if (remedyStore.get().modal) closeModal(); }, [screen]);
+  useEffect(() => { syncStack(); }, [screen]);
   let view;
   if (p0 === 'methods') view = <RemMethods s={s} d={d} />;
   else if (p0 === 'assignments') view = <RemAssignments s={s} d={d} />;

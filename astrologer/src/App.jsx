@@ -6,10 +6,11 @@ import DndBanner from '@/components/home/DndBanner.jsx';
 import RequestRail from '@/components/home/RequestRail.jsx';
 import SessionWindow from '@/components/calls/SessionWindow.jsx';
 import EarningsCard from '@/components/home/EarningsCard.jsx';
+import InstantCallsCard from '@/components/home/InstantCallsCard.jsx';
 import TodaysWorkSection from '@/components/home/TodaysWorkSection.jsx';
 import useHomeUi from '@/components/home/useHomeUi.jsx';
-import RecentActivityCard from '@/components/home/RecentActivityCard.jsx';
 import RecentReviewsCard from '@/components/home/RecentReviewsCard.jsx';
+import AstrologyFeedCard from '@/components/home/AstrologyFeedCard.jsx';
 import useTheme from '@/hooks/useTheme.js';
 import useAvailability from '@/hooks/useAvailability.js';
 import { useIncomingRequests } from '@/lib/requestSource.js';
@@ -22,7 +23,7 @@ import useMediaQuery from '@/hooks/useMediaQuery.js';
 import { SECTION_KEYS, parseRoute, useHashPath } from '@/lib/router.js';
 import WorkPage from '@/pages/WorkPage.jsx';
 import SectionPage from '@/pages/SectionPage.jsx';
-import { astrologer, earnings, peakDemand, recentActivity, quickActions } from '@/data/mockHome.js';
+import { astrologer, earnings, peakDemand, quickActions } from '@/data/mockHome.js';
 
 const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   .format(TODAY) // the prototype's fixed today, as in the reference (fD(TODAY))
@@ -61,17 +62,16 @@ export default function App() {
       ) : (
         <main className="ac-main">
           <HomeHeader theme={theme} onToggleTheme={toggle} name={astrologer.firstName} initial={astrologer.initial} unread={unread} dateLabel={dateLabel}
-            availability={availability} ui={home.ui} earnToday={earnings.today} actions={quickActions} />
+            availability={availability} ui={home.ui} earnToday={earnings.today} actions={quickActions} peak={peakDemand} />
           <DndBanner a={availability} ui={home.ui} />
           <RequestRail a={availability} home />
-          <ActivityTicker apt={appointments} paused={availability.dnd} />
+          <ActivityTicker paused={availability.dnd} />
           <TodaysWorkSection tq={textQuestions} apt={appointments} a={availability} />
-          <div className="ac-grid ac-grid--triple">
-            <EarningsCard data={earnings} peak={peakDemand} />
-          </div>
-          <div className="ac-grid ac-grid--pair">
+          <div className="ac-grid ac-grid--dashboard">
+            <EarningsCard data={earnings} />
+            <InstantCallsCard />
             <RecentReviewsCard />
-            <RecentActivityCard items={recentActivity} />
+            <AstrologyFeedCard />
           </div>
           {home.node}
         </main>

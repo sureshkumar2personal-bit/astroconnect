@@ -512,15 +512,10 @@
   }
 
   /* ---- Appointments list: filters, row toggle and compact in-row details (list only; the calendar drawer is unchanged) ---- */
-  .list .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "q q st du" "fr to so cl"; gap: 10px 12px; align-items: end; padding: 14px 16px; }
-  .list .filters > :nth-child(1) { grid-area: q; } .list .filters > :nth-child(2) { grid-area: st; } .list .filters > :nth-child(3) { grid-area: du; }
-  .list .filters > :nth-child(4) { grid-area: fr; } .list .filters > :nth-child(5) { grid-area: to; } .list .filters > :nth-child(6) { grid-area: so; }
-  .list .filters > :nth-child(7) { grid-area: cl; }
+  .list .filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px 12px; align-items: end; padding: 14px 16px; }
   .list .filters .fld { gap: 5px; min-width: 0; }
   .list .filters .inp { height: 40px; min-height: 40px; width: 100%; padding-top: 0; padding-bottom: 0; line-height: 38px; }
   .list .filters .srch .inp { padding-left: 32px; }
-  .list .filters .btn-ghost { height: 40px; min-height: 40px; width: 100%; justify-content: center; border: 1px solid var(--a-ln2); background: var(--a-sf); color: var(--a-ink); font-weight: 600; }
-  .list .filters .btn-ghost:hover { border-color: var(--a-tl); color: var(--a-tl); background: var(--a-tls); }
   .tr.row { cursor: pointer; }
   .tr.row:focus-visible { outline: 2px solid var(--a-gd); outline-offset: -2px; }
   .tr.row:hover .row-chev { background: color-mix(in srgb, var(--accent) 26%, var(--card)); }
@@ -598,7 +593,7 @@
     .tr-det .eyebrow { order: 2; flex-basis: auto; }
   }
   @container (max-width: 760px) {
-    .list .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "q q" "st du" "fr to" "so so" "cl cl"; padding: 12px; }
+    .list .filters { grid-template-columns: minmax(0, 1fr); padding: 12px; }
     .tr-det { padding: 0 10px 10px; }
     .tr-det .alog time { min-width: 0; }
     .tr-det .det { gap: 8px; }
@@ -611,5 +606,75 @@
     .tr-det .alog li { display: flex; flex-direction: column; gap: 0; }
     .tr-det .lock-note { padding: 6px 8px; font-size: 12px; line-height: 1.35; }
     .tr-det .att-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
+/* ---- Appointments calendar: compact metrics, 50/50 split with details, selected states, mobile overlay ---- */
+.tq .aps {
+  .mx { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .mx-i { display: flex; align-items: baseline; gap: 8px; padding: 7px 14px; background: var(--a-sf); border: 1px solid var(--a-ln); border-radius: 10px; min-width: 0; }
+  .mx-l { font-size: 12.5px; color: var(--a-mut); font-weight: 500; }
+  .mx-v { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .mx-s { font-size: 12px; color: var(--a-mut); }
+  .nx { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 12px; font-size: 13px; background: var(--a-tls); border: 1px solid var(--a-tlm); border-radius: 10px; }
+  .nx strong { color: var(--a-tl); }
+  .cal-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .cal-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .cal-side { min-width: 0; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  .cal-side:empty { display: none; }
+  .side-det { background: var(--a-sf); border: 1px solid var(--a-ln); border-radius: 14px; padding: 0 16px 16px; }
+  .side-det .det { padding-top: 14px; gap: 12px; }
+  .side-det .det-title { font-size: 17px; }
+  .side-det .det-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .side-empty, .side-hint { padding: 14px; font-size: 13px; background: var(--a-sf); border: 1px dashed var(--a-ln2); border-radius: 12px; }
+  .side-hint { padding: 8px 12px; }
+  /* compact calendar inside the half-width column */
+  .cal-split .cal-bar { padding: 10px 12px; }
+  .cal-split .cal-sub { padding: 8px 12px; }
+  .cal-split .find { width: 160px; }
+  .cal-split .date-in { width: 138px; }
+  .cal-split .tg-7 { min-width: 600px; }
+  .cal-split .tg-1 .tg-head, .cal-split .tg-1 .tg-body { grid-template-columns: 56px minmax(0, 1fr); }
+  .cal-split .tg-7 .tg-head, .cal-split .tg-7 .tg-body { grid-template-columns: 48px repeat(7, minmax(0, 1fr)); }
+  .cal-split .tg-7 .ev-m { display: none; }
+  .cal-split .tg-dc { font-size: 10.5px; text-align: center; }
+  .cal-split .mo-c { min-height: 78px; padding: 6px 6px; }
+  .cal-split .mo-tag.t-open { display: none; }
+  .cal-split .mo-tag { font-size: 10.5px; padding: 0 4px; }
+  .cal-split .mo-cnt { font-size: 11px; }
+  .mo-c.sel { outline: 2px solid var(--a-tl); outline-offset: -2px; background: var(--a-tls); }
+  /* status clarity beyond colour: Under review is flagged and dashed; next appointment is ringed */
+  .e-rev { outline: 1px dashed var(--a-amb); outline-offset: -2px; }
+  .ev-flag { font-weight: 700; }
+  .ev-next { font-weight: 700; color: var(--a-tl); }
+  .ev.nxt { box-shadow: 0 0 0 2px var(--a-gd); }
+  /* the selected date's schedule */
+  .ds { display: flex; flex-direction: column; gap: 8px; background: var(--a-sf); border: 1px solid var(--a-ln); border-radius: 14px; padding: 12px 14px; }
+  .ds-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ds-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ds-a { width: 100%; display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; grid-template-areas: "t n st" "t m st"; column-gap: 10px; align-items: center; text-align: left; border: 0; border-radius: 8px; padding: 6px 10px 6px 12px; cursor: pointer; position: relative; font-size: 12.5px; }
+  .ds-a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 8px 0 0 8px; }
+  .ds-a.e-conf::before { background: var(--a-grb); } .ds-a.e-rev::before { background: var(--a-amb); } .ds-a.e-cx::before { background: var(--a-rdb); }
+  .ds-a.e-done::before { background: var(--a-gyb); } .ds-a.e-ns::before { background: var(--a-rdb); }
+  .ds-a.e-cx .ds-n { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .ds-a.sel { outline: 2px solid var(--a-ink); outline-offset: 1px; }
+  .ds-t { grid-area: t; font-weight: 600; white-space: nowrap; } .ds-n { grid-area: n; font-weight: 700; } .ds-m { grid-area: m; font-size: 11.5px; opacity: .85; }
+  .ds-a .ev-st { grid-area: st; }
+  .ds-blk { display: flex; gap: 10px; padding: 6px 10px; border-radius: 8px; font-size: 12.5px; color: var(--a-ink2); }
+  .ds-brk { background: repeating-linear-gradient(135deg, var(--a-b1) 0 4px, var(--a-b2) 4px 9px); border: 1px solid var(--a-bb); }
+  .ds-brk .ds-t { font-weight: 600; white-space: nowrap; }
+  .ds-off { background: repeating-linear-gradient(135deg, var(--a-h1) 0 3px, var(--a-h2) 3px 8px); border: 1px solid var(--a-ln2); }
+  .ds-empty { font-size: 13px; padding: 4px 2px; }
+  @container (max-width: 900px) {
+    .cal-split { grid-template-columns: minmax(0, 1fr); }
+    .cal-side { position: static; max-height: none; overflow: visible; }
+  }
+  @container (max-width: 760px) {
+    .mx-i { flex: 1 1 calc(50% - 10px); flex-wrap: wrap; }
+    .ds-a { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t st" "n st" "m m"; }
+  }
+  @media (max-width: 760px) {
+    .scrim-r { justify-content: center; align-items: center; padding: 12px; }
+    .scrim-r .drawer { width: 100%; height: auto; max-height: calc(100dvh - 24px); border-radius: 14px; box-shadow: 0 20px 50px rgba(20, 33, 61, .35); }
   }
 }

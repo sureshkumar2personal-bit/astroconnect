@@ -5,7 +5,7 @@ import { dateOfA, fmtDW, hm12, startOf, summary } from '@/lib/appointments.js';
 import AppointmentList from '@/components/appointments/AppointmentList.jsx';
 import AppointmentDetailPanel from '@/components/appointments/AppointmentDetailPanel.jsx';
 import AppointmentCalendar from '@/components/appointments/AppointmentCalendar.jsx';
-import CalendarGrid, { Ico } from '@/components/appointments/CalendarGrid.jsx';
+import CalendarGrid, { DaySchedule, Ico } from '@/components/appointments/CalendarGrid.jsx';
 import CallPanel from '@/components/appointments/CallPanel.jsx';
 import { CancelModal, ProfileModal } from '@/components/appointments/AppointmentDialogs.jsx';
 
@@ -16,6 +16,13 @@ import { CancelModal, ProfileModal } from '@/components/appointments/Appointment
 // Opening an appointment's details puts a Confirmed booking Under Review (AD-89).
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const modeMem = { mode: 'calendar' };
+const MOBILE_Q = '(max-width: 760px)';
+function useMobile() {
+  const get = () => typeof window !== 'undefined' && window.matchMedia(MOBILE_Q).matches;
+  const [m, setM] = useState(get);
+  useEffect(() => { const mq = window.matchMedia(MOBILE_Q), f = () => setM(mq.matches); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f); }, []);
+  return m;
+}
 
 function AppointmentsScreen({ apt, route, toast }) {
   const [mode, setModeS] = useState(modeMem.mode);
@@ -26,6 +33,7 @@ function AppointmentsScreen({ apt, route, toast }) {
   const [profileFor, setProfileFor] = useState(null);
   const [callId, setCallId] = useState(null);
   const { list: customers } = useAudience();
+  const mobile = useMobile();
   const ui = { toast };
 
   useEffect(() => { setDrawer(route.id || null); }, [route.id]);
@@ -33,8 +41,11 @@ function AppointmentsScreen({ apt, route, toast }) {
   useEffect(() => { if (openId && apt.byId(openId)) apt.open(openId); }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeDrawer = () => { setDrawer(null); if (route.id) navigate(routes.appointments); };
+  // Calendar: details sit beside the calendar on desktop; on mobile (and in List view) they open as an overlay.
+  const inline = mode === 'calendar' && !mobile;
+  const overlay = !!drawer && !inline;
   useEffect(() => {
-    if (!drawer && !cancelFor && !profileFor) return undefined;
+    if (!overlay && !cancelFor && !profileFor) return undefined;
     const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
     const onKey = (e) => { if (e.key !== 'Escape') return; if (cancelFor) setCancelFor(null); else if (profileFor) setProfileFor(null); else closeDrawer(); };
     document.addEventListener('keydown', onKey);
@@ -68,20 +79,28 @@ function AppointmentsScreen({ apt, route, toast }) {
               <button type="button" className={mode === 'calendar' ? 'on' : ''} aria-pressed={mode === 'calendar'} onClick={() => setMode('calendar')}><Ico n="cal" />Calendar</button>
               <button type="button" className={mode === 'list' ? 'on' : ''} aria-pressed={mode === 'list'} onClick={() => setMode('list')}><Ico n="list" />List</button>
             </div>
-            <button type="button" className="btn" onClick={() => navigate(routes.aptCalendar)}><Ico n="clock" />Manage availability</button>
+            <button type="button" className="btn" onClick={() => navigate(routes.aptCalendar)}><Ico n="clock" />Calendar &amp; Availability</button>
           </div>
         </div>
-        <section className="kpis" aria-label="Appointments summary">
+        <section className="mx" aria-label="Appointments summary">
           {summary(apt.list).map((k) => (
-            <div key={k.label} className="kpi"><div className="kpi-l"><i style={{ background: k.color }} />{k.label}</div><div className={'kpi-v ' + (k.cls || '')}>{k.value}</div><div className={'kpi-s ' + (k.cls || '')}>{k.sub}</div></div>
+            <div key={k.label} className="mx-i"><span className="mx-l">{k.label}</span><strong className="mx-v">{k.value}</strong><span className="mx-s">{k.sub}</span></div>
           ))}
         </section>
         {mode === 'calendar'
-          ? <CalendarGrid apt={apt} selId={drawer} onOpen={(id) => setDrawer(id)} srcLabel={`Availability from live schedule ${(apt.versions.find((v) => v.status === 'published') || {}).id || ''} · IST`} />
+          ? <CalendarGrid apt={apt} selId={drawer} onOpen={(id) => setDrawer(id)} onDate={() => { if (drawer) closeDrawer(); }} mobile={mobile} srcLabel="All times in IST"
+              side={({ view, date }) => (
+                <>
+                  {view === 'month' && <DaySchedule iso={date} list={apt.list} settings={apt.settings} selId={drawer} onOpen={(id) => setDrawer(id)} />}
+                  {inline && da && <div className="side-det"><AppointmentDetailPanel a={da} apt={apt} ui={ui} {...handlers} /></div>}
+                  {inline && !da && view !== 'month' && <div className="muted side-empty">Select an appointment to see its details here.</div>}
+                  {inline && !da && view === 'month' && <div className="muted side-hint">Select an appointment above to see its details.</div>}
+                </>
+              )} />
           : <AppointmentList apt={apt} ui={ui} expanded={expanded} setExpanded={setExpanded} {...handlers} />}
       </div>
 
-      {da && (
+      {da && overlay && (
         <div className="scrim scrim-r" onClick={(e) => e.target === e.currentTarget && closeDrawer()}>
           <aside className="drawer" role="dialog" aria-modal="true" aria-label="Appointment details">
             <div className="drawer-h"><span>Appointment details</span><button type="button" className="icon-btn" aria-label="Close details" onClick={closeDrawer}><Ico n="x" /></button></div>

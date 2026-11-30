@@ -50,7 +50,7 @@ function EarningsChip({ today }) {
   );
 }
 
-export default function HomeHeader({ theme, onToggleTheme, name, initial, unread, dateLabel, availability, ui, earnToday, actions }) {
+export default function HomeHeader({ theme, onToggleTheme, name, initial, unread, dateLabel, availability, ui, earnToday, actions, peak }) {
   // Chosen once when the app opens (the prototype has no login yet), so it does not change mid-session.
   const [greeting] = useState(() => greetingFor());
   return (
@@ -80,7 +80,7 @@ export default function HomeHeader({ theme, onToggleTheme, name, initial, unread
             </p>
           </div>
         </div>
-        {actions && <QuickActionsCard actions={actions} />}
+        {actions && <QuickActionsCard actions={actions} peak={peak} />}
       </div>
     </>
   );

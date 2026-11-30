@@ -9,14 +9,14 @@ import {
 } from '@/hooks/useCalls.js';
 import { serviceMessage } from '@/hooks/useAvailability.js';
 
-// Instant Call & Chat page (reference "Instant Call & Chat" redesign). One card with two tabs:
-//   Service Settings → Availability & Pricing · Offers · Waiting List · Request History
+// Instant Call & Chat page (reference "Instant Call & Chat" redesign). One card with two tabs, History first:
 //   History          → Call History · Chat History (search, date range, expandable rows)
+//   Service Settings → Availability & Pricing · Offer Management · Waiting List · Request History
 // Availability is shared with the header switches (AD-04 – AD-07, AD-151); packages AD-106; commission
 // AD-124; history AD-110; chat transcript 24 hours (AD-111). Call and Chat share one waiting list of at
 // most 3 users (useCalls WAITING_MAX). Offers for Call/Chat are a prototype pending product-owner review.
 
-let remembered = { view: 'settings', sub: 'pricing' }; // keep the open tab while moving between pages
+let remembered = { view: 'history', sub: 'pricing' }; // keep the open tab while moving between pages
 const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 const when = (iso) => fmtDateTime(dt(iso));
 const ymd = (iso) => String(iso).slice(0, 10);
@@ -54,7 +54,7 @@ const Fact = ({ k, v }) => <div className="icc-fact"><span>{k}</span><b>{v}</b><
 
 /* ---------- Availability & Pricing ---------- */
 
-function PkRow({ s, i, x, ui }) {
+function PkRow({ s, i, x, ui, offer }) {
   const [m, setM] = useState(String(x.m));
   const [p, setP] = useState(String(x.p));
   const [err, setErr] = useState('');
@@ -72,6 +72,7 @@ function PkRow({ s, i, x, ui }) {
       <label className="icc-num"><span className="icc-num__pre">₹</span><input type="number" min="1" value={p} onChange={(e) => setP(e.target.value)} onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} aria-label={`${svcName(s)} package ${i + 1} price in rupees`} aria-invalid={!!err} /></label>
       <span className="icc-pk__net" title={`After ${COMMISSION * 100}% commission`}>{net}</span>
+      <span className="icc-pk__offer" title={offer.title}>{offer.text}</span>
       <button type="button" className="icc-x" onClick={() => callsActions.removePackage(s, i)} aria-label={`Remove ${x.m}-minute ${svcName(s)} package`}><Icon name="close" size={15} /></button>
     </div>
   );
@@ -99,13 +100,21 @@ function DraftRow({ s, onDone, ui }) {
   );
 }
 
-function PriceTable({ s, list, ui }) {
+/** The offers that apply to this service's packages right now: Active ones whose service is this one (or both). Offers
+ *  are defined per service, not per package, so an applicable offer applies to every package of that service. */
+function offerFor(offers, s) {
+  const on = (offers || []).filter((o) => (o.svc === s || o.svc === 'both') && offerStatus(o) === 'Active');
+  return on.length ? { text: on.map(offText).join(', '), title: on.map((o) => `${o.name}: ${offText(o)}`).join('\n') } : { text: '–', title: 'No offer applies to this package' };
+}
+
+function PriceTable({ s, list, offers, ui }) {
   const [draft, setDraft] = useState(false);
+  const offer = offerFor(offers, s);
   return (
     <div className="icc-pk">
-      <h4>{svcName(s)} packages</h4>
-      <div className="icc-pk__head" aria-hidden="true"><span>Duration</span><span>Price</span><span>Your net</span><span /></div>
-      {list.map((x, i) => <PkRow key={`${i}-${x.m}-${x.p}`} s={s} i={i} x={x} ui={ui} />)}
+      <h4>{svcName(s)} Packages</h4>
+      <div className="icc-pk__head" aria-hidden="true"><span>Duration</span><span>Customer Price</span><span>Net Amount</span><span>Offer</span><span /></div>
+      {list.map((x, i) => <PkRow key={`${i}-${x.m}-${x.p}`} s={s} i={i} x={x} ui={ui} offer={offer} />)}
       {!list.length && !draft && <p className="icc-empty">No packages yet. Requests can't arrive until you add one.</p>}
       {draft ? <DraftRow s={s} ui={ui} onDone={() => setDraft(false)} />
         : <button type="button" className="icc-btn sm icc-pk__add" onClick={() => setDraft(true)}>Add package</button>}
@@ -132,8 +141,8 @@ function Pricing({ st, av, ui }) {
       <div className="icc-avails">{card('call')}{card('chat')}</div>
       <Head title="Service pricing" />
       <div className="icc-pks">
-        <PriceTable s="call" list={st.pk.call} ui={ui} />
-        <PriceTable s="chat" list={st.pk.chat} ui={ui} />
+        <PriceTable s="call" list={st.pk.call} offers={st.offers} ui={ui} />
+        <PriceTable s="chat" list={st.pk.chat} offers={st.offers} ui={ui} />
       </div>
     </>
   );
@@ -189,6 +198,9 @@ function Offers({ st, ui }) {
       </Head>
       {edit === 'new' && <OfferForm init={BLANK} onClose={() => setEdit(null)} ui={ui} />}
       <div className="icc-list">
+        {!!list.length && (
+          <div className="icc-offer icc-offer--h" aria-hidden="true"><span>Offer name</span><span>Validity</span><span>Used by</span><span>Audience &amp; status</span></div>
+        )}
         {list.map((o) => {
           const stt = offerStatus(o);
           return (
@@ -196,7 +208,7 @@ function Offers({ st, ui }) {
               <div className="icc-offer">
                 <div className="icc-offer__name"><b>{o.name}</b><small>{svcOf(o.svc)} · {offText(o)}</small></div>
                 <span className="icc-offer__dates">{fmtDay(o.from)} – {fmtDay(o.to)}</span>
-                <span className="icc-offer__use">{o.aud} · used {o.used}×</span>
+                <span className="icc-offer__use"><b>{o.used}</b><small>{o.aud}</small></span>
                 <span className="icc-offer__act">
                   <Badge kind={OFFER_KIND[stt]}>{stt}</Badge>
                   <button type="button" className="icc-btn xs" onClick={() => setEdit(edit === o.id ? null : o.id)} aria-expanded={edit === o.id}>Edit</button>
@@ -281,29 +293,38 @@ const REQ_KIND = { Accepted: 'ok', Declined: 'bad', Missed: 'warn', Cancelled: '
 
 function Requests({ st }) {
   const [f, setF] = useState('');
-  const [open, setOpen] = useState(null);
-  const list = (st.reqLog || []).filter((r) => !f || r.status === f);
+  const [open, setOpen] = useState(() => new Set()); // each row opens and closes on its own
+  const toggle = (k) => setOpen((o) => { const n = new Set(o); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  const log = st.reqLog || [];
+  const statuses = Object.keys(REQ_KIND).filter((k) => log.some((r) => r.status === k)); // only outcomes that exist in the records
+  const list = log.filter((r) => !f || r.status === f);
   return (
     <>
-      <Head title="Request history" note="New requests appear in the Incoming requests panel on every page." />
+      <Head title="Request history" note="Incoming requests and what happened to them. New requests appear in the Incoming requests panel on every page." />
       <select className="icc-select" value={f} onChange={(e) => setF(e.target.value)} aria-label="Filter by status">
-        <option value="">All statuses</option>{Object.keys(REQ_KIND).map((k) => <option key={k}>{k}</option>)}
+        <option value="">All statuses</option>{statuses.map((k) => <option key={k}>{k}</option>)}
       </select>
       <div className="icc-list">
-        {list.map((r) => (
-          <Exp key={`${r.id}-${r.at}`} id={`rq-${r.id}`} open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} className="icc-exp--req"
-            cells={<>
-              <span className="icc-c-user"><b>{r.user}</b> <small>{r.uid}</small></span>
-              <span className="icc-c-svc">{r.s === 'call' ? 'Call' : 'Chat'}</span>
-              <span className="icc-c-date">{when(r.at)}</span>
-              <span className="icc-c-badge"><Badge kind={REQ_KIND[r.status]}>{r.status}</Badge></span>
-            </>}>
-            <div className="icc-facts">
-              <Fact k="Request ID" v={r.id} /><Fact k="User ID" v={r.uid} /><Fact k="Service" v={svcName(r.s)} />
-              <Fact k="Requested at" v={when(r.at)} /><Fact k="Topic" v={r.topic} /><Fact k="Outcome" v={r.outcome} />
-            </div>
-          </Exp>
-        ))}
+        {!!list.length && (
+          <div className="icc-exp__row icc-exp__row--h" aria-hidden="true"><span>Date / Time</span><span>User</span><span>Service</span><span>Status</span><span /></div>
+        )}
+        {list.map((r) => {
+          const k = `${r.id}-${r.at}`;
+          return (
+            <Exp key={k} id={`rq-${r.id}`} open={open.has(k)} onToggle={() => toggle(k)} className="icc-exp--req"
+              cells={<>
+                <span className="icc-c-date">{when(r.at)}</span>
+                <span className="icc-c-user"><b>{r.user}</b></span>
+                <span className="icc-c-svc">{svcName(r.s)}</span>
+                <span className="icc-c-badge"><Badge kind={REQ_KIND[r.status]}>{r.status}</Badge></span>
+              </>}>
+              <div className="icc-facts">
+                <Fact k="Request ID" v={r.id} /><Fact k="User ID" v={r.uid} /><Fact k="Service" v={svcName(r.s)} />
+                <Fact k="Request date & time" v={when(r.at)} /><Fact k="Topic" v={r.topic} /><Fact k="Outcome" v={r.outcome} />
+              </div>
+            </Exp>
+          );
+        })}
         {!list.length && <p className="icc-empty">No requests with this status.</p>}
       </div>
     </>
@@ -426,7 +447,7 @@ export default function CallsOverview({ st, av, ui }) {
     <>
       <section className="card icc" aria-label="Instant Call and Chat">
         <div className="icc-tabs" role="tablist" aria-label="Instant Call and Chat">
-          {[['settings', 'Service Settings'], ['history', 'History']].map(([k, t]) => (
+          {[['history', 'History'], ['settings', 'Service Settings']].map(([k, t]) => (
             <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{t}</button>
           ))}
         </div>
@@ -434,7 +455,7 @@ export default function CallsOverview({ st, av, ui }) {
           {view === 'settings' ? (
             <>
               <Pills label="Service settings" value={sub} onChange={setSub}
-                options={[['pricing', 'Availability & Pricing'], ['offers', 'Offers'], ['waiting', 'Waiting List'], ['requests', 'Request History']]} />
+                options={[['pricing', 'Availability & Pricing'], ['offers', 'Offer Management'], ['waiting', 'Waiting List'], ['requests', 'Request History']]} />
               {sub === 'pricing' && <Pricing st={st} av={av} ui={ui} />}
               {sub === 'offers' && <Offers st={st} ui={ui} />}
               {sub === 'waiting' && <Waiting st={st} av={av} />}
