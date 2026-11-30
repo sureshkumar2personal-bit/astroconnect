@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { mountAsk } from "./askEngine";
 import "./AskAstrologer.css";
@@ -10,8 +10,10 @@ function TextQuestion() {
   const app = useApp();
   const ref = useRef(null);
   const { tab } = useParams();
+  const [query] = useSearchParams();
+  const open = query.get("open");
   const first = { new: "new", purchased: "slots" }[tab] || "questions";
-  useEffect(() => mountAsk(ref.current, first), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => mountAsk(ref.current, first, open), []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="text-question-page page aa-page">
       <div>
