@@ -17,6 +17,7 @@ const SVC = {
 const ICONS = {
   cal: <><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path><path d="m9 15 2 2 4-4"></path></>,
   q: <><path d="M4 5h16v11H9l-5 4z"></path><path d="M9 10.5h6M12 7.5v6"></path></>,
+  rm: <><path d="M12 21c-5-3-8-7-8-12 4 0 6.5 1.5 8 4 1.5-2.5 4-4 8-4 0 5-3 9-8 12z"></path></>,
 };
 const DAY_MS = 86400000;
 const VIS_LABEL = { "Followers Only": "Followers", "Subscribers Only": "Subscribers", Silver: "Silver members", Gold: "Gold members", Platinum: "Platinum members" };
@@ -42,6 +43,7 @@ function AttentionItem({ item, open, onToggle }) {
             {item.rows.map((r, i) => (<Fragment key={i}><span>{r[0]}</span><b>{r[1]}</b></Fragment>))}
           </div>
           <button className="hm-act" onClick={item.go}>{item.cta}</button>
+          {item.go2 ? <button className="hm-link" onClick={item.go2}>{item.cta2}</button> : null}
         </div>
       ) : null}
     </article>
@@ -80,9 +82,17 @@ function Home() {
   });
   const soonAppts = app.homeUpcoming.filter((u) => u.start - now <= 2 * DAY_MS);
   const laterAppts = app.homeUpcoming.filter((u) => u.start - now > 2 * DAY_MS);
+  // Today's remedies come from the same remedy records as Atonement (one completion handler for both screens).
+  const remItem = (m) => ({
+    key: "rm" + m.id, icon: "rm", label: "Today's remedy", badge: "Day " + m.dayN + " – Due Today",
+    summary: "Day " + m.dayN + " – Due Today · " + m.who,
+    rows: [["Remedy", m.title], ["Astrologer", m.who], ["Day", m.dayN + " of " + m.daysN + " · Due Today"], ["Progress", m.doneN + " of " + m.daysN + " days completed"]],
+    cta: m.needsProof ? "Add photo proof" : "Mark as Completed", go: m.needsProof ? m.open : m.done, cta2: "View remedy", go2: m.open,
+  });
   const slot = act("slot");
   const ans = act("ans");
   const attention = [].concat(
+    app.homeRemedies.slice(0, 2).map(remItem),
     soonAppts.map(apptItem),
     slot ? [{
       key: "slot", icon: "q", label: "Submit your question", badge: slot.badge,

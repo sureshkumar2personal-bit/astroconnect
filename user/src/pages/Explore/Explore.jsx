@@ -2,6 +2,7 @@ import React, { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { IC } from "./exploreIcons";
 import "./Explore.css";
 
@@ -64,6 +65,7 @@ export function ExCard({ a, onFollow, mode }) {
             <span className="ic-stats"><span><b><Icon d={IC.star} size={14} fill />{a.ratingAvg}</b>{" (" + a.ratingN + ")"}</span><span>{a.yearsN + " yrs"}</span><span>{a.followers.replace(" Followers", "")}</span></span>
           </span>
         </button>
+        <SaveAstroButton id={a.id} name={a.name} />
       </div>
       <div className="ic-badges">
         {a.sub ? <span className="ic-badge plan">{a.planText ? a.planText.replace(" plan · until", ", till").replace(" (IST)", "") : "Subscribed"}</span> : null}

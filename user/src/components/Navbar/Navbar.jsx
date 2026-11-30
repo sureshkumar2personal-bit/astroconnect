@@ -14,11 +14,9 @@ function Navbar() {
   const navigate = useNavigate();
   const activity = byLabel("Activity");
   const moreItems = [
-    { label: "Activity", paths: ["/activity", "/answer"], go: app.goActivity },
+    { label: "Activity", paths: ["/activity", "/answer"], go: app.goNotifCenter },
     { label: "Remedy Tracker", paths: ["/remedy"], go: app.goRemedy },
-    { label: "Following and Subscriptions", paths: ["/follow"], go: () => navigate("/follow") },
-    { label: "Birth Profiles and Kundli", paths: ["/kundli"], go: app.goKundli },
-    { label: "Notifications", paths: ["/notifs"], go: app.goNotifs },
+    { label: "My Astrologers", paths: ["/follow"], go: () => navigate("/follow") },
     { label: "Perks & Benefits", paths: ["/perks"], go: () => navigate("/perks") },
   ];
   const itemOn = (it) => it.paths.some((p) => pathname === p || pathname.startsWith(p + "/"));
@@ -110,7 +108,8 @@ function Navbar() {
             </svg>
           ) : null}
         </button>
-        <button className="ico" onClick={app.toggleNotif} aria-label="Notifications">
+        <button className="ico navbar-bell" onClick={app.toggleNotif} aria-label={app.nfUnread ? "Notifications, " + app.nfUnread + " unread" : "Notifications"} aria-haspopup="dialog" aria-expanded={!!app.notifOpen}>
+          {app.nfUnread ? <span className="navbar-badge" aria-hidden="true">{app.nfUnread > 9 ? "9+" : app.nfUnread}</span> : null}
           <svg
             width="20"
             height="20"

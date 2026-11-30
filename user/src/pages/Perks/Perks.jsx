@@ -6,7 +6,8 @@ import {
   BENEFIT_DAYS, CATEGORIES, COMMENTS_SEED, DAY, OFFERS, PERK_ASTROS, PLANS, PLATFORM_PERKS, PLATFORM_PRICE, POSTS,
   RASI, RASI_GLYPH, TIER_ORDER, TIER_PRICE, TIER_QUESTIONS, TIER_RANK, PLAN_DAYS, fmtDate, rasiLines,
 } from "./perksData";
-import { usePerkStore, addPurchase, sendQuestion } from "../../data/perkStore";
+import { usePerkStore, addPurchase, sendQuestion, subscribeTo, renewSub, cancelSub, toggleAuto, togglePlatAuto, isLive, subStatus } from "../../data/perkStore";
+import { useSavedJournals, toggleJournal } from "../../data/journalStore";
 import "./Perks.css";
 
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
@@ -16,16 +17,9 @@ const VIS_ICON = { Public: "🌐", "Followers Only": "👥", "Subscribers Only":
 const nm = (a) => PERK_ASTROS[a].name;
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
-// Start from the same follows and subscriptions the rest of the app (and Home) uses.
-function initialSubs(now, rel) {
-  const out = {};
-  Object.entries(rel.subs || {}).forEach(([a, i]) => {
-    if (!PERK_ASTROS[a]) return;
-    out[a] = { tier: i.tier, price: TIER_PRICE[i.tier], start: i.startedAt, end: i.expiresAt, auto: !!i.autoRenew, st: i.expiresAt > now ? "Active" : "Expired", id: "SUB-" + (20000 + Number(a) * 37 + 481), used: 0,
-      pay: [{ d: i.startedAt, label: i.tier + " · " + PLAN_DAYS + " days", amt: TIER_PRICE[i.tier] }] };
-  });
-  return out;
-}
+const inr = (n) => "₹" + n.toLocaleString("en-IN");
+const TN = TIER_ORDER;
+const HFILTERS = ["All", "Active", "Expired", "Cancelled"];
 
 function Perks() {
   const app = useApp();
@@ -44,11 +38,11 @@ function Perks() {
   const [reply, setReply] = useState(null);
   const [draft, setDraft] = useState("");
   const [liked, setLiked] = useState({});
-  const [saved, setSaved] = useState({});
+  const savedJ = useSavedJournals();
   const [cms, setCms] = useState({});
   const [follows, setFollows] = useState(() => Object.fromEntries((rel.follows || []).filter((a) => PERK_ASTROS[a]).map((a) => [a, true])));
-  const [subs, setSubs] = useState(() => initialSubs(now, rel));
-  const [plat, setPlat] = useState({ on: true, autopay: true });
+  const [hf, setHf] = useState("All");
+  const subs = perk.subs, plat = perk.plat;
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState("");
   const toastTimer = useRef(null);
@@ -66,16 +60,18 @@ function Perks() {
   }, [tabParam, postParam]);
 
   const say = (m) => { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 2600); };
-  const active = (a) => !!subs[a] && subs[a].st !== "Expired";
+  const liveSub = (a) => subs.find((x) => x.a === Number(a) && isLive(x, now));
+  const active = (a) => !!liveSub(a);
+  const wasExpired = (a) => !liveSub(a) && subs.some((x) => x.a === Number(a) && subStatus(x, now) === "Expired");
   const following = (a) => !!follows[a] || active(a);
 
   // Who can read a post (Public, Followers Only, Subscribers Only, or a tier and above).
   const access = (p) => {
     if (p.vis === "Public") return { ok: true };
     if (p.vis === "Followers Only") return following(p.by) ? { ok: true } : { msg: "Follow this astrologer to access this content.", act: "follow" };
-    const s = subs[p.by];
-    if (s && !active(p.by)) return { msg: "Your subscription has expired.", ex: true, act: "plans" };
-    const ok = p.vis === "Subscribers Only" ? active(p.by) : active(p.by) && TIER_RANK[s.tier] >= TIER_RANK[p.vis];
+    const s = liveSub(p.by);
+    if (!s && wasExpired(p.by)) return { msg: "Your subscription has expired.", ex: true, act: "plans" };
+    const ok = p.vis === "Subscribers Only" ? !!s : !!s && TIER_RANK[s.tier] >= TIER_RANK[p.vis];
     return ok ? { ok: true } : { msg: p.vis === "Subscribers Only" ? "Subscribe to access this exclusive content." : p.vis + " membership or above required.", act: "plans" };
   };
 
@@ -84,19 +80,7 @@ function Perks() {
   const toggle = (set, cur, id, on, off) => { const v = !cur[id]; set({ ...cur, [id]: v }); say(v ? on : off); };
 
   const doFollow = (a) => { setFollows((f) => ({ ...f, [a]: true })); say("You’re now following " + nm(a)); };
-  const subscribe = (plan) => {
-    const was = subs[plan.astro];
-    setSubs((s) => ({ ...s, [plan.astro]: {
-      tier: plan.tier, price: plan.price, start: now, end: Date.now() + PLAN_DAYS * DAY, auto: false, st: "Active",
-      id: (was && was.id) || "SUB-" + (21000 + Math.floor(Math.random() * 900)), used: 0,
-      pay: [{ d: Date.now(), label: plan.tier + " · " + PLAN_DAYS + " days", amt: plan.price }].concat(was ? was.pay : []),
-    } }));
-    setFollows((f) => ({ ...f, [plan.astro]: true }));
-    setModal(null);
-    say("Subscription active. You’re now following " + nm(plan.astro));
-  };
-  const patchSub = (a, patch) => setSubs((s) => ({ ...s, [a]: { ...s[a], ...patch } }));
-  const goPlans = () => { setOpen(null); setTab("Offers"); window.scrollTo(0, 0); say("Choose a subscription plan"); };
+  const goPlans = (a) => { setOpen(null); setTab("Offers"); window.scrollTo(0, 0); say("Choose a subscription plan"); setTimeout(() => { const el = document.getElementById("pk-m-" + a) || document.getElementById("pk-mems"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60); };
 
   // ---------- Contents ----------
   const lockBox = (p, x) => (
@@ -104,7 +88,7 @@ function Perks() {
       <b>{"🔒 "}{x.ex ? "Subscription expired" : p.vis === "Followers Only" ? "Followers only" : p.vis === "Subscribers Only" ? "Subscribers only" : p.vis + " members and above"}</b>
       <span>{x.msg}</span>
       <div className="pk-acts">
-        <button className="btn-p pk-sm" onClick={() => (x.act === "follow" ? doFollow(p.by) : goPlans())}>{x.act === "follow" ? "Follow astrologer" : "View subscription plans"}</button>
+        <button className="btn-p pk-sm" onClick={() => (x.act === "follow" ? doFollow(p.by) : goPlans(p.by))}>{x.act === "follow" ? "Follow astrologer" : "View subscription plans"}</button>
       </div>
     </div>
   );
@@ -114,18 +98,24 @@ function Perks() {
       <div className="pk-who"><b>{nm(p.by)}</b><small>{p.d}</small></div>
       <span className="pk-sp" />
       <span className={"pk-tag pk-v-" + p.vis.split(" ")[0].toLowerCase()}>{VIS_ICON[p.vis]} {p.vis}</span>
+      {(() => {
+        const on = savedJ.includes(p.id);
+        return (
+          <button className={"pk-bm" + (on ? " on" : "")} aria-pressed={on} aria-label={on ? "Remove from Saved Astro Journals" : "Save to Saved Astro Journals"} onClick={() => say(toggleJournal(p.id) ? "Saved to Saved Astro Journals" : "Removed from Saved Astro Journals")}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" /></svg>
+          </button>
+        );
+      })()}
     </div>
   );
   const postActions = (p, detail) => {
     const lk = !!liked[p.id];
-    const sv = !!saved[p.id];
     return (
       <div className="pk-ft">
         <span className="pk-count">{"♥ " + (p.l + (lk ? 1 : 0)) + " · 💬 " + commentCount(p)}</span>
         <button className={"pk-ib" + (lk ? " on" : "")} onClick={() => setLiked((m) => ({ ...m, [p.id]: !m[p.id] }))}>{lk ? "♥ Unlike" : "♡ Like"}</button>
         <button className="pk-ib" onClick={() => { if (detail) { const el = document.getElementById("pk-ci"); if (el) el.focus(); } else { setOpen(p.id); setReply(null); window.scrollTo(0, 0); } }}>💬 Comment</button>
         <button className="pk-ib" onClick={() => say("Link copied to clipboard")}>↗ Share</button>
-        <button className={"pk-ib" + (sv ? " on" : "")} onClick={() => toggle(setSaved, saved, p.id, "Saved to your bookmarks", "Removed from bookmarks")}>{sv ? "★ Saved" : "☆ Save"}</button>
         {detail
           ? <button className="pk-ib" onClick={() => say("Thanks, we’ve received your report")}>⚑ Report</button>
           : <button className="pk-ib" onClick={() => { setOpen(p.id); setReply(null); window.scrollTo(0, 0); }}><b>Read more</b></button>}
@@ -227,65 +217,65 @@ function Perks() {
   };
 
   // ---------- Offers ----------
+  const offerCard = (o, feat) => {
+    const sv = o.orig > o.p;
+    return (
+      <article key={o.id} className={"card pk-card" + (feat ? " pk-feat" : "")}>
+        <div className="pk-row"><AstroAvatar id={o.by} size={feat ? 56 : 40} name={nm(o.by)} /><div className="pk-who"><b>{nm(o.by)}</b><small>{o.ty}</small></div>{o.badge ? <span className="pk-badge">{o.badge}</span> : null}</div>
+        <h3 className="pk-h3">{o.t}</h3>
+        <p className="pk-p">{o.d}</p>
+        <div className="pk-mut">{o.inc + " · Valid " + o.days + " days"}</div>
+        <div className="pk-row pk-end">
+          <span className="pk-price">{inr(o.p)}{sv ? <s>{inr(o.orig)}</s> : null}</span>{sv ? <span className="pk-save">{"Save " + inr(o.orig - o.p)}</span> : null}<span className="pk-sp" />
+          <button className="btn-g pk-sm" onClick={() => setModal({ k: "offer", id: o.id })}>Details</button>
+          <button className="btn-p pk-sm" onClick={() => setModal({ k: "buy", id: o.id })}>Buy</button>
+        </div>
+      </article>
+    );
+  };
+  const memberCard = (a) => {
+    const cur = liveSub(a);
+    return (
+      <div key={a} className="card pk-card pk-mem" id={"pk-m-" + a}>
+        <div className="pk-row"><AstroAvatar id={Number(a)} size={56} name={nm(a)} /><div className="pk-who"><b className="pk-mname">{nm(a)}</b><small>30-day memberships · includes following</small></div></div>
+        <div className="pk-tiers">
+          {PLANS.filter((p) => p.astro === Number(a)).map((p) => {
+            const isCur = !!cur && cur.tier === p.tier, down = !!cur && TIER_RANK[p.tier] < TIER_RANK[cur.tier];
+            return (
+              <div key={p.tier} className={"pk-tr" + (isCur ? " cur" : "")}>
+                <b>{VIS_ICON[p.tier] + " " + p.tier}</b><span className="pk-tp">{inr(p.price)}</span>
+                <small>{plural(p.q, "benefit question")}</small><small>{TN.slice(0, TIER_RANK[p.tier]).join(", ") + " posts"}</small>
+                <button className={isCur ? "btn-g pk-sm" : "btn-p pk-sm"} disabled={isCur} onClick={() => setModal({ k: "plan", plan: p })}>{isCur ? "Current plan" : cur ? (down ? "Switch" : "Upgrade") : "Subscribe"}</button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
   const offersTab = () => (
     <>
       <h2 className="pk-sec first">Astrologer offers</h2>
-      <div className="pk-grid">
-        {OFFERS.map((o) => (
-          <div key={o.id} className="card pk-card">
-            <div className="pk-row"><AstroAvatar id={o.by} size={40} name={nm(o.by)} /><div className="pk-who"><b>{nm(o.by)}</b><small>{o.ty}</small></div></div>
-            <h3 className="pk-h3">{o.t}</h3>
-            <p className="pk-p">{o.d}</p>
-            <div className="pk-mut">{(o.q ? plural(o.q, "question") + " included · " : "") + "Valid " + o.days + " days"}</div>
-            <div className="pk-row pk-end">
-              <span className="pk-price">{"₹" + o.p}</span><span className="pk-sp" />
-              <button className="btn-g pk-sm" onClick={() => setModal({ k: "offer", id: o.id })}>View details</button>
-              <button className="btn-p pk-sm" onClick={() => setModal({ k: "buy", id: o.id })}>Purchase</button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <h2 className="pk-sec">Subscription offers</h2>
-      <div className="pk-grid">
-        {PLANS.map((p) => {
-          const same = active(p.astro) && subs[p.astro].tier === p.tier;
-          return (
-            <div key={p.astro + p.tier} className="card pk-card">
-              <div className="pk-row">
-                <AstroAvatar id={p.astro} size={40} name={nm(p.astro)} />
-                <div className="pk-who"><b>{nm(p.astro)}</b><small>{"Valid " + p.days + " days"}</small></div>
-                <span className="pk-sp" /><span className={"pk-tag pk-v-" + p.tier.toLowerCase()}>{VIS_ICON[p.tier]} {p.tier}</span>
-              </div>
-              <div className="pk-row pk-end"><span className="pk-price">{"₹" + p.price}</span><span className="pk-mut">{"/ " + p.days + " days"}</span></div>
-              <ul className="pk-ben">
-                <li>{plural(p.q, "benefit question") + " included"}</li>
-                <li>{"Access: " + p.tier + " & Subscribers Only posts"}</li>
-              </ul>
-              <div className="pk-acts">
-                <button className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: p })}>View plan</button>
-                <button className="btn-p pk-sm" disabled={same} onClick={() => setModal({ k: "plan", plan: p })}>{same ? "Subscribed" : active(p.astro) ? "Change plan" : "Subscribe"}</button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {offerCard(OFFERS[0], true)}
+      <div className="pk-grid">{OFFERS.slice(1).map((o) => offerCard(o))}</div>
+      <h2 className="pk-sec" id="pk-mems">Astrologer memberships</h2>
+      {Object.keys(PERK_ASTROS).map(memberCard)}
     </>
   );
 
   // ---------- My Benefits ----------
   const benefitList = () => {
     const L = [];
-    Object.entries(subs).forEach(([a, s]) => {
-      const st = s.st === "Expired" ? "Expired" : "Active";
-      const link = nm(a) + " · " + s.tier;
-      const key = a + ":" + s.start, u = perk.subUsed[key] || { used: 0, sent: [] };
-      L.push({ n: "Subscriber predictions", d: "Read Subscribers Only and " + s.tier + " posts.", tot: 0, used: 0, src: 0, link, exp: s.end, st, act: { type: "read" } });
-      L.push({ n: "Benefit questions", d: "Ask your astrologer directly. Valid " + BENEFIT_DAYS + " days from receipt.", tot: TIER_QUESTIONS[s.tier], used: u.used, src: 0, link, exp: s.end, st, sent: u.sent, act: { type: "ask", ref: { kind: "sub", key, astro: Number(a) } } });
+    subs.filter((s) => isLive(s, now)).forEach((s) => {
+      const link = nm(s.a) + " · " + s.tier, u = perk.subUsed[s.id] || { used: 0, sent: [] };
+      L.push({ n: "Subscriber predictions", d: "Read Subscribers Only and " + TN.slice(0, TIER_RANK[s.tier]).join(", ") + " posts.", tot: 0, used: 0, src: 0, link, exp: s.e, st: "Active", act: { type: "read" } });
+      L.push({ n: "Benefit questions", d: "Ask your astrologer directly. Valid " + BENEFIT_DAYS + " days from receipt.", tot: TIER_QUESTIONS[s.tier], used: u.used, src: 0, link, exp: s.e, st: u.used >= TIER_QUESTIONS[s.tier] ? "Used" : "Active", sent: u.sent,
+        log: [{ d: s.s, t: "Subscription started" }].concat(u.sent.map((x, i) => ({ d: x.at, t: "Question " + (i + 1) + " submitted: " + x.q }))), act: { type: "ask", ref: { kind: "sub", key: s.id, astro: s.a } } });
     });
-    if (plat.on) PLATFORM_PERKS.forEach((b) => L.push({ ...b, src: 1, link: "AstroConnect Plus", exp: now + 7 * DAY, st: "Active", act: { type: b.tot ? "report" : "auto" } }));
+    if (plat.on) PLATFORM_PERKS.forEach((b) => L.push({ ...b, src: 1, link: "AstroConnect Plus", exp: plat.next, st: "Active", act: { type: b.tot ? "report" : "auto" } }));
     perk.bought.forEach((b) => {
       const st = b.exp <= now ? "Expired" : b.used >= b.tot ? "Used" : "Active";
-      L.push({ ...b, src: 2, st, act: b.kind === "q" ? { type: "ask", ref: { kind: "pack", id: b.id, astro: b.astro } } : { type: "book" } });
+      L.push({ ...b, src: 2, st, log: [{ d: b.at, t: "Purchased for " + inr(b.price || 0) }].concat((b.sent || []).map((x, i) => ({ d: x.at, t: "Question " + (i + 1) + " submitted: " + x.q }))), act: b.kind === "q" ? { type: "ask", ref: { kind: "pack", id: b.id, astro: b.astro } } : { type: "book" } });
     });
     return L;
   };
@@ -293,38 +283,32 @@ function Perks() {
   const benefitAction = (b, rem) => {
     const act = b.act; if (!act) return null;
     const live = b.st === "Active";
-    if (act.type === "auto") return <div className="pk-acts"><span className="pk-mut">Applied automatically</span></div>;
+    if (act.type === "auto") return <span className="pk-mut">Applied automatically</span>;
     if (act.type === "ask") {
       const ok = live && rem > 0;
-      return (<div className="pk-acts"><button className="btn-p pk-sm" disabled={!ok} onClick={() => { setAskText(""); setModal({ k: "ask", ref: act.ref, name: b.n }); }}>Ask a question</button>
-        {ok ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "All questions have been used."}</span>}</div>);
+      return (<><button className="btn-p pk-sm" disabled={!ok} onClick={() => { setAskText(""); setModal({ k: "ask", ref: act.ref, name: b.n }); }}>Ask a question</button>
+        {ok ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "All questions have been used."}</span>}</>);
     }
-    if (act.type === "book") return (<div className="pk-acts"><button className="btn-p pk-sm" disabled={!live} onClick={() => navigate("/appt/book")}>Book now</button>{live ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "Already used."}</span>}</div>);
-    if (act.type === "report") return <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => navigate("/kundli")}>View report</button></div>;
-    if (act.type === "read") return <div className="pk-acts"><button className="btn-p pk-sm" disabled={!live} onClick={() => { setFeed("My Subscriptions"); setTab("Contents"); window.scrollTo(0, 0); }}>Read posts</button>{live ? null : <span className="pk-mut">This benefit has expired.</span>}</div>;
+    if (act.type === "book") return (<><button className="btn-p pk-sm" disabled={!live} onClick={() => navigate("/appt/book")}>Book now</button>{live ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "Already used."}</span>}</>);
+    if (act.type === "report") return <button className="btn-p pk-sm" onClick={() => navigate("/kundli")}>View report</button>;
+    if (act.type === "read") return (<><button className="btn-p pk-sm" disabled={!live} onClick={() => { setFeed("My Subscriptions"); setTab("Contents"); window.scrollTo(0, 0); }}>Read posts</button>{live ? null : <span className="pk-mut">This benefit has expired.</span>}</>);
     return null;
   };
   const benefitCard = (b, i) => {
     const rem = b.tot ? b.tot - b.used : 0;
     return (
-      <div key={b.n + b.link + i} className="card pk-card">
+      <div key={b.n + b.link + i} className={"card pk-card" + (b.st === "Expired" ? " pk-dim" : "")}>
         <div className="pk-row"><b>{b.n}</b><span className="pk-sp" /><span className={"pk-tag " + (b.st === "Active" ? "pk-ok" : b.st === "Used" ? "pk-warn" : "pk-bad")}>{b.st}</span></div>
         <div className="pk-mut">{b.link}</div>
         <p className="pk-p">{b.d}</p>
         {b.tot ? (
           <>
-            <div className="pk-bar"><i style={{ width: (b.used / b.tot) * 100 + "%" }} /></div>
+            <div className="pk-seg" role="img" aria-label={b.used + " of " + b.tot + " used"}>{Array.from({ length: b.tot }, (_, j) => (<i key={j} className={j < b.used ? "u" : ""} />))}</div>
             <div className="pk-mut">{b.tot + " included · " + b.used + " used · " + rem + " remaining"}</div>
           </>
         ) : null}
         <div className="pk-mut">{(b.st === "Expired" ? "Expired on " : "Valid until ") + fmtDate(b.exp)}</div>
-        {benefitAction(b, rem)}
-        {b.sent && b.sent.length ? (
-          <details className="pk-sent">
-            <summary>{"Sent questions (" + b.sent.length + ")"}</summary>
-            {b.sent.slice().reverse().map((x, j) => (<div key={j} className="pk-sentrow"><span className="pk-sentq">{x.q}</span><span className="pk-mut">{"Sent · " + fmtDate(x.at) + ", " + new Date(x.at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</span></div>))}
-          </details>
-        ) : null}
+        <div className="pk-acts">{benefitAction(b, rem)}{b.log && b.log.length > 1 || (b.log && b.log.length && b.src === 2) ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "bhist", b })}>History</button> : null}</div>
       </div>
     );
   };
@@ -349,90 +333,116 @@ function Perks() {
   };
 
   // ---------- My Plans ----------
+  const tagOf = (st) => <span className={"pk-tag " + (st === "Active" ? "pk-ok" : "pk-bad")}>{st}</span>;
+  const memCard = (s) => {
+    const q = TIER_QUESTIONS[s.tier], u = (perk.subUsed[s.id] || { used: 0 }).used;
+    return (
+      <article key={s.id} className="pk-mcard">
+        <div className="pk-row"><AstroAvatar id={s.a} size={56} name={nm(s.a)} /><div className="pk-who"><small>{s.id}</small><b className="pk-mname">{nm(s.a)}</b></div><span className="pk-sp" />{tagOf(subStatus(s, now))}</div>
+        <div className="pk-mtier">{VIS_ICON[s.tier] + " " + s.tier + " membership"}</div>
+        <div className="pk-mg">
+          <div><small>Price</small>{inr(s.p) + " / 30 days"}</div>
+          <div><small>Valid</small>{fmtDate(s.s) + " – " + fmtDate(s.e)}</div>
+          <div><small>Auto-renew</small>{s.auto ? "On" : "Off"}</div>
+          <div><small>Benefit questions</small>{Math.max(0, q - u) + " of " + q + " left"}</div>
+        </div>
+        <ul className="pk-ben"><li>{plural(q, "benefit question")}</li><li>{TN.slice(0, TIER_RANK[s.tier]).join(", ") + " & Subscribers Only posts"}</li></ul>
+        <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => setModal({ k: "manage", id: s.id })}>Manage Plan</button><button className="btn-g pk-sm" onClick={() => setModal({ k: "det", id: s.id })}>View Details</button></div>
+      </article>
+    );
+  };
   const plansTab = () => {
-    const E = Object.entries(subs);
+    const act = subs.filter((s) => isLive(s, now));
+    const hs = subs.filter((s) => hf === "All" || subStatus(s, now) === hf);
     return (
       <>
         <h2 className="pk-sec first">Astrologer subscriptions</h2>
-        {E.length ? (
-          <div className="pk-grid">
-            {E.map(([a, s]) => {
-              const st = s.st === "Active" && s.end - now < 5 * DAY ? "Expiring" : s.st;
-              return (
-                <div key={a} className="card pk-card">
-                  <div className="pk-row">
-                    <AstroAvatar id={Number(a)} size={40} name={nm(a)} />
-                    <div className="pk-who"><b>{nm(a)}</b><small>{s.id}</small></div>
-                    <span className="pk-sp" /><span className={"pk-tag " + (st === "Active" ? "pk-ok" : st === "Expiring" ? "pk-warn" : "pk-bad")}>{st}</span>
-                  </div>
-                  <div className="pk-row pk-end"><b>{s.tier + " plan"}</b><span className={"pk-tag pk-v-" + s.tier.toLowerCase()}>{VIS_ICON[s.tier]} {s.tier}</span><span className="pk-sp" /><span className="pk-price">{"₹" + s.price}</span></div>
-                  <div className="pk-mut">{fmtDate(s.start) + " to " + fmtDate(s.end)}</div>
-                  <div className="pk-mut">{s.auto ? "Auto-renew on" : "Auto-renew off"}</div>
-                  <ul className="pk-ben"><li>{plural(TIER_QUESTIONS[s.tier], "benefit question") + " included"}</li><li>{s.tier + " & Subscribers Only posts"}</li></ul>
-                  <div className="pk-acts">
-                    <button className="btn-p pk-sm" onClick={() => setModal({ k: "manage", a })}>Manage plan</button>
-                    <button className="btn-g pk-sm" onClick={() => setModal({ k: "det", a })}>View details</button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="card pk-empty"><b>No astrologer subscriptions</b><p>Browse subscription offers to unlock exclusive content.</p><button className="btn-p pk-sm" onClick={goPlans}>View subscription plans</button></div>
+        {act.length ? <div className="pk-grid">{act.map(memCard)}</div> : (
+          <div className="card pk-empty"><b>No active astrologer subscription</b><p>Subscribe to unlock exclusive content and benefit questions.</p><button className="btn-p pk-sm" onClick={() => goPlans()}>View Subscription Plans</button></div>
         )}
         <h2 className="pk-sec">Platform subscription</h2>
         {plat.on ? (
-          <div className="card pk-card pk-narrow">
-            <div className="pk-row"><b>AstroConnect Plus</b><span className="pk-sp" /><span className="pk-tag pk-ok">Active</span></div>
-            <div className="pk-kv"><span>Price</span><span>{"₹" + PLATFORM_PRICE + " / month"}</span></div>
-            <div className="pk-kv"><span>AutoPay</span><span>{plat.autopay ? "On · UPI" : "Off"}</span></div>
-            <div className="pk-kv"><span>Next debit</span><span>{plat.autopay ? fmtDate(now + 7 * DAY) : "None"}</span></div>
+          <div className="card pk-card pk-plat">
+            <div className="pk-row"><span className="pk-pk" aria-hidden="true">✦</span><div className="pk-who"><b className="pk-mname">AstroConnect Plus</b><small>Platform membership</small></div><span className="pk-sp" /><span className="pk-tag pk-ok">Active</span></div>
+            <div className="pk-kv"><span>Price</span><span>{inr(PLATFORM_PRICE) + " / month"}</span></div>
+            <div className="pk-kv"><span>AutoPay</span><span>{plat.auto ? "On · UPI ••42" : "Off"}</span></div>
+            <div className="pk-kv"><span>{plat.auto ? "Next debit" : "Benefits end"}</span><span>{fmtDate(plat.next)}</span></div>
+            <div className="pk-kv"><span>Includes</span><span>Ad-free reading · Free horoscope report</span></div>
             <div className="pk-acts">
-              <button className="btn-g pk-sm" onClick={() => setModal({ k: "pay", a: "plat" })}>Payment history</button>
-              <button className="btn-g pk-sm" onClick={() => { setPlat((p) => ({ ...p, autopay: !p.autopay })); say(plat.autopay ? "AutoPay turned off for AstroConnect Plus" : "AutoPay turned on for AstroConnect Plus"); }}>{plat.autopay ? "Turn off AutoPay" : "Turn on AutoPay"}</button>
+              <button className="btn-g pk-sm" onClick={() => setModal({ k: "pay", f: "plat" })}>Payment History</button>
+              <button className={"btn-g pk-sm" + (plat.auto ? " pk-danger" : "")} onClick={() => setModal({ k: "ap" })}>{plat.auto ? "Turn Off AutoPay" : "Turn On AutoPay"}</button>
             </div>
           </div>
         ) : (
           <div className="card pk-empty"><b>No platform subscription</b><p>AstroConnect Plus is not active on this account.</p></div>
         )}
+        <div className="pk-row pk-hrow"><h2 className="pk-sec">Subscription history</h2><span className="pk-sp" /><button className="btn-g pk-sm" onClick={() => setModal({ k: "pay", f: "all" })}>All payments</button></div>
+        <div className="pk-chips">{HFILTERS.map((f) => <button key={f} className={"chip" + (hf === f ? " on" : "")} aria-pressed={hf === f} onClick={() => setHf(f)}>{f}</button>)}</div>
+        <div className="card pk-hist">
+          {hs.map((s) => (
+            <div key={s.id} className="pk-hr">
+              <AstroAvatar id={s.a} size={32} name={nm(s.a)} />
+              <div className="pk-who"><b>{VIS_ICON[s.tier] + " " + s.tier + " · " + nm(s.a)}</b><small>{s.id + " · " + fmtDate(s.s) + " – " + fmtDate(s.e) + " · " + inr(s.p)}</small></div>
+              <span className="pk-sp" />{tagOf(subStatus(s, now))}
+              {isLive(s, now) ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "manage", id: s.id })}>Manage</button> : <button className="btn-g pk-sm" onClick={() => doRenew(s.id)}>Renew</button>}
+            </div>
+          ))}
+          {hs.length === 0 ? <div className="pk-hr"><small>No subscriptions in this view.</small></div> : null}
+        </div>
       </>
     );
   };
+  const doRenew = (id) => { const n = renewSub(id); if (n) setModal({ k: "msg", t: "Plan renewed", b: n.tier + " with " + nm(n.a) + " now runs until " + fmtDate(n.e) + ".", btn: "View My Plans", go: "My Plans" }); };
 
   // ---------- Modals ----------
+  const goTab = (t) => { setModal(null); setOpen(null); setTab(t); window.scrollTo(0, 0); };
   const modalBody = () => {
     const m = modal;
     const close = <button className="btn-g pk-sm" onClick={() => setModal(null)}>Close</button>;
-    if (m.k === "offer" || m.k === "buy") {
+    if (m.k === "offer") {
       const o = OFFERS.find((x) => x.id === m.id);
-      if (m.k === "offer") {
-        return (
-          <>
-            <h2 className="pk-h2">{o.t}</h2>
-            <div className="pk-mut">{nm(o.by) + " · " + o.ty}</div>
-            <p className="pk-p">{o.d}</p>
-            <div className="pk-kv"><span>Included</span><span>{o.q ? plural(o.q, "question") : "Consultation"}</span></div>
-            <div className="pk-kv"><span>Validity</span><span>{o.days + " days"}</span></div>
-            <div className="pk-kv"><span>Price</span><span>{"₹" + o.p}</span></div>
-            <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => setModal({ k: "buy", id: o.id })}>Purchase</button>{close}</div>
-          </>
-        );
-      }
+      return (
+        <>
+          <div className="pk-row"><AstroAvatar id={o.by} size={56} name={nm(o.by)} /><div><h2 className="pk-h2">{o.t}</h2><div className="pk-mut">{nm(o.by) + " · " + o.ty}</div></div></div>
+          <p className="pk-p">{o.d}</p>
+          <ul className="pk-ben"><li>{o.inc}</li><li>{"Valid " + o.days + " days from purchase"}</li><li>Appears in My Benefits after purchase</li></ul>
+          <div className="pk-kv"><span>Price</span><span>{inr(o.p)}</span></div>
+          <details className="pk-terms"><summary>Terms</summary><p className="pk-mut">Benefits must be used before the validity date. Fully used or expired benefits can’t be used again.</p></details>
+          <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => setModal({ k: "buy", id: o.id })}>{"Buy for " + inr(o.p)}</button>{close}</div>
+        </>
+      );
+    }
+    if (m.k === "buy") {
+      const o = OFFERS.find((x) => x.id === m.id);
       return (
         <>
           <h2 className="pk-h2">Confirm purchase</h2>
-          <p className="pk-p">{o.t + " from " + nm(o.by)}</p>
-          <div className="pk-kv"><span>Amount</span><span>{"₹" + o.p}</span></div>
+          <div className="pk-row"><AstroAvatar id={o.by} size={40} name={nm(o.by)} /><div><b>{o.t}</b><div className="pk-mut">{nm(o.by)}</div></div></div>
+          <div className="pk-kv"><span>Original price</span><span>{inr(o.orig)}</span></div>
+          <div className="pk-kv"><span>Discount</span><span>{"−" + inr(o.orig - o.p)}</span></div>
+          <div className="pk-kv"><b>Total</b><b>{inr(o.p)}</b></div>
+          <div className="pk-kv"><span>Pay with</span><span>UPI ••42</span></div>
           <div className="pk-acts">
-            <button className="btn-p pk-sm" onClick={() => { addPurchase(o); setModal(null); say("Purchase successful. Benefit added to My Benefits"); }}>{"Pay ₹" + o.p}</button>
+            <button className="btn-p pk-sm" onClick={() => { addPurchase(o); setModal({ k: "msg", t: "Purchase successful", b: o.t + " is now in My Benefits. Valid until " + fmtDate(Date.now() + o.days * DAY) + ".", btn: "View My Benefits", go: "My Benefits" }); }}>Confirm purchase</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
         </>
       );
     }
+    if (m.k === "msg") {
+      return (
+        <>
+          <div className="pk-okc" aria-hidden="true">✓</div>
+          <h2 className="pk-h2">{m.t}</h2>
+          <p className="pk-p">{m.b}</p>
+          <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => goTab(m.go)}>{m.btn}</button><button className="btn-g pk-sm" onClick={() => setModal(null)}>Done</button></div>
+        </>
+      );
+    }
     if (m.k === "ask") {
       const ref = m.ref, who = nm(ref.astro);
-      const total = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).tot : TIER_QUESTIONS[(subs[ref.astro] || {}).tier];
+      const subTier = ref.kind === "sub" ? (subs.find((x) => x.id === ref.key) || {}).tier : null;
+      const total = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).tot : TIER_QUESTIONS[subTier];
       const used = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).used : (perk.subUsed[ref.key] || {}).used || 0;
       const left = (total || 0) - (used || 0), t = askText.trim();
       return (
@@ -448,61 +458,102 @@ function Perks() {
         </>
       );
     }
-    if (m.k === "plan") {
-      const p = m.plan;
-      const same = active(p.astro) && subs[p.astro].tier === p.tier;
+    if (m.k === "bhist") {
+      const b = m.b;
       return (
         <>
-          <h2 className="pk-h2">{nm(p.astro) + " · " + p.tier}</h2>
-          <div className="pk-kv"><span>Validity</span><span>{p.days + " days"}</span></div>
-          <div className="pk-kv"><span>Price</span><span>{"₹" + p.price}</span></div>
-          <div className="pk-kv"><span>Content access</span><span>{p.tier + " & Subscribers Only"}</span></div>
+          <h2 className="pk-h2">{b.n}</h2>
+          <div className="pk-mut">{b.link + " · " + b.st}</div>
+          {b.log.map((l, i) => (<div key={i} className="pk-kv"><span>{fmtDate(l.d)}</span><span className="pk-logt">{l.t}</span></div>))}
+          <div className="pk-kv"><span>{b.st === "Expired" ? "Expired" : "Valid until"}</span><span>{fmtDate(b.exp)}</span></div>
+          <div className="pk-acts">{close}</div>
+        </>
+      );
+    }
+    if (m.k === "plan") {
+      const p = m.plan, cur = liveSub(p.astro);
+      return (
+        <>
+          <h2 className="pk-h2">{VIS_ICON[p.tier] + " " + p.tier + " with " + nm(p.astro)}</h2>
           <div className="pk-kv"><span>Benefit questions</span><span>{p.q + " (valid " + BENEFIT_DAYS + " days)"}</span></div>
-          <p className="pk-mut pk-note">Subscribing also follows the astrologer. Auto-renew is off by default.</p>
+          <div className="pk-kv"><span>Access</span><span>{TN.slice(0, TIER_RANK[p.tier]).join(", ") + " & Subscribers Only"}</span></div>
+          <div className="pk-kv"><span>Billing</span><span>{inr(p.price) + " / " + p.days + " days"}</span></div>
+          <div className="pk-kv"><span>Pay with</span><span>UPI ••42</span></div>
+          <p className="pk-mut pk-note">{cur ? "This replaces your current " + cur.tier + " plan." : "Subscribing also follows this astrologer. Auto-renew is off by default."}</p>
           <div className="pk-acts">
-            <button className="btn-p pk-sm" disabled={same} onClick={() => subscribe(p)}>{same ? "Already subscribed" : "Subscribe for ₹" + p.price}</button>
+            <button className="btn-p pk-sm" onClick={() => { const n = subscribeTo(p.astro, p.tier); setFollows((f) => ({ ...f, [p.astro]: true })); setModal({ k: "msg", t: "Subscription active", b: p.tier + " with " + nm(p.astro) + " runs until " + fmtDate(n.e) + ". You’re now following them.", btn: "View My Plans", go: "My Plans" }); }}>{"Subscribe for " + inr(p.price)}</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
         </>
       );
     }
     if (m.k === "manage") {
-      const s = subs[m.a];
+      const s = subs.find((x) => x.id === m.id);
+      if (!s) return <>{close}</>;
+      const up = TN[TIER_RANK[s.tier]], down = TIER_RANK[s.tier] > 1 ? TN[TIER_RANK[s.tier] - 2] : null;
+      const planOf = (t) => PLANS.find((p) => p.astro === s.a && p.tier === t);
       return (
         <>
           <h2 className="pk-h2">Manage plan</h2>
-          <div className="pk-mut">{nm(m.a) + " · " + s.tier + " · " + s.id}</div>
+          <div className="pk-mut">{VIS_ICON[s.tier] + " " + s.tier + " · " + nm(s.a) + " · " + s.id}</div>
+          <div className="pk-kv"><span>Auto-renew</span><button className={"pk-sw" + (s.auto ? " on" : "")} role="switch" aria-checked={s.auto} aria-label="Auto-renew" onClick={() => toggleAuto(s.id)} /></div>
           <div className="pk-acts pk-col">
-            <button className="btn-p pk-sm" onClick={() => { patchSub(m.a, { st: "Active", end: Math.max(Date.now(), s.end) + PLAN_DAYS * DAY, pay: [{ d: Date.now(), label: s.tier + " · renewal", amt: s.price }].concat(s.pay) }); setModal(null); say("Plan renewed for " + PLAN_DAYS + " more days"); }}>{"Renew · ₹" + s.price}</button>
-            {TIER_ORDER.filter((t) => t !== s.tier).map((t) => (
-              <button key={t} className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: PLANS.find((p) => p.astro === Number(m.a) && p.tier === t) })}>{(TIER_RANK[t] > TIER_RANK[s.tier] ? "Upgrade to " : "Switch to ") + t}</button>
-            ))}
-            <button className="btn-g pk-sm" onClick={() => { patchSub(m.a, { auto: !s.auto }); setModal(null); say(s.auto ? "Auto-renew turned off" : "Auto-renew turned on"); }}>{s.auto ? "Turn off auto-renew" : "Turn on auto-renew"}</button>
-            <button className="btn-g pk-sm" onClick={() => setModal({ k: "pay", a: m.a })}>Payment history</button>
+            <button className="btn-p pk-sm" onClick={() => doRenew(s.id)}>{"Renew +30 days · " + inr(TIER_PRICE[s.tier])}</button>
+            {up ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(up) })}>{"Upgrade to " + up}</button> : null}
+            {down ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(down) })}>{"Downgrade to " + down}</button> : null}
+            <button className="btn-g pk-sm" onClick={() => setModal({ k: "det", id: s.id })}>View details</button>
+            <button className="btn-g pk-sm pk-danger" onClick={() => setModal({ k: "cx", id: s.id })}>Cancel plan</button>
           </div>
           <div className="pk-acts">{close}</div>
         </>
       );
     }
+    if (m.k === "cx") {
+      const s = subs.find((x) => x.id === m.id);
+      return (
+        <>
+          <h2 className="pk-h2">{"Cancel " + s.tier + " plan?"}</h2>
+          <p className="pk-p">{"Access to " + s.tier + " content and your remaining benefit questions with " + nm(s.a) + " ends now. You will keep following them."}</p>
+          <div className="pk-acts">
+            <button className="btn-p pk-sm pk-danger" onClick={() => { cancelSub(s.id); setModal(null); say("Plan cancelled. Locked posts are now restricted"); }}>Cancel plan</button>
+            <button className="btn-g pk-sm" onClick={() => setModal(null)}>Keep plan</button>
+          </div>
+        </>
+      );
+    }
     if (m.k === "det") {
-      const s = subs[m.a];
-      const rows = [["Subscription ID", s.id], ["Astrologer", nm(m.a)], ["Plan", s.tier], ["Validity", PLAN_DAYS + " days"], ["Price", "₹" + s.price], ["Start", fmtDate(s.start)], ["End", fmtDate(s.end)], ["Renewal", s.auto ? "Auto-renew" : "Manual"], ["Status", s.st]];
+      const s = subs.find((x) => x.id === m.id);
+      const rows = [["ID", s.id], ["Astrologer", nm(s.a)], ["Plan", s.tier], ["Price", inr(s.p) + " / 30 days"], ["Start", fmtDate(s.s)], ["End", fmtDate(s.e)], ["Auto-renew", s.auto ? "On" : "Off"], ["Status", subStatus(s, now)]];
       return (
         <>
           <h2 className="pk-h2">Subscription details</h2>
           {rows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
+          {perk.pay.filter((x) => x.r === s.id).map((x, i) => <div key={i} className="pk-kv"><span>{"Payment · " + fmtDate(x.d)}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
           <div className="pk-acts">{close}</div>
         </>
       );
     }
+    if (m.k === "ap") {
+      return plat.auto ? (
+        <>
+          <h2 className="pk-h2">Turn off AutoPay?</h2>
+          <p className="pk-p">{"Your Plus benefits stay active until " + fmtDate(plat.next) + ". After that the plan ends unless you renew it."}</p>
+          <div className="pk-acts"><button className="btn-p pk-sm pk-danger" onClick={() => { togglePlatAuto(); setModal({ k: "msg", t: "AutoPay turned off", b: "Your Plus benefits stay active until " + fmtDate(plat.next) + ".", btn: "Back to My Plans", go: "My Plans" }); }}>Turn off AutoPay</button><button className="btn-g pk-sm" onClick={() => setModal(null)}>Keep AutoPay</button></div>
+        </>
+      ) : (
+        <>
+          <h2 className="pk-h2">Turn on AutoPay?</h2>
+          <p className="pk-p">{inr(PLATFORM_PRICE) + " will be debited by UPI on " + fmtDate(plat.next) + " and each month after."}</p>
+          <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => { togglePlatAuto(); setModal({ k: "msg", t: "AutoPay is on", b: "Next debit on " + fmtDate(plat.next) + ".", btn: "Back to My Plans", go: "My Plans" }); }}>Turn on AutoPay</button><button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button></div>
+        </>
+      );
+    }
     // payment history
-    const rows = m.a === "plat"
-      ? [[now - 23 * DAY, "AstroConnect Plus", PLATFORM_PRICE], [now - 53 * DAY, "AstroConnect Plus", PLATFORM_PRICE]]
-      : subs[m.a].pay.map((x) => [x.d, x.label, x.amt]);
+    const rows = perk.pay.filter((x) => (m.f === "plat" ? x.pl : true)).slice().sort((x, y) => y.d - x.d);
     return (
       <>
-        <h2 className="pk-h2">Payment history</h2>
-        {rows.map((r, i) => <div key={i} className="pk-kv"><span>{fmtDate(r[0]) + " · " + r[1]}</span><span>{"₹" + r[2] + " ✓"}</span></div>)}
+        <h2 className="pk-h2">{m.f === "plat" ? "AstroConnect Plus payments" : "Payment history"}</h2>
+        {rows.map((x, i) => <div key={i} className="pk-kv"><span>{fmtDate(x.d) + " · " + x.t}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
         <div className="pk-acts">{close}</div>
       </>
     );

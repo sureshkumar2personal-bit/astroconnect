@@ -28,12 +28,14 @@ import Remedy from "./pages/Remedy/Remedy";
 import AnswerDetail from "./pages/AnswerDetail/AnswerDetail";
 import EditProfile from "./pages/EditProfile/EditProfile";
 import Help from "./pages/Help/Help";
+import SavedJournals from "./pages/SavedJournals/SavedJournals";
 import Login from "./pages/Login/Login";
 import InstantList from "./pages/InstantList/InstantList";
 import { InstantProvider } from "./pages/Instant/InstantContext";
 import InstantDetails from "./pages/Instant/InstantDetails";
 import InstantPay from "./pages/Instant/InstantPay";
 import InstantWaiting from "./pages/Instant/InstantWaiting";
+import InstantRequest from "./pages/Instant/InstantRequest";
 import InstantRefund from "./pages/Instant/InstantRefund";
 
 function Shell() {
@@ -59,6 +61,7 @@ function Shell() {
             <Route path="/astro" element={<AstrologerProfile />} />
             <Route path="/services" element={<Services />} />
             <Route path="/services/instant/details" element={<InstantDetails />} />
+            <Route path="/services/instant/request" element={<InstantRequest />} />
             <Route path="/services/instant/pay" element={<InstantPay />} />
             <Route path="/services/instant/waiting" element={<InstantWaiting />} />
             <Route path="/services/instant/refund" element={<InstantRefund />} />
@@ -82,7 +85,8 @@ function Shell() {
             <Route path="/remedy/:id" element={<Remedy />} />
             <Route path="/answer" element={<AnswerDetail />} />
             <Route path="/edit" element={<Navigate to="/profile/edit" replace />} />
-            <Route path="/help" element={<Help />} />
+            <Route path="/help/*" element={<Help />} />
+            <Route path="/journals" element={<SavedJournals />} />
             <Route path="/login" element={<Login />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

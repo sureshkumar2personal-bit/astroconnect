@@ -76,10 +76,10 @@ export const COMMENTS_SEED = [
 ];
 
 export const OFFERS = [
-  { id: "o1", by: 0, t: "Career Clarity Pack", ty: "Question pack", d: "Five focused questions on job change, promotion or business timing.", q: 5, p: 499, days: 30 },
-  { id: "o2", by: 1, t: "Marriage Compatibility Reading", ty: "Detailed report", d: "Kundli matching with a written report and two follow-up questions.", q: 2, p: 899, days: 45 },
-  { id: "o3", by: 3, t: "Muhurtham Selection", ty: "Consultation", d: "20-minute call and a shortlist of auspicious dates for your event.", q: 0, p: 699, days: 15 },
-  { id: "o4", by: 1, t: "Quick Question", ty: "Single question", d: "One question answered within 24 hours.", q: 1, p: 149, days: 7 },
+  { id: "o1", by: 0, t: "Career Clarity Pack", ty: "Question pack", d: "Five focused questions on job change, promotion or business timing.", inc: "5 written questions", q: 5, orig: 599, p: 499, days: 30, badge: "Popular" },
+  { id: "o2", by: 1, t: "Marriage Compatibility Reading", ty: "Detailed report", d: "Kundli matching with a written report and two follow-up questions.", inc: "Written report + 2 follow-up questions", q: 2, orig: 999, p: 899, days: 45, badge: "Limited offer" },
+  { id: "o3", by: 3, t: "Muhurtham Selection", ty: "Consultation", d: "A 20-minute call and a shortlist of auspicious dates for your event.", inc: "One 20-minute call + date shortlist", q: 0, orig: 699, p: 699, days: 15 },
+  { id: "o4", by: 1, t: "Quick Question", ty: "Single question", d: "One question answered within 24 hours.", inc: "1 written question", q: 1, orig: 149, p: 149, days: 7 },
 ];
 
 // One plan per astrologer and tier.

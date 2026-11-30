@@ -20,8 +20,10 @@ export const SOURCES = [
   ["account", "Account alerts", "You may miss important notices about your account."],
   ["offers", "Offers and promotions"],
 ];
+// Critical sources are always on and cannot be switched off.
+export const CRITICAL = ["appt", "text", "subs", "pay", "security", "account"];
 export const DEFAULT_CATS = { appt: true, text: true, call: true, live: true, subs: true, posts: true, remedy: true, pay: true, security: true, account: true, offers: false };
-export const ALL_OFF = Object.fromEntries(SOURCES.map(([k]) => [k, false]));
+export const ALL_OFF = Object.fromEntries(SOURCES.map(([k]) => [k, CRITICAL.includes(k)]));
 export const AUDS = [["pub", "Public", "Anyone can see what you allow."], ["fol", "Followers", "Only people who follow you."], ["sub", "Subscribers", "Only your subscribers."]];
 export const VIS_LABELS = ["Profile details", "Profile photo", "Followers list", "Following list", "Subscriptions", "Followed / subscribed hashtags", "Public activity / profile info"];
 export const audOpts = (a) => (a.pub ? ["Everyone", "Only me"] : a.fol && a.sub ? ["Followers", "Subscribers", "Followers & Subscribers", "Only me"] : a.fol ? ["Followers", "Only me"] : ["Subscribers", "Only me"]);
@@ -30,7 +32,7 @@ export const DATA_LABELS = ["Not requested", "Requested", "Preparing", "Ready"];
 export const DELETE_REASONS = ["I no longer need the service", "Privacy concerns", "Switching to another app", "Other"];
 
 export const INIT = {
-  name: "Priya Raman", photo: true, lang: "English", mobile: "9876543210", email: "priya.raman@example.com",
+  photo: true, lang: "English", dailyTime: "07:00", remedyOn: true, remedyTime: "07:30", mobile: "9876543210", email: "priya.raman@example.com",
   ed: { name: "", lang: "English", theme: "Light", photo: true }, nameErr: false,
   onlyFirst: true, kundliPaid: false, analytics: true, personalised: true, marketing: false,
   push: true, inapp: true, cats: { ...DEFAULT_CATS }, prevCats: null,
@@ -46,3 +48,8 @@ export const INIT = {
   dataStatus: 0, deactivated: false, dStep: 0, resolved: false, delReason: "", delAck: false, delDone: false,
   modal: "", vType: "mobile", vStep: 1, vVal: "", vCode: "", vErr: "", rStep: 1, rVia: "Mobile", rCode: "", rPw: "", rPw2: "", rErr: "", consentOn: false, delType: "",
 };
+
+// Language and reminder choices are kept in the browser so they survive leaving the Profile screens.
+const PK = "ac-profile-prefs-v1";
+export const loadPrefs = () => { try { return JSON.parse(localStorage.getItem(PK) || "{}") || {}; } catch (e) { return {}; } };
+export const savePrefs = (s) => { try { localStorage.setItem(PK, JSON.stringify({ lang: s.lang, dailyTime: s.dailyTime, remedyOn: s.remedyOn, remedyTime: s.remedyTime })); } catch (e) { /* storage unavailable */ } };
