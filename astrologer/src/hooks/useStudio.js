@@ -119,6 +119,8 @@ export function duplicatePost(p) {
   const c = { ...p, id: `p${Date.now()}`, status: 'draft', title: `${p.title} (copy)`, created: '27 Nov 2026', when: 'Duplicated just now' };
   patchS((s) => ({ posts: [c, ...s.posts], highlight: c.id })); notify('Copy saved to drafts');
 }
+/** Delete a post from Your content (the page asks for confirmation first). */
+export function deletePost(p) { patchS((s) => ({ posts: s.posts.filter((x) => x.id !== p.id), highlight: s.highlight === p.id ? '' : s.highlight })); notify('Post deleted'); }
 export function unpublishPost(p) { setPost(p.id, (x) => ({ ...x, status: 'draft', when: 'Unpublished just now' })); notify('Post moved to drafts'); }
 export function publishPostNow(p) { setPost(p.id, (x) => ({ ...x, status: 'published', publishMode: 'now', when: 'Published just now · 0 views' })); notify('Post published'); }
 export function retryDelivery(h) {

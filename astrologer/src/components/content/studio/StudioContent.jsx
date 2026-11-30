@@ -7,7 +7,7 @@ import HistoryView from './HistoryView.jsx';
 const SUBTABS = [['posts', 'Your content'], ['templates', 'Templates'], ['history', 'Delivery history']];
 
 /** Content Studio: the Create a post card (with start options) and Your content / Templates / Delivery history. */
-export default function StudioContent({ s }) {
+export default function StudioContent({ s, ui }) {
   const starts = [
     ['Text post', 'text', () => C.startNew('general', { mode: 'text' })],
     ['Image post', 'image', () => C.startNew('general', { mode: 'both' })],
@@ -39,7 +39,7 @@ export default function StudioContent({ s }) {
             </button>
           ))}
         </div>
-        {s.contentTab === 'posts' && <PostsList s={s} />}
+        {s.contentTab === 'posts' && <PostsList s={s} ui={ui} />}
         {s.contentTab === 'templates' && <TemplatesView />}
         {s.contentTab === 'history' && <HistoryView s={s} />}
       </div>

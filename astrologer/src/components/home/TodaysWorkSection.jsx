@@ -72,7 +72,7 @@ export default function TodaysWorkSection({ tq, apt, a }) {
       <label className="ac-select">
         <span className="ac-sr">Daily goal</span>
         <select value={a.goal} onChange={(e) => a.setGoal(e.target.value)}>
-          {[5, 10, 15].map((v) => <option key={v} value={v}>{v} per day</option>)}
+          {[20, 25, 30].map((v) => <option key={v} value={v}>{v} per day</option>)}
         </select>
       </label>
     </div>

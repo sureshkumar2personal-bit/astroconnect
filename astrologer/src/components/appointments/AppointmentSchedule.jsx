@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useStore } from '@/lib/store.js';
 import { scheduleStore } from '@/hooks/useAppointments.js';
 import { ME } from '@/data/mockCalls.js';
@@ -23,6 +23,9 @@ const W15 = { on: true, work: [['09:00', '13:00'], ['16:00', '20:00']], breaks: 
 const W30 = { on: true, work: [['10:00', '13:00'], ['17:00', '21:00']], breaks: [], buffer: 10 };
 
 export default function AppointmentSchedule({ apt, onOpenBooking }) {
+  const [dayOpen, setDayOpen] = useState(true); // selected-date panel (collapsible on narrow screens)
+  const [moreOpen, setMoreOpen] = useState(false); // "More actions" list in the selected-date panel
+  const [prevOpen, setPrevOpen] = useState(false); // Preview User Availability (secondary, collapsed by default)
   const S0 = useStore(scheduleStore);
   const BOOK = useMemo(() => bookingsFrom(apt.list), [apt.list]);
   const E = useMemo(() => engine(BOOK), [BOOK]);
@@ -209,7 +212,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
 
   const periods = dk.periods.map((pp) => {
     const a = pp.id === p.id, st = stOf(pp), nb = E.bookingsIn(k, pp.start, pp.end).length, rl = frl(pp.start, pp.end);
-    const note = pp.status === 'published' ? (nb ? `${nb} confirmed appointment${nb > 1 ? 's' : ''}` : 'Open for booking') : pp.status === 'scheduled' ? `Goes live ${fdt(pp.schedAt)}` : pp.status === 'draft' ? 'Not visible to customers yet' : 'Dates saved · hours not set up yet';
+    const note = pp.status === 'published' ? (nb ? `${nb} confirmed ${k}-min appointment${nb > 1 ? 's' : ''}` : 'Open for booking') : pp.status === 'scheduled' ? `Goes live ${fdt(pp.schedAt)}` : pp.status === 'draft' ? 'Not visible to customers yet' : 'Dates saved · hours not set up yet';
     const selAct = { ...S.act, [k]: pp.id };
     return { id: pp.id, range: rl, stText: st.t, stBg: st.bg, stFg: st.fg, note, active: a, bd: a ? 'var(--c-pri)' : 'var(--c-line)', bg: a ? 'var(--c-ptint)' : 'var(--c-card)', delFg: isLive(pp) && nb ? 'var(--c-dis)' : 'var(--c-danger)',
       pick: () => set({ act: selAct, calMonth: pp.start.slice(0, 8) + '01', sel: pp.start, appDate: null }), edit: () => openPicker('edit', pp), del: () => set({ act: selAct, del: pp.id }) };
@@ -404,46 +407,44 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
 
   return (
     <div className="asc">
-      <main style={sx('display: flex; flex-direction: column; gap: 20px; padding: 4px 0 24px')}>
-        <div style={sx('display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px')}>
-          <div style={sx('display: flex; flex-direction: column; gap: 4px')}>
+      <main className="msc">
+        <header className="msc-head">
+          <div>
+            <h1 className="msc-h1">My Schedules</h1>
           </div>
-          <a href="#my-schedules" onClick={toMine} style={sx('display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--c-ink); background: var(--c-card); border: 1px solid var(--c-line4); border-radius: 10px; padding: 0 14px; min-height: 44px; font-weight: 500')}>
-            <Svg stroke="var(--c-pri)" sw="1.8"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h8M8 13h8M8 17h5" /></Svg>
-            My schedules
-            <span style={sx('font-size: 12px; color: var(--c-mut); font-weight: 400')}>{recCountsText}</span>
-          </a>
+          <button type="button" className="msc-btn msc-btn--p" onClick={() => openPicker('add')}><Svg w={16} stroke="currentColor" sw="2.2" d={ICON.plus} />Add New Period</button>
+        </header>
+        <div className="msc-status" aria-label="Schedule versions">
+          <a href="#my-schedules" onClick={toMine}><i style={{ background: 'var(--st-av-c)' }} />{recs.published.length} Live</a>
+          <a href="#my-schedules" onClick={toMine}><i style={{ background: 'var(--st-un-c)' }} />{recs.drafts.length} Draft</a>
+          {recs.scheduled.length > 0 && <a href="#my-schedules" onClick={toMine}><i style={{ background: 'var(--st-mod-c)' }} />{recs.scheduled.length} Scheduled</a>}
         </div>
-        <div style={sx('display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px')}>
-          <div role="tablist" aria-label="Appointment duration" style={sx('display: flex; gap: 4px; background: var(--c-seg); padding: 4px; border-radius: 14px')}>
+
+        <div className="msc-dur">
+          <div role="tablist" aria-label="Appointment duration" className="msc-seg">
             {durTabs.map((t) => (
-              <button key={t.kk} type="button" role="tab" aria-selected={t.active} onClick={t.pick} style={{ ...sx('border: 0; border-radius: 11px; padding: 8px 22px; min-height: 52px; text-align: left; display: flex; flex-direction: column; gap: 1px'), background: t.bg, boxShadow: t.shadow }}>
-                <span style={{ ...sx('font-weight: 600; font-size: 15px'), color: t.fg }}>{t.label}</span>
-                <span style={sx('font-size: 12px; color: var(--c-mut)')}>{t.sub}</span>
-              </button>
+              <button key={t.kk} type="button" role="tab" aria-selected={t.active} onClick={t.pick} className="msc-seg__b"><b>{t.label}</b><span>{t.sub}</span></button>
             ))}
           </div>
-          <div style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px')}>
-            <span style={sx('color: var(--c-mut)')}>Selected dates</span>
-            <span style={sx('font-weight: 600')}>{ctx.range}</span>
-            <span style={{ ...sx('font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px'), background: ctx.stBg, color: ctx.stFg }}>{ctx.stText}</span>
-            {ctx.dirty && <span style={sx('display: flex; align-items: center; gap: 6px; color: var(--tq-warnT); font-weight: 500')}><span style={sx('width: 7px; height: 7px; border-radius: 50%; background: var(--st-part-c)')} />Unsaved changes</span>}
+          <div className="msc-range">
+            <span className="msc-range__l">Selected dates</span>
+            <b>{ctx.range}</b>
+            <span className="msc-chip" style={{ background: ctx.stBg, color: ctx.stFg }}>{ctx.stText}</span>
+            {ctx.dirty && <span className="msc-unsaved"><i />Unsaved changes</span>}
           </div>
         </div>
 
-        <div style={sx('display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start')}>
-          {/* SETUP COLUMN */}
-          <section aria-label="Schedule setup" style={sx('flex: 1 1 340px; min-width: 0; background: var(--c-card); border: 1px solid var(--c-line); border-radius: 16px; overflow: hidden')}>
-            {steps.map((s) => (
-              <div key={s.id} style={sx('border-bottom: 1px solid var(--c-line2)')}>
-                <button type="button" onClick={s.toggle} aria-expanded={s.open} style={{ ...sx('width: 100%; display: flex; align-items: center; gap: 12px; border: 0; padding: 14px 18px; min-height: 64px; text-align: left; color: var(--c-ink)'), background: s.bg }}>
-                  <span style={{ ...sx('width: 26px; height: 26px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700'), background: s.numBg, color: s.numFg }}>{s.n}</span>
-                  <span style={sx('flex: 1; min-width: 0; display: flex; flex-direction: column')}>
-                    <span style={sx('font-weight: 600; font-size: 15px')}>{s.title}</span>
-                    <span style={sx('font-size: 12.5px; color: var(--c-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis')}>{s.summary}</span>
-                  </span>
-                  <Svg stroke="var(--c-mut)" d={ICON.chev} style={{ transform: s.rot }} />
-                </button>
+        <nav className="msc-steps" aria-label="Schedule setup">
+          {steps.map((s) => (
+            <button key={s.id} type="button" className={'msc-step' + (s.open ? ' on' : '')} aria-expanded={s.open} onClick={s.toggle}>
+              <span className="msc-step__n">{s.n}</span>
+              <span className="msc-step__t"><b>{s.title}</b><small>{s.summary}</small></span>
+              <Svg w={14} stroke="var(--c-mut)" d={ICON.chev} style={{ transform: s.rot, flex: 'none' }} />
+            </button>
+          ))}
+        </nav>
+        {steps.filter((s) => s.open).map((s) => (
+          <section key={s.id} className="msc-panel" aria-label={s.title}>
                 {s.open && s.id === 'period' && (
                   <div style={sx('padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 8px')}>
                     {periods.map((pp) => (
@@ -561,37 +562,33 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                     </div>
                   </div>
                 )}
-              </div>
-            ))}
           </section>
+        ))}
 
-          {/* MAIN COLUMN */}
-          <div style={sx('flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 20px')}>
-            <section aria-label="Availability calendar" style={sx('background: var(--c-card); border: 1px solid var(--c-line); border-radius: 16px; overflow: hidden')}>
-              <div style={sx('display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--c-line2)')}>
-                <div style={sx('display: flex; align-items: center; gap: 4px')}>
-                  <button type="button" onClick={calPrev} aria-label="Previous" style={sx('width: 40px; height: 40px; border: 0; background: none; border-radius: 8px')}><Svg w={18} stroke="var(--c-ink)" d={ICON.left} /></button>
-                  <button type="button" onClick={calNext} aria-label="Next" style={sx('width: 40px; height: 40px; border: 0; background: none; border-radius: 8px')}><Svg w={18} stroke="var(--c-ink)" d={ICON.right} /></button>
-                  <h2 style={sx('margin: 0 0 0 6px; font-family: var(--c-serif); font-weight: 500; font-size: 22px; color: var(--c-ink)')}>{calTitle}</h2>
-                </div>
-                <div style={sx('display: flex; align-items: center; gap: 10px')}>
-                  <span className="hide-sm" style={sx('font-size: 12.5px; color: var(--c-mut)')}>{ctx.durText} schedule</span>
-                  <div role="group" aria-label="Calendar view" style={sx('display: flex; background: var(--c-seg); border-radius: 9px; padding: 3px')}>
-                    {viewTabs.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} style={segBtn(v)}>{v.label}</button>)}
-                  </div>
+        <div className="msc-work">
+          <section className="msc-cal" aria-label="Availability calendar">
+            <div className="msc-cal__bar">
+              <div className="msc-cal__nav">
+                <button type="button" onClick={calPrev} aria-label="Previous" className="msc-ico"><Svg w={18} stroke="var(--c-ink)" d={ICON.left} /></button>
+                <button type="button" onClick={calNext} aria-label="Next" className="msc-ico"><Svg w={18} stroke="var(--c-ink)" d={ICON.right} /></button>
+                <h2 className="msc-cal__t">{calTitle}</h2>
+              </div>
+              <div className="msc-cal__tools">
+                <span className="hide-sm msc-cal__dur">{ctx.durText} schedule</span>
+                <div role="group" aria-label="Calendar view" className="msc-vseg">
+                  {viewTabs.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} className="msc-vseg__b">{v.label}</button>)}
                 </div>
               </div>
-              <div style={sx('display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 18px; border-bottom: 1px solid var(--c-line2); font-size: 12px; color: var(--c-soft)')}>
-                {legend.map((lg) => <span key={lg.label} style={sx('display: flex; align-items: center; gap: 6px')}><span style={{ ...sx('width: 8px; height: 8px; border-radius: 50%'), background: lg.c }} />{lg.label}</span>)}
-                <span style={sx('display: flex; align-items: center; gap: 6px')}><span style={sx('width: 14px; height: 3px; border-radius: 2px; background: var(--c-pri)')} />Selected period</span>
-              </div>
-              <div style={sx('display: flex; flex-wrap: wrap')}>
-                <div style={sx('flex: 999 1 480px; min-width: 0')}>
+            </div>
+            <div className="msc-legend">
+              {legend.map((lg) => <span key={lg.label}><i style={{ background: lg.c }} />{lg.label}</span>)}
+              <span><i className="msc-legend__bar" />Selected period</span>
+            </div>
                   {isMonth && (
-                    <div style={sx('display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))')}>
+                    <div className="msc-mgrid" style={sx('display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))')}>
                       {WD.map((w) => <span key={w} style={sx('font-size: 11.5px; font-weight: 600; color: var(--c-mut); padding: 8px 10px; border-bottom: 1px solid var(--c-line2)')}>{w}</span>)}
                       {cells.map((c) => (
-                        <button type="button" key={c.iso} onClick={c.pick} aria-label={c.aria} aria-pressed={c.selected} style={{ ...sx('position: relative; min-height: 86px; border: 0; border-right: 1px solid var(--c-line3); border-bottom: 1px solid var(--c-line3); padding: 8px 8px 6px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0'), background: c.bg, boxShadow: c.ring }}>
+                        <button type="button" key={c.iso} onClick={c.pick} aria-label={c.aria} aria-pressed={c.selected} style={{ ...sx('position: relative; min-height: 72px; border: 0; border-right: 1px solid var(--c-line3); border-bottom: 1px solid var(--c-line3); padding: 8px 8px 6px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0'), background: c.bg, boxShadow: c.ring }}>
                           <span style={{ ...sx('position: absolute; left: 0; right: 0; top: 0; height: 3px'), background: c.band }} />
                           <span style={sx('display: flex; align-items: center; justify-content: space-between; gap: 4px')}>
                             <span style={{ ...sx('font-size: 13.5px; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center'), fontWeight: c.fw, color: c.fg, background: c.todayBg }}>{c.day}</span>
@@ -607,8 +604,8 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                   )}
                   {!isMonth && (
                     <>
-                      <div style={sx('overflow-x: auto')}>
-                        <div style={sx('display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); min-width: 600px')}>
+                      <div className="msc-wk">
+                        <div className="msc-wkgrid" style={sx('display: grid; grid-template-columns: repeat(7, minmax(84px, 1fr)); min-width: 600px')}>
                           {weekDays.map((wd) => (
                             <div key={wd.iso} style={{ ...sx('border-right: 1px solid var(--c-line3); display: flex; flex-direction: column; min-width: 0'), background: wd.bg }}>
                               <button type="button" onClick={wd.pick} style={{ ...sx('border: 0; border-bottom: 1px solid var(--c-line2); background: none; padding: 10px 8px; text-align: left; color: var(--c-ink)'), boxShadow: wd.ring }}>
@@ -631,33 +628,37 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                       </div>
                     </>
                   )}
-                </div>
-                {/* SELECTED DATE PANEL */}
-                <aside aria-label="Selected date" style={sx('flex: 1 1 290px; min-width: 0; border-left: 1px solid var(--c-line2); border-top: 1px solid var(--c-line2); margin-top: -1px; padding: 18px; display: flex; flex-direction: column; gap: 14px; background: var(--c-sub)')}>
-                  <div style={sx('display: flex; flex-direction: column; gap: 6px')}>
-                    <span style={sx('font-family: var(--c-serif); font-size: 19px; font-weight: 500')}>{dt.title}</span>
-                    <span style={sx('display: flex; flex-wrap: wrap; gap: 6px')}>
-                      <span style={{ ...sx('font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px'), background: dt.stBg, color: dt.stFg }}>{dt.stLabel}</span>
-                      {dt.hasTag && <span style={sx('font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--tq-infoS); color: var(--tq-infoT)')}>{dt.tag}</span>}
-                      {dt.periodLabel && <span style={sx('font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--st-none-bg); color: var(--c-soft)')}>{dt.periodLabel}</span>}
-                    </span>
+          </section>
+
+          <aside className={'msc-day' + (dayOpen ? '' : ' is-collapsed')} aria-label="Selected date">
+            <button type="button" className="msc-day__head" aria-expanded={dayOpen} onClick={() => setDayOpen(!dayOpen)}>
+              <span className="msc-day__title">{dt.title}</span>
+              <span className="msc-day__chips">
+                <span className="msc-chip" style={{ background: dt.stBg, color: dt.stFg }}>{dt.stLabel}</span>
+                {dt.hasTag && <span className="msc-chip msc-chip--info">{dt.tag}</span>}
+              </span>
+              <Svg w={16} stroke="var(--c-mut)" d={ICON.chev} style={{ transform: dayOpen ? 'rotate(180deg)' : 'none', flex: 'none' }} />
+            </button>
+            <div className="msc-day__body">
+              {dt.periodLabel && <p className="msc-day__period">{dt.periodLabel}</p>}
+              {dt.note && <p className="msc-day__note">{dt.note}</p>}
+              {dt.isOpen && (
+                <>
+                  <div className="msc-stats">
+                    <div title={`Bookable and booked ${k}-minute slots on this date`}><b>{dt.total}</b><span>Total slots</span></div>
+                    <div className="is-c" title={`Confirmed ${k}-minute bookings in these slots`}><b>{dt.booked}</b><span>Confirmed</span></div>
+                    <div className="is-b"><b>{dt.open}</b><span>Bookable</span></div>
+                    <div title={dt.blockedText}><b>{sd.blocked}</b><span>Held</span></div>
                   </div>
-                  {dt.note && <p style={sx('margin: 0; font-size: 13px; color: var(--c-soft)')}>{dt.note}</p>}
-                  {dt.isOpen && (
-                    <>
-                      <div style={sx('display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--c-line2); border-radius: 12px; background: var(--c-card)')}>
-                        <div style={sx('padding: 10px 12px; display: flex; flex-direction: column')}><span style={sx('font-size: 20px; font-weight: 600')}>{dt.total}</span><span style={sx('font-size: 11.5px; color: var(--c-mut)')}>Total slots</span></div>
-                        <div style={sx('padding: 10px 12px; display: flex; flex-direction: column; border-left: 1px solid var(--c-line2)')}><span style={sx('font-size: 20px; font-weight: 600; color: var(--c-pritext)')}>{dt.booked}</span><span style={sx('font-size: 11.5px; color: var(--c-mut)')}>Confirmed</span></div>
-                        <div style={sx('padding: 10px 12px; display: flex; flex-direction: column; border-left: 1px solid var(--c-line2)')}><span style={sx('font-size: 20px; font-weight: 600; color: var(--st-av-c)')}>{dt.open}</span><span style={sx('font-size: 11.5px; color: var(--c-mut)')}>Bookable</span></div>
-                      </div>
-                      <div style={sx('display: flex; flex-direction: column; gap: 8px; font-size: 13px')}>
-                        <div style={sx('display: flex; gap: 10px')}><span style={sx('width: 70px; flex: none; color: var(--c-mut)')}>Hours</span><span style={sx('display: flex; flex-direction: column')}>{dt.work.map((x) => <span key={x}>{x}</span>)}</span></div>
-                        <div style={sx('display: flex; gap: 10px')}><span style={sx('width: 70px; flex: none; color: var(--c-mut)')}>Breaks</span><span style={sx('display: flex; flex-direction: column')}>{dt.breaks.map((x) => <span key={x}>{x}</span>)}</span></div>
-                        <div style={sx('display: flex; gap: 10px')}><span style={sx('width: 70px; flex: none; color: var(--c-mut)')}>Buffer</span><span>{dt.buffer}</span></div>
-                        {sd.blocked > 0 && <div style={sx('display: flex; gap: 10px')}><span style={sx('width: 70px; flex: none; color: var(--c-mut)')}>Held</span><span>{dt.blockedText}</span></div>}
-                      </div>
-                    </>
-                  )}
+                  {sd.blocked > 0 && <p className="msc-held">{dt.blockedText}. They are not counted in the total.</p>}
+                  {sd.conflicts.length > 0 && !sc.closed && <p className="msc-held">{sd.conflicts.length} confirmed {k}-min booking{sd.conflicts.length > 1 ? 's are' : ' is'} outside the current slot times. {sd.conflicts.length > 1 ? 'They are' : 'It is'} kept and not counted above.</p>}
+                  <dl className="msc-dl">
+                    <dt>Hours</dt><dd>{dt.work.map((x, i) => <span key={i}>{x}</span>)}</dd>
+                    <dt>Breaks</dt><dd>{dt.breaks.map((x, i) => <span key={i}>{x}</span>)}</dd>
+                    <dt>Buffer</dt><dd>{dt.buffer}</dd>
+                  </dl>
+                </>
+              )}
                   {editing && (
                     <div style={sx('display: flex; flex-direction: column; gap: 14px; padding: 14px; background: var(--c-card); border: 1px solid var(--c-pline); border-radius: 12px')}>
                       <span style={sx('font-size: 13px; font-weight: 600; color: var(--tq-infoT)')}>{dt.editTitle}</span>
@@ -668,57 +669,49 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                       </div>
                     </div>
                   )}
-                  {dt.bookings.length > 0 && (
-                    <div style={sx('display: flex; flex-direction: column; gap: 6px')}>
-                      <span className="lbl">Confirmed bookings</span>
-                      {dt.bookings.map((bk) => (
-                        <div key={bk.id}>
-                          <button type="button" onClick={() => onOpenBooking?.(bk.id)} aria-label={`Open ${bk.name}'s appointment at ${bk.time}`} style={{ ...sx('width: 100%; display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 7px 10px; border-radius: 9px; border: 0; text-align: left; color: var(--c-ink)'), background: bk.bg }}>
-                            <span style={sx('font-weight: 600; width: 70px; flex: none')}>{bk.time}</span>
-                            <span style={sx('flex: 1; min-width: 0')}>{bk.name}<span style={sx('color: var(--c-mut)')}> · {bk.dur}</span></span>
-                            <span style={sx('color: var(--c-soft)')}>{bk.price}</span>
-                          </button>
-                          {bk.kept && <span style={sx('display: block; font-size: 12px; color: var(--tq-warnT); padding: 4px 0 0 10px')}>Outside the current hours — kept as confirmed, not cancelled.</span>}
-                          {bk.closedOffer && <span style={sx('display: block; font-size: 12px; color: var(--tq-warnT); padding: 4px 0 0 10px')}>Date closed — when you publish, this client is offered a reschedule or a full Wallet refund.</span>}
-                        </div>
-                      ))}
+              {dt.bookings.length > 0 && (
+                <div className="msc-bk">
+                  <span className="lbl">Confirmed bookings{bookingsAll.some((b) => b.dur !== k) ? ` · all durations on this date` : ''}</span>
+                  {dt.bookings.map((bk) => (
+                    <div key={bk.id}>
+                      <button type="button" className="msc-bk__row" style={{ background: bk.bg }} onClick={() => onOpenBooking?.(bk.id)} aria-label={`Open ${bk.name}'s appointment at ${bk.time}`}>
+                        <b>{bk.time}</b><span>{bk.name}</span><em>{bk.dur}</em><i>{bk.price}</i>
+                      </button>
+                      {bk.kept && <span className="msc-bk__warn">Outside the current hours — kept as confirmed, not cancelled.</span>}
+                      {bk.closedOffer && <span className="msc-bk__warn">Date closed — when you publish, this client is offered a reschedule or a full Wallet refund.</span>}
                     </div>
-                  )}
-                  <div style={sx('display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--c-line2)')}>
-                    {prim.map((ac) => <button type="button" key={ac.label} onClick={ac.run} style={sx('border: 0; border-radius: 10px; height: 44px; padding: 0 14px; font-size: 14px; font-weight: 600; background: var(--c-pri); color: var(--c-onpri)')}>{ac.label}</button>)}
-                    {secd.length > 0 && (
-                      <div style={sx('display: flex; flex-direction: column; gap: 6px')}>
-                        <span className="lbl">Other options</span>
-                        <div style={sx('display: flex; flex-direction: column; border: 1px solid var(--c-line2); border-radius: 10px; background: var(--c-card); overflow: hidden')}>
-                          {secd.map((ac) => <button type="button" key={ac.label} onClick={ac.run} style={sx('border: 0; border-bottom: 1px solid var(--c-line3); background: none; min-height: 42px; padding: 0 12px; text-align: left; font-size: 13.5px; font-weight: 500; color: var(--c-ink)')}>{ac.label}</button>)}
-                        </div>
+                  ))}
+                </div>
+              )}
+              <div className="msc-acts">
+                {prim.map((ac) => <button type="button" key={ac.label} onClick={ac.run} className="msc-btn msc-btn--p">{ac.label}</button>)}
+                {secd.length > 0 && (
+                  <>
+                    <button type="button" className="msc-btn" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>More actions<Svg w={14} stroke="currentColor" d={ICON.chev} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none' }} /></button>
+                    {moreOpen && (
+                      <div className="msc-menu">
+                        {secd.map((ac) => <button type="button" key={ac.label} onClick={() => { setMoreOpen(false); ac.run(); }}>{ac.label}</button>)}
                       </div>
                     )}
-                  </div>
-                  {S.actMsg && <p role="status" style={sx('margin: 0; font-size: 12.5px; color: var(--tq-infoT)')}>{S.actMsg}</p>}
-                </aside>
+                  </>
+                )}
               </div>
-            </section>
+              {S.actMsg && <p role="status" className="msc-day__msg">{S.actMsg}</p>}
+            </div>
+          </aside>
+        </div>
 
-            {/* PREVIEW */}
-            <section aria-label="Schedule preview" style={sx('background: var(--c-card); border: 1px solid var(--c-line); border-radius: 16px')}>
-              <div style={sx('display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--c-line2)')}>
-                <div style={sx('display: flex; flex-direction: column')}>
-                  <h2 style={sx('margin: 0; font-family: var(--c-serif); font-weight: 500; font-size: 20px; color: var(--c-ink)')}>Schedule preview</h2>
-                  <span style={sx('font-size: 12.5px; color: var(--c-mut)')}>{S.pmode === 'mine' ? 'Your internal view' : 'What clients see when booking'} · {k} min · from {fd(pStart)}</span>
-                </div>
-                <div style={sx('display: flex; flex-wrap: wrap; gap: 8px')}>
-                  <div role="group" aria-label="Preview mode" style={sx('display: flex; background: var(--c-seg); border-radius: 9px; padding: 3px')}>{pmodes.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} style={segBtn(v)}>{v.label}</button>)}</div>
-                  <div role="group" aria-label="Preview range" style={sx('display: flex; background: var(--c-seg); border-radius: 9px; padding: 3px')}>{pranges.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} style={segBtn(v)}>{v.label}</button>)}</div>
-                </div>
-              </div>
-              <div style={sx('display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--c-line2)')}>
-                {metrics.map((mt) => (
-                  <div key={mt.label} style={sx('flex: 1 1 120px; padding: 12px 18px; display: flex; align-items: baseline; gap: 8px; border-right: 1px solid var(--c-line3)')}>
-                    <span style={{ ...sx('font-size: 22px; font-weight: 600'), color: mt.c }}>{mt.v}</span>
-                    <span style={sx('font-size: 12.5px; color: var(--c-mut)')}>{mt.label}</span>
-                  </div>
-                ))}
+        <section className="msc-sec msc-prev" aria-label="Preview User Availability">
+          <button type="button" className="msc-sec__head" aria-expanded={prevOpen} onClick={() => setPrevOpen(!prevOpen)}>
+            <span className="msc-sec__tt"><b>Preview User Availability</b><small>{S.pmode === 'mine' ? 'Your internal view' : 'What clients see when booking'} · {k} min · from {fd(pStart)}</small></span>
+            <span className="msc-sec__sum">{metrics.map((mt) => <span key={mt.label}><b style={{ color: mt.c }}>{mt.v}</b> {mt.label}</span>)}</span>
+            <Svg w={16} stroke="var(--c-mut)" d={ICON.chev} style={{ transform: prevOpen ? 'rotate(180deg)' : 'none', flex: 'none' }} />
+          </button>
+          {prevOpen && (
+            <div className="msc-sec__body">
+              <div className="msc-prev__tools">
+                <div role="group" aria-label="Preview mode" className="msc-vseg">{pmodes.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} className="msc-vseg__b">{v.label}</button>)}</div>
+                <div role="group" aria-label="Preview range" className="msc-vseg">{pranges.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} className="msc-vseg__b">{v.label}</button>)}</div>
               </div>
               {S.pmode === 'mine' && S.prange === 7 && (
                 <div style={sx('display: flex; flex-direction: column')}>
@@ -811,43 +804,40 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                   </div>
                 </div>
               )}
-            </section>
+            </div>
+          )}
+        </section>
 
-            {/* MY SCHEDULES */}
-            <section id="my-schedules" aria-label="My schedules" style={sx('background: var(--c-card); border: 1px solid var(--c-line); border-radius: 16px; scroll-margin-top: 90px')}>
-              <div style={sx('display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 0')}>
-                <h2 style={sx('margin: 0; font-family: var(--c-serif); font-weight: 500; font-size: 20px; color: var(--c-ink)')}>My schedules</h2>
-                <span style={sx('font-size: 12.5px; color: var(--c-mut)')}>Both durations · saved versions only</span>
-              </div>
-              <div role="tablist" aria-label="Schedule status" style={sx('display: flex; gap: 4px; padding: 10px 18px 0; border-bottom: 1px solid var(--c-line2)')}>
-                {recTabs.map((rt) => (
-                  <button type="button" key={rt.id} role="tab" aria-selected={rt.active} onClick={rt.pick} style={{ ...sx('border: 0; background: none; padding: 10px 12px; min-height: 44px; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; margin-bottom: -1px'), color: rt.fg, borderBottom: `2px solid ${rt.line}` }}>
-                    {rt.label}<span style={{ ...sx('font-size: 12px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; display: flex; align-items: center; justify-content: center'), background: rt.cBg, color: rt.cFg }}>{rt.count}</span>
-                  </button>
-                ))}
-              </div>
-              <div style={sx('display: flex; flex-direction: column')}>
-                {recRows.map((rr) => (
-                  <div key={rr.key} style={sx('display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 18px; border-bottom: 1px solid var(--c-line3)')}>
-                    <span style={sx('font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--c-ptint2); color: var(--c-pritext); flex: none')}>{rr.dur}</span>
-                    <div style={sx('flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column')}>
-                      <span style={sx('font-weight: 600')}>{rr.range} <span style={sx('font-weight: 400; color: var(--c-mut)')}>· {rr.ver}</span></span>
-                      <span style={sx('font-size: 12.5px; color: var(--c-soft)')}>{rr.note}</span>
-                    </div>
-                    <span style={sx('font-size: 12.5px; color: var(--c-mut); flex: none')}>Updated {rr.updated}</span>
-                    <span style={{ ...sx('font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; flex: none'), background: rr.stBg, color: rr.stFg }}>{rr.st}</span>
-                    <button type="button" onClick={rr.open} style={sx('border: 1px solid var(--c-line4); background: var(--c-card); border-radius: 9px; height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; flex: none; color: var(--c-ink)')}>{rr.action}</button>
-                  </div>
-                ))}
-                {!recRows.length && <p style={sx('margin: 0; padding: 22px 18px; color: var(--c-mut)')}>{S.tab === 'drafts' ? 'No drafts. Use “Save as draft” to keep work in progress.' : S.tab === 'scheduled' ? 'Nothing scheduled.' : 'Nothing published yet.'}</p>}
-              </div>
-              <div style={sx('padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--c-sub); border-radius: 0 0 16px 16px')}>
-                <span className="lbl">Recent activity</span>
-                {S.activity.map((av, i) => <div key={i} style={sx('display: flex; gap: 12px; font-size: 13px')}><span style={sx('width: 120px; flex: none; color: var(--c-mut)')}>{av.when}</span><span>{av.text}</span></div>)}
-              </div>
-            </section>
+        <section id="my-schedules" className="msc-sec msc-ver" aria-label="My Schedule Versions">
+          <div className="msc-sec__head msc-sec__head--static">
+            <span className="msc-sec__tt"><b>My Schedule Versions</b><small>Both durations · saved versions only</small></span>
           </div>
-        </div>
+          <div role="tablist" aria-label="Schedule status" className="msc-tabs">
+            {recTabs.map((rt) => (
+              <button type="button" key={rt.id} role="tab" aria-selected={rt.active} onClick={rt.pick} className="msc-tab" style={{ color: rt.fg, borderBottomColor: rt.line }}>
+                {rt.label}<span className="msc-tab__n" style={{ background: rt.cBg, color: rt.cFg }}>{rt.count}</span>
+              </button>
+            ))}
+          </div>
+          <div className="msc-ver__list">
+            {recRows.map((rr) => (
+              <div key={rr.key} className="msc-ver__row">
+                <span className="msc-ver__dur">{rr.dur}</span>
+                <div className="msc-ver__main"><b>{rr.range}</b><span>{rr.ver}</span><small>{rr.note}</small></div>
+                <span className="msc-chip" style={{ background: rr.stBg, color: rr.stFg }}>{rr.st}</span>
+                <span className="msc-ver__upd">{rr.updated && rr.updated !== '—' ? `Updated ${rr.updated}` : ''}</span>
+                <button type="button" className="msc-btn msc-btn--sm" onClick={rr.open}>{rr.action}</button>
+              </div>
+            ))}
+            {!recRows.length && <p className="msc-ver__empty">{S.tab === 'drafts' ? 'No drafts. Use “Save as draft” to keep work in progress.' : S.tab === 'scheduled' ? 'Nothing scheduled.' : 'Nothing published yet.'}</p>}
+          </div>
+          {S.activity.length > 0 && (
+            <div className="msc-act">
+              <span className="lbl">Recent activity</span>
+              {S.activity.map((av, i) => <div key={i}><span>{av.when}</span><span>{av.text}</span></div>)}
+            </div>
+          )}
+        </section>
       </main>
 
       {/* ACTION BAR */}
