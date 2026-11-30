@@ -1,0 +1,5 @@
+.sa-bm { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 12px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; font: 600 14px var(--font-body); }
+.sa-bm:hover { background: rgba(var(--gl), .15); }
+.sa-bm.on { color: var(--gold); }
+.sa-bm.lab { border-color: rgba(var(--ln), .4); padding: 0 14px; min-height: 44px; border-radius: 999px; }
+.sa-bm:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }

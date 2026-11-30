@@ -1,87 +1,117 @@
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
+import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import { remedyGroup, progressText } from "../../data/remedyModel";
 import "./Remedy.css";
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const IST = 19800000;
+const ist = (t) => new Date(t + IST);
+const fDate = (t) => { const d = ist(t); return d.getUTCDate() + " " + MON[d.getUTCMonth()] + " " + d.getUTCFullYear(); };
+const fShort = (t) => { const d = ist(t); return d.getUTCDate() + " " + MON[d.getUTCMonth()]; };
+const fTime = (t) => { const d = ist(t); const h = d.getUTCHours(); return ((h % 12) || 12) + ":" + String(d.getUTCMinutes()).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM"); };
+const TONE = { Pending: "rm-pending", "In Progress": "rm-prog", "Successfully Completed": "rm-done", Completed: "rm-done", "Due Today": "rm-due", Upcoming: "rm-locked", Skipped: "rm-skip" };
+const SRC_OF = { "All Sources": () => true, Text: (c) => c.source === "Text", "Calls & Chats": (c) => c.source === "Call" || c.source === "Chat", Appointments: (c) => c.source === "Appointment" };
+const SOURCES = Object.keys(SRC_OF);
+const STATUSES = ["All", "Pending", "In Progress", "Successfully Completed"];
+
+function Card({ c }) {
+  const v = c.v;
+  return (
+    <article className="card rm-card">
+      <div className="rm-ctop">
+        <AstroAvatar id={c.astro} size={40} name={c.who} />
+        <div className="rm-cwho"><strong>{c.who}</strong><span className="rm-cmeta"><span className="pill rm-kind">{c.sourceLabel}</span><span className="pill rm-kind">{c.daysN + "-Day"}</span></span></div>
+        <span className={"pill " + TONE[v.status]}>{v.status}</span>
+      </div>
+      <h3 className="rm-title">{c.title}</h3>
+      <div className="rm-pbar" role="progressbar" aria-valuenow={v.doneN} aria-valuemin="0" aria-valuemax={v.n} aria-label={"Progress: " + v.doneN + " of " + v.n + " days completed"}><div className="rm-bar-fill" style={{ width: v.pct + "%" }} /></div>
+      <div className="rm-cfoot">
+        <span className="rm-ptext">{progressText(v, fShort)}{v.status !== "Successfully Completed" && v.dueI >= 0 ? <span className="pill rm-due">Due Today</span> : null}{v.skippedN ? <span className="pill rm-skip">{v.skippedN + " skipped"}</span> : null}</span>
+        <button className="btn-g rm-btn" onClick={c.open}>View Details</button>
+      </div>
+    </article>
+  );
+}
 
 function List() {
   const app = useApp();
+  const [doneOpen, setDoneOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const all = app.atoneAll;
+  const srcOk = SRC_OF[app.rmSrc] || SRC_OF["All Sources"];
+  const stOk = (c) => app.rmStat === "All" || c.v.status === app.rmStat;
+  const list = all.filter((c) => srcOk(c) && stOk(c)).sort((a, b) => remedyGroup(a.v) - remedyGroup(b.v));
+  const active = list.filter((c) => c.v.status !== "Successfully Completed");
+  const done = list.filter((c) => c.v.status === "Successfully Completed");
+  const showDone = doneOpen || app.rmStat === "Successfully Completed";
+  const srcCount = (k) => all.filter((c) => SRC_OF[k](c) && stOk(c)).length;
+  const stCount = (k) => all.filter((c) => srcOk(c) && (k === "All" || c.v.status === k)).length;
+  const dueN = active.filter((c) => c.v.dueI >= 0 && c.v.status === "In Progress").length;
   return (
     <div className="remedy-page page">
       <div><button className="btn-g u-16" onClick={app.goProfile}>← Profile</button></div>
-      <div>
-        <h1 className="u-22">Atonement</h1>
-      </div>
+      <div><h1 className="u-22">Atonement</h1></div>
       <section className="card rm-filters">
         <div className="rm-filter">
           <span className="u-13">Source</span>
           <div className="u-12">
-            {app.rmSrcChips.map((c, i1) => (
-              <Fragment key={i1}>
-                <button className={c.cls} onClick={c.go}>{c.label}</button>
-              </Fragment>
-            ))}
+            {SOURCES.map((k) => (<button key={k} className={"chip" + (app.rmSrc === k ? " on" : "")} aria-pressed={app.rmSrc === k} onClick={() => app.setRm("rmSrc", k)}>{k + " (" + srcCount(k) + ")"}</button>))}
           </div>
         </div>
         <div className="rm-filter">
           <label className="u-13" htmlFor="rm-status">Status</label>
-          <select id="rm-status" className="inp rm-select" value={app.rmStat} onChange={app.onRmStat}>
-            <option value="All">All</option>
-            <option value="Pending">Pending</option>
-            <option value="Completed">Completed</option>
+          <select id="rm-status" className="inp rm-select" value={app.rmStat} onChange={(e) => app.setRm("rmStat", e.target.value)}>
+            {STATUSES.map((k) => (<option key={k} value={k}>{k + " (" + stCount(k) + ")"}</option>))}
           </select>
         </div>
       </section>
-      <h2 className="rm-h2">Your atonements</h2>
-      <div className="rm-list">
-        {app.atoneList.map((a, i1) => (
-          <Fragment key={i1}>
-            <article className="card rm-card">
-              <div className="rm-head">
-                <strong>{a.who}</strong>
-                <span className={a.status === "Completed" ? "pill rm-done" : "pill rm-pending"}>{a.status}</span>
-                <span className="pill rm-kind">{a.source}</span>
-                <span className="pill rm-kind">{a.daysLabel}</span>
-              </div>
-              <h3 className="rm-title">{a.title}</h3>
-              <div className="rm-progress"><span className="u-13">Progress</span> <strong>{a.progress}</strong></div>
-              <div><button className="btn-g rm-btn" onClick={a.view}>View Details</button></div>
-            </article>
-          </Fragment>
-        ))}
-      </div>
-      {app.atoneList.length === 0 ? (
-        <div className="card u-39">
-          <div className="u-40">No atonements found</div>
-          <div className="remedy-1">Remedies prescribed in any service appear here. Try another filter.</div>
-        </div>
+      <h2 className="rm-h2">{"Your atonements" + (dueN ? " · " + dueN + " due today" : "")}</h2>
+      <div className="rm-list">{active.map((c) => (<Card key={c.id} c={c} />))}</div>
+      {active.length === 0 && done.length === 0 ? (
+        <div className="card u-39"><div className="u-40">No atonements found</div><div className="remedy-1">Remedies prescribed in any service appear here. Try another filter.</div></div>
       ) : null}
-      {app.noteList.length ? <h2 className="rm-h2">Notes, recommendations and reports</h2> : null}
-      <div className="rm-list">
-        {app.noteList.map((n, i1) => (
-          <Fragment key={i1}>
-            <div className="card rm-card">
-              <div className="rm-head"><span className="pill rm-kind">{n.kindLabel}</span></div>
-              <div className="u-35">{n.title}</div>
-              <div className="u-13">{n.srcText}</div>
-              {n.canView ? <div><button className="chip" onClick={n.view}>View consultation ›</button></div> : null}
+      {done.length ? (
+        <section>
+          <button className="rm-fold" aria-expanded={showDone} onClick={() => setDoneOpen(!doneOpen)}>{"Successfully Completed (" + done.length + ")"}<span aria-hidden="true">{showDone ? "▴" : "▾"}</span></button>
+          {showDone ? <div className="rm-list rm-folded">{done.map((c) => (<Card key={c.id} c={c} />))}</div> : null}
+        </section>
+      ) : null}
+      {app.noteList.length ? (
+        <section>
+          <button className="rm-fold" aria-expanded={notesOpen} onClick={() => setNotesOpen(!notesOpen)}>{"Notes, recommendations and reports (" + app.noteList.length + ")"}<span aria-hidden="true">{notesOpen ? "▴" : "▾"}</span></button>
+          {notesOpen ? (
+            <div className="card rm-notes">
+              {app.noteList.map((n) => (
+                <button key={n.id} className="rm-note" disabled={!n.view} onClick={n.view || undefined}>
+                  <span className="pill rm-kind">{n.kindLabel}</span>
+                  <span className="rm-ntext">{n.title}</span>
+                  <span className="rm-nmeta">{n.who + " · " + n.srcLabel + (n.dateText ? " · " + n.dateText : "")}</span>
+                </button>
+              ))}
             </div>
-          </Fragment>
-        ))}
-      </div>
-      <p className="u-15">
-        {"Only you can mark days completed (D-29). "}
-        {" "}
-        {" "}
-      </p>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }
 
+// Downscaled copy of the chosen photo, kept locally. Nothing is uploaded anywhere: this prototype has no backend.
+const makeThumb = (file) => new Promise((res, rej) => {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { const k = Math.min(1, 480 / Math.max(img.width, img.height)), cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); res(cv.toDataURL("image/jpeg", 0.7)); };
+  img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad image")); };
+  img.src = url;
+});
+
 function Detail({ id }) {
   const app = useApp();
   const d = app.atoneOf(id);
-  const firstOpen = d ? d.days.findIndex((x) => x.state === "Pending") : 0;
-  const [sel, setSel] = useState(firstOpen >= 0 ? firstOpen : d ? d.last : 0);
+  const [pick, setPick] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
   if (!d) {
     return (
       <div className="remedy-page page">
@@ -90,81 +120,66 @@ function Detail({ id }) {
       </div>
     );
   }
-  const day = d.days[Math.min(sel, d.last)];
-  const isLast = day.i === d.last;
-  const pct = Math.round((d.doneN / d.daysN) * 100);
+  const v = d.v;
+  const onFile = (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { setErr("Choose a photo (JPG, PNG or WEBP)."); return; }
+    if (f.size > 8 * 1024 * 1024) { setErr("Photos can be up to 8 MB."); return; }
+    setErr(""); if (pick) URL.revokeObjectURL(pick.url);
+    setPick({ file: f, url: URL.createObjectURL(f) });
+  };
+  const submitFinal = async (i) => {
+    if (!pick || busy) return;
+    setBusy(true);
+    try { const thumb = await makeThumb(pick.file); if (d.complete(i, { name: pick.file.name, type: "image/jpeg", size: pick.file.size, thumb })) { URL.revokeObjectURL(pick.url); setPick(null); } }
+    catch (x) { setErr("That photo could not be read. Try another one."); }
+    setBusy(false);
+  };
+  const proofImg = (p) => (p && p.thumb ? <img className="rm-proofimg" src={p.thumb} alt={"Proof photo " + p.name} /> : p ? <span className="chip">{"Photo proof: " + p.name}</span> : null);
   return (
     <div className="remedy-page page">
       <div><button className="btn-g u-16" onClick={app.goRemedy}>← Back to Atonements</button></div>
       <section className="card rm-hero">
-        <div className="u-13">{d.who.toUpperCase()}</div>
+        <div className="rm-hwho"><AstroAvatar id={d.astro} size={56} name={d.who} /><div><div className="u-13">{d.who}</div><div className="rm-hpills"><span className="pill rm-kind">{d.sourceLabel}</span><span className="pill rm-kind">{d.daysN + "-Day"}</span><span className={"pill " + TONE[v.status]}>{v.status}</span></div></div></div>
         <h1 className="rm-detail-title">{d.title}</h1>
-        <div className="rm-stats">
-          <span><strong>{d.daysN}</strong> Days</span>
-          <span><strong>{d.doneN}</strong> / {d.daysN} Days Completed</span>
-          <span className={d.status === "Completed" ? "pill rm-done" : "pill rm-pending"}>{d.status === "Completed" ? "Completed" : "In Progress"}</span>
-        </div>
-        <div className="rm-bar" role="progressbar" aria-valuenow={d.doneN} aria-valuemin="0" aria-valuemax={d.daysN}><div className="rm-bar-fill" style={{ width: pct + "%" }} /></div>
-        {d.canView ? <div><button className="chip" onClick={d.view}>View consultation ›</button></div> : null}
+        <dl className="rm-kv"><div><dt>Start date</dt><dd>{fDate(v.startDate)}</dd></div><div><dt>Expected end</dt><dd>{fDate(v.endDate)}</dd></div><div><dt>Progress</dt><dd>{v.doneN + " of " + v.n + " days · " + v.pct + "%"}</dd></div></dl>
+        <div className="rm-bar" role="progressbar" aria-valuenow={v.doneN} aria-valuemin="0" aria-valuemax={v.n}><div className="rm-bar-fill" style={{ width: v.pct + "%" }} /></div>
+        {v.skippedN ? <div className="rm-warn">{v.skippedN + (v.skippedN === 1 ? " day was" : " days were") + " skipped. Skipped days stay on record, and you can still complete the remaining days."}</div> : null}
+        {d.openConsult ? <div><button className="chip" onClick={d.openConsult}>View consultation ›</button></div> : null}
       </section>
 
-      <nav className="rm-days" aria-label="Select day">
-        {d.days.map((x, i1) => (
-          <Fragment key={i1}>
-            <button className={"chip rm-daybtn" + (sel === x.i ? " on" : "") + (x.done ? " rm-daydone" : "")} onClick={() => setSel(x.i)}>
-              {"Day "}{x.n}{x.done ? " ✓" : x.locked ? " 🔒" : ""}
-            </button>
-          </Fragment>
-        ))}
-      </nav>
-
-      <section className="card rm-day">
-        <div className="rm-day-head">
-          <h2 className="rm-h2">{"Day "}{day.n}{" · "}{day.date}</h2>
-          <span className={day.state === "Completed" ? "pill rm-done" : day.state === "Locked" ? "pill rm-locked" : "pill rm-pending"}>{day.state}</span>
-        </div>
-        <div className="u-13">{d.place}{" · "}{d.time}</div>
-        <ul className="rm-plan" aria-label="Ritual plan">
-          <li><strong>{d.god}</strong><span className="u-13">God</span></li>
-          <li><strong>Ritual Instruction</strong><blockquote className="rm-quote">{d.instruction}</blockquote></li>
-          <li>
-            <strong>Things Required</strong>
-            <div className="u-12">
-              {d.things.map((t, i1) => (<Fragment key={i1}><span className="chip">{t}</span></Fragment>))}
-            </div>
-          </li>
-          <li><strong>Additional Notes</strong><p className="u-33">{d.notes}</p></li>
-        </ul>
-        <div className="rm-status-row">
-          <div>
-            <div className="u-13">STATUS</div>
-            <strong>{"Day "}{day.n}{" of "}{d.daysN}</strong>
-          </div>
-          <button className="btn-p" onClick={d.markDay(day.i)} disabled={day.done || day.locked}>{day.done ? "Completed ✓" : "Mark Day as Completed"}</button>
-        </div>
-        <p className="u-15">{"Perform today's rituals and mark completed. Proofs are submitted on Day "}{d.daysN}{"."}</p>
-
-        {isLast ? (
-          <div className="rm-proofs">
-            <h3 className="rm-h3">{"Pooja Proof Attachments (All "}{d.daysN}{" Days)"}</h3>
-            <div className="rm-count">{d.proofsText}</div>
-            <p className="u-15">{"As this is the final day, attach proofs for all "}{d.daysN}{" days before completing. Photo, video or audio, up to 2 MB each. Your astrologer can view them (D-29)."}</p>
-            {d.days.map((x, i1) => (
-              <Fragment key={i1}>
-                <div className="rm-proof-row">
-                  <div>
-                    <strong>{"Day "}{x.n}</strong>
-                    <span className="u-13">{" · "}{x.date}</span>
-                    <div className="u-13">{x.proof ? "Attached: " + x.proof.name : "Pending Proof"}</div>
+      <ol className="rm-tl" aria-label="Daily timeline">
+        {v.days.map((x) => {
+          const isFinal = x.i === v.last, needProof = isFinal && v.proofReq;
+          return (
+            <li key={x.i} className={"rm-tli st-" + x.state.replace(" ", "")}>
+              <span className="rm-node" aria-hidden="true">{x.state === "Completed" ? "✓" : x.state === "Skipped" ? "!" : x.state === "Due Today" ? "●" : ""}</span>
+              <div className="rm-tcard">
+                <div className="rm-thead"><h2 className="rm-tday">{"Day " + x.n}<span className="rm-tdate">{" · " + fDate(x.dt)}</span></h2><span className={"pill " + TONE[x.state]}>{x.state}</span></div>
+                <p className="rm-task">{d.instruction}</p>
+                {x.state === "Completed" ? <div className="rm-tmeta">{"Completed" + (x.doneAt ? " on " + fDate(x.doneAt) + ", " + fTime(x.doneAt) : "")}</div> : null}
+                {x.state === "Completed" && x.proof ? <div className="rm-proofbox">{proofImg(x.proof)}</div> : null}
+                {x.state === "Skipped" ? <div className="rm-tmeta rm-skiptxt">This day was skipped and stays on record. Later days are not affected.</div> : null}
+                {x.state === "Upcoming" ? <div className="rm-tmeta">{"Opens on " + fDate(x.dt) + (needProof ? ". A photo proof is needed to complete this final day." : "")}</div> : null}
+                {x.state === "Due Today" && !needProof ? <div><button className="btn-p" onClick={() => d.complete(x.i)}>Mark as Completed</button></div> : null}
+                {x.state === "Due Today" && needProof ? (
+                  <div className="rm-upload">
+                    <strong>Final day: photo proof</strong>
+                    <span className="u-13">Add a photo of your completed pooja, then submit to complete the remedy. The photo stays on this device in the prototype.</span>
+                    {pick ? (
+                      <div className="rm-preview"><img src={pick.url} alt="Selected proof preview" /><div className="rm-pacts"><label className="chip rm-add" htmlFor="rm-pf">Replace</label><button className="chip" onClick={() => { URL.revokeObjectURL(pick.url); setPick(null); }}>Remove</button></div></div>
+                    ) : (<label className="rm-drop" htmlFor="rm-pf">+ Choose a photo</label>)}
+                    <input id="rm-pf" className="rm-file" type="file" accept="image/*" onChange={onFile} />
+                    {err ? <div className="rm-err" role="alert">{err}</div> : null}
+                    <div><button className="btn-p" disabled={!pick || busy} onClick={() => submitFinal(x.i)}>{busy ? "Submitting…" : "Submit Proof & Complete Remedy"}</button></div>
                   </div>
-                  <label className="chip rm-add" htmlFor={"pf" + x.i}>{x.proof ? "Replace" : "+ Add Day " + x.n + " Proof"}</label>
-                  <input id={"pf" + x.i} className="rm-file" type="file" accept="image/*,video/*,audio/*" onChange={d.addProof(x.i)} />
-                </div>
-              </Fragment>
-            ))}
-          </div>
-        ) : null}
-      </section>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { Fragment } from "react";
 import { useApp, cssToStyle } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import "./AstrologerProfile.css";
 
 function AstrologerProfile() {
@@ -30,6 +31,7 @@ function AstrologerProfile() {
           <div className="ap-buttons">
             <button className={app.fp.followCls} onClick={app.fp.toggleFollow}>{app.fp.followLabel}</button>
             <button className={`${app.subCls}`} onClick={app.toggleSub}>{app.subLabel}</button>
+            <SaveAstroButton id={app.cur.id} name={app.cur.name} label />
           </div>
           <div className="u-13">{app.fp.subStatus}</div>
           <div className="u-12">
