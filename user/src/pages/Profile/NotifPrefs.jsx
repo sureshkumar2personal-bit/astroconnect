@@ -1,26 +1,45 @@
 import React from "react";
-import { CRITICAL, CATS } from "./profileData";
-import { Group, Row, H, Note, Switch, Badge } from "./ui";
+import { SOURCES, DEFAULT_CATS, ALL_OFF } from "./profileData";
+import { Group, H, Note, Switch } from "./ui";
 
-// Notification preferences. Critical alerts cannot be turned off (D-15); the confirmed channels are push and in-app (D-16).
+// Notification preferences. Every source can be switched off by hand, one by one or all at once; the channels are push and in-app.
 export default function NotifPrefs({ s, set, toast }) {
-  const chan = (on, label, desc, fn, locked) => (
-    <div className="pf-row" key={label}><span className="pf-rt"><span className="pf-t">{label}</span>{desc ? <span className="pf-mut">{desc}</span> : null}</span><Switch on={on} label={label} onClick={fn} locked={locked} /></div>
+  const anyOn = SOURCES.some(([k]) => s.cats[k]);
+  const row = (key, label, desc, on, fn, warn) => (
+    <div className="pf-row" key={key}>
+      <span className="pf-rt"><span className="pf-t">{label}</span>{desc ? <span className={"pf-mut" + (warn ? " pf-warn" : "")}>{desc}</span> : null}</span>
+      <Switch on={on} label={label} onClick={fn} />
+    </div>
   );
+  // One switch for everything: off remembers the current choices, on brings them back.
+  const toggleAll = () => {
+    if (anyOn) { set({ prevCats: { ...s.cats }, cats: { ...ALL_OFF } }); toast("All notification sources turned off"); }
+    else {
+      const back = s.prevCats && Object.values(s.prevCats).some(Boolean) ? s.prevCats : DEFAULT_CATS;
+      set({ cats: { ...back }, prevCats: null }); toast("Notifications turned back on");
+    }
+  };
+  const toggle = (k) => set({ cats: { ...s.cats, [k]: !s.cats[k] } });
+  const reset = () => { set({ push: true, inapp: true, cats: { ...DEFAULT_CATS }, prevCats: null }); toast("Notification preferences reset to defaults"); };
   return (
     <>
+      <H>All notifications</H>
+      <Group>
+        {row("all", "All notification sources", anyOn ? "Turn this off to stop every source at once." : "Every source is off. Turn this on to bring your choices back.", anyOn, toggleAll)}
+      </Group>
+      {anyOn ? null : <Note tone="w">All sources are off, so you will not receive any notifications.</Note>}
       <H>Channels</H>
       <Group>
-        {chan(s.push, "Push notifications", "", () => set({ push: !s.push }))}
-        {chan(s.inapp, "In-app notifications", "", () => set({ inapp: !s.inapp }))}
-        {chan(true, "Critical alerts", "", () => toast("Critical alerts cannot be disabled"), true)}
+        {row("push", "Push notifications", "", s.push, () => set({ push: !s.push }))}
+        {row("inapp", "In-app notifications", "", s.inapp, () => set({ inapp: !s.inapp }))}
       </Group>
-      <Note>{(s.push ? "" : "Push is off: no push alerts are sent. ") + (s.inapp ? "Updates still appear in your Notifications inbox." : "In-app is off: ordinary updates will not appear in the inbox.")}</Note>
-      <H>Critical alerts · always on</H>
-      <Group>{CRITICAL.map((c) => (<div className="pf-row" key={c}><span className="pf-rt"><span className="pf-t">{c}</span></span><Badge tone="ok">On</Badge></div>))}</Group>
-      <H>Activity notifications</H>
-      <Group>{CATS.map(([k, l]) => (<div className="pf-row" key={k}><span className="pf-rt"><span className="pf-t">{l}</span></span><Switch on={s.cats[k]} label={l} onClick={() => set({ cats: { ...s.cats, [k]: !s.cats[k] } })} /></div>))}</Group>
-      <Note>Turning a category off stops ordinary updates only. Critical alerts stay on.</Note>
+      <Note>{(s.push ? "" : "Push is off: no push alerts are sent. ") + (s.inapp ? "Updates still appear in your Notifications inbox." : "In-app is off: updates will not appear in the inbox.")}</Note>
+      <H>Notification sources</H>
+      <Group>
+        {SOURCES.map(([k, label, warn]) => row(k, label, !s.cats[k] && warn ? warn : "", !!s.cats[k], () => toggle(k), true))}
+      </Group>
+      <Note>Each source can be turned off on its own. A source that is off sends nothing through any channel.</Note>
+      <div><button className="btn-g" onClick={reset}>Reset to defaults</button></div>
     </>
   );
 }

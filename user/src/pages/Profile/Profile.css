@@ -69,3 +69,6 @@ button.pf-row:hover { background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--gl
 .pf-sh { font-family:var(--font-head); font-size:24px; font-weight:700; }
 .pf-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:80; background:var(--surf); color:var(--ink); border:1px solid rgba(var(--ln), .35); border-radius:12px; padding:12px 18px; font-size:14px; box-shadow:0 8px 24px rgba(8,4,30,.5); max-width:calc(100% - 24px); }
 @media (max-width:560px) { .pf-row { flex-wrap:wrap; } .pf-top h1 { font-size:24px; } .pf-name { font-size:24px; } }
+
+/* Notification sources: the note shown under a source that is switched off */
+.pf-warn { color:var(--gold); }

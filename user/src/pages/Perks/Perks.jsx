@@ -1,43 +1,54 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import {
   BENEFIT_DAYS, CATEGORIES, COMMENTS_SEED, DAY, OFFERS, PERK_ASTROS, PLANS, PLATFORM_PERKS, PLATFORM_PRICE, POSTS,
   RASI, RASI_GLYPH, TIER_ORDER, TIER_PRICE, TIER_QUESTIONS, TIER_RANK, PLAN_DAYS, fmtDate, rasiLines,
 } from "./perksData";
+import { usePerkStore, addPurchase, sendQuestion } from "../../data/perkStore";
 import "./Perks.css";
 
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
+const TAB_OF = { offers: "Offers", benefits: "My Benefits", contents: "Contents", plans: "My Plans" };
 const FEEDS = ["Recommended", "Following", "My Subscriptions"];
 const VIS_ICON = { Public: "🌐", "Followers Only": "👥", "Subscribers Only": "⭐", Silver: "🥈", Gold: "🥇", Platinum: "💎" };
 const nm = (a) => PERK_ASTROS[a].name;
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
-function initialSubs(now) {
-  return {
-    0: { tier: "Silver", price: TIER_PRICE.Silver, start: now - 10 * DAY, end: now + 20 * DAY, auto: false, st: "Active", id: "SUB-20481", used: 0,
-      pay: [{ d: now - 10 * DAY, label: "Silver · 30 days", amt: TIER_PRICE.Silver }] },
-  };
+// Start from the same follows and subscriptions the rest of the app (and Home) uses.
+function initialSubs(now, rel) {
+  const out = {};
+  Object.entries(rel.subs || {}).forEach(([a, i]) => {
+    if (!PERK_ASTROS[a]) return;
+    out[a] = { tier: i.tier, price: TIER_PRICE[i.tier], start: i.startedAt, end: i.expiresAt, auto: !!i.autoRenew, st: i.expiresAt > now ? "Active" : "Expired", id: "SUB-" + (20000 + Number(a) * 37 + 481), used: 0,
+      pay: [{ d: i.startedAt, label: i.tier + " · " + PLAN_DAYS + " days", amt: TIER_PRICE[i.tier] }] };
+  });
+  return out;
 }
 
 function Perks() {
+  const app = useApp();
+  const navigate = useNavigate();
+  const perk = usePerkStore();
+  const [askText, setAskText] = useState("");
+  const rel = app.homeRel;
+  const { tab: tabParam } = useParams();
+  const [query] = useSearchParams();
+  const postParam = query.get("post");
   const now = useRef(Date.now()).current;
-  const [tab, setTab] = useState("Offers");
+  const [tab, setTab] = useState(TAB_OF[tabParam] || "Offers");
   const [feed, setFeed] = useState("Recommended");
   const [cat, setCat] = useState("All");
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(POSTS.some((p) => p.id === postParam) ? postParam : null);
   const [reply, setReply] = useState(null);
   const [draft, setDraft] = useState("");
   const [liked, setLiked] = useState({});
   const [saved, setSaved] = useState({});
   const [cms, setCms] = useState({});
-  const [follows, setFollows] = useState({ 0: true, 1: true });
-  const [subs, setSubs] = useState(() => initialSubs(now));
+  const [follows, setFollows] = useState(() => Object.fromEntries((rel.follows || []).filter((a) => PERK_ASTROS[a]).map((a) => [a, true])));
+  const [subs, setSubs] = useState(() => initialSubs(now, rel));
   const [plat, setPlat] = useState({ on: true, autopay: true });
-  const [bought, setBought] = useState([
-    { n: "Quick Question", d: "Single question to " + nm(1) + ".", tot: 1, used: 1, link: nm(1), exp: now - 20 * DAY, st: "Used" },
-    { n: "Career Clarity Pack", d: "Five questions to " + nm(0) + ".", tot: 5, used: 2, link: nm(0), exp: now + 21 * DAY, st: "Active" },
-    { n: "Muhurtham Selection", d: "Consultation with " + nm(3) + ".", tot: 1, used: 0, link: nm(3), exp: now - 50 * DAY, st: "Expired" },
-  ]);
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState("");
   const toastTimer = useRef(null);
@@ -48,6 +59,11 @@ function Perks() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [modal]);
+
+  useEffect(() => {
+    if (TAB_OF[tabParam]) setTab(TAB_OF[tabParam]);
+    setOpen(POSTS.some((p) => p.id === postParam) ? postParam : null);
+  }, [tabParam, postParam]);
 
   const say = (m) => { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 2600); };
   const active = (a) => !!subs[a] && subs[a].st !== "Expired";
@@ -262,12 +278,31 @@ function Perks() {
     Object.entries(subs).forEach(([a, s]) => {
       const st = s.st === "Expired" ? "Expired" : "Active";
       const link = nm(a) + " · " + s.tier;
-      L.push({ n: "Subscriber predictions", d: "Read Subscribers Only and " + s.tier + " posts.", tot: 0, used: 0, src: 0, link, exp: s.end, st });
-      L.push({ n: "Benefit questions", d: "Ask your astrologer directly. Valid " + BENEFIT_DAYS + " days from receipt.", tot: TIER_QUESTIONS[s.tier], used: s.used, src: 0, link, exp: s.end, st });
+      const key = a + ":" + s.start, u = perk.subUsed[key] || { used: 0, sent: [] };
+      L.push({ n: "Subscriber predictions", d: "Read Subscribers Only and " + s.tier + " posts.", tot: 0, used: 0, src: 0, link, exp: s.end, st, act: { type: "read" } });
+      L.push({ n: "Benefit questions", d: "Ask your astrologer directly. Valid " + BENEFIT_DAYS + " days from receipt.", tot: TIER_QUESTIONS[s.tier], used: u.used, src: 0, link, exp: s.end, st, sent: u.sent, act: { type: "ask", ref: { kind: "sub", key, astro: Number(a) } } });
     });
-    if (plat.on) PLATFORM_PERKS.forEach((b) => L.push({ ...b, src: 1, link: "AstroConnect Plus", exp: now + 7 * DAY, st: "Active" }));
-    bought.forEach((b) => L.push({ ...b, src: 2 }));
+    if (plat.on) PLATFORM_PERKS.forEach((b) => L.push({ ...b, src: 1, link: "AstroConnect Plus", exp: now + 7 * DAY, st: "Active", act: { type: b.tot ? "report" : "auto" } }));
+    perk.bought.forEach((b) => {
+      const st = b.exp <= now ? "Expired" : b.used >= b.tot ? "Used" : "Active";
+      L.push({ ...b, src: 2, st, act: b.kind === "q" ? { type: "ask", ref: { kind: "pack", id: b.id, astro: b.astro } } : { type: "book" } });
+    });
     return L;
+  };
+  // What you can do with a benefit: ask, book, read or view. The button is disabled, with the reason, once it can't be used.
+  const benefitAction = (b, rem) => {
+    const act = b.act; if (!act) return null;
+    const live = b.st === "Active";
+    if (act.type === "auto") return <div className="pk-acts"><span className="pk-mut">Applied automatically</span></div>;
+    if (act.type === "ask") {
+      const ok = live && rem > 0;
+      return (<div className="pk-acts"><button className="btn-p pk-sm" disabled={!ok} onClick={() => { setAskText(""); setModal({ k: "ask", ref: act.ref, name: b.n }); }}>Ask a question</button>
+        {ok ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "All questions have been used."}</span>}</div>);
+    }
+    if (act.type === "book") return (<div className="pk-acts"><button className="btn-p pk-sm" disabled={!live} onClick={() => navigate("/appt/book")}>Book now</button>{live ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "Already used."}</span>}</div>);
+    if (act.type === "report") return <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => navigate("/kundli")}>View report</button></div>;
+    if (act.type === "read") return <div className="pk-acts"><button className="btn-p pk-sm" disabled={!live} onClick={() => { setFeed("My Subscriptions"); setTab("Contents"); window.scrollTo(0, 0); }}>Read posts</button>{live ? null : <span className="pk-mut">This benefit has expired.</span>}</div>;
+    return null;
   };
   const benefitCard = (b, i) => {
     const rem = b.tot ? b.tot - b.used : 0;
@@ -283,6 +318,13 @@ function Perks() {
           </>
         ) : null}
         <div className="pk-mut">{(b.st === "Expired" ? "Expired on " : "Valid until ") + fmtDate(b.exp)}</div>
+        {benefitAction(b, rem)}
+        {b.sent && b.sent.length ? (
+          <details className="pk-sent">
+            <summary>{"Sent questions (" + b.sent.length + ")"}</summary>
+            {b.sent.slice().reverse().map((x, j) => (<div key={j} className="pk-sentrow"><span className="pk-sentq">{x.q}</span><span className="pk-mut">{"Sent · " + fmtDate(x.at) + ", " + new Date(x.at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}</span></div>))}
+          </details>
+        ) : null}
       </div>
     );
   };
@@ -382,7 +424,25 @@ function Perks() {
           <p className="pk-p">{o.t + " from " + nm(o.by)}</p>
           <div className="pk-kv"><span>Amount</span><span>{"₹" + o.p}</span></div>
           <div className="pk-acts">
-            <button className="btn-p pk-sm" onClick={() => { setBought((b) => b.concat([{ n: o.t, d: o.d, tot: o.q || 1, used: 0, link: nm(o.by), exp: Date.now() + o.days * DAY, st: "Active" }])); setModal(null); say("Purchase successful. Benefit added to My Benefits"); }}>{"Pay ₹" + o.p}</button>
+            <button className="btn-p pk-sm" onClick={() => { addPurchase(o); setModal(null); say("Purchase successful. Benefit added to My Benefits"); }}>{"Pay ₹" + o.p}</button>
+            <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
+          </div>
+        </>
+      );
+    }
+    if (m.k === "ask") {
+      const ref = m.ref, who = nm(ref.astro);
+      const total = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).tot : TIER_QUESTIONS[(subs[ref.astro] || {}).tier];
+      const used = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).used : (perk.subUsed[ref.key] || {}).used || 0;
+      const left = (total || 0) - (used || 0), t = askText.trim();
+      return (
+        <>
+          <h2 className="pk-h2">Ask a question</h2>
+          <div className="pk-mut">{m.name + " · " + who + " · " + left + " remaining"}</div>
+          <textarea className="pk-ta" rows="5" maxLength={1000} autoFocus value={askText} onChange={(e) => setAskText(e.target.value)} placeholder="Write your question for the astrologer." aria-label="Your question" />
+          <div className="pk-mut pk-counter">{askText.length.toLocaleString("en-IN") + " / 1,000"}</div>
+          <div className="pk-acts">
+            <button className="btn-p pk-sm" disabled={!t || left < 1} onClick={() => { const qid = sendQuestion(ref, t, m.name); setModal(null); app.homeToast("Question sent to " + who + ". " + (left - 1) + " remaining. Track it in My Questions."); navigate("/text?open=" + qid); }}>Send question</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
         </>

@@ -77,6 +77,7 @@ function Shell() {
             <Route path="/follow" element={<Following />} />
             <Route path="/notifs" element={<Notifications />} />
             <Route path="/perks" element={<Perks />} />
+            <Route path="/perks/:tab" element={<Perks />} />
             <Route path="/remedy" element={<Remedy />} />
             <Route path="/remedy/:id" element={<Remedy />} />
             <Route path="/answer" element={<AnswerDetail />} />

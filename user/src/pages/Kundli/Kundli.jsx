@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { PLACES, RELS, CHARTS, TYPES, SEED_PROFILES, SEED_DOCS, SEED_SHARES, ini, fmtD, fmtT, typeLbl, fsize, describe, chartCells } from "./kundliData";
+import { useProfiles, useDocs } from "../../data/savedProfiles";
+import { PLACES, RELS, CHARTS, TYPES, SEED_SHARES, ini, fmtD, fmtT, typeLbl, fsize, describe, chartCells } from "./kundliData";
 import "./Kundli.css";
 
 const Ic = ({ d, size = 18, w = 1.9 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>);
@@ -15,8 +16,8 @@ function Kundli() {
   const seg = pathname.replace(/^\/kundli\/?/, "").split("/").filter(Boolean);
   const mode = seg[0] === "new" ? "new" : seg[0] ? (seg[1] === "edit" ? "edit" : "view") : "list";
   const pid = seg[0] && seg[0] !== "new" ? seg[0] : null;
-  const [profiles, setProfiles] = useState(SEED_PROFILES);
-  const [docs, setDocs] = useState(SEED_DOCS);
+  const [profiles, setProfiles] = useProfiles();
+  const [docs, setDocs] = useDocs();
   const [shares] = useState(SEED_SHARES);
   const [bf, setBf] = useState(blank());
   const [bErr, setBErr] = useState("");

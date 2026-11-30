@@ -91,3 +91,12 @@
   :root .perks-page .pk-grid { grid-template-columns: 1fr; }
   :root .perks-page .pk-rg { grid-template-columns: 1fr; }
 }
+
+/* Using a benefit */
+:root .perks-page .pk-ta { width:100%; margin-top:10px; padding:12px 14px; border-radius:14px; border:1px solid rgba(var(--ln), .35); background:color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); color:var(--ink); font:inherit; resize:vertical; box-sizing:border-box; }
+:root .perks-page .pk-counter { text-align:right; margin-top:4px; }
+:root .perks-page .pk-sent { margin-top:10px; border-top:1px dashed rgba(var(--ln), .25); padding-top:8px; font-size:14px; }
+:root .perks-page .pk-sent summary { cursor:pointer; font-weight:600; min-height:32px; display:flex; align-items:center; }
+:root .perks-page .pk-sentrow { display:flex; flex-direction:column; gap:2px; padding:6px 0; }
+:root .perks-page .pk-sentq { overflow-wrap:anywhere; }
+:root .perks-page .pk-acts { align-items:center; }
