@@ -3,165 +3,207 @@
 | Field | Value |
 |-------|-------|
 | Application | Platform Admin |
-| Version | 0.1 (Draft) |
-| Last Updated | 2026-11-25 |
-| Status | Draft — awaiting product-owner review; not committed |
+| Version | 0.2 (Draft) |
+| Last Updated | 2026-11-29 |
+| Status | Draft — updated for confirmed Dashboard implementation scope |
 | Review list | [`15-platform-review-list.md`](15-platform-review-list.md) |
 
 ---
 
 ## 1. Purpose
 
-The Platform Admin home screen: overall counts, today's KPIs, today's
-operations, action-required alerts, three charts, and a short recent-activity
-preview.
+The Platform Admin home screen: attention-required alerts, platform overview counts, today's KPI glance, today's operations, analytics, and recent activity. All figures in the current implementation are mock/static demonstration data.
 
-Admin Assistants see only the Dashboard sections of their assigned departments
-([Assistant Management](04-people-management/assistant-management.md)).
+Admin Assistants see only the Dashboard sections of their assigned departments ([Assistant Management](04-people-management/assistant-management.md)).
 
-## 2. Header — overall counts
+## 2. Shell / header
 
-Show:
-- **Total Users**
-- **Total Astrologers**
-- **Total Assistants**
+The Platform Admin shell (Sidebar + Header + Dashboard) supports Light and Dark themes.
 
-Each shows the current **online** count beside its total, for example:
-- 12,450 Users / 39 Online
-- 328 Astrologers / 59 Online
-- 42 Assistants / 4 Online
+- **Default theme:** Light.
+- **User preference:** persisted locally in browser storage.
+- **Sidebar:** main navigation visible; secondary menus expandable/collapsible; complete sidebar can collapse/expand on desktop; existing menu destinations preserved.
+- **Header:** AstroConnect logo, Dashboard title, current date/time in IST, Global Search, Notifications bell with unread count, Admin profile/avatar.
+- **Global Search:** client-side mock search across Users, Astrologers, Assistants, Appointment/service IDs, Transaction IDs, Dispute IDs. Selecting a result navigates to the relevant existing management page/ref.
+- **Notifications:** bell with unread count; dropdown shows latest notifications; clicking a notification navigates to its related existing page/ref; **View All** is present but its destination is deferred for a later decision. No dedicated Notifications page/route is created in this scope. Static mock data only.
 
-(Figures are illustrative only.)
+## 3. Dashboard content order
+
+The Dashboard must follow this exact order:
+
+1. Attention Required
+2. Platform Overview
+3. Today at a Glance
+4. Today's Operations
+5. Analytics
+6. Recent Activity
+
+## 4. Attention Required
+
+Exactly two groups:
+
+### 4.1 Astrologer Tasks & Deadlines
+Show relevant astrologer-related urgent tasks and deadlines.
+
+### 4.2 Platform Tasks & Urgent Issues
+Show platform-related urgent tasks and issues.
+
+Priority colours:
+- Red: Emergency, Urgent, Overdue.
+- Yellow/Amber: Due Today.
+- Green: Completed, Resolved.
+
+Display order:
+1. Emergency/Urgent
+2. Overdue
+3. Due Today
 
 Rules:
-- **Online** means currently active — not merely logged in and idle.
-- Online counts are **unique accounts** currently online and update automatically.
-- No separate login count is shown.
+- Show compact previews and counts.
+- Provide View All for the complete list.
+- Allow each group to expand and collapse.
+- Clicking a task navigates to its corresponding existing management page.
+- Avoid large tables and oversized task panels.
 
-## 3. KPI cards
+**PP-21 confirmed Dashboard display decision:** do not show Due Today or Overdue for Text Questions on the Dashboard. Show only the Pending Text Questions count and a compact preview in the relevant Dashboard area. Do not include Text Questions in the Astrologer deadline alert group. Keep PP-21 open in the review list; this records only the Dashboard display decision and does not change unrelated Text Question business rules.
 
-| Card | Meaning |
-|------|---------|
-| New Users Today | Users registered today |
-| New Astrologers Today | Astrologers **newly registered** today (not verified accounts) |
-| Today's Services | Two figures: **New Services Today** and **Completed Services Today** (§4) |
-| Active Consultations | Consultations in progress now |
-| Today's Revenue | **Platform Revenue** for today; the detailed breakdown is in [Payments & Finance](06-payments-finance.md) |
+**PP-01:** Live Sessions remain excluded from the Dashboard.
 
-Desktop layout:
-- Row 1: four KPI cards (New Users Today, New Astrologers Today, Today's Services, Active Consultations).
-- Row 2: one **Today's Revenue** card.
+## 5. Platform Overview
 
-Total Users and Total Astrologers are not repeated in the KPI cards (they are
-in the header).
+Show exactly three metrics:
 
-## 4. Today's Services — definitions
+1. Total Users
+2. Total Astrologers
+3. Total Assistants
 
-**New Services Today**
-- Services newly submitted, booked, or created today.
-- An Appointment booked today counts even if its appointment date is in the future.
+For each metric:
+- Display the total prominently.
+- Display the online count underneath.
+- Use a small green online indicator.
 
-**Completed Services Today**
-- Services actually completed today, even if created or booked earlier.
+Keep the cards compact and consistent.
 
-A service created and completed today counts in both, because they are
-different events. **Cancelled and Failed** services never count as New or
-Completed.
+## 6. Today at a Glance
 
-## 5. Today's Operations
+Show exactly five metrics:
 
-| Item | Definition |
-|------|-----------|
-| Appointments Today | Confirmed appointments **scheduled to take place today**. Future appointments merely booked today are not counted. |
-| Questions Pending | Only questions **due or targeted to be answered today** — not every unanswered question. How "due today" maps to the approved 30-day answer deadline (Astrologer `AD-30`, User `D-18`) is `PP-21`. |
-| Instant Calls & Chats | Currently active calls and chats; shows the **available Astrologer count** and the **current active sessions**. |
-| Today's Cancellations | Only **new** cancellation requests received today. Older unresolved cancellation requests remain in [Appointment Management](05-service-management/appointment-management.md). |
+1. **New Users Today** — number of users registered today.
+2. **New Astrologers Today** — number of astrologers registered today.
+3. **Today's Services** — show New and Completed counts.
+4. **Active Consultations** — show Active Calls and Active Chats separately.
+5. **Today's Revenue** — show Platform Commission only.
 
-## 6. Action Required alerts
+Revenue rules:
+- Do not include user payments, astrologer earnings, or wallet top-ups.
+- Compare today's platform commission with the previous day's platform commission.
+- Calculate the percentage change correctly.
+- If previous-day revenue is zero or unavailable, display **"No comparison available"**.
+- Never divide by zero or display Infinity/NaN.
+- Do not show a misleading percentage.
 
-Two separate cards.
+## 7. Today's Operations
 
-### 6.1 Astrologer Tasks & Deadline Alert
-Focus: Astrologer service deadlines.
+Show exactly four sections:
 
-Shows: **Due Today**, **Overdue**, and per service: **Text Questions**,
-**Appointments**, **Instant Calls**, **Instant Chats**.
+1. Appointments Today
+2. Questions Pending
+3. Instant Calls & Chats
+4. Today's Cancellations
 
-Clicking opens a task list **grouped by Astrologer and Service**, showing:
-- Task ID
-- Service
-- Deadline
-- Status
+Layout:
+- Compact 2×2 layout on suitable desktop screens.
+- Responsive stacked layout on smaller screens.
+- Display total counts, relevant status summaries, and small previews.
+- Provide View All where appropriate.
+- Allow users to expand details within the same Dashboard section and collapse them again.
+- Do not force navigation just to view a small preview.
+- Navigate to the relevant management page only when the user intentionally opens the full list or record.
 
-Notifications:
-- Astrologers receive reminders **before the deadline, at the deadline, and when overdue**.
-- Admin receives **overdue alerts** and monitors / follows up.
+Keep these sections compact. Avoid oversized cards and long lists.
 
-Note: for Text Questions, an unanswered question is automatically cancelled
-and refunded at its 30-day deadline (`AD-30`); the meaning of "Overdue" for
-Text Questions is `PP-21`.
+## 8. Analytics
 
-### 6.2 Platform Tasks & Urgent Alerts
-Operational issues such as:
-- Settlements / Payouts
-- Refunds
-- Wallet issues
-- Disputes / Complaints
-- Appointment / Service issues
-- Suspicious transactions
-- Technical problems
+Provide these date filters:
 
-Shows: **Due Today**, **Overdue**, **Urgent / Emergency**.
+- Today
+- Last 7 Days
+- Last 30 Days
+- This Month
+- Custom Date Range
 
-**Emergency alerts are highlighted immediately**, even when not due today.
+The selected period must update the three charts only. It must not change Today at a Glance, Today's Operations, or the Platform Commission breakdown.
 
-## 7. Charts — exactly three
+### Chart 1: Service Distribution – Pie Chart
+Show Text Questions, Appointments, Instant Calls, Instant Chats. Display both percentage and actual count.
 
-1. **Service Overview** — Text Questions, Appointments, Instant Calls, Instant Chats.
-2. **Today's Revenue** — today's revenue only.
-3. **User & Astrologer Growth** — registration growth.
+### Chart 2: Service Performance – Bar Chart
+Show New versus Completed counts for each service.
 
-No other Dashboard charts are added.
+### Chart 3: Growth Analytics – Line Chart
+Show User registrations and Astrologer registrations over time using separate lines and legends.
 
-## 8. Recent Activity (preview)
+### Platform Commission Breakdown
+- Provide a compact service-wise commission breakdown with actual amounts.
+- Position it beside/below Today's Revenue or in the Analytics area, whichever fits the existing layout best.
+- Do not create a fourth chart.
+- Analytics date filters must not change this commission breakdown if it represents today's revenue.
 
-- Shows the last **5–10** activities.
-- There is **no** "View All" link on the Dashboard; full history is the
-  separate sidebar module [Recent Activity / History](12-recent-activity-history.md).
+All charts must support clear labels/legends, readable values/tooltips, correct data representation, empty/unavailable states, and both Light/Dark themes.
 
-## 9. Excluded from the Dashboard
+## 9. Recent Activity
 
-- Quick Actions
-- People Summary
-- Document Management (separate module: [13](13-document-management.md))
-- Live Sessions (separate future module — `PP-01`)
+Display the latest 6–8 platform events.
 
-## 10. Data rules
+Relevant event types include: User registration, Astrologer registration, Appointment booking, Instant Call completion, Instant Chat completion, Wallet transaction, Payout update, Cancellation, Dispute update.
 
-- Counts use the source module's data; the same event is never counted twice.
-- Figures are consistent with [Service Management](05-service-management/service-overview.md)
-  and [Payments & Finance](06-payments-finance.md).
+Each entry should include: Time, Short description, Relevant ID where applicable, Category, Meaningful icon.
 
-## 11. Pending Discussion – Not Finalized
+Requirements:
+- Use a compact timeline or list.
+- Include View All linking to the existing `/recent-activity` route.
+- Do not add category filters to the Dashboard. Preserve any existing filters on the separate activity page.
+
+## 10. Refresh and time handling
+
+- Display current date/time in IST in the header.
+- Use the IST calendar day for all Today metrics.
+- Show a Last Updated timestamp.
+- Provide manual refresh.
+- Implement automatic refresh every 60 seconds using a configurable code constant (`DASHBOARD_AUTO_REFRESH_MS`).
+- Use mock data only.
+- Prevent overlapping refresh operations.
+- Clean up the refresh interval when the relevant component unmounts.
+- Analytics date filters must not affect Today metrics or Today's Operations.
+
+## 11. UI states and consistency
+
+Handle: Loading, Empty data, No notifications, No urgent tasks, No recent activity, Error/loading failure, Unavailable metrics.
+
+Rules:
+- Do not leave unexplained blank cards or show misleading zero values when data is unavailable.
+- Keep counts, totals, percentages, revenue, and chart values consistent.
+- Do not expose internal policy notes, unresolved development labels, or implementation comments in the user-facing UI.
+
+## 12. Excluded from this Dashboard scope
+
+- Backend/API/database implementation.
+- Real authentication or live data integration.
+- Dedicated Notifications page/route.
+- Live Sessions (PP-01).
+- Changes to User App or Astrologer App.
+- New business rules not confirmed in this scope.
+
+## 13. Pending Discussion – Not Finalized
 
 | ID | Item |
 |----|------|
 | PP-01 | Live Sessions module (future; excluded from Dashboard) |
-| PP-21 | "Due today" and "Overdue" for Text Questions given the approved 30-day automatic cancellation and refund |
+| PP-21 | Meaning of "Due today" / "Overdue" for Text Questions given the approved 30-day automatic cancellation and refund. Confirmed Dashboard display decision recorded above; business-rule meaning remains open. |
 
-## 12. Acceptance criteria
-
-- [ ] Header shows Users, Astrologers, Assistants with unique, auto-updating online counts; no login count.
-- [ ] KPI cards exactly as §3 in a 4 + 1 desktop layout; totals not repeated.
-- [ ] New/Completed Services Today follow §4; cancelled and failed services excluded.
-- [ ] Today's Operations follow §5.
-- [ ] Two separate alert cards (§6); emergency alerts highlighted immediately.
-- [ ] Exactly three charts.
-- [ ] Recent Activity preview of 5–10 items with no View All link.
-- [ ] Excluded sections are absent.
-
-## 13. Change History
+## 14. Change History
 
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1 | 2026-11-25 | Initial draft from owner-finalized Dashboard requirements. PP-21 recorded for Text Question deadlines. |
+| 0.2 | 2026-11-29 | Updated to confirmed Dashboard implementation scope: exact section order, 3/5/4 metric structure, analytics pie/bar/line + commission breakdown rules, refresh/IST behavior, Light/Dark shell, search/notifications behavior, and PP-21 display-only decision (PP-21 remains open). |
