@@ -6,8 +6,22 @@ export const pwScore = (p) => (p.length >= 12 ? "Strong" : p.length >= 8 && /\d/
 export const pwOK = (p, q) => (p.length < 8 || !/\d/.test(p) ? "Use at least 8 characters including a number." : p !== q ? "Passwords do not match." : "");
 
 export const LANGS = ["English", "Tamil", "Hindi", "Malayalam", "Telugu", "Marathi"];
-export const CRITICAL = ["Appointments", "Questions", "Payment / Wallet", "Subscription", "Security", "Account alerts"];
-export const CATS = [["appt", "Appointments"], ["text", "Text Questions"], ["call", "Instant Call & Chat"], ["subs", "Subscriptions & Astrologer Updates"], ["remedy", "Remedy Tracker"], ["pay", "Payments & Wallet"]];
+// Every notification source has its own switch and can be turned off by hand. warn = what you may miss when it is off.
+export const SOURCES = [
+  ["appt", "Appointments", "You may miss reminders for your upcoming appointments."],
+  ["text", "Text Questions"],
+  ["call", "Instant Call & Chat"],
+  ["live", "Live Sessions"],
+  ["subs", "Subscriptions"],
+  ["posts", "Posts and updates from astrologers you follow"],
+  ["remedy", "Remedy Tracker"],
+  ["pay", "Payments & Wallet", "You may miss payment, refund and wallet alerts."],
+  ["security", "Security", "You may miss alerts about new logins and your account's safety."],
+  ["account", "Account alerts", "You may miss important notices about your account."],
+  ["offers", "Offers and promotions"],
+];
+export const DEFAULT_CATS = { appt: true, text: true, call: true, live: true, subs: true, posts: true, remedy: true, pay: true, security: true, account: true, offers: false };
+export const ALL_OFF = Object.fromEntries(SOURCES.map(([k]) => [k, false]));
 export const AUDS = [["pub", "Public", "Anyone can see what you allow."], ["fol", "Followers", "Only people who follow you."], ["sub", "Subscribers", "Only your subscribers."]];
 export const VIS_LABELS = ["Profile details", "Profile photo", "Followers list", "Following list", "Subscriptions", "Followed / subscribed hashtags", "Public activity / profile info"];
 export const audOpts = (a) => (a.pub ? ["Everyone", "Only me"] : a.fol && a.sub ? ["Followers", "Subscribers", "Followers & Subscribers", "Only me"] : a.fol ? ["Followers", "Only me"] : ["Subscribers", "Only me"]);
@@ -19,7 +33,7 @@ export const INIT = {
   name: "Priya Raman", photo: true, lang: "English", mobile: "9876543210", email: "priya.raman@example.com",
   ed: { name: "", lang: "English", theme: "Light", photo: true }, nameErr: false,
   onlyFirst: true, kundliPaid: false, analytics: true, personalised: true, marketing: false,
-  push: true, inapp: true, cats: { appt: true, text: true, call: true, subs: true, remedy: true, pay: true },
+  push: true, inapp: true, cats: { ...DEFAULT_CATS }, prevCats: null,
   googleLinked: true, pwOpen: false, pwCur: "", pwNew: "", pwConf: "", pwErr: "",
   sessions: [
     { id: 1, device: "Chrome on Pixel 8", loc: "Chennai, India", last: "Active now", cur: true },
