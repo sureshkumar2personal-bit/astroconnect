@@ -3,6 +3,7 @@ import BrandMark from '../components/BrandMark.jsx';
 import { signIn, signUp } from '../auth/demoAuth.js';
 import {
   validateConfirmPassword,
+  validateDemoIdentifier,
   validateEmail,
   validateFullName,
   validateIdentifier,
@@ -24,7 +25,7 @@ const MODES = [
 
 const FIELDS = {
   signin: {
-    identifier: (v) => validateIdentifier(v.identifier),
+    identifier: (v, role) => (role === 'user' || role === 'astrologer' ? validateDemoIdentifier(v.identifier) : validateIdentifier(v.identifier)),
     password: (v) => validatePassword(v.password),
   },
   signup: {
@@ -98,9 +99,9 @@ export default function LoginPage({ onAuthenticated, busyOverride }) {
     const rules = FIELDS[mode];
     setErrors((e) => {
       const updated = { ...e };
-      if (touched[name]) updated[name] = rules[name](nextValues);
+      if (touched[name]) updated[name] = rules[name](nextValues, role);
       if (name === 'newPassword' && touched.confirmPassword) {
-        updated.confirmPassword = rules.confirmPassword(nextValues);
+        updated.confirmPassword = rules.confirmPassword(nextValues, role);
       }
       return updated;
     });
@@ -108,7 +109,7 @@ export default function LoginPage({ onAuthenticated, busyOverride }) {
 
   function onBlur(name) {
     setTouched((t) => ({ ...t, [name]: true }));
-    setErrors((e) => ({ ...e, [name]: FIELDS[mode][name](values) }));
+    setErrors((e) => ({ ...e, [name]: FIELDS[mode][name](values, role) }));
   }
 
   async function onSubmit(event) {
@@ -116,7 +117,7 @@ export default function LoginPage({ onAuthenticated, busyOverride }) {
     if (isBusy) return;
     const rules = FIELDS[mode];
     const next = {};
-    for (const name of Object.keys(rules)) next[name] = rules[name](values);
+    for (const name of Object.keys(rules)) next[name] = rules[name](values, role);
     setErrors(next);
     setTouched(Object.fromEntries(Object.keys(rules).map((n) => [n, true])));
     const firstInvalid = Object.keys(rules).find((n) => next[n]);

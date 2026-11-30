@@ -11,6 +11,10 @@ export function validateIdentifier(value) {
   return '';
 }
 
+export function validateDemoIdentifier(value) {
+  return value.trim() ? '' : 'Enter your Email ID.';
+}
+
 export function validatePassword(value) {
   return value ? '' : 'Enter your password.';
 }

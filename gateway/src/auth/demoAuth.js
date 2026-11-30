@@ -21,6 +21,16 @@ export const ROLE_HOME = {
 
 const DEMO_ACCOUNTS = [
   {
+    id: 'admin-shared-demo',
+    role: 'admin',
+    fullName: 'Platform Admin',
+    email: 'admin@astroconnect.demo',
+    salt: 'aa11bb22cc33dd44ee55ff6677889900',
+    passwordHash: '3b4392f578f86e8aee865681752b317d4f1d29baa6c6730f0d5bff13c78eecea',
+    createdAt: '2026-11-30T00:00:00.000Z',
+    demo: true,
+  },
+  {
     id: 'user-priya-sharma',
     role: 'user',
     fullName: 'Priya Sharma',
@@ -129,6 +139,18 @@ export async function signUp({ role, fullName, email, password }) {
 }
 
 export async function signIn({ role, identifier, password }) {
+  const demoIdentifier = String(identifier || '').trim();
+  if ((role === 'user' || role === 'astrologer') && demoIdentifier && String(password || '')) {
+    const session = {
+      accountId: `demo-${role}-${demoIdentifier}`,
+      role,
+      fullName: ROLE_LABELS[role],
+      email: demoIdentifier,
+      signedInAt: new Date().toISOString(),
+    };
+    write(SESSION_KEY, session);
+    return { ok: true, session };
+  }
   const accounts = readAccounts();
   const normalised = normaliseEmail(identifier);
   const account = accounts.find((a) => a.role === role && a.email === normalised);
