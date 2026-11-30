@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "installCommand": "npm --prefix gateway install && npm --prefix user install && npm --prefix astrologer install && npm --prefix platform-admin install",
+  "buildCommand": "npm --prefix gateway run build && npm --prefix user run build && npm --prefix astrologer run build && npm --prefix platform-admin run build && rm -rf dist && mkdir -p dist/user dist/astrologer dist/admin && cp -R gateway/dist/. dist/ && cp -R user/dist/. dist/user/ && cp -R astrologer/dist/. dist/astrologer/ && cp -R platform-admin/dist/. dist/admin/",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/user", "destination": "/user/index.html" },
+    { "source": "/user/(.*)", "destination": "/user/index.html" },
+    { "source": "/astrologer", "destination": "/astrologer/index.html" },
+    { "source": "/astrologer/(.*)", "destination": "/astrologer/index.html" },
+    { "source": "/admin", "destination": "/admin/index.html" },
+    { "source": "/admin/(.*)", "destination": "/admin/index.html" }
+  ]
+}
