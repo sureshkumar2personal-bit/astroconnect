@@ -19,11 +19,12 @@ export function PendingTag({ id, children = 'Pending decision' }) {
   );
 }
 
-export function SectionHeading({ id, title, meta }) {
+export function SectionHeading({ id, title, icon, meta, tone }) {
   return (
-    <div className="section-head">
+    <div className={`section-head${tone ? ` section-head--${tone}` : ''}`}>
       <h2 id={id} className="section-head__title">
-        {title}
+        {icon && <span className="section-head__icon" aria-hidden="true"><Icon name={icon} size={18} /></span>}
+        <span>{title}</span>
       </h2>
       {meta && <div className="section-head__meta">{meta}</div>}
     </div>

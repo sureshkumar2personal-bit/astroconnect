@@ -1,16 +1,20 @@
 import Icon from '../../../components/icons.jsx';
 import { href } from '../../../router/useHashRoute.js';
 
-// Section B — one clickable KPI. `children` holds the figure(s).
-export default function KpiCard({ label, path, caption, children, className = '' }) {
+export default function KpiCard({ label, path, caption, children, className = '', valueClassName = '', icon }) {
+  const Tag = path ? 'a' : 'div';
+  const props = path ? { href: href(path) } : {};
   return (
-    <a className={`kpi ${className}`} href={href(path)}>
+    <Tag className={`kpi ${className}`} {...props}>
       <span className="kpi__label">
-        {label}
-        <Icon name="chevronRight" size={16} className="kpi__arrow" />
+        <span className="kpi__label-main">
+          {icon && <span className="kpi__icon" aria-hidden="true"><Icon name={icon} size={15} /></span>}
+          <span>{label}</span>
+        </span>
+        {path && <Icon name="chevronRight" size={16} className="kpi__arrow" />}
       </span>
-      <span className="kpi__value">{children}</span>
+      <span className={`kpi__value ${valueClassName}`.trim()}>{children}</span>
       {caption && <span className="kpi__caption">{caption}</span>}
-    </a>
+    </Tag>
   );
 }

@@ -73,7 +73,7 @@ export function activitiesForMonth(src, month) {
   const add = (a) => inMonth(a.at) && out.push(a);
 
   // ---- users / astrologers ----
-  for (const u of src.users) add({ id: `ACT-USR-${u.id}`, category: 'User activities', type: 'User registered', actor: { name: u.name, role: 'User' }, userId: u.id, at: ts(u.registeredAt), description: `${u.name} registered (${u.accountType ?? 'Registered'} account)` });
+  for (const u of src.users) add({ id: `ACT-USR-${u.id}`, category: 'User activities', type: 'User registered', actor: { name: u.name, role: 'User' }, userId: u.id, at: ts(u.registeredAt), description: `${u.name} registered (Registered account)` });
   for (const a of allAstrologers()) add({ id: `ACT-AST-${a.id}`, category: 'Astrologer activities', type: 'Astrologer joined', actor: { name: a.name, role: 'Astrologer' }, astroId: a.id, at: ts(a.joinedAt), description: `${a.name} joined AstroConnect` });
   for (const p of src.astro.posts) {
     if (p.publishedAt) add({ id: `ACT-PST-${p.id}`, category: 'Astrologer activities', type: 'Post published', actor: { name: p.astroName, role: 'Astrologer' }, astroId: p.astroId, ref: p.id, at: p.publishedAt, description: `${p.kind} post published: “${p.title}” (${p.audience})` });

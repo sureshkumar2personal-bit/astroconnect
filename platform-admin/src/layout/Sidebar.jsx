@@ -6,7 +6,7 @@ import { href } from '../router/useHashRoute.js';
 
 // Sidebar with collapsible module groups. The group that contains the current
 // page opens automatically; the others keep whatever the admin chose.
-export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClose }) {
+export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClose, collapsed = false }) {
   const route = findRoute(currentPath);
   const activeGroup = route?.groupId ?? null;
   // Detail pages (e.g. a user profile) highlight their parent entry.
@@ -30,16 +30,16 @@ export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClo
   return (
     <aside
       id={id}
-      className={`sidebar${isOpen ? ' is-open' : ''}`}
+      className={`sidebar${isOpen ? ' is-open' : ''}${collapsed ? ' is-collapsed' : ''}`}
       aria-label="Platform Admin"
       {...(isDrawer ? { role: 'dialog', 'aria-modal': isOpen } : {})}
       inert={isDrawer && !isOpen ? true : undefined}
     >
       <div className="sidebar__top">
-        <a className="sidebar__brand" href={href('/dashboard')}>
+        <a className="sidebar__brand" href={href('/dashboard')} aria-label="AstroConnect dashboard">
           <BrandMark />
         </a>
-        <span className="sidebar__role">Platform Admin</span>
+        {!collapsed && <span className="sidebar__role">Platform Admin</span>}
         {isDrawer && (
           <button
             type="button"
@@ -60,21 +60,23 @@ export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClo
                 <button
                   type="button"
                   className={`nav__item nav__toggle${activeGroup === item.id ? ' has-active' : ''}`}
-                  aria-expanded={openGroups.has(item.id)}
+                  aria-expanded={collapsed ? activeGroup === item.id : openGroups.has(item.id)}
                   aria-controls={`nav-${item.id}`}
                   onClick={() => toggle(item.id)}
+                  title={collapsed ? item.label : undefined}
                 >
                   <Icon name={item.icon} />
                   <span className="nav__label">{item.label}</span>
                   <Icon name="chevronDown" size={16} className="nav__chevron" />
                 </button>
-                <ul id={`nav-${item.id}`} className="nav__children" hidden={!openGroups.has(item.id)}>
+                <ul id={`nav-${item.id}`} className="nav__children" hidden={collapsed ? activeGroup !== item.id : !openGroups.has(item.id)}>
                   {item.children.map((child) => (
                     <li key={child.path}>
                       <a
                         className={`nav__child${path === child.path ? ' is-active' : ''}`}
                         href={href(child.path)}
                         aria-current={path === child.path ? 'page' : undefined}
+                        title={collapsed ? child.label : undefined}
                       >
                         {child.label}
                       </a>
@@ -88,6 +90,7 @@ export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClo
                   className={`nav__item${path === item.path ? ' is-active' : ''}`}
                   href={href(item.path)}
                   aria-current={path === item.path ? 'page' : undefined}
+                  title={collapsed ? item.label : undefined}
                 >
                   <Icon name={item.icon} />
                   <span className="nav__label">{item.label}</span>
@@ -98,7 +101,7 @@ export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClo
         </ul>
       </nav>
 
-      <p className="sidebar__foot">AstroConnect Platform Admin</p>
+      {!collapsed && <p className="sidebar__foot">AstroConnect Platform Admin</p>}
     </aside>
   );
 }

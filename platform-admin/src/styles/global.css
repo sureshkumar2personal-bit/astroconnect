@@ -1,23 +1,42 @@
-/* AstroConnect Platform Admin — Ivory theme (light only; no dark mode). */
-:root {
+/* AstroConnect Platform Admin — Light (default) + Dark themes. */
+:root,
+[data-theme='light'] {
   --ivory: #fbf6ec;
   --ivory-deep: #f3e9d6;
   --panel: #fffdf8;
+  --panel-soft: #fffaf1;
   --line: #e7dcc6;
   --line-strong: #d6c7a8;
+  --line-subtle: #f1e9d9;
 
   --gold: #c9962e;
   --gold-deep: #a8781c;
   --gold-soft: #f6ead0;
+  --accent: #6d8f52;
+  --accent-soft: #edf4e7;
 
   --text: #2b2118;
   --text-soft: #5d4f40;
   --text-faint: #7a6a57;
+  --text-inverse: #fbf6ec;
 
   --danger: #a3341f;
   --danger-soft: #fbeae5;
+  --danger-border: #e7b5a8;
+  --warning: #b7791f;
+  --warning-soft: #fff4d8;
+  --warning-border: #ead39d;
   --success: #2f6b3a;
   --success-soft: #e8f3e9;
+  --success-border: #bfd8c2;
+
+  --shadow-card: 0 1px 2px rgba(92, 66, 22, 0.05);
+  --shadow-elev: 0 12px 28px rgba(92, 66, 22, 0.14);
+  --overlay: rgba(43, 33, 24, 0.35);
+  --chart-grid: #efe6d4;
+  --chart-tooltip-bg: #2b2118;
+  --chart-tooltip-text: #fbf6ec;
+  --scrollbar: #d6c7a8;
 
   --font-head: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -26,6 +45,49 @@
   --focus: 0 0 0 3px rgba(201, 150, 46, 0.35);
 
   color-scheme: light;
+}
+
+[data-theme='dark'] {
+  /* Premium olive/sage base — layered for depth, not flat. */
+  --ivory: #1d2418;
+  --ivory-deep: #242c1e;
+  --panel: #2a3324;
+  --panel-soft: #313b2a;
+  --line: #3f4a36;
+  --line-strong: #556348;
+  --line-subtle: #36402d;
+
+  --gold: #c9a44c;
+  --gold-deep: #e0c070;
+  --gold-soft: #3a3924;
+  --accent: #8fa06d;
+  --accent-soft: #303b28;
+
+  --text: #f3efe3;
+  --text-soft: #ddd5c3;
+  --text-faint: #b5aa95;
+  --text-inverse: #1d2418;
+
+  --danger: #ff8d7a;
+  --danger-soft: #3d2824;
+  --danger-border: #6a3e36;
+  --warning: #e0b85c;
+  --warning-soft: #3d3520;
+  --warning-border: #6b5a2e;
+  --success: #86c590;
+  --success-soft: #263628;
+  --success-border: #426248;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-elev: 0 16px 36px rgba(0, 0, 0, 0.38);
+  --overlay: rgba(20, 26, 16, 0.58);
+  --chart-grid: #404c37;
+  --chart-tooltip-bg: #f3efe3;
+  --chart-tooltip-text: #1d2418;
+  --scrollbar: #556348;
+
+  --focus: 0 0 0 3px rgba(201, 164, 76, 0.38);
+  color-scheme: dark;
 }
 
 *,
