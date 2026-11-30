@@ -110,21 +110,6 @@ function Navbar() {
             </svg>
           ) : null}
         </button>
-        <button className="ico" onClick={app.goWallet} aria-label={"Wallet balance ₹" + app.wallet}>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--acc)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true">
-            <path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h2" />
-          </svg>
-          ₹{app.wallet}
-        </button>
         <button className="ico" onClick={app.toggleNotif} aria-label="Notifications">
           <svg
             width="20"
