@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Astrologer App |
 | Status | Draft |
-| Owned decisions | AD-88 – AD-102, AD-168 |
+| Owned decisions | AD-88 – AD-102, AD-168, AD-187 |
 | Review list | [`00_ASTROLOGER_APP_REVIEW_LIST.md`](00_ASTROLOGER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -72,6 +72,7 @@ post-consultation attachments.
 | AD-101 | **Appointment Details:** shows Appointment ID; User name and User ID; booking date/time; duration; voice-only type; payment amount and payment status; consultation purpose; uploaded horoscope; saved horoscope selection; birth details only where User consent permits sharing; the User's private notes, if shared. The astrologer may create **private preparation notes** visible only to the astrologer. |
 | AD-102 | **Post-call attachment and remedy:** when the astrologer clicks End Call, the call session ends and a post-call section opens in which the astrologer attaches and sends the consultation attachment (notes, recommendations, or reports) and, only where a remedy (Pariharam) is required, adds and sends the remedy details; no remedy is forced when none is required. The appointment is marked **Completed** once the attachment (and the remedy, where required) has been submitted. There is no separate pending-attachment stage, no pending-attachment indicator in Appointment History, and no reminder asking the astrologer to send an attachment later. Attachments and remedy details are saved against the Appointment ID, in Appointment History and the Remedy Tracker. Attachments follow the finalized astrologer answer attachment rules (AD-45); User question limits do not apply. *(Amended 2026-11-27 at the product owner's request.)* |
 | AD-168 | **Appointment History month filter:** Appointment History (My Work → History) offers a Month filter that lists the last 12 months up to the current month, newest first, plus any older month that has records, with "All months" as the default. Selecting a month and year shows only the appointments whose appointment date falls in that month, across every past status (Completed, Cancelled, Missed / No-show), and works together with Search, Status, Type and the Previous / Next paging. A month with no appointments shows an empty-state message. No new status is introduced; a reschedule is not a separate history status. *(Added 2026-11-27 at the product owner's request.)* |
+| AD-187 | **Appointment Schedule page** (reference "AstroConnect – Appointment Schedule (Simplified)"): My Work → **Appointments** opens the **Appointment Schedule** page, which replaces both the former Appointments screen (Calendar / List of bookings) and the Calendar & Availability screen; one appointment's details (Join call, Cancel, client profile) open over the page from a confirmed booking in the day panel or from links elsewhere (Home, History, notifications). It has separate **15-minute and 30-minute schedules**, each with its own price and minimum booking notice; **schedule periods** (date ranges) marked Live, Draft, Scheduled, Unsaved or Unscheduled, added, re-dated and deleted with a date-range picker (past dates, dates used by the other duration or by another period, and dates before a live period's last confirmed booking can't be chosen; a live period with confirmed bookings can't be deleted); **weekly availability** per period (the same hours Monday–Sunday or per day, with working ranges, breaks and a buffer); **public holidays** closed by default and reopenable with custom hours; **planned unavailability** that blocks new bookings in both schedules; **Month and Week calendars** with a selected-date panel (edit hours for one date, reset to weekly hours, mark the day or the whole week unavailable, reopen); a **schedule preview** (the astrologer's view or the User App booking view, over 7 or 30 days); **My schedules** (Drafts, Scheduled, Published) with recent activity; and **Cancel, Save as draft, Schedule publication and Publish now**, with validation and a review before publishing. Editing a live period creates a new version; the live version stays until the new one is published. Confirmed bookings outside changed hours or on planned-unavailability days are kept; bookings on dates the astrologer closes follow AD-94 when the schedule is published; confirmed appointments keep their booked price (AD-90). *(Added 2026-11-30 at the product owner's request; amended 2026-11-30: it is the Appointments page itself.)* |
 
 **Referenced decisions**
 
@@ -217,6 +218,20 @@ information: `PENDING DISCUSSION` (AP-05-01).
 | APT-24 | New bookings are not possible while DND is active; confirmed appointments remain valid. | AD-74, AD-09 |
 | APT-25 | Appointments can still be booked while the astrologer is Offline. | AD-05, AD-164 |
 
+### 7.1 Appointment Schedule (detailed rules for AD-187)
+
+**Page:** My Work → **Appointments** (`#/work/appointments`; `#/work/appointments/calendar` opens the same page). It replaces the former Appointments screen and the Calendar & Availability screen. An appointment's details (AD-101), Join call (AD-96), Cancel (AD-91, AD-98), post-call sharing (AD-102) and the client profile open over the page (`#/work/appointments/<id>`) from a confirmed booking in the selected-date panel or from links in Home, History and notifications.
+
+- **Durations:** a 15-minute and a 30-minute schedule, each with its own price, minimum notice and periods. A date belongs to one duration; slots that overlap a booking of the other duration are held (no double booking).
+- **Periods:** date ranges marked Live, Draft, Scheduled, Unsaved or Unscheduled. Add New Period and Change dates use a date-range picker that rejects past dates, dates already used by the other duration or by another period and, for a live period, dates before its last confirmed booking (its start date is locked). Deleting: the only period can't be deleted; a live period with confirmed bookings can't be deleted (the astrologer can end it earlier instead); other periods ask for confirmation.
+- **Weekly availability:** per period, either the same hours Monday–Sunday or per day; each day can be switched on or off and has working ranges, breaks and a buffer (options pending AP-05-04). A slot is offered only if the whole session fits before a break or the end of the range.
+- **Price & booking rules:** price per session (applies to new bookings only; confirmed appointments keep their booked price, AD-90) and minimum booking notice (pending AP-05-03).
+- **Holidays & time off:** public holidays are closed by default and can be reopened with custom hours; planned unavailability blocks new bookings in both schedules and never cancels confirmed appointments (relationship with Home's Planned Unavailability pending AP-05-05).
+- **Calendar:** Month and Week views (Day view pending AP-05-02) with day statuses Available, Modified hours, Partially booked, Fully booked, Unavailable, Public holiday and Planned unavailability, plus the selected period. The selected-date panel shows slots, hours, breaks, buffer and confirmed bookings, and offers Edit hours for this date (with "Use for this whole week"), Reset to weekly hours, Mark this day unavailable, Mark whole week unavailable and the matching Reopen actions.
+- **Closing dates with bookings (AD-94):** marking a day or week unavailable is part of the unsaved schedule; when the schedule is published, each booking on those dates is cancelled with the client offered a reschedule or a full Wallet refund, and the astrologer receives no earnings (AD-91). The review before publishing lists them. Bookings outside changed hours stay confirmed.
+- **Schedule preview:** My schedule (7 days as slot rows, 30 days as day tiles) or User app (the client's booking view: duration and price, date, time, Continue), with available, confirmed, remaining and closed-day counts.
+- **Saving:** Cancel discards unsaved changes; Save as draft keeps work in progress (an edit of a live period becomes a new draft version while the live version stays); Schedule publication sets a future date and time; Publish now validates (errors block; warnings open "Review before publishing"). My schedules lists saved Drafts, Scheduled and Published versions of both durations with Continue editing / Review / View or edit, and Recent activity. Publishing also updates the live hours used by the Appointments calendar.
+
 ## 8. States and edge cases
 
 ### 8.1 Appointment status transitions (AD-89)
@@ -281,6 +296,10 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | ID | Topic | Status |
 |----|-------|--------|
 | AP-05-01 | User late-cancellation percentage and calculation | Open — missing source information |
+| AP-05-02 | Day view on the Appointment Schedule (AD-92 vs AD-187) | Open |
+| AP-05-03 | Minimum booking notice rule and defaults | Open |
+| AP-05-04 | Buffer options (AD-93: 5 or 10 min vs reference None/5/10/15) | Open |
+| AP-05-05 | Planned unavailability: Home (AD-09) vs Appointment Schedule list | Open |
 
 **Related**
 
@@ -315,3 +334,5 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | 2026-11-20 | AP-01-14 Resolved (AD-07 amended); User App aligned (X-17, X-19: User App D-30, D-40 – D-43). |
 | 2026-11-27 | AD-89 and AD-102 amended (product owner): Completed after End Call and the post-call attachment (and remedy, where required); pending-attachment stage, indicator and reminders removed; APT-23 reworded. Superseded wording: "Completed (when the call ends)"; "immediately after the call or later through Appointment History … pending indicator and reminders … completion and settlement do not depend on attachment submission". |
 | 2026-11-27 | AD-168 added: Appointment History Month filter (product owner). |
+| 2026-11-30 | AD-187 added: Appointment Schedule page replaces Calendar & Availability (§7.1). AP-05-02 – AP-05-05 opened. |
+| 2026-11-30 | AD-187 amended (product owner): the Appointment Schedule is the Appointments page itself; appointment details open over it (§7.1). |
