@@ -220,3 +220,67 @@
 .apx .footbar .btn:disabled{background:rgba(255,255,255,.2);color:#fff;border-color:transparent;opacity:.8}
 
 
+
+/* Back to Services, as on the other service pages */
+.apx .apback{margin:0 0 12px}
+
+/* Appointments: single status chip, note line, choices and actions */
+.apx .b-review{background:rgba(var(--gd),.2);color:var(--gold)}
+.apx .b-miss{background:rgba(240,150,90,.2);color:#f0a066}
+.apx .c-tap{cursor:pointer;border-radius:10px}
+.apx .c-tap:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.apx .c-chev{flex:none;color:var(--muted);transition:transform .2s ease}
+.apx .c-chev.open{transform:rotate(180deg)}
+.apx .acard .astro-avatar{flex:none}
+.apx .cnote{margin-top:6px;font-size:13px;color:var(--muted)}
+.apx .acard.await{border-color:rgba(var(--gd),.55)}
+.apx .await-box{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(var(--gd),.14)}
+.apx .await-box p{margin:0 0 8px;font-size:13.5px}
+.apx .await-acts{display:flex;flex-wrap:wrap;gap:8px}
+.apx .joinline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(var(--gl),.12);font-size:13.5px}
+.apx .joinline.ready{background:rgba(var(--gn),.18)}
+.apx .filters2{align-items:center;margin-top:-4px}
+.apx .apchip.sec{min-height:36px;font-size:13px}
+.apx .fnote{flex-basis:100%;font-size:12.5px}
+.apx .month-h{margin:14px 2px 2px;font:600 18px var(--font-head)}
+.apx .morewrap{display:flex;justify-content:center;margin-top:12px}
+.apx .warnline{color:var(--gold);margin:8px 0 0}
+.apx .astrobanner{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(var(--gd),.14);font-size:14px}
+.apx .callbox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.apx .starrow{display:flex;gap:6px;margin:10px 0 14px}
+.apx .starbtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(var(--ln),.35);background:transparent;font-size:24px;color:var(--muted);cursor:pointer}
+.apx .starbtn.on{color:var(--gold);border-color:var(--gold)}
+
+/* Calendar status colours: blue booked, green completed, red cancelled, purple rescheduled, amber under review */
+.apx .sd-booked{--sd:#5aa0ff}.apx .sd-done{--sd:#4cd585}.apx .sd-cancel{--sd:#f07878}.apx .sd-resched{--sd:#b48cff}.apx .sd-review{--sd:#f6c244}
+.apx .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sd)}
+.apx .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:44px}
+.apx .sdlegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.apx .sdlegend span{display:inline-flex;align-items:center;gap:6px}
+.apx .wchip.sd-booked,.apx .wchip.sd-done,.apx .wchip.sd-cancel,.apx .wchip.sd-resched,.apx .wchip.sd-review{background:color-mix(in srgb,var(--sd) 20%,transparent);color:var(--ink);border-left:3px solid var(--sd)}
+.apx .acard[class*="sd-"]{border-left:4px solid var(--sd)}
+
+/* Booking flow: clickable steps, Step 1 tools, per-slot members, one review */
+.apx .stepb{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:36px}
+.apx .stepb:disabled{opacity:.45;cursor:not-allowed}
+.apx .stepb:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:8px}
+.apx .astrotools{display:grid;grid-template-columns:1fr minmax(0,220px);gap:8px;margin:0 0 10px}
+.apx .grouph{margin:14px 0 8px}
+.apx .avail.na{color:var(--red)}
+.apx .members{display:flex;flex-direction:column;gap:10px}
+.apx .member{border:1px solid rgba(var(--ln),.3);border-radius:14px;background:color-mix(in srgb, rgb(var(--gl)) 6%, var(--glass-base))}
+.apx .member.bad{border-color:var(--redb)}
+.apx .mhead{all:unset;box-sizing:border-box;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 14px;cursor:pointer}
+.apx .mhead svg{margin-left:auto;transition:transform .2s ease}
+.apx .member.open .mhead svg{transform:rotate(180deg)}
+.apx .mstat{font-size:13px;color:var(--muted)}.apx .mstat.ok{color:var(--green)}
+.apx .mbody{padding:0 14px 14px}
+.apx .ferr{color:var(--redb);font-size:12.5px;margin-top:4px}
+.apx .controw{display:flex;justify-content:flex-end;margin-top:14px}
+.apx .review .rvsec{padding:12px 0;border-top:1px dashed rgba(var(--ln),.25)}
+.apx .review .rvsec:first-child{border-top:0;padding-top:0}
+.apx .rvh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.apx .rvppl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+@media (max-width:600px){.apx .astrotools{grid-template-columns:1fr}.apx .controw .btn{width:100%}}
+
+.apx .sdot.joinring{box-shadow:0 0 0 2px rgba(76,213,133,.55)}
