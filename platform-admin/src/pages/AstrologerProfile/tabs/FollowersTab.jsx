@@ -8,8 +8,15 @@ import ExportButtons from '../components/ExportButtons.jsx';
 // Follow History. View only.
 export default function FollowersTab({ profile, notify }) {
   const { followers, followHistory, subscriptions, astrologer, todayStart, monthStart } = profile;
-  const active = new Map(subscriptions.filter((s) => s.status === 'Active').map((s) => [s.user.id, s.plan]));
-  const rows = followers.map((f) => ({ ...f, subscription: active.has(f.user.id) ? `Active · ${active.get(f.user.id)}` : 'Not subscribed' }));
+  const latest = new Map();
+  for (const s of [...subscriptions].sort((x, y) => x.purchasedAt.localeCompare(y.purchasedAt))) {
+    const current = latest.get(s.user.id);
+    if (!current || s.status === 'Active' || (current.status !== 'Active' && s.purchasedAt > current.purchasedAt)) latest.set(s.user.id, s);
+  }
+  const rows = followers.map((f) => {
+    const sub = latest.get(f.user.id);
+    return { ...f, subscription: sub ? `${sub.status} · ${sub.plan}` : 'Not subscribed' };
+  });
   const paged = usePaged(rows, 10);
   const history = usePaged(followHistory, 10);
   const newSince = (ts) => followers.filter((f) => new Date(f.followedAt).getTime() >= ts).length;

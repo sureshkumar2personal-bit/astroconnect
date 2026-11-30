@@ -13,7 +13,8 @@
 // Processing / Paid / Failed; a failed payout returns to Available (AD-125).
 
 import { getUser } from './usersStore.js';
-import { getBaseProfile } from './profileStore.js';
+import { generateProfile } from './mock/profileMock.js';
+import { getUserDisputes } from './disputesStore.js';
 import { usersForAstrologer } from './astrologerLinks.js';
 import { loadAstrologerIndex } from './astrologerIndex.js';
 import { reviewFor } from './mock/reviewsMock.js';
@@ -25,6 +26,9 @@ import {
   getAstrologerAudit,
   getAstrologerNotes,
   getEditLog,
+  getSeedAudit,
+  getSeedEdits,
+  getSeedNotes,
 } from './astrologerStatus.js';
 import { activityForAstrologer } from './assistantsStore.js';
 import { applyPostModeration, applyRemedyModeration, moderationIndex } from './moderationStore.js';
@@ -55,6 +59,129 @@ export const RATING_BANDS = [
 const COMMISSION = { Appointment: 0.03, 'Instant Call': 0.02, 'Instant Chat': 0.02 };
 export const NOT_FINALISED = 'Not finalised';
 const round2 = (v) => Math.round(v * 100) / 100;
+const CLOSED_DISPUTE = new Set(['Resolved', 'Rejected', 'Closed', 'Withdrawn by User', 'Cancelled']);
+const ADMIN_DISPUTE = new Set(['Open', 'Under Investigation']);
+
+export function subscriptionStatus(s, snapshot) {
+  const start = new Date(s.startAt ?? s.purchasedAt).getTime();
+  const expiry = new Date(s.expiryAt).getTime();
+  const cancelled = s.cancelledAt ? new Date(s.cancelledAt).getTime() : null;
+  if (cancelled !== null && Number.isFinite(cancelled) && cancelled <= snapshot && cancelled < expiry) return 'Cancelled';
+  if (Number.isFinite(expiry) && expiry <= snapshot) return 'Expired';
+  if (Number.isFinite(start) && start > snapshot) return 'Pending';
+  return 'Active';
+}
+
+function timeOf(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const t = new Date(value).getTime();
+  return Number.isFinite(t) ? t : null;
+}
+
+function eventInRange(value, joined, snapshot) {
+  const t = timeOf(value);
+  return t !== null && t >= joined && t <= snapshot;
+}
+
+function eventsInRange(values, joined, snapshot) {
+  return values.every((v) => v === null || v === undefined || eventInRange(v, joined, snapshot));
+}
+
+function disputeMetrics(disputes, complaints) {
+  const all = [...disputes, ...complaints];
+  return {
+    total: all.length,
+    disputes: disputes.length,
+    complaints: complaints.length,
+    openItems: all.filter((x) => !CLOSED_DISPUTE.has(x.status)).length,
+    currentlyWithAdmin: all.filter((x) => ADMIN_DISPUTE.has(x.status)).length,
+    everEscalated: all.filter((x) => x.everEscalated || x.timeline?.some((t) => t.text.includes('Admin Review'))).length,
+  };
+}
+
+function countBy(items, key) {
+  return items.reduce((acc, item) => {
+    const value = item[key] ?? 'Unknown';
+    acc[value] = (acc[value] ?? 0) + 1;
+    return acc;
+  }, {});
+}
+
+function buildMetrics(base, a, audit, edits, notes) {
+  const subscriptions = base.subscriptions;
+  const publishedReviews = base.reviews.filter((r) => r.status === 'Published');
+  const posts = base.content.posts;
+  const replies = posts.flatMap((p) => p.replies ?? []);
+  const wallet = base.wallet;
+  return {
+    services: {
+      total: base.services.length,
+      completed: base.services.filter((s) => s.completed).length,
+      byType: countBy(base.services, 'type'),
+      byStatus: countBy(base.services, 'status'),
+    },
+    subscriptions: {
+      total: subscriptions.length,
+      byStatus: countBy(subscriptions, 'status'),
+      byPlan: countBy(subscriptions, 'plan'),
+      active: subscriptions.filter((s) => s.status === 'Active').length,
+      expired: subscriptions.filter((s) => s.status === 'Expired').length,
+      cancelled: subscriptions.filter((s) => s.status === 'Cancelled').length,
+      pending: subscriptions.filter((s) => s.status === 'Pending').length,
+    },
+    remedies: {
+      total: base.remedies.length,
+      hidden: base.remedies.filter((r) => r.visibility === 'Hidden' || r.moderation?.action === 'Hidden').length,
+      byStatus: countBy(base.remedies, 'status'),
+      withProof: base.remedies.filter((r) => (r.proof ?? []).length).length,
+    },
+    disputes: {
+      ...disputeMetrics(base.disputes, base.complaints),
+      byStatus: countBy([...base.disputes, ...base.complaints], 'status'),
+    },
+    content: {
+      posts: posts.length,
+      published: posts.filter((p) => (p.hidden ? 'Hidden' : p.status) === 'Published').length,
+      hidden: posts.filter((p) => p.hidden).length,
+      scheduled: posts.filter((p) => p.status === 'Scheduled').length,
+      drafts: posts.filter((p) => p.status === 'Draft').length,
+      replies: replies.length,
+      predictions: base.content.predictions.length,
+      deliveredPredictions: base.content.predictions.filter((p) => p.status === 'Delivered').length,
+      missedPredictions: base.content.predictions.filter((p) => p.status === 'Missed').length,
+    },
+    reviews: {
+      total: base.reviews.length,
+      published: publishedReviews.length,
+      pending: base.reviews.filter((r) => r.status === 'Pending Publication').length,
+      hidden: base.reviews.filter((r) => r.status === 'Hidden').length,
+      replied: base.reviews.filter((r) => r.replied).length,
+      average: base.rating,
+      distribution: [5, 4, 3, 2, 1].map((rating) => ({ rating, count: publishedReviews.filter((r) => r.rating === rating).length })),
+    },
+    availability: {
+      current: a.availability,
+      busy: base.availability.history.filter((h) => h.state === 'Busy').length,
+      dnd: base.availability.history.filter((h) => h.state === 'DND').length,
+      closures: base.availability.closures.length,
+      confirmed: base.availability.upcoming.reduce((n, day) => n + day.booked.length, 0),
+      blockedDays: base.availability.upcoming.filter((d) => d.closed).length,
+      changes: base.availability.changes.length,
+    },
+    wallet: {
+      available: wallet.available,
+      held: wallet.held,
+      totalEarnings: wallet.totalEarnings,
+      totalWithdrawn: wallet.totalWithdrawn,
+      totalRefunded: wallet.totalRefunded,
+      released: wallet.earnings.filter((e) => e.state === 'Released').length,
+      awaitingRelease: wallet.earnings.filter((e) => e.state === 'Awaiting release').length,
+      notFinalised: wallet.earnings.filter((e) => e.state === NOT_FINALISED).length,
+    },
+    account: { audit: audit.length, edits: edits.length, notes: notes.length },
+    integrity: base.excluded ?? { services: 0, subscriptions: 0, disputes: 0, remedies: 0, documents: 0, activity: 0 },
+  };
+}
 
 // ---------- list ----------
 export async function loadAstrologers() {
@@ -162,31 +289,58 @@ function nextRelease(ts) {
 }
 
 const cache = new Map();
+const profileCache = new Map();
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  cache.clear();
+  profileCache.clear();
+});
+
+function focusedProfile(user, astrologerId, snapshot) {
+  const key = `${user.id}:${astrologerId}:${snapshot}`;
+  if (!profileCache.has(key)) {
+    const generated = generateProfile(user, new Date(snapshot), astrologerId);
+    profileCache.set(key, { ...generated, ...getUserDisputes(user, generated.services, new Date(snapshot)) });
+  }
+  return profileCache.get(key);
+}
+
+function baseFor(astrologer) {
+  const key = `${astrologer.id}:${snapshotTime()}:${JSON.stringify(astrologer)}`;
+  if (!cache.has(key)) cache.set(key, buildBase(astrologer));
+  return cache.get(key);
+}
 
 /** Everything the Astrologer Profile needs, or null. */
 export function getAstrologerProfile(id) {
   const astrologer = getAstrologer(id);
   if (!astrologer) return null;
-  if (!cache.has(id)) cache.set(id, buildBase(astrologer));
-  const base = cache.get(id);
-  const audit = getAstrologerAudit(id);
-  const edits = getEditLog(id);
-  const notes = getAstrologerNotes(id);
+  const base = baseFor(astrologer);
+  const audit = [...getSeedAudit(id), ...getAstrologerAudit(id)].sort((x, y) => y.at.localeCompare(x.at));
+  const edits = [...getSeedEdits(id), ...getEditLog(id)].sort((x, y) => y.at.localeCompare(x.at));
+  const notes = [...getSeedNotes(id), ...getAstrologerNotes(id)].sort((x, y) => y.at.localeCompare(x.at));
   // Followers / subscribers show each user's current account status.
   const followers = base.followers.map((f) => ({ ...f, user: { ...f.user, status: getUser(f.user.id)?.status ?? f.user.status } }));
   // Admin moderation (Remedy / Content Management) applied at read time.
   const remedyMod = moderationIndex('remedy');
   const postMod = moderationIndex('post');
+  const remedies = base.remedies.map((r) => applyRemedyModeration(r, remedyMod.get(r.id) ?? []));
+  const content = {
+    ...base.content,
+    posts: base.content.posts.map((p) => {
+      const applied = applyPostModeration(p, postMod.get(p.id) ?? []);
+      return { ...applied, moderationLog: [...(p.moderationLog ?? []), ...(applied.moderationLog ?? [])] };
+    }),
+  };
+  const moderated = { ...base, remedies, content };
   return {
-    ...base,
-    remedies: base.remedies.map((r) => applyRemedyModeration(r, remedyMod.get(r.id) ?? [])),
-    content: { ...base.content, posts: base.content.posts.map((p) => applyPostModeration(p, postMod.get(p.id) ?? [])) },
+    ...moderated,
+    metrics: buildMetrics(moderated, astrologer, audit, edits, notes),
     astrologer,
     followers,
     audit,
     edits,
     notes,
-    activity: buildActivity(base, astrologer, audit, edits, notes),
+    activity: buildActivity(moderated, astrologer, audit, edits, notes),
   };
 }
 
@@ -194,8 +348,7 @@ export function getAstrologerProfile(id) {
 export function getAstrologerOps(id) {
   const astrologer = getAstrologer(id);
   if (!astrologer) return null;
-  if (!cache.has(id)) cache.set(id, buildBase(astrologer));
-  const base = cache.get(id);
+  const base = baseFor(astrologer);
   return { astrologer, availability: base.availability, content: base.content, documents: base.documents };
 }
 
@@ -206,8 +359,7 @@ export function getAstrologerOps(id) {
 export function getAstrologerWallet(id) {
   const astrologer = getAstrologer(id);
   if (!astrologer) return null;
-  if (!cache.has(id)) cache.set(id, buildBase(astrologer));
-  return { astrologer, wallet: cache.get(id).wallet };
+  return { astrologer, wallet: baseFor(astrologer).wallet };
 }
 
 export async function loadAstrologerProfile(id) {
@@ -228,14 +380,14 @@ function buildBase(a) {
   const linked = usersForAstrologer(a.id)
     .map((uid) => getUser(uid))
     .filter(Boolean)
-    .map((user) => ({ user, rec: getBaseProfile(user) }));
+    .map((user) => ({ user, rec: focusedProfile(user, a.id, snapshot) }));
 
-  const disputes = [];
-  const complaints = [];
-  const services = [];
-  const subscriptions = [];
-  const failures = [];
-  const remedies = [];
+  let disputes = [];
+  let complaints = [];
+  let services = [];
+  let subscriptions = [];
+  let failures = [];
+  let remedies = [];
   const followers = [];
   const followHistory = [];
   for (const { user, rec } of linked) {
@@ -251,6 +403,47 @@ function buildBase(a) {
     for (const f of rec.following) if (f.astrologer.id === a.id) followers.push({ user: u, followedAt: f.followedAt });
     for (const e of rec.followEvents) if (e.astrologer.id === a.id) followHistory.push({ ...e, user: u });
   }
+  const joined = new Date(a.joinedAt).getTime();
+  const excluded = { services: 0, subscriptions: 0, disputes: 0, remedies: 0, documents: 0, activity: 0 };
+  const validService = (s) => {
+    const times = [s.createdAt, s.cancellation?.at, s.answeredAt, ...(s.reschedules ?? []).map((r) => r.at), ...(s.notifications ?? []).map((n) => n.at)];
+    if (!eventsInRange(times, joined, snapshot)) return false;
+    if (s.status === 'Completed' || s.status === 'Settled') {
+      return eventsInRange([s.serviceAt, s.connectedAt, s.endedAt, s.completedAt], joined, snapshot);
+    }
+    const serviceAt = timeOf(s.serviceAt);
+    return serviceAt === null || (serviceAt >= joined && serviceAt <= snapshot + 90 * DAY);
+  };
+  const validServices = services.filter(validService);
+  excluded.services = services.length - validServices.length;
+  services = validServices;
+  const validSubscription = (s) => eventInRange(s.purchasedAt, joined, snapshot) && eventInRange(s.startAt, joined, snapshot) && (!s.cancelledAt || eventInRange(s.cancelledAt, joined, snapshot));
+  const validSubscriptions = subscriptions.filter(validSubscription);
+  excluded.subscriptions = subscriptions.length - validSubscriptions.length;
+  subscriptions = validSubscriptions.map((s) => ({ ...s, status: subscriptionStatus(s, snapshot) }));
+  const validFailures = failures.filter((f) => eventInRange(f.at, joined, snapshot));
+  excluded.subscriptions += failures.length - validFailures.length;
+  failures = validFailures;
+  const validDisputes = disputes.filter((d) => eventInRange(d.raisedAt, joined, snapshot));
+  excluded.disputes = disputes.length - validDisputes.length;
+  disputes = validDisputes.map((d) => {
+    const escalatedAt = d.escalatedAt ?? d.timeline?.find((t) => t.text.includes('Admin Review'))?.at ?? null;
+    return {
+      ...d,
+      escalatedAt,
+      everEscalated: Boolean(escalatedAt),
+      currentlyWithAdmin: ADMIN_DISPUTE.has(d.status),
+    };
+  });
+  const validComplaints = complaints.filter((c) => eventInRange(c.raisedAt, joined, snapshot));
+  excluded.disputes += complaints.length - validComplaints.length;
+  complaints = validComplaints.map((c) => ({ ...c, escalatedAt: c.escalatedAt ?? null, everEscalated: Boolean(c.escalatedAt), currentlyWithAdmin: ADMIN_DISPUTE.has(c.status) }));
+  const validRemedies = remedies.filter((r) => {
+    const times = [r.suggestedAt, r.startAt, r.completedAt, r.moderation?.at, ...(r.progress ?? []).map((p) => p.at), ...(r.reminders ?? []).map((m) => m.at), ...(r.history ?? []).map((h) => h.at), ...(r.timeline ?? []).map((h) => h.at)];
+    return eventsInRange(times, joined, snapshot) && (!r.dueAt || eventInRange(r.dueAt, joined, snapshot + 90 * DAY));
+  });
+  excluded.remedies = remedies.length - validRemedies.length;
+  remedies = validRemedies;
   const disputesByQuestion = new Map(disputes.map((d) => [d.questionId, d]));
   for (const s of services) {
     s.userStatus = s.status;
@@ -417,7 +610,7 @@ function buildBase(a) {
   // ---------- content ----------
   const content = buildContent(a, snapshot);
   // ---------- documents ----------
-  const documents = buildDocuments(a);
+  const documents = buildDocuments(a, snapshot, excluded);
 
   return {
     services,
@@ -436,6 +629,7 @@ function buildBase(a) {
     content,
     documents,
     linkedUsers: linked.length,
+    excluded,
     todayStart: todayStart.getTime(),
     monthStart: monthStart.getTime(),
   };
@@ -450,12 +644,17 @@ function buildAvailability(a, services, snapshot) {
   const evening = r.pick([['16:00', '20:00'], ['17:00', '21:00'], ['15:30', '19:30']]);
   const duration = r.pick([15, 30]);
   const buffer = r.pick([5, 10]);
-  const weekly = days.map((d) => ({
-    day: d,
-    working: d !== off,
-    sessions: d === off ? [] : [morning, evening],
-    breaks: d === off ? [] : [[morning[1], evening[0]]],
-  }));
+  const shortDay = r.pick(['Monday', 'Thursday', 'Saturday']);
+  const weekly = days.map((d) => {
+    if (d === off) return { day: d, working: false, sessions: [], breaks: [] };
+    const sessions = d === shortDay ? [morning] : [morning, evening];
+    return {
+      day: d,
+      working: true,
+      sessions,
+      breaks: sessions.length > 1 ? [[morning[1], evening[0]]] : [],
+    };
+  });
 
   // Busy history = the astrologer's own Call / Chat sessions (last 30 days).
   const busy = services
@@ -466,13 +665,17 @@ function buildAvailability(a, services, snapshot) {
   const clashes = (from, to) => sessions.some(([x, y]) => from < y && to > x);
   const dnd = [];
   const aLast = new Date(a.lastActiveAt).getTime();
+  const joined = new Date(a.joinedAt).getTime();
   for (let i = 0; i < 4; i++) {
-    const from = snapshot - r.between(2 * DAY, 28 * DAY);
-    const to = from + r.between(2 * HOUR, 30 * HOUR);
-    if (to > aLast || clashes(from, to)) continue;
+    const to = Math.min(snapshot, aLast, snapshot - r.between(2 * DAY, 28 * DAY) + r.between(2 * HOUR, 30 * HOUR));
+    const from = to - r.between(2 * HOUR, 30 * HOUR);
+    if (from < joined || from > snapshot || to <= from || clashes(from, to)) continue;
     dnd.push({ state: 'DND', from: iso(from), to: iso(to), note: r.pick(['Planned unavailability', 'Personal commitment', 'Travel']) });
   }
-  if (a.availability === 'DND') dnd.push({ state: 'DND', from: iso(snapshot - r.between(HOUR, 6 * HOUR)), to: null, note: 'DND Mode is ON' });
+  if (a.availability === 'DND') {
+    const from = Math.max(joined, snapshot - r.between(HOUR, 6 * HOUR));
+    if (from <= snapshot) dnd.push({ state: 'DND', from: iso(from), to: null, note: 'DND Mode is ON' });
+  }
   const history = [...busy, ...dnd].sort((x, y) => y.from.localeCompare(x.from));
 
   // Next 7 days: booked = the astrologer's confirmed appointments.
@@ -510,7 +713,6 @@ function buildAvailability(a, services, snapshot) {
     closures.push({ date: iso(day), reason: r.pick(['Temple festival', 'Family function', 'Travel', 'Health']), at: iso(day - r.between(DAY, 6 * DAY)), affected: 0 });
   }
   const changes = [];
-  const joined = new Date(a.joinedAt).getTime();
   changes.push({ at: iso(joined + HOUR), text: `Weekly schedule created: ${morning.join('–')} and ${evening.join('–')}, ${duration}-minute appointments, ${buffer}-minute buffer` });
   if (aLast - joined > 30 * DAY && r.chance(0.6)) changes.push({ at: iso(r.between(joined + 7 * DAY, aLast)), text: `Weekly off day set to ${off}` });
   if (aLast - joined > 60 * DAY && r.chance(0.4)) changes.push({ at: iso(r.between(joined + 30 * DAY, aLast)), text: `Buffer changed to ${buffer} minutes` });
@@ -532,14 +734,15 @@ function buildContent(a, snapshot) {
   const r = rng(hashString(`${a.id}:content`));
   const joined = new Date(a.joinedAt).getTime();
   const aLast = new Date(a.lastActiveAt).getTime();
-  const ageDays = (Math.min(aLast, snapshot) - joined) / DAY;
-  const count = ageDays < 1 ? 0 : Math.min(18, 2 + Math.floor(ageDays / 60) + Math.floor(r.rand() * 4));
+  const windowEnd = Math.min(aLast, snapshot);
+  const ageDays = (windowEnd - joined) / DAY;
+  const count = windowEnd <= joined ? 0 : ageDays < 1 ? 1 : Math.min(18, 2 + Math.floor(ageDays / 60) + Math.floor(r.rand() * 4));
   const titles = ['Weekly guidance for all Rasis', 'Remedies for Saturn transit', 'Choosing an auspicious date', 'Understanding your Navamsa', 'Rahu–Ketu transit and its effects', 'Vastu tips for the home office', 'Numerology of your name', 'Full moon observances'];
   const audiences = ['Public', 'Public', 'Followers', 'Subscribers', 'Silver', 'Gold', 'Platinum'];
   const posts = [];
   const num = a.id.replace(/\D/g, '');
   for (let i = 0; i < count; i++) {
-    const created = r.between(joined + HOUR, Math.min(aLast, snapshot));
+    const created = r.between(joined + MIN, windowEnd);
     const kind = r.chance(0.6) ? 'Text' : 'Image';
     const x = r.rand();
     let status = x < 0.72 ? 'Published' : x < 0.86 ? 'Scheduled' : 'Draft';
@@ -557,7 +760,18 @@ function buildContent(a, snapshot) {
       history.push({ at: iso(created + MIN), text: `Scheduled for ${new Date(scheduledFor).toLocaleString('en-IN')}` });
     }
     const hidden = status === 'Published' && r.chance(0.06);
-    if (hidden) history.push({ at: iso(Math.min(snapshot, publishedAt + r.between(HOUR, 2 * DAY))), text: 'Hidden by Platform Admin after review' });
+    const hiddenAt = hidden ? Math.min(snapshot, publishedAt + r.between(HOUR, 2 * DAY)) : null;
+    if (hidden) history.push({ at: iso(hiddenAt), text: 'Hidden by Platform Admin after review' });
+    const comments = status === 'Published' ? r.between(0, 60) : 0;
+    const replies = [];
+    if (status === 'Published' && publishedAt !== null && comments > 0) {
+      const replyCount = Math.min(comments, r.chance(0.5) ? 0 : 1 + Math.floor(r.rand() * 3));
+      for (let n = 0; n < replyCount; n++) {
+        const replyAt = Math.min(snapshot, publishedAt + r.between(HOUR, 4 * DAY) + n * MIN);
+        if (replyAt <= publishedAt) continue;
+        replies.push({ id: `RPL-${num}-${i + 1}-${n + 1}`, at: iso(replyAt), from: a.name, text: 'Thank you for your feedback. Please follow the guidance shared in the post.' });
+      }
+    }
     posts.push({
       id: `PST-${num}${String(i + 1).padStart(3, '0')}`,
       title: r.pick(titles),
@@ -569,7 +783,9 @@ function buildContent(a, snapshot) {
       publishedAt: publishedAt ? iso(publishedAt) : null,
       scheduledFor: scheduledFor ? iso(scheduledFor) : null,
       likes: status === 'Published' ? r.between(3, 400) : 0,
-      comments: status === 'Published' ? r.between(0, 60) : 0,
+      comments,
+      replies,
+      moderationLog: hidden ? [{ at: iso(hiddenAt), action: 'Hidden', reason: 'Reported content reviewed and hidden from the User App.', by: 'Platform Super Admin' }] : [],
       history: history.sort((x2, y) => y.at.localeCompare(x2.at)),
     });
   }
@@ -592,20 +808,80 @@ function buildContent(a, snapshot) {
 }
 
 // ---------- documents ----------
-function buildDocuments(a) {
+function buildDocuments(a, snapshot, excluded) {
   const r = rng(hashString(`${a.id}:documents`));
   const joined = new Date(a.joinedAt).getTime();
+  const upper = Math.min(snapshot, new Date(a.lastActiveAt).getTime());
   const docs = [];
-  const add = (name, type, related, status) => {
-    docs.push({ id: `DOC-${a.id.replace(/\D/g, '')}${String(docs.length + 1).padStart(2, '0')}`, name, type, related, status, uploadedAt: iso(joined + r.between(HOUR, 3 * DAY)), uploadedBy: 'Astrologer', size: `${r.between(200, 2400)} KB` });
+  const span = Math.max(upper - joined, 0);
+  const bounded = (offset, minimum = 0) => Math.min(upper, joined + minimum + Math.floor(r.rand() * Math.max(0, span - minimum)) + offset);
+  const add = (doc) => {
+    docs.push({
+      id: `DOC-${a.id.replace(/\D/g, '')}${String(docs.length + 1).padStart(2, '0')}`,
+      uploadedAt: null,
+      submittedAt: null,
+      reviewedAt: null,
+      expiryAt: null,
+      reviewedBy: '—',
+      rejectionReason: '',
+      history: [],
+      ...doc,
+    });
   };
-  add('profile-photo.jpg', 'Profile Photo', '—', '—');
-  if (a.verification.kyc !== 'Not Submitted') add('kyc-document.pdf', 'KYC document', 'KYC', a.verification.kyc);
-  if (a.verification.identity !== 'Not Submitted') add('identity-proof.pdf', 'Identity document', 'Identity', a.verification.identity);
-  if (a.verification.certificate !== 'Not Submitted') {
-    for (const q of a.qualifications) add(`${q.toLowerCase().replace(/[^a-z]+/g, '-')}.pdf`, 'Certificate / Qualification', 'Certificate', a.verification.certificate);
-  }
-  if (r.chance(0.35)) add('supporting-document.pdf', 'Supporting Document', '—', '—');
+  const addVerified = (name, type, related, status) => {
+    if (status === 'Not Submitted') {
+      add({
+        name,
+        type,
+        related,
+        status,
+        uploadedBy: '—',
+        size: '—',
+        history: [{ at: iso(joined), text: 'Not submitted' }],
+      });
+      return;
+    }
+    if (span < HOUR) {
+      if (excluded) excluded.documents += 1;
+      return;
+    }
+    const uploadedAt = bounded(0, HOUR);
+    const submittedAt = Math.min(upper, uploadedAt + Math.floor(r.rand() * Math.min(DAY, span / 4)));
+    const history = [
+      { at: iso(uploadedAt), text: 'Uploaded by astrologer' },
+      { at: iso(submittedAt), text: 'Submitted for verification' },
+    ];
+    let reviewedAt = null;
+    let expiryAt = null;
+    let rejectionReason = '';
+    if (status === 'Approved' || status === 'Rejected') {
+      reviewedAt = Math.min(upper, submittedAt + Math.floor(r.rand() * Math.min(2 * DAY, span / 3)));
+      history.push({ at: iso(reviewedAt), text: `Verification ${status.toLowerCase()}` });
+      if (status === 'Approved' && related !== '—') expiryAt = iso(Math.min(new Date(reviewedAt).getTime() + 365 * DAY, upper + 365 * DAY));
+      if (status === 'Rejected') rejectionReason = 'Document was unclear; a clearer copy is required.';
+    }
+    add({
+      name,
+      type,
+      related,
+      status,
+      uploadedAt: iso(uploadedAt),
+      submittedAt: iso(submittedAt),
+      reviewedAt: reviewedAt ? iso(reviewedAt) : null,
+      expiryAt,
+      reviewedBy: reviewedAt ? 'Platform Verification Team' : '—',
+      rejectionReason,
+      uploadedBy: 'Astrologer',
+      size: `${r.between(200, 2400)} KB`,
+      history: history.sort((x, y) => y.at.localeCompare(x.at)),
+    });
+  };
+
+  addVerified('profile-photo.jpg', 'Profile Photo', '—', 'Approved');
+  addVerified('kyc-document.pdf', 'KYC document', 'KYC', a.verification.kyc);
+  addVerified('identity-proof.pdf', 'Identity document', 'Identity', a.verification.identity);
+  for (const q of a.qualifications) addVerified(`${q.toLowerCase().replace(/[^a-z]+/g, '-')}.pdf`, 'Certificate / Qualification', 'Certificate', a.verification.certificate);
+  if (span > 3 * DAY && r.chance(0.35)) addVerified('supporting-document.pdf', 'Supporting Document', '—', 'Approved');
   return docs;
 }
 

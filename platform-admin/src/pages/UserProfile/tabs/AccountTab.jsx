@@ -23,14 +23,11 @@ export default function AccountTab({ profile, session, refresh, notify, goToTab 
           <Fields
             columns={2}
             items={[
-              ['User ID', user.id],
-              ['Account Type', user.accountType],
               ['Account Status', <StatusBadge key="s" status={user.status} />],
               ['Registration Date', dt(user.registeredAt)],
               ['Registration Method', account.registrationMethod],
               ['Last Login', dt(account.lastLoginAt)],
               ['Last Active', dt(user.lastActiveAt)],
-              ['Account Created', dt(user.registeredAt)],
               ['Last Updated', dt(profile.statusAudit[0]?.at > account.updatedAt ? profile.statusAudit[0].at : account.updatedAt)],
             ]}
           />

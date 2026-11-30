@@ -66,8 +66,14 @@ function Details({ remedy: r, onClose }) {
       <Fields columns={2} items={[['Status', <Pill key="s" value={r.status} />], ['Visibility', r.visibility === 'Hidden' ? 'Hidden from the User App' : 'Visible'], ['Suggested', dt(r.suggestedAt)], ['Start (Day 1)', dt(r.startAt)], ['Duration', `${r.duration} days`], ['Due', d(r.dueAt)], ['Instructions', r.instructions, { wide: true }]]} />
       {r.moderation && (
         <p className="p-restricted">
-          {r.moderation.action} by {r.moderation.by} on {dt(r.moderation.at)} — {r.moderation.reason}
+          {r.moderation.action} by {r.moderation.by?.name ?? r.moderation.by} on {dt(r.moderation.at)} — {r.moderation.reason}
         </p>
+      )}
+      <SubHeading>Moderation History</SubHeading>
+      {r.moderationLog?.length ? (
+        <Timeline items={r.moderationLog.map((m) => ({ at: m.at, text: `${m.action} by ${m.by?.name ?? m.by} — ${m.reason}` }))} />
+      ) : (
+        <p className="p-muted">No moderation actions recorded.</p>
       )}
       <SubHeading>Steps</SubHeading>
       <ol className="p-list p-list--num">

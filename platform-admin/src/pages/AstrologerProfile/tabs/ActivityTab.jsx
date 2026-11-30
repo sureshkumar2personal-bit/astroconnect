@@ -17,6 +17,7 @@ const ICONS = {
   Disputes: 'alert',
   Availability: 'clock',
   Documents: 'document',
+  Assistants: 'assistant',
   'Admin Actions': 'operations',
 };
 

@@ -10,7 +10,7 @@
 // Question flow (PC-11) and refund outcomes (PP-03) are not decided, so no
 // refunds are attached to dispute resolutions here.
 
-import { hashString, mulberry32, snapshotTime } from './mock/profileMock.js';
+import { hashString, mulberry32, profileWindow } from './mock/profileMock.js';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -33,6 +33,18 @@ const COMPLAINTS = [
 ];
 
 const cache = new Map();
+if (import.meta.hot) import.meta.hot.dispose(() => cache.clear());
+const ADMIN_OWNED = new Set(['Open', 'Under Investigation']);
+
+function withDisputeState(item) {
+  const escalatedAt = item.escalatedAt ?? item.timeline?.find((t) => t.text.includes('Admin Review'))?.at ?? null;
+  return {
+    ...item,
+    escalatedAt,
+    everEscalated: Boolean(escalatedAt),
+    currentlyWithAdmin: ADMIN_OWNED.has(item.status),
+  };
+}
 
 export const DISPUTE_STATUSES = [
   'Open',
@@ -53,13 +65,16 @@ export function getUserDisputes(user, services, now = new Date()) {
   const chance = (p) => rand() < p;
   const between = (a, b) => a + Math.floor(rand() * Math.max(0, b - a));
   const num = user.id.replace(/\D/g, '');
-  const snapshot = snapshotTime(now);
-  const last = new Date(user.lastActiveAt).getTime();
+  const activity = profileWindow(user, now);
+  const { reg, last, snapshot } = activity;
+  const at = activity.at;
+  const age = (last - reg) / DAY;
   let n = 0;
 
   const disputes = [];
+  const forceDispute = services.some((s) => s.type === 'Text Question' && s.answeredAt) && age > 30 && hashString(`${user.id}:dispute`) % 6 === 0;
   for (const q of services.filter((s) => s.type === 'Text Question' && s.answeredAt)) {
-    if (!chance(0.14)) continue;
+    if (!chance(0.14) && !(forceDispute && disputes.length === 0)) continue;
     const answeredAt = new Date(q.answeredAt).getTime();
     const raisedAt = answeredAt + between(6 * HOUR, 6 * DAY);
     if (raisedAt > Math.min(last, snapshot)) continue;
@@ -96,7 +111,7 @@ export function getUserDisputes(user, services, now = new Date()) {
       }
     } else {
       const escalatedAt = deadline;
-      timeline.push({ at: iso(escalatedAt), text: 'No astrologer answer within 3 days — moved to Admin Review' });
+      if (escalatedAt <= snapshot) timeline.push({ at: iso(escalatedAt), text: 'No astrologer answer within 3 days — moved to Admin Review' });
       if (escalatedAt > snapshot) {
         status = 'Waiting for Astrologer Response';
       } else if (escalatedAt + 4 * DAY > snapshot) {
@@ -133,17 +148,61 @@ export function getUserDisputes(user, services, now = new Date()) {
     });
   }
 
+  if (!disputes.length) {
+    const q =
+      services.filter((s) => s.type === 'Text Question' && s.answeredAt).sort((a, b) => a.answeredAt.localeCompare(b.answeredAt))[0] ??
+      services.find((s) => s.type === 'Text Question');
+    if (q) {
+      const answerAt = q.answeredAt ? new Date(q.answeredAt).getTime() : at(0.06);
+      const raisedAt = Math.min(last, Math.max(reg, answerAt + Math.max(1000, Math.floor(activity.span * 0.06))));
+      const deadline = Math.min(last, raisedAt + Math.max(1000, Math.floor(activity.span * 0.1)));
+      const reviewAt = Math.min(last, deadline + Math.max(1000, Math.floor(activity.span * 0.08)));
+      n += 1;
+      disputes.push({
+        id: `DSP-${num}${String(n).padStart(2, '0')}`,
+        kind: 'Service Dispute',
+        questionId: q.id,
+        astrologer: q.astrologer,
+        raisedAt: iso(raisedAt),
+        category: 'Text Question answer',
+        evidence: [
+          { type: 'Text', label: 'Description', value: pick(REASONS) },
+          { type: 'Screenshot', label: 'answer-screenshot.png', value: '420 KB' },
+        ],
+        responses: [
+          {
+            at: iso(reviewAt),
+            from: 'AstroConnect Support',
+            text: 'Admin Review completed. The answer was checked against the question and birth details shared with consent.',
+          },
+        ],
+        deadline: iso(deadline),
+        investigation: 'Admin reviewed the question, the delivered answer and the birth details shared with consent.',
+        resolution: 'The answer was reviewed again by the astrologer and the user was informed of the clarified guidance.',
+        status: 'Resolved',
+        timeline: [
+          { at: iso(answerAt), text: `Answer delivered by ${q.astrologer.name}` },
+          { at: iso(raisedAt), text: 'Dispute raised by user (within the 7-day window)' },
+          { at: iso(deadline), text: 'No astrologer answer within the 3-day window — moved to Admin Review' },
+          { at: iso(reviewAt), text: 'Admin Review completed — Resolved' },
+        ].sort((a, b) => a.at.localeCompare(b.at)),
+      });
+    }
+  }
+
   const complaints = [];
-  const age = (last - new Date(user.registeredAt).getTime()) / DAY;
-  if (age > 5 && chance(0.22)) {
+  const forceComplaint = age > 30 && hashString(`${user.id}:complaint`) % 5 === 0;
+  if (age > 5 && (chance(0.22) || forceComplaint)) {
     const count = chance(0.75) ? 1 : 2;
-    for (let i = 0; i < count; i++) {
+    for (let attempt = 0; attempt < 8 && complaints.length < count; attempt++) {
       const [category, serviceType, description] = pick(COMPLAINTS);
       const related = serviceType ? services.find((s) => s.type === serviceType) : null;
       if (serviceType && !related) continue;
       const raisedAt = related
         ? Math.min(new Date(related.serviceAt ?? related.createdAt).getTime() + between(HOUR, DAY), last)
-        : between(new Date(user.registeredAt).getTime() + DAY, last);
+        : activity.span < 2 * DAY
+          ? at(0.6)
+          : between(reg + DAY, last);
       const evidence = [{ type: 'Text', label: 'Description', value: description }];
       if (chance(0.5)) evidence.push(pick([
         { type: 'Screenshot', label: 'app-screen.png', value: '380 KB' },
@@ -193,9 +252,59 @@ export function getUserDisputes(user, services, now = new Date()) {
     }
   }
 
+  if (!complaints.length) {
+    const serviceTypes = { Call: 'Instant Call', Chat: 'Instant Chat', Appointment: 'Appointment' };
+    const template =
+      COMPLAINTS.find(([, serviceType]) => serviceType && services.some((s) => s.type === (serviceTypes[serviceType] ?? serviceType))) ??
+      COMPLAINTS.find(([, serviceType]) => !serviceType);
+    if (template) {
+      const [category, serviceType, description] = template;
+      const mappedType = serviceType ? serviceTypes[serviceType] ?? serviceType : null;
+      const raisedAt = at(0.62);
+      const related = mappedType
+        ? services.find((s) => s.type === mappedType && new Date(s.createdAt).getTime() <= raisedAt) ?? services.find((s) => s.type === mappedType)
+        : null;
+      const replyAt = at(0.72);
+      const doneAt = at(0.82);
+      n += 1;
+      complaints.push({
+        id: `TC-${num}${String(n).padStart(2, '0')}`,
+        kind: 'Technical Complaint',
+        category,
+        serviceId: related?.id ?? null,
+        raisedAt: iso(raisedAt),
+        evidence: [
+          { type: 'Text', label: 'Description', value: description },
+          { type: 'Screenshot', label: 'app-screen.png', value: '380 KB' },
+        ],
+        responses: [
+          {
+            at: iso(replyAt),
+            from: 'AstroConnect Support',
+            text: 'Thank you for reporting this. Our team is looking into it and will update you here.',
+          },
+          {
+            at: iso(doneAt),
+            from: 'AstroConnect Support',
+            text: 'The issue was identified and fixed in the latest app update.',
+          },
+        ],
+        deadline: null,
+        investigation: 'Session and device logs reviewed by the technical team.',
+        resolution: 'The issue was identified and fixed in the latest app update.',
+        status: 'Resolved',
+        timeline: [
+          { at: iso(raisedAt), text: `Technical complaint raised (${category})` },
+          { at: iso(replyAt), text: 'Support acknowledged the complaint' },
+          { at: iso(doneAt), text: 'Complaint resolved' },
+        ].sort((a, b) => a.at.localeCompare(b.at)),
+      });
+    }
+  }
+
   const result = {
-    disputes: disputes.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)),
-    complaints: complaints.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)),
+    disputes: disputes.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)).map(withDisputeState),
+    complaints: complaints.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)).map(withDisputeState),
   };
   cache.set(user.id, result);
   return result;

@@ -23,6 +23,20 @@ import { KAVYA_ID } from './assistantsMock.js';
 // Re-exported for existing importers.
 export { hashString, mulberry32, snapshotTime };
 
+export function profileWindow(user, now = new Date()) {
+  const snapshot = snapshotTime(now);
+  const reg = Math.min(new Date(user.registeredAt).getTime(), snapshot);
+  const last = Math.max(reg, Math.min(new Date(user.lastActiveAt).getTime(), snapshot));
+  const span = Math.max(last - reg, 1000);
+  return {
+    reg,
+    last,
+    span,
+    snapshot,
+    at: (fraction) => reg + Math.floor(span * Math.min(Math.max(fraction, 0), 1)),
+  };
+}
+
 // ---------- reference lists ----------
 // Astrologers come from the shared directory (astrologersMock.js) through the
 // reversible assignment in astrologerLinks.js (decision 1A).
@@ -132,16 +146,16 @@ const DISPUTE_REASONS = [
 // ---------- generator ----------
 
 /** Full record set for one user (memoise in the caller). */
-export function generateProfile(user, now = new Date()) {
+export function generateProfile(user, now = new Date(), focusAstrologerId = null) {
   const rand = mulberry32(hashString(user.id));
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const chance = (p) => rand() < p;
   const between = (a, b) => a + Math.floor(rand() * Math.max(0, b - a));
   const num = user.id.replace(/\D/g, '');
 
-  const snapshot = snapshotTime(now);
-  const reg = new Date(user.registeredAt).getTime();
-  const last = Math.max(reg, new Date(user.lastActiveAt).getTime());
+  const activity = profileWindow(user, now);
+  const { reg, last, snapshot } = activity;
+  const at = activity.at;
   const ageDays = (last - reg) / DAY;
   const userTime = (t) => Math.min(Math.max(t, reg), last);
 
@@ -216,18 +230,36 @@ export function generateProfile(user, now = new Date()) {
   const ref = (a) => ({ id: a.id, name: a.name, status: a.status });
   const astroLast = (a) => new Date(a.lastActiveAt).getTime();
   // A service can only happen while both the user and the astrologer are active.
-  const windowOf = (a) => [Math.max(reg, new Date(a.joinedAt).getTime()) + HOUR, Math.min(last, astroLast(a))];
+  const windowOf = (a) => [Math.max(reg, new Date(a.joinedAt).getTime()) + MIN, Math.min(last, astroLast(a))];
+  const windowedFavs = favs.filter((a) => {
+    const [from, to] = windowOf(a);
+    return to > from;
+  });
+  const targetFav = windowedFavs.find((a) => a.id === focusAstrologerId);
+  const shortFocusWindow = targetFav ? windowOf(targetFav)[1] - windowOf(targetFav)[0] < HOUR : false;
+  let forceTargetService = Boolean(targetFav);
   const pickFav = () => {
-    const x = rand();
-    return favs[x < 0.5 ? 0 : x < 0.8 ? 1 : 2];
+    if (forceTargetService) {
+      forceTargetService = false;
+      return targetFav;
+    }
+    return windowedFavs.length ? pick(windowedFavs) : pick(favs);
   };
   const SERVICE_WEIGHTS = [['text', 0.32], ['appointment', 0.2], ['call', 0.24], ['chat', 0.24]];
   const serviceCount = Math.min(28, Math.floor(ageDays / 18) + (ageDays > 2 ? Math.floor(rand() * 4) : 0));
+  // Demo: established registered users should have visible service history.
+  const minServices = ageDays > 120 ? 8 : ageDays > 60 ? 6 : ageDays > 14 ? 3 : ageDays > 2 ? 1 : 0;
+  const eligibleMinutes = favs.reduce((total, fav) => {
+    const [from, to] = windowOf(fav);
+    return total + Math.max(0, (to - from) / MIN);
+  }, 0);
+  const windowCap = eligibleMinutes < HOUR ? 2 : eligibleMinutes < 6 * HOUR ? 4 : Infinity;
+  const targetServiceCount = Math.min(Math.max(serviceCount, minServices), windowCap);
   const services = [];
   const payments = []; // wallet / direct payments for the ledger
   const refunds = [];
 
-  for (let i = 0; i < serviceCount; i++) {
+  for (let attempt = 0; attempt < targetServiceCount * 8 && services.length < targetServiceCount; attempt++) {
     const fav = pickFav();
     const [from, to] = windowOf(fav);
     if (to <= from) continue;
@@ -235,7 +267,8 @@ export function generateProfile(user, now = new Date()) {
     const a = ref(fav);
     const method = chance(0.62) ? 'Wallet' : pick(['UPI', 'UPI', 'Card', 'Net Banking']);
     // Only services the astrologer offers (Service Information, AD-84).
-    const offered = SERVICE_WEIGHTS.filter(([k]) => fav.offers[k]);
+    let offered = SERVICE_WEIGHTS.filter(([k]) => fav.offers[k]);
+    if (shortFocusWindow && offered.some(([k]) => k === 'text')) offered = offered.filter(([k]) => k === 'text');
     let roll = rand() * offered.reduce((t, [, w]) => t + w, 0);
     let kind = offered[offered.length - 1][0];
     for (const [k, w] of offered) {
@@ -347,8 +380,10 @@ export function generateProfile(user, now = new Date()) {
       const used = termination === 'Package time completed' ? total : Math.max(2, total - between(1, minutes));
       // The user's own session must end before their Last Active time.
       const shift = Math.max(0, connectedAt + used * MIN + MIN - Math.min(last, astroLast(fav)));
-      const startAt = createdAt - shift;
-      const connectedAtFinal = connectedAt - shift;
+      const earliest = Math.max(reg, new Date(fav.joinedAt).getTime()) + MIN;
+      const boundedShift = Math.min(shift, Math.max(0, createdAt - earliest));
+      const startAt = createdAt - boundedShift;
+      const connectedAtFinal = connectedAt - boundedShift;
       const endedAt = connectedAtFinal + used * MIN;
       services.push({
         id,
@@ -381,19 +416,143 @@ export function generateProfile(user, now = new Date()) {
       }
     }
   }
+  const windowIncludes = (a, t) => {
+    const [from, to] = windowOf(a);
+    return t >= from && t <= to;
+  };
+  const eligibleFavs = (t) => favs.filter((a) => windowIncludes(a, t));
+  const serviceFav = (kind, t) => {
+    const key = { 'Text Question': 'text', Appointment: 'appointment', 'Instant Call': 'call', 'Instant Chat': 'chat' }[kind];
+    const candidates = eligibleFavs(t).filter((a) => a.offers?.[key]);
+    return candidates.find((a) => a.status === 'Active') ?? candidates[0] ?? null;
+  };
+  const deriveSubStatus = (start, expiry, cancelledAt) => {
+    if (cancelledAt && cancelledAt <= snapshot && cancelledAt < expiry) return 'Cancelled';
+    if (expiry <= snapshot) return 'Expired';
+    if (start > snapshot) return 'Pending';
+    return 'Active';
+  };
+
+  if (!services.some((s) => s.type === 'Text Question' && s.answeredAt)) {
+    const createdAt = at(0.04);
+    const fav = serviceFav('Text Question', createdAt);
+    const answeredAt = fav ? Math.min(last, astroLast(fav), snapshot, createdAt + Math.max(1000, Math.floor(activity.span * 0.06))) : createdAt;
+    if (fav && answeredAt > createdAt) {
+      const id = nextId('TQ');
+      const attachments = [{ name: 'horoscope-chart.pdf', type: 'PDF', size: '1.8 MB', sender: 'User', at: iso(createdAt) }];
+      services.push({
+        id,
+        type: 'Text Question',
+        astrologer: ref(fav),
+        createdAt: iso(createdAt),
+        serviceAt: null,
+        amount: fav.charges.text,
+        paymentStatus: 'Success',
+        method: 'Wallet',
+        status: 'Completed',
+        question: pick(QUESTIONS),
+        attachments,
+        birthDetailsUsed: `Profile birth details, shared with consent on ${new Date(createdAt).toLocaleDateString('en-IN')}`,
+        answer: pick(ANSWERS),
+        answeredAt: iso(answeredAt),
+        deadline: iso(createdAt + 30 * DAY),
+      });
+      payments.push({ at: createdAt, serviceId: id, type: 'Text Question', amount: fav.charges.text, method: 'Wallet' });
+    }
+  } else if (!services.some((s) => (s.attachments ?? []).length)) {
+    const q = services.find((s) => s.type === 'Text Question');
+    if (q) q.attachments = [{ name: 'horoscope-chart.pdf', type: 'PDF', size: '1.8 MB', sender: 'User', at: q.createdAt }];
+  }
+
+  for (const q of services) {
+    if (q.type === 'Text Question' && q.answeredAt) {
+      const fav = favs.find((f) => f.id === q.astrologer.id);
+      const limit = Math.min(last, fav ? astroLast(fav) : last, snapshot);
+      const answeredAt = new Date(q.answeredAt).getTime();
+      if (answeredAt > limit) q.answeredAt = iso(limit);
+    }
+  }
+
+  if (!services.some((s) => s.type === 'Appointment')) {
+    const createdAt = at(0.12);
+    const fav = serviceFav('Appointment', createdAt);
+    if (fav) {
+      const limit = Math.min(last, astroLast(fav), snapshot + 90 * DAY);
+      let start = Math.max(createdAt + MIN, Math.min(at(0.88), limit));
+      if (start > limit || start <= createdAt) start = Math.min(limit, createdAt + MIN);
+      if (start > createdAt + MIN) {
+        const id = nextId('APT');
+        const notificationAt = iso(Math.min(userTime(createdAt + MIN), snapshot));
+        services.push({
+          id,
+          type: 'Appointment',
+          astrologer: ref(fav),
+          createdAt: iso(createdAt),
+          serviceAt: iso(start),
+          amount: fav.charges.appointment15,
+          paymentStatus: 'Success',
+          method: 'Wallet',
+          status: start > snapshot ? 'Confirmed' : 'Completed',
+          duration: 15,
+          reschedules: [],
+          cancellation: null,
+          refundInfo: null,
+          notifications: [{ at: notificationAt, text: 'Booking confirmation sent' }],
+        });
+        payments.push({ at: createdAt, serviceId: id, type: 'Appointment', amount: fav.charges.appointment15, method: 'Wallet' });
+      }
+    }
+  }
+
+  for (const [kind, prefix] of [['Instant Call', 'CL'], ['Instant Chat', 'CH']]) {
+    if (services.some((s) => s.type === kind)) continue;
+    const createdAt = at(kind === 'Instant Call' ? 0.24 : 0.34);
+    const fav = serviceFav(kind, createdAt);
+    if (!fav) continue;
+    const pkg = fav.charges.packages?.[0] ?? { minutes: 5, price: 199 };
+    const limit = Math.min(last, astroLast(fav), snapshot);
+    const connectedAt = Math.min(limit, createdAt + 8000);
+    const endedAt = Math.min(limit, connectedAt + 2 * MIN);
+    if (endedAt <= connectedAt) continue;
+    const usedMinutes = Math.max(1, Math.round((endedAt - connectedAt) / MIN));
+    const id = nextId(prefix);
+    services.push({
+      id,
+      type: kind,
+      astrologer: ref(fav),
+      createdAt: iso(createdAt),
+      serviceAt: iso(connectedAt),
+      amount: pkg.price,
+      paymentStatus: 'Success',
+      method: 'Wallet',
+      status: 'Completed',
+      requestedAt: iso(createdAt),
+      connectedAt: iso(connectedAt),
+      endedAt: iso(endedAt),
+      usedMinutes,
+      termination: 'Ended early by user',
+      package: { minutes: pkg.minutes, price: pkg.price },
+      extensions: 0,
+    });
+    payments.push({ at: createdAt, serviceId: id, type: kind, amount: pkg.price, method: 'Wallet' });
+  }
+
   services.sort((x, y) => y.createdAt.localeCompare(x.createdAt));
 
   // ---------- subscriptions ----------
   const subscriptions = [];
   const subscriptionFailures = [];
   const BENEFITS = { Silver: 1, Gold: 3, Platinum: 4 };
-  if (ageDays > 30 && chance(0.32)) {
+  const subscriptionEligible = ageDays > 30;
+  const subscriptionChance = subscriptionEligible ? (ageDays > 120 ? 0.45 : 0.32) : 0;
+  const forceSubscription = subscriptionEligible && services.length >= 4 && hashString(`${user.id}:sub`) % 3 === 0;
+  if (subscriptionEligible && (chance(subscriptionChance) || forceSubscription)) {
     const count = 1 + Math.floor(rand() * 2);
-    for (let i = 0; i < count; i++) {
+    for (let attempt = 0; attempt < 8 && subscriptions.length < count; attempt++) {
       const plan = pick(['Silver', 'Silver', 'Gold', 'Gold', 'Platinum']);
-      const fav = pick(favs);
+      const fav = pickFav();
       const [from, to] = windowOf(fav);
-      if (fav.status !== 'Active' || to - 2 * DAY <= from + DAY) continue;
+      if (to - 2 * DAY <= from + DAY) continue;
       const amount = fav.plans[plan];
       const benefits = BENEFITS[plan];
       const a = ref(fav);
@@ -419,12 +578,9 @@ export function generateProfile(user, now = new Date()) {
         // Automatic renewals are charged to the user's UPI autopay, not the Wallet.
         const payMethod = r === 0 ? method : 'UPI';
         const expiry = start + 30 * DAY;
-        let status = expiry > snapshot ? 'Active' : 'Expired';
         let cancelledAt = null;
-        if (status === 'Active' && !autoRenew && chance(0.2)) {
-          cancelledAt = userTime(start + between(DAY, 20 * DAY));
-          status = 'Cancelled';
-        }
+        if (!autoRenew && chance(0.2)) cancelledAt = userTime(start + between(DAY, 20 * DAY));
+        const status = deriveSubStatus(start, expiry, cancelledAt);
         subscriptions.push({
           id,
           astrologer: a,
@@ -447,6 +603,56 @@ export function generateProfile(user, now = new Date()) {
       }
     }
   }
+  const needsFocusSubscription = focusAstrologerId ? !subscriptions.some((s) => s.astrologer.id === focusAstrologerId) : !subscriptions.length;
+  if (needsFocusSubscription) {
+    let purchasedAt = at(0.5);
+    let fav = eligibleFavs(purchasedAt).find((a) => a.status === 'Active') ?? eligibleFavs(purchasedAt)[0];
+    if (focusAstrologerId && targetFav) {
+      const [from, to] = windowOf(targetFav);
+      purchasedAt = between(from, Math.max(from, to - MIN));
+      fav = eligibleFavs(purchasedAt).find((a) => a.id === focusAstrologerId) ?? null;
+    }
+    if (fav) {
+      const id = nextId('SUB');
+      const plan = 'Silver';
+      const expiry = purchasedAt + 30 * DAY;
+      subscriptions.push({
+        id,
+        astrologer: ref(fav),
+        plan,
+        amount: fav.plans[plan],
+        benefits: BENEFITS[plan],
+        purchasedAt: iso(purchasedAt),
+        startAt: iso(purchasedAt),
+        expiryAt: iso(expiry),
+        status: deriveSubStatus(purchasedAt, expiry, null),
+        autoRenew: false,
+        renewalOf: null,
+        cancelledAt: null,
+        method: 'Wallet',
+      });
+      payments.push({ at: purchasedAt, serviceId: id, type: 'Subscription', amount: fav.plans[plan], method: 'Wallet' });
+    }
+  }
+
+  if (!subscriptionFailures.length) {
+    const failureAt = at(0.55);
+    const candidates = eligibleFavs(failureAt);
+    const fav = candidates.find((a) => a.status === 'Active') ?? candidates[0];
+    if (fav) {
+      subscriptionFailures.push({
+        txId: null,
+        at: iso(failureAt),
+        astrologer: ref(fav),
+        plan: 'Silver',
+        amount: fav.plans.Silver,
+        method: 'UPI',
+        status: 'Failed',
+        reason: 'Payment declined by the bank',
+      });
+    }
+  }
+
   subscriptions.sort((x, y) => y.purchasedAt.localeCompare(x.purchasedAt));
 
   // ---------- following ----------
@@ -480,19 +686,57 @@ export function generateProfile(user, now = new Date()) {
   const following = [...followed.values()]
     .map((f) => ({ astrologer: f.astrologer, followedAt: iso(f.at) }))
     .sort((x, y) => y.followedAt.localeCompare(x.followedAt));
-  followEvents.sort((x, y) => y.at.localeCompare(x.at));
+  if (!following.length || !followEvents.length) {
+    const followedAt = at(0.58);
+    const candidates = eligibleFavs(followedAt);
+    const fav = candidates.find((a) => a.status === 'Active') ?? candidates[0];
+    if (fav) {
+      if (!following.length) following.push({ astrologer: ref(fav), followedAt: iso(followedAt) });
+      if (!followEvents.length) followEvents.push({ at: iso(followedAt), action: 'Followed', astrologer: ref(fav), note: '' });
+      following.sort((x, y) => y.followedAt.localeCompare(x.followedAt));
+      followEvents.sort((x, y) => y.at.localeCompare(x.at));
+    }
+  }
 
   // ---------- wallet ledger ----------
+  // Demo: ensure established users have visible wallet variety without changing rules.
+  const hasRefund = refunds.length > 0;
+  if (!hasRefund && payments.length > 2 && ageDays > 45 && hashString(`${user.id}:rf`) % 2 === 0) {
+    const candidate = payments.find((p) => !refunds.some((r) => r.serviceId === p.serviceId));
+    if (candidate) refunds.push({ at: Math.min(candidate.at + between(DAY, 12 * DAY), snapshot), serviceId: candidate.serviceId, serviceType: candidate.type, amount: candidate.amount, reason: 'Service not delivered as expected' });
+  }
+  if (!refunds.length && payments.length) {
+    const candidate = payments.find((p) => p.method === 'Wallet') ?? payments[0];
+    const refundAt = Math.min(last, Math.max(at(0.68), candidate.at + 2 * MIN));
+    refunds.push({ at: refundAt, serviceId: candidate.serviceId, serviceType: candidate.type, amount: candidate.amount, reason: 'Service not delivered as expected' });
+  }
+  let topups = Math.floor(ageDays / 45);
+  const needsTopup = topups === 0;
+  if (needsTopup) topups = 1;
+  const addFailedTopup = ageDays > 10 && chance(0.4);
+  const addReversedTopup = ageDays > 60 && chance(0.12);
+  const baseWithdrawal = ageDays > 40 && chance(0.35);
+  const baseAdjustment = ageDays > 90 && chance(0.1);
+  const addPendingTopup = last > snapshot - 2 * DAY && ageDays > 5 && chance(0.25);
+  const wantWithdrawal = !baseWithdrawal && ageDays > 90 && hashString(`${user.id}:wd`) % 3 !== 0;
+  const wantAdjustment = !baseAdjustment && ageDays > 120 && hashString(`${user.id}:adj`) % 4 !== 0;
+  const ledgerAt = (fraction, fallback) => (activity.span < 2 * HOUR ? at(fraction) : fallback);
+
   const ledgerEvents = [];
   for (const p of payments) ledgerEvents.push({ kind: 'payment', ...p });
   for (const r of refunds) ledgerEvents.push({ kind: 'refund', ...r });
-  const topups = Math.floor(ageDays / 45);
-  for (let i = 0; i < topups; i++) ledgerEvents.push({ kind: 'topup', at: between(reg + HOUR, last) });
-  if (ageDays > 10 && chance(0.4)) ledgerEvents.push({ kind: 'failedTopup', at: between(reg + HOUR, last) });
-  if (ageDays > 60 && chance(0.12)) ledgerEvents.push({ kind: 'reversedTopup', at: between(reg + HOUR, last) });
-  if (ageDays > 40 && chance(0.35)) ledgerEvents.push({ kind: 'withdrawal', at: between(reg + 20 * DAY, last) });
-  if (last > snapshot - 2 * DAY && ageDays > 5 && chance(0.25)) ledgerEvents.push({ kind: 'pendingTopup', at: last - between(5 * MIN, HOUR) });
-  if (ageDays > 90 && chance(0.1)) ledgerEvents.push({ kind: 'adjustment', at: between(reg + 30 * DAY, last) });
+  for (let i = 0; i < topups; i++) {
+    const forced = i === 0 && needsTopup;
+    ledgerEvents.push({ kind: 'topup', at: forced ? at(0.01) : ledgerAt(0.18, between(reg + HOUR, last)), amount: forced ? 5000 : undefined });
+  }
+  if (addFailedTopup) ledgerEvents.push({ kind: 'failedTopup', at: ledgerAt(0.62, between(reg + HOUR, last)) });
+  else ledgerEvents.push({ kind: 'failedTopup', at: at(0.62) });
+  if (addReversedTopup) ledgerEvents.push({ kind: 'reversedTopup', at: ledgerAt(0.66, between(reg + HOUR, last)) });
+  if (baseWithdrawal || wantWithdrawal) ledgerEvents.push({ kind: 'withdrawal', at: ledgerAt(0.82, between(reg + 20 * DAY, last)) });
+  else ledgerEvents.push({ kind: 'withdrawal', at: at(0.82) });
+  if (addPendingTopup) ledgerEvents.push({ kind: 'pendingTopup', at: ledgerAt(0.95, last - between(5 * MIN, HOUR)) });
+  if (baseAdjustment || wantAdjustment) ledgerEvents.push({ kind: 'adjustment', at: ledgerAt(0.9, between(reg + 30 * DAY, last)) });
+  else ledgerEvents.push({ kind: 'adjustment', at: at(0.9), guaranteed: true });
   ledgerEvents.sort((x, y) => x.at - y.at);
 
   const transactions = [];
@@ -532,14 +776,14 @@ export function generateProfile(user, now = new Date()) {
     });
 
   for (const ev of ledgerEvents) {
-    if (ev.kind === 'topup') topUp(ev.at, pick([500, 1000, 1000, 2000]));
+    if (ev.kind === 'topup') topUp(ev.at, ev.amount ?? pick([500, 1000, 1000, 2000]));
     if (ev.kind === 'failedTopup') topUp(ev.at, pick([500, 1000]), 'Failed', 'Payment failed at the gateway. No amount was credited.');
     if (ev.kind === 'pendingTopup') topUp(ev.at, pick([500, 1000]), 'Pending', 'Awaiting confirmation from the payment gateway.');
     if (ev.kind === 'reversedTopup') topUp(ev.at, 1000, 'Reversed', 'Reversed by the bank before settlement. Balance unchanged.');
     if (ev.kind === 'payment') {
       const label = ev.extension ? `${ev.type} · package extension ${ev.extension}` : ev.type;
       if (ev.method === 'Wallet') {
-        if (balance < ev.amount) topUp(ev.at - 3 * MIN, Math.ceil((ev.amount - balance) / 500) * 500);
+        if (balance < ev.amount) topUp(Math.max(reg, ev.at - 3 * MIN), Math.ceil((ev.amount - balance) / 500) * 500);
         const tx = addTx({
           at: ev.at,
           description: `${label} payment`,
@@ -593,6 +837,7 @@ export function generateProfile(user, now = new Date()) {
       if (svc) svc.refundInfo = { id: refundId, amount: ev.amount, status: 'Refunded to Wallet', at: iso(ev.at), creditTx: credit.id };
     }
     if (ev.kind === 'withdrawal') {
+      if (balance - 500 < 200) topUp(Math.max(reg, ev.at - 3 * MIN), Math.ceil((700 - balance) / 500) * 500);
       const available = balance - 500;
       if (available >= 200) {
         const amount = Math.floor((available * (0.4 + rand() * 0.6)) / 100) * 100;
@@ -625,7 +870,7 @@ export function generateProfile(user, now = new Date()) {
       const amount = pick([100, 150, 250]);
       const requestedAt = ev.at;
       const decidedAt = ev.at + between(2 * HOUR, 2 * DAY);
-      const rejected = chance(0.35);
+      const rejected = ev.guaranteed ? false : chance(0.35);
       const adjId = nextId('ADJ');
       const reason = rejected
         ? 'Duplicate request for an earlier top-up issue'
@@ -667,13 +912,16 @@ export function generateProfile(user, now = new Date()) {
   // ---------- remedies ----------
   const remedies = [];
   const sources = services.filter(
-    (s) => (s.type === 'Appointment' && s.status === 'Completed') || (s.type === 'Text Question' && s.status === 'Completed')
+    (s) => (s.type === 'Appointment' && ['Completed', 'Settled'].includes(s.status)) || (s.type === 'Text Question' && ['Completed', 'Settled'].includes(s.status))
   );
+  const forceRemedy = sources.length > 0 && ageDays > 30 && hashString(`${user.id}:remedy`) % 4 === 0;
   for (const src of sources) {
-    if (!chance(0.35)) continue;
+    if (!chance(0.35) && !(forceRemedy && remedies.length === 0)) continue;
     const r = pick(REMEDIES);
+    const fav = favs.find((f) => f.id === src.astrologer.id);
+    const limit = Math.min(last, fav ? astroLast(fav) : last, snapshot);
     const suggestedAt = new Date(src.type === 'Appointment' ? src.serviceAt : src.answeredAt).getTime() + 40 * MIN;
-    if (suggestedAt > snapshot) continue;
+    if (suggestedAt > limit) continue;
     const duration = pick([7, 11, 21, 41]);
     const history = [];
     const timeline = [{ at: iso(suggestedAt), text: `Suggested by ${src.astrologer.name}` }];
@@ -684,54 +932,60 @@ export function generateProfile(user, now = new Date()) {
     const proof = [];
     const reminders = [];
     let completedAt = null;
-    if (chance(0.12)) {
+    if (chance(0.12) && suggestedAt + DAY <= limit) {
       const at = suggestedAt + between(2 * HOUR, DAY);
-      history.push({ at: iso(at), action: 'Edited', by: src.astrologer.name, detail: 'Instructions updated before start; previous version preserved.' });
-      timeline.push({ at: iso(at), text: 'Edited by astrologer before start (user notified)' });
+      if (at <= limit) {
+        history.push({ at: iso(at), action: 'Edited', by: src.astrologer.name, detail: 'Instructions updated before start; previous version preserved.' });
+        timeline.push({ at: iso(at), text: 'Edited by astrologer before start (user notified)' });
+      }
     }
     const willStart = chance(0.72);
     const startCandidate = suggestedAt + between(2 * HOUR, 3 * DAY);
-    if (!willStart && chance(0.35) && suggestedAt + DAY < snapshot) {
+    if (!willStart && chance(0.35) && suggestedAt + DAY < limit) {
       const at = suggestedAt + between(6 * HOUR, DAY);
-      status = 'Cancelled';
-      history.push({ at: iso(at), action: 'Cancelled', by: src.astrologer.name, detail: 'Replaced by an updated remedy after a follow-up review. Reason shared with the user.' });
-      timeline.push({ at: iso(at), text: 'Cancelled by astrologer before start (user notified)' });
-    } else if (willStart && startCandidate <= last) {
+      if (at <= limit) {
+        status = 'Cancelled';
+        history.push({ at: iso(at), action: 'Cancelled', by: src.astrologer.name, detail: 'Replaced by an updated remedy after a follow-up review. Reason shared with the user.' });
+        timeline.push({ at: iso(at), text: 'Cancelled by astrologer before start (user notified)' });
+      }
+    } else if (willStart && startCandidate <= limit) {
       startAt = startCandidate;
       dueAt = startAt + (duration - 1) * DAY;
       timeline.push({ at: iso(startAt), text: 'Started by user (Day 1)' });
-      const lastDay = Math.min(dueAt, snapshot);
+      const lastDay = Math.min(dueAt, limit);
       for (let d = 0; startAt + d * DAY <= lastDay; d++) {
         const dayAt = startAt + d * DAY;
-        const reminderStatus = chance(0.06) ? 'Failed' : chance(0.15) ? 'Sent' : 'Delivered';
-        reminders.push({
-          at: iso(dayAt - 30 * MIN + d * 1000),
-          type: 'Daily progress reminder',
-          day: d + 1,
-          status: reminderStatus,
-          failureReason: reminderStatus === 'Failed' ? 'Device unreachable' : '',
-        });
-        if (dayAt > last) {
-          progress.push({ day: d + 1, at: iso(dayAt), value: 'Missed Update', reason: '' });
-          continue;
+        const reminderAt = dayAt - 30 * MIN + d * 1000;
+        if (reminderAt <= limit) {
+          const reminderStatus = chance(0.06) ? 'Failed' : chance(0.15) ? 'Sent' : 'Delivered';
+          reminders.push({
+            at: iso(reminderAt),
+            type: 'Daily progress reminder',
+            day: d + 1,
+            status: reminderStatus,
+            failureReason: reminderStatus === 'Failed' ? 'Device unreachable' : '',
+          });
         }
+        if (dayAt > limit) continue;
         const v = rand();
         const value = v < 0.75 ? 'Completed for Today' : v < 0.84 ? 'Not Done' : v < 0.9 ? 'Unable to Do' : 'Missed Update';
         progress.push({
           day: d + 1,
-          at: iso(Math.min(dayAt + between(HOUR, 10 * HOUR), last)),
+          at: iso(Math.min(dayAt + between(HOUR, 10 * HOUR), limit)),
           value,
           reason: value === 'Unable to Do' ? pick(['Travelling for work', 'Unwell today', 'Family function']) : '',
         });
       }
-      if (dueAt <= snapshot) {
-        if (last >= dueAt + HOUR && chance(0.8)) {
+      if (dueAt <= limit) {
+        if (limit >= dueAt + HOUR && chance(0.8)) {
           status = 'Completed';
-          completedAt = Math.min(dueAt + between(HOUR, 8 * HOUR), last);
+          completedAt = Math.min(dueAt + between(HOUR, 8 * HOUR), limit);
           timeline.push({ at: iso(completedAt), text: 'Marked completed by user' });
-        } else {
+        } else if (dueAt + DAY <= limit) {
           status = 'Overdue';
           timeline.push({ at: iso(dueAt + DAY), text: 'Due date passed without completion' });
+        } else {
+          status = 'In Progress';
         }
       } else {
         status = 'In Progress';
@@ -761,7 +1015,95 @@ export function generateProfile(user, now = new Date()) {
       timeline: timeline.sort((x, y) => x.at.localeCompare(y.at)),
     });
   }
+  const needsFocusRemedy = focusAstrologerId && !remedies.some((r) => r.astrologer.id === focusAstrologerId);
+  if (needsFocusRemedy) {
+    const src = services.filter((s) => s.astrologer.id === focusAstrologerId).sort((x, y) => y.createdAt.localeCompare(x.createdAt))[0];
+    const fav = favs.find((a) => a.id === focusAstrologerId);
+    if (src && fav) {
+      const [from, to] = windowOf(fav);
+      const sourceAt = new Date(src.createdAt ?? src.requestedAt ?? src.serviceAt ?? src.answeredAt).getTime();
+      const suggestedAt = Math.min(to, Math.max(from, Number.isFinite(sourceAt) ? sourceAt + MIN : from));
+      if (suggestedAt >= from && suggestedAt <= to) {
+        const r = REMEDIES[0];
+        remedies.push({
+          id: nextId('RM'),
+          title: r.title,
+          instructions: r.instructions,
+          steps: r.steps,
+          duration: 7,
+          astrologer: src.astrologer,
+          serviceId: src.id,
+          suggestedAt: iso(suggestedAt),
+          startAt: null,
+          dueAt: null,
+          completedAt: null,
+          status: 'Suggested',
+          progress: [],
+          proof: [],
+          reminders: [],
+          history: [],
+          timeline: [{ at: iso(suggestedAt), text: `Suggested by ${src.astrologer.name}` }],
+        });
+      }
+    }
+  }
   remedies.sort((x, y) => y.suggestedAt.localeCompare(x.suggestedAt));
+  if (!remedies.length) {
+    const src = sources[0] ?? null;
+    if (src) {
+      const fav = favs.find((f) => f.id === src.astrologer.id);
+      const limit = Math.min(last, fav ? astroLast(fav) : last, snapshot);
+      const r = REMEDIES[0];
+      const sourceValue = src.type === 'Appointment' ? src.serviceAt : src.answeredAt;
+      const sourceAt = new Date(sourceValue).getTime();
+      const suggestedAt = Math.min(limit, Math.max(reg, Number.isFinite(sourceAt) ? sourceAt + Math.max(1000, Math.floor(activity.span * 0.02)) : at(0.42)));
+      const startAt = Math.min(limit, suggestedAt + Math.max(1000, Math.floor(activity.span * 0.04)));
+      const progressAt = Math.min(limit, startAt + Math.max(1000, Math.floor(activity.span * 0.02)));
+      const reminderAt = Math.max(reg, startAt - Math.max(1000, Math.floor(activity.span * 0.01)));
+      if (startAt > suggestedAt) remedies.push({
+        id: nextId('RM'),
+        title: r.title,
+        instructions: r.instructions,
+        steps: r.steps,
+        duration: 7,
+        astrologer: src.astrologer,
+        serviceId: src.id,
+        suggestedAt: iso(suggestedAt),
+        startAt: iso(startAt),
+        dueAt: iso(startAt + 6 * DAY),
+        completedAt: null,
+        status: 'In Progress',
+        progress: [{ day: 1, at: iso(progressAt), value: 'Completed for Today', reason: '' }],
+        proof: [{ name: 'remedy-day-1.jpg', type: 'Photo', at: iso(progressAt) }],
+        reminders: [{ at: iso(reminderAt), type: 'Daily progress reminder', day: 1, status: 'Delivered', failureReason: '' }],
+        history: [],
+        timeline: [
+          { at: iso(suggestedAt), text: `Suggested by ${src.astrologer.name}` },
+          { at: iso(startAt), text: 'Started by user (Day 1)' },
+          { at: iso(progressAt), text: 'Day 1 progress recorded' },
+        ],
+      });
+    }
+  } else if (!(focusAstrologerId && remedies[0].astrologer.id === focusAstrologerId && remedies[0].status === 'Suggested')) {
+    const primary = remedies[0];
+    const baseAt = new Date(primary.suggestedAt).getTime();
+    const progressAt = Math.min(last, Math.max(reg, Number.isFinite(baseAt) ? baseAt + Math.max(1000, Math.floor(activity.span * 0.02)) : at(0.46)));
+    if (!primary.progress.length) {
+      primary.progress.push({ day: 1, at: iso(progressAt), value: 'Completed for Today', reason: '' });
+      primary.timeline.push({ at: iso(progressAt), text: 'Day 1 progress recorded' });
+    }
+    if (!primary.proof.length) {
+      primary.proof.push({ name: 'remedy-day-1.jpg', type: 'Photo', at: primary.progress[0].at });
+      primary.timeline.push({ at: primary.progress[0].at, text: 'Completion proof uploaded' });
+    }
+    if (!primary.reminders.length) {
+      const reminderAt = Math.max(reg, progressAt - Math.max(1000, Math.floor(activity.span * 0.01)));
+      primary.reminders.push({ at: iso(reminderAt), type: 'Daily progress reminder', day: 1, status: 'Delivered', failureReason: '' });
+    }
+    if (primary.status === 'Suggested') primary.status = 'In Progress';
+    if (!primary.startAt) primary.startAt = iso(Math.min(last, progressAt));
+    primary.timeline.sort((x, y) => x.at.localeCompare(y.at));
+  }
   // A few remedies were hidden from the User App after Admin review in
   // Remedy Management (08 §7); the record and its reason stay visible to Admin.
   for (const r of remedies) {
@@ -806,6 +1148,9 @@ export function generateProfile(user, now = new Date()) {
   if (ageDays > 7 && chance(0.25)) profileChanges.push({ at: between(reg + DAY, last), category: 'Birth Details Changes', text: 'Corrected birth time' });
   if (ageDays > 3 && chance(0.4)) profileChanges.push({ at: between(reg + HOUR, last), category: 'Profile Photo Changes', text: 'Updated profile photo' });
   if (ageDays > 30 && chance(0.2)) profileChanges.push({ at: between(reg + DAY, last), category: 'Password Reset', text: 'Password reset completed via registered mobile number' });
+  if (!profileChanges.length) {
+    profileChanges.push({ at: at(0.72), category: 'Profile Changes', text: 'Updated preferred communication preference' });
+  }
   const failedLogins = ageDays > 10 && chance(0.3) ? [between(reg + DAY, last)] : [];
 
   // ---------- assemble ----------
