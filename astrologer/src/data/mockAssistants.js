@@ -119,5 +119,7 @@ export function seedAssistants() {
     A({ id: 'AST-AS-0008', name: 'Sanjay Pillai', email: 'sanjay.pillai@example.com', mobile: '96000 23987', role: 'editor', base: 'editor', status: 'pending', invited: '26 Nov 2026', expires: '3 Dec 2026', perms: preset('editor'), av: 4 }),
     A({ id: 'AST-AS-0009', name: 'Nithya Rao', email: 'nithya.rao@example.com', mobile: '98402 90671', role: 'assistant', base: 'assistant', status: 'active', invited: '27 Oct 2026', joined: '28 Oct 2026', perms: preset('assistant'), av: 3 }),
   ];
-  return list.map((a) => ({ ...a, activity: seedActivity(a), tasks: seedTasks(a) }));
+  // Sample invitation links (fixed codes so the sample Pending / Expired invitations also have a link).
+  const TOK = { 'AST-AS-0003': ['mq7rk2v9xh4ptb3n', '482915'], 'AST-AS-0004': ['ar5nj8w2ce6tyk9d', '730264'], 'AST-AS-0008': ['sp3hx9m4qa7vre2k', '615803'] };
+  return list.map((a) => ({ ...a, token: TOK[a.id] ? TOK[a.id][0] : '', code: TOK[a.id] ? TOK[a.id][1] : '', oldTokens: [], pw: '', activity: seedActivity(a), tasks: seedTasks(a) }));
 }

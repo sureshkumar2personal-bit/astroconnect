@@ -24,6 +24,8 @@ import { SECTION_KEYS, parseRoute, useHashPath } from '@/lib/router.js';
 import WorkPage from '@/pages/WorkPage.jsx';
 import SectionPage from '@/pages/SectionPage.jsx';
 import { astrologer, earnings, peakDemand, quickActions } from '@/data/mockHome.js';
+import InviteAccept from '@/components/assistant/InviteAccept.jsx';
+import AssistantPortal from '@/components/assistant/AssistantPortal.jsx';
 
 const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   .format(TODAY) // the prototype's fixed today, as in the reference (fD(TODAY))
@@ -33,7 +35,21 @@ const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'num
 // then the AD-02 sections in order; Availability (AD-02 #2) lives in the header.
 // My Work → Text Questions, Appointments and their sub-pages render in WorkPage.
 // Live, Earnings, Profile and the "More" pages render in SectionPage (pages/sections.js).
+// Assistant pages (AD-174) render on their own, outside the astrologer's shell: the invitation link
+// (#/invite/<token>) and the Assistant portal (#/assistant-portal). Everything else is the astrologer app.
 export default function App() {
+  const path = useHashPath();
+  const m = /^\/invite\/([^/?#]+)/.exec(path);
+  if (m || path.startsWith('/assistant-portal')) return <AssistantPages token={m ? decodeURIComponent(m[1]) : null} />;
+  return <AstrologerApp />;
+}
+
+function AssistantPages({ token }) {
+  const { theme, toggle } = useTheme();
+  return token ? <InviteAccept token={token} theme={theme} onToggleTheme={toggle} /> : <AssistantPortal theme={theme} onToggleTheme={toggle} />;
+}
+
+function AstrologerApp() {
   const { theme, toggle } = useTheme();
   const textQuestions = useTextQuestions();
   const availability = useAvailability(answeredToday(textQuestions.questions, 'text'));

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icon from '@/components/ui/Icon.jsx';
 import { navigate } from '@/lib/router.js';
+import { InviteLinkBox } from './AssistantAdded.jsx';
 import { EXPIRY_LABEL, STATUS_INFO } from '@/data/mockAssistants.js';
 import { assistantActions, permState, roleLabel, samePerms, useAssistants } from '@/hooks/useAssistants.js';
 import { PermMatrix } from './PermMatrix.jsx';
@@ -102,6 +103,8 @@ export default function AssistantDetail({ id, tab, ui }) {
             <div className="as-ph"><h2>Profile</h2>{!removed && <button type="button" className="btn btn-o sm" onClick={openEdit}>Edit details</button>}</div>
             <div className="as-prof"><div className="as-photo"><PhotoFrame a={a} /></div>
               <dl className="as-facts">{prof.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+            {a.status === 'pending' && <InviteLinkBox a={a} />}
+            {a.status === 'expired' && <div className="as-note">The invitation link has expired. Resend the invitation to get a new link.</div>}
             {(removed || a.status === 'pending' || a.status === 'expired') && <p className="as-hint">{removed ? 'Profile preserved for history. Editing is disabled.' : a.status === 'pending' || a.status === 'expired' ? 'To change the email address, revoke this invitation and send a new one to the correct address.' : ''}</p>}
             {BY[a.status].length > 0 && (
               <ul className="as-actions" aria-label="Account actions">{BY[a.status].map((k) => { const x = ACTIONS[k]; return <li key={k}><div><b>{x.title}</b><p>{x.desc}</p></div><button type="button" className={`btn ${x.cls} sm`} onClick={x.run}>{x.btn}</button></li>; })}</ul>
