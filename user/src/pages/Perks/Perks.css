@@ -20,7 +20,9 @@
 :root .perks-page .pk-card { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
 :root .perks-page .pk-narrow { max-width: 520px; }
 :root .perks-page .pk-row { display: flex; align-items: center; gap: 12px; }
-:root .perks-page .pk-row.pk-end { margin-top: 6px; }
+:root .perks-page .pk-row.pk-end { margin-top: auto; padding-top: 8px; }
+/* Buttons sit at the same place in every card of a row */
+:root .perks-page .pk-card > .pk-acts { margin-top: auto; padding-top: 8px; }
 :root .perks-page .pk-sp { flex: 1; }
 :root .perks-page .pk-who b { display: block; font-size: 16px; }
 :root .perks-page .pk-who small { color: var(--subtle); font-size: 14px; }

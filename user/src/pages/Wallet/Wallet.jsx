@@ -15,6 +15,13 @@ function Wallet() {
   const [editId, setEditId] = useState(null);
   const [upis, setUpis] = useState([]); // a user can also save many UPI IDs
   const [def, setDef] = useState("b1");
+  const [pmMenu, setPmMenu] = useState(null);
+  useEffect(() => {
+    if (!pmMenu) return undefined;
+    const close = () => setPmMenu(null);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [pmMenu]);
   const [removing, setRemoving] = useState(null);
   const [view, setView] = useState(null); // add | withdraw | bank | upi | txn
   const [selRef, setSelRef] = useState(null);
@@ -195,39 +202,35 @@ function Wallet() {
 
           <section aria-labelledby="wx-pm-h" className="wx-card wx-pad">
             <div className="wx-sechead"><h2 id="wx-pm-h">Payment Methods</h2></div>
-            {[{ kind: "bank", title: "Banks", rows: methods.filter((m) => m.isB), add: "Add bank", aria: "Add a bank account", none: "No bank accounts added yet." },
-              { kind: "upi", title: "UPI", rows: methods.filter((m) => !m.isB), add: "Add UPI", aria: "Add a UPI ID", none: "No UPI IDs added yet." }].map((g) => (
-              <div key={g.kind} className="wx-group">
-                <div className="wx-ghead"><h3>{g.title}</h3><button className="wx-btn wx-sec wx-small" aria-label={g.aria} onClick={() => openForm(g.kind, false)}><Svg size={18} w={2.2} d="M12 5v14M5 12h14" />{g.add}</button></div>
-                {g.rows.length === 0 ? <p className="wx-empty wx-mut wx-s13">{g.none}</p> : null}
-                <ul className="wx-mgrid">
-                  {g.rows.map((m) => (
-                <li key={m.key} className="wx-method">
-                      <div className="wx-mrow">
-                        <span className={"wx-ico" + (m.saved ? " on" : "")}><Svg size={20} d={m.isB ? ICON.withdraw : ICON.upi} /></span>
-                        <div className="wx-mtxt">
-                          <div className="wx-mt"><span className="wx-mtitle">{m.title}</span>
-                            {m.saved && def === m.key ? <span className="wx-badge wx-gold">Default payout</span> : null}
-                            {m.saved && !m.isB ? <span className="wx-badge wx-ok">Verified</span> : null}
-                          </div>
-                          <p className="wx-mut wx-s12">{m.sub}</p>
-                        </div>
-                      </div>
-                      {m.saved ? (
-                        <div className="wx-macts">
-                          {def !== m.key ? <button className="wx-link" onClick={() => { setDef(m.key); flash((m.isB ? "Bank account" : "UPI ID") + " set as default payout"); }}>Set as default</button> : null}
-                          <button className="wx-link" onClick={() => openForm(m.isB ? "bank" : "upi", true, m.key)}>Edit</button>
-                          <button className="wx-link wx-danger" onClick={() => setRemoving(m.key)}>Remove</button>
-                        </div>
-                      ) : null}
-                      {removing === m.key ? (
-                        <div className="wx-remove" role="alert"><span>Remove this method?</span><button className="wx-link wx-danger" onClick={() => confirmRemove(m.key)}>Yes, remove</button><button className="wx-link" onClick={() => setRemoving(null)}>Keep</button></div>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <ul className="wx-gp" aria-label="Linked payment methods">
+              {methods.filter((m) => m.saved).map((m) => (
+                <li key={m.key} className="wx-gprow">
+                  <span className={"wx-gpico" + (m.isB ? "" : " upi")}><Svg size={22} d={m.isB ? ICON.withdraw : ICON.upi} /></span>
+                  <div className="wx-gptxt">
+                    <div className="wx-mt"><span className="wx-mtitle">{m.title}</span>
+                      {def === m.key ? <span className="wx-badge wx-gold">Default</span> : null}
+                      {!m.isB ? <span className="wx-badge wx-ok">Verified</span> : null}
+                    </div>
+                    <p className="wx-mut wx-s12">{m.isB ? "•••• " + last4(m.item) + " · " + m.item.holder : "UPI ID"}</p>
+                  </div>
+                  <button className="wx-gpmore" aria-label={"Options for " + m.title} aria-haspopup="menu" aria-expanded={pmMenu === m.key} onClick={(e) => { e.stopPropagation(); setPmMenu(pmMenu === m.key ? null : m.key); }}>
+                    <Svg size={20} w={2.4} d="M12 5.5v.01M12 12v.01M12 18.5v.01" />
+                  </button>
+                  {pmMenu === m.key ? (
+                    <div className="wx-gppop" role="menu" onClick={(e) => e.stopPropagation()}>
+                      {def !== m.key ? <button role="menuitem" onClick={() => { setPmMenu(null); setDef(m.key); flash((m.isB ? "Bank account" : "UPI ID") + " set as default payout"); }}>Set as default payout</button> : null}
+                      <button role="menuitem" onClick={() => { setPmMenu(null); openForm(m.isB ? "bank" : "upi", true, m.key); }}>Edit</button>
+                      <button role="menuitem" className="wx-danger" onClick={() => { setPmMenu(null); setRemoving(m.key); }}>Remove</button>
+                    </div>
+                  ) : null}
+                  {removing === m.key ? (
+                    <div className="wx-remove" role="alert"><span>Remove this method?</span><button className="wx-link wx-danger" onClick={() => confirmRemove(m.key)}>Yes, remove</button><button className="wx-link" onClick={() => setRemoving(null)}>Keep</button></div>
+                  ) : null}
+                </li>
+              ))}
+              <li><button className="wx-gpadd" aria-label="Add a bank account" onClick={() => openForm("bank", false)}><span className="wx-gpplus"><Svg size={18} w={2.2} d="M12 5v14M5 12h14" /></span>Add bank account</button></li>
+              <li><button className="wx-gpadd" aria-label="Add a UPI ID" onClick={() => openForm("upi", false)}><span className="wx-gpplus"><Svg size={18} w={2.2} d="M12 5v14M5 12h14" /></span>Add UPI ID</button></li>
+            </ul>
             <p className="wx-mut wx-hl wx-s11 wx-note">Never share your UPI PIN, banking password or OTP. We never ask for them.</p>
           </section>
 

@@ -40,3 +40,17 @@
 .ih-stars { display:flex; gap:4px; } .ih-stars button { background:none; border:0; font-size:30px; color:var(--subtle); padding:0 2px; line-height:1; } .ih-stars button.on { color:var(--gold); } .ih-stars button:disabled { cursor:default; }
 .ih-f { display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:600; }
 @media (max-width:560px) { .ih-head { flex-wrap:wrap; } .ih-id { flex-basis:calc(100% - 100px); } .ih-kv { grid-template-columns:minmax(0,1fr); } }
+
+/* Pagination */
+.ih-pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 6px}
+.ih-pg{min-width:44px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(var(--ln),.35);background:color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base));color:var(--ink);font-weight:600;cursor:pointer}
+.ih-pg.on{background:#5a3cc0;border-color:var(--acc2);color:#fff}
+.ih-pg:disabled{opacity:.4;cursor:not-allowed}
+
+/* Top row: tabs take 70%, the Status and Date dropdowns 15% each, all above the search bar */
+.ih-top{display:grid;grid-template-columns:70% 15% 15%;gap:0;align-items:stretch}
+.ih-top .ih-seg{display:flex;align-self:stretch;margin-right:12px}
+.ih-top .ih-seg button{flex:1}
+.ih-top .ih-sel{min-height:48px;margin-right:12px;box-sizing:border-box;width:calc(100% - 12px)}
+.ih-top .ih-sel:last-child{margin-right:0;width:100%}
+@media (max-width:760px){.ih-top{grid-template-columns:1fr 1fr;gap:10px}.ih-top .ih-seg{grid-column:1/-1;margin-right:0}.ih-top .ih-sel,.ih-top .ih-sel:last-child{margin-right:0;width:100%}}

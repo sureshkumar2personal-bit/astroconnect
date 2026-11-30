@@ -68,12 +68,6 @@ export default function NotificationsTab() {
 
   return (
     <div>
-      <div className="ax-nbar">
-        <div className="ax-seg" role="group" aria-label="Read state">
-          {STATUS.map(([k, l]) => (<button key={k} aria-pressed={st === k} onClick={() => { setSt(k); reset(); }}>{l}<span className="ax-cnt">{cnt(k)}</span></button>))}
-        </div>
-        <button className="ax-linkbtn ax-markall" disabled={unreadAll === 0} onClick={app.nfMarkAll}>Mark all as read</button>
-      </div>
       <div className="ax-filterbar">
         <label className="ax-search">{Ic.search}<span className="ax-vh">Search notifications</span><input type="search" placeholder="Search notifications…" value={q} onChange={change(setQ)} /></label>
         <label className="ax-fld">Category

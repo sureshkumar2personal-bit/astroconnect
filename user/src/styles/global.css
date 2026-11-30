@@ -392,3 +392,54 @@ html,body{margin:0;background:var(--page)}
   margin:0;
   font:600 28px var(--font-head); font-variant-numeric:lining-nums;
 }
+
+/* ===== Light theme: sky artwork behind every page, with frosted-glass cards and buttons ===== */
+:root[data-theme="light"] .app-shell { isolation: isolate; }
+:root[data-theme="light"] .app-shell::before,
+:root[data-theme="light"] .app-shell.has-art::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  height: auto;
+  background: url("../assets/images/bg-light.webp") center top / cover no-repeat;
+  filter: brightness(0.88) saturate(1.05);
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+  pointer-events: none;
+  z-index: -1;
+}
+:root[data-theme="light"] .app-shell::after,
+:root[data-theme="light"] .app-shell.has-art::after { display: none; }
+:root[data-theme="light"] .sky { background-image: none; }
+:root[data-theme="light"] { --glass-base: rgba(255, 255, 255, 0.58); }
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .d-panel,
+:root[data-theme="light"] .ac-card,
+:root[data-theme="light"] .btn-g,
+:root[data-theme="light"] .chip,
+:root[data-theme="light"] .ico,
+:root[data-theme="light"] .inp,
+:root[data-theme="light"] .navbar,
+:root[data-theme="light"] .xp-search,
+:root[data-theme="light"] .xp-filterbtn,
+:root[data-theme="light"] .xp-tile {
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 6px 24px rgba(40, 80, 170, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .d-panel,
+:root[data-theme="light"] .ac-card { background-color: rgba(255, 255, 255, 0.58); }
+:root[data-theme="light"] .btn-g,
+:root[data-theme="light"] .chip,
+:root[data-theme="light"] .ico { background-color: rgba(255, 255, 255, 0.45); }
+:root[data-theme="light"] .btn-g:hover,
+:root[data-theme="light"] .chip:hover,
+:root[data-theme="light"] .ico:hover { background-color: rgba(255, 255, 255, 0.7); }
+:root[data-theme="light"] .app-shell.has-art .page h1,
+:root[data-theme="light"] .app-shell.has-art .page h2,
+:root[data-theme="light"] .app-shell.has-art .page > div > h1 + p { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.6); }
+:root[data-theme="light"] [role="tablist"],
+:root[data-theme="light"] .apx .seg { -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }

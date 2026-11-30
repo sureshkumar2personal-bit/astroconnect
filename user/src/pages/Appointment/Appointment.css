@@ -284,3 +284,8 @@
 @media (max-width:600px){.apx .astrotools{grid-template-columns:1fr}.apx .controw .btn{width:100%}}
 
 .apx .sdot.joinring{box-shadow:0 0 0 2px rgba(76,213,133,.55)}
+
+.apx .toolbar .fsel{min-height:44px;width:auto;min-width:170px;border-radius:12px}
+.apx .toolbar > .muted{order:1}
+.apx .toolbar .fsel{order:2}
+.apx .toolbar .fsel:first-of-type{margin-left:auto}

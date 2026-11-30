@@ -42,8 +42,10 @@ function AttentionItem({ item, open, onToggle }) {
           <div className="hm-kv">
             {item.rows.map((r, i) => (<Fragment key={i}><span>{r[0]}</span><b>{r[1]}</b></Fragment>))}
           </div>
-          <button className="hm-act" onClick={item.go}>{item.cta}</button>
-          {item.go2 ? <button className="hm-link" onClick={item.go2}>{item.cta2}</button> : null}
+          <div className="hm-att-acts">
+            <button className="hm-act" onClick={item.go}>{item.cta}</button>
+            {item.go2 ? <button className="hm-link" onClick={item.go2}>{item.cta2}</button> : null}
+          </div>
         </div>
       ) : null}
     </article>
@@ -73,6 +75,8 @@ function Home() {
 
   // ----- Needs Your Attention: only items that need the user now, at most 3 -----
   const [openKey, setOpenKey] = useState(null);
+  const attRef = useRef(null);
+  const [holdH, setHoldH] = useState(0); // the list keeps its height while one row is opened
   const act = (k) => app.homeActions.find((x) => x.key === k);
   const apptItem = (u) => ({
     key: "ap" + u.id, icon: "cal", label: "Upcoming appointment", badge: u.status,
@@ -113,7 +117,7 @@ function Home() {
   // ----- Get Guidance Your Way -----
   const svcGo = (name) => (app.services.find((v) => v.name === name) || {}).go || app.goServices;
   const guide = [
-    { ...SVC["Text Question"], title: "Ask an Astrologer", label: "Ask Question", go: svcGo("Text Question"), isText: true },
+    { ...SVC["Text Question"], title: "Ask an Astrologer", label: "Ask Question", go: () => navigate("/text/new"), isText: true },
     { ...SVC.Appointment, title: "Appointment", label: "Book Appointment", go: svcGo("Appointment"), isAppt: true },
     { ...SVC.Call, title: "Instant Call & Chat", label: "Connect Now", go: () => navigate("/services/call"), isCall: true },
     { ...SVC.Live, title: "Live", label: "Watch Live", go: () => navigate("/services/live"), isLive: true },
@@ -177,16 +181,43 @@ function Home() {
     </div>
   </section>
 ) : null}
+  <div className="hm-split">
   <section className="hm-sec">
     <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Needs Your Attention</h2>
     {attention.length ? (
-      <div className="hm-att-list">
-        {attention.map((x) => (<AttentionItem key={x.key} item={x} open={openAtt === x.key} onToggle={() => setOpenKey(openAtt === x.key ? null : x.key)} />))}
+      <div className={"hm-att-list" + (openAtt ? " has-open" : "")} ref={attRef} style={openAtt && holdH ? { minHeight: holdH } : undefined}>
+        {/* Opening a row hides the others; the opened row uses the space of the whole list. */}
+        {attention.filter((x) => !openAtt || x.key === openAtt).map((x) => (<AttentionItem key={x.key} item={x} open={openAtt === x.key} onToggle={() => { if (openAtt === x.key) setOpenKey(null); else { setHoldH(attRef.current ? attRef.current.offsetHeight : 0); setOpenKey(x.key); } }} />))}
       </div>
     ) : (
       <div className="hm-empty">You're all caught up. Nothing needs your attention right now.</div>
     )}
   </section>
+  <section className="hm-sec">
+    <div className="hm-sec-head">
+      <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Astrology Updates</h2>
+      <button onClick={() => navigate("/perks/contents")} className="hm-link">View All →</button>
+    </div>
+    <div className="hm-att-list">
+      {updates.map(({ p, locked, name }) => (
+        <article key={p.id} className="hm-att">
+          <button className="hm-att-head hm-upd-row" onClick={() => navigate("/perks/contents?post=" + p.id)}>
+            <span className={"hm-att-ico hm-upd-ico" + (locked ? " locked" : "")} aria-hidden="true">
+              {p.img ? <img src={p.img} alt="" /> : <span>✦</span>}
+              {locked ? <span className="hm-upd-lock">🔒</span> : null}
+            </span>
+            <span className="hm-att-main">
+              <span className="hm-att-title">{p.t}</span>
+              <span className="hm-att-sum">{locked ? (p.vis === "Followers Only" ? "Follow " + name + " to read this" : "Subscription required") : name + " · " + p.d}</span>
+            </span>
+            <span className="hm-badge">{p.vis !== "Public" ? VIS_LABEL[p.vis] : p.cat.replace(" Predictions", "")}</span>
+            <svg className="hm-chev hm-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+          </button>
+        </article>
+      ))}
+    </div>
+  </section>
+  </div>
   <section style={S("display: flex; flex-direction: column; gap: 18px")}>
     <div>
       <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Get Guidance Your Way</h2>
@@ -247,28 +278,6 @@ function Home() {
       <div className="hm-empty">No astrologers are available right now. See All lists every astrologer.</div>
     )}
     <button onClick={app.goExplore} className="see-bottom hm-link-b">See All Astrologers →</button>
-  </section>
-  <section className="hm-sec">
-    <div className="hm-sec-head">
-      <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Astrology Updates</h2>
-      <button onClick={() => navigate("/perks/contents")} className="hm-link">View All →</button>
-    </div>
-    <div className="hm-upd">
-      {updates.map(({ p, locked, name }) => (
-        <button key={p.id} className="hm-uc" onClick={() => navigate("/perks/contents?post=" + p.id)}>
-          <span className={"hm-uc-img" + (locked ? " locked" : "")}>
-            {p.img ? <img src={p.img} alt="" /> : <span className="hm-uc-fb" aria-hidden="true">✦</span>}
-            {locked ? <span className="hm-uc-lock" aria-hidden="true">🔒</span> : null}
-          </span>
-          <span className="hm-uc-body">
-            <span className="hm-uc-top"><span className="hm-chip">{p.cat}</span>{p.vis !== "Public" ? <span className="hm-chip hm-chip-gold">{VIS_LABEL[p.vis]}</span> : null}</span>
-            <span className="hm-uc-title">{p.t}</span>
-            <span className="hm-uc-txt">{locked ? (p.vis === "Followers Only" ? "Follow " + name + " to read this." : "Subscription required to read this.") : p.pv}</span>
-            <span className="hm-uc-by">{name} · {p.d}</span>
-          </span>
-        </button>
-      ))}
-    </div>
   </section>
 </main>
       </div>

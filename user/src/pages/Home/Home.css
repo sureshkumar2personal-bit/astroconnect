@@ -204,10 +204,12 @@
 :root .home-page .home-dash .hm-att-sum { color:var(--h-t-5E6866); font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 :root .home-page .home-dash .hm-chev { flex-shrink:0; color:var(--h-t-5E6866); transition:transform .2s ease; }
 :root .home-page .home-dash .hm-att.open .hm-chev { transform:rotate(180deg); }
-:root .home-page .home-dash .hm-att-body { padding:0 18px 18px 72px; display:flex; flex-direction:column; gap:14px; }
+:root .home-page .home-dash .hm-att-body { padding:0 18px 12px 72px; display:flex; flex-direction:column; gap:10px; }
 :root .home-page .home-dash .hm-kv { display:grid; grid-template-columns:110px 1fr; gap:6px 12px; font-size:14px; }
 :root .home-page .home-dash .hm-kv span { color:var(--h-t-5E6866); }
-:root .home-page .home-dash .hm-att-body .hm-act { align-self:flex-start; }
+:root .home-page .home-dash .hm-att-acts { display:flex; flex-wrap:nowrap; align-items:center; gap:10px; }
+:root .home-page .home-dash .hm-att-acts .hm-act { height:34px; padding:0 14px; font-size:13.5px; border-radius:12px; white-space:nowrap; }
+:root .home-page .home-dash .hm-att-acts .hm-link { height:34px; padding:0 14px; font-size:13.5px; border-radius:12px; border:1.5px solid var(--h-o-0E4D4A); white-space:nowrap; }
 
 /* Astrologers Available Now */
 :root .home-page .home-dash .hm-astros { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
@@ -254,4 +256,48 @@
   :root .home-page .home-dash .hm-badge { display:none; }
   :root .home-page .home-dash .hm-astro { padding:18px; }
   :root .home-page .home-dash .hm-astro-h { font-size:22px; }
+}
+
+/* Needs Your Attention and Astrology Updates side by side */
+:root .home-page .home-dash .hm-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; }
+:root .home-page .home-dash .hm-split .hm-sec { min-width:0; }
+:root .home-page .home-dash .hm-split .hm-upd { grid-template-columns:minmax(0,1fr); gap:12px; }
+:root .home-page .home-dash .hm-split .hm-uc { flex-direction:row; align-items:stretch; }
+:root .home-page .home-dash .hm-split .hm-uc-img { width:132px; flex:none; aspect-ratio:auto; min-height:100%; }
+:root .home-page .home-dash .hm-split .hm-uc-body { padding:10px 14px; gap:4px; }
+:root .home-page .home-dash .hm-split .hm-uc-title { font-size:18px; }
+:root .home-page .home-dash .hm-split .hm-uc-txt { -webkit-line-clamp:1; }
+@media (max-width:1024px) { :root .home-page .home-dash .hm-split { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px) {
+  :root .home-page .home-dash .hm-split .hm-uc { flex-direction:column; }
+  :root .home-page .home-dash .hm-split .hm-uc-img { width:100%; aspect-ratio:16/8; min-height:0; }
+}
+
+/* Astrology Updates uses the same row layout as Needs Your Attention */
+:root .home-page .home-dash .hm-upd-ico { overflow:hidden; position:relative; padding:0; }
+:root .home-page .home-dash .hm-upd-ico img { width:100%; height:100%; object-fit:cover; display:block; }
+:root .home-page .home-dash .hm-upd-ico.locked img { filter:blur(4px) brightness(.8); }
+:root .home-page .home-dash .hm-upd-lock { position:absolute; inset:0; display:grid; place-items:center; font-size:16px; }
+:root .home-page .home-dash .hm-go { transform:rotate(-90deg); }
+
+/* One opened attention row fills the list's space; the other rows are hidden */
+:root .home-page .home-dash .hm-att-list.has-open .hm-att { min-height:100%; }
+
+/* Light theme: frosted glass over the sky artwork */
+:root[data-theme="light"] .home-page .home-dash {
+  --sv-text-bg: rgba(253,240,225,.55); --sv-appt-bg: rgba(230,238,248,.55); --sv-call-bg: rgba(229,240,232,.55); --sv-chat-bg: rgba(241,233,246,.55);
+  --h-b-FFFFFF: rgba(255,255,255,.55);
+}
+:root[data-theme="light"] .home-page .home-dash .hm-astro,
+:root[data-theme="light"] .home-page .home-dash .hm-att,
+:root[data-theme="light"] .home-page .home-dash .hm-ac,
+:root[data-theme="light"] .home-page .home-dash .g-card {
+  background-color: rgba(255,255,255,.5);
+  border-color: rgba(255,255,255,.75);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 6px 24px rgba(40,80,170,.14), inset 0 1px 0 rgba(255,255,255,.85);
+}
+:root[data-theme="light"] .home-page .home-dash .hm-act-o,
+:root[data-theme="light"] .home-page .home-dash .hm-link-b {
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }

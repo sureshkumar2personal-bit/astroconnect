@@ -111,6 +111,9 @@ let QUESTIONS = [
  {id:'Q-24118',astro:'a1',camp:'c1',cat:'Marriage',type:'personal',submitted:at(3,10,15),amount:359,status:'waiting',lang:'English',who:snap(ME),
   text:'My family is looking for alliances for me this year. Based on my chart, which months in 2027 are favourable for marriage, and is there any dosha I should be aware of before finalising?',
   files:[{linked:true,name:'Horoscope of Priya Sundaram'},{name:'Horoscope_scan.jpg',size:'1.2 MB',src:IMG_CHART}]},
+ {id:'Q-24160',astro:'a1',camp:null,cat:'Ask Anything',type:'general',submitted:at(3,10,20),amount:199,status:'answered',answeredAt:at(0,9,0),lang:'English',who:snap(ME),
+  text:'My promotion review is next month. Is this a good period to ask for a raise?',
+  answer:'The coming fortnight is supportive for conversations about pay. Jupiter aspects your 10th house, so present your achievements clearly and ask in the second week. Avoid raising it during Rahu Kalam.'},
  {id:'Q-24097',astro:'a2',camp:null,cat:'Ask Anything',type:'general',submitted:at(12,18,5),amount:249,status:'answered',answeredAt:at(2,11,30),lang:'English',who:snap(ME),
   text:'I am a software tester with 6 years’ experience. Is 2027 a good time to move into product management?',
   answer:'Your personal year number for 2027 is 1, which is a strong year for new beginnings. Saturn moving out of your 10th house in April 2027 removes much of the delay you have felt in your career. I suggest preparing through the first quarter and applying for product roles from May onwards. June and September look especially supportive for interviews and offers.',
@@ -129,7 +132,22 @@ let QUESTIONS = [
  {id:'Q-23881',astro:'a3',camp:null,cat:'Ask Anything',type:'personal',submitted:at(46,11,0),amount:499,status:'refunded',refund:{id:'RF-60912',date:at(14,15,20)},lang:'English',who:snap(ME),
   text:'Should I invest in a plot near Pollachi this year or wait until my Rahu dasha ends?',
   files:[{linked:true,name:'Horoscope of Priya Sundaram'}]},
- {id:'Q-23720',astro:'a6',camp:'c8',cat:'Education',type:'personal',submitted:at(60,8,30),amount:223,status:'disputed',answeredAt:at(52,17,0),dispute:{date:at(49,10,0)},lang:'English',who:snap(SAVED[3]),
+ {id:'Q-23488',astro:'a3',camp:null,cat:'Wealth',type:'general',submitted:at(18,11,0),amount:299,status:'completed',answeredAt:at(12,16,30),lang:'English',who:snap(ME),
+  text:'Is this a good year to invest in property, and which area is more favourable?',
+  answer:'This year supports property decisions in the second half. Choose a north-east facing property and complete registration in a bright fortnight.'},
+ {id:'Q-23570',astro:'a2',camp:null,cat:'Career',type:'general',submitted:at(6,9,40),amount:249,status:'disputed',answeredAt:at(3,15,0),dispute:{date:at(1,10,15),reason:'The answer did not cover the second half of my question about changing cities.'},lang:'English',who:snap(ME),
+  text:'Should I change cities for a new job, and which direction is more favourable for me?',
+  answer:'The job change looks favourable this year. Prepare your documents early and decide before the end of the quarter.'},
+ {id:'Q-23540',astro:'a1',camp:null,cat:'Marriage',type:'personal',submitted:at(34,10,10),amount:349,status:'dispute_answered',answeredAt:at(28,11,0),dispute:{date:at(26,9,45),reason:'The answer discussed career but I had asked about the timing of my marriage.',answeredAt:at(24,17,30),answer:'Apologies for the confusion. On marriage timing: the strongest window in your chart is between the second and third quarter of next year, supported by Jupiter’s movement through your 7th house. Plan introductions from early in that period and avoid finalising dates during the retrograde weeks.'},lang:'English',who:snap(ME),files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
+  text:'When is the most suitable time for my marriage, and are there any periods I should avoid?',
+  answer:'Your chart shows a steady career phase. Focus on stability and savings this year.'},
+ {id:'Q-23530',astro:'a5',camp:null,cat:'Family',type:'general',submitted:at(44,15,20),amount:149,status:'dispute_answered',answeredAt:at(39,10,0),dispute:{date:at(37,12,10),reason:'The answer was one line and did not explain the reason.',answeredAt:at(35,9,15),answer:'Thank you for raising this. In more detail: Saturn’s influence on the fourth house makes the first half of the year slower for family decisions, which is why I advised waiting. The months after that are supportive for moving ahead together.'},lang:'Tamil',who:snap(ME),
+  text:'Is this the right time to move to a new home with my parents?',
+  answer:'Please wait a few months before moving.'},
+ {id:'Q-23580',astro:'a4',camp:null,cat:'Health',type:'general',submitted:at(70,9,0),amount:179,status:'dispute_answered',answeredAt:at(62,12,0),dispute:{date:at(60,10,30),reason:'The answer did not match the question I asked about recovery time.',answeredAt:at(58,14,20),answer:'Thank you for pointing this out. On recovery time: expect steady improvement over about three months. The first month needs the most rest, so plan lighter commitments then. The bright fortnight remains the better window for the procedure.'},lang:'English',who:snap(ME),
+  text:'How long will my recovery take after the planned procedure, and is the timing suitable?',
+  answer:'Recovery looks steady over the coming months. Plan the procedure in the bright fortnight and allow extra rest in the first month.'},
+ {id:'Q-23720',astro:'a6',camp:'c8',cat:'Education',type:'personal',submitted:at(60,8,30),amount:223,status:'admin_review',answeredAt:at(52,17,0),dispute:{date:at(49,10,0),reason:'The answer was too general and did not address the question about his chart.'},lang:'English',who:snap(SAVED[3]),
   text:'My brother is choosing between engineering and medicine after Class 12. Which field suits his chart better?',
   answer:'Both fields show potential. He should pick the one he is more interested in.',
   files:[{linked:true,name:'Horoscope of Vignesh Ramesh'},{name:'Vignesh_marksheet.pdf',size:'410 KB'}]},
@@ -204,6 +222,7 @@ let qSeq = 24141, pSeq = 81261;
 /* Questions sent from My Benefits are listed with the others (waiting for an answer). */
 QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:'English',who:snap(ME),text:r.text,files:[]})));
 const S = {
+  pop:null, rt:null, rtOpen:null,
   tab:initialTab||'questions',
   mq:{q:'',status:'',cat:'',date:''}, openQ:new Set(),
   ps:{q:'',status:'',type:''}, openP:new Set(),
@@ -241,7 +260,9 @@ const QS = {
   refunded:{l:'Cancelled, refunded',c:'p-grey'},
   refund_processing:{l:'Cancelled, refund processing',c:'p-red'},
   cancelled:{l:'Cancelled',c:'p-grey'},
-  disputed:{l:'Disputed',c:'p-red'}
+  disputed:{l:'Disputed',c:'p-red'},
+  dispute_answered:{l:'Dispute answered',c:'p-teal'},
+  admin_review:{l:'Admin review',c:'p-amber'}
 };
 function pState(p){
   const avail = p.count-p.used;
@@ -352,7 +373,12 @@ function timeline(x){
   }
   if(x.auto) ev.push({t:'7-day review window closed',d:x.autoAt,s:'muted',n:'No rating or dispute, so the question was completed automatically.'});
   if(x.review) ev.push({t:'You rated this answer',d:x.review.date,s:''});
-  if(x.dispute) ev.push({t:'Dispute raised',d:x.dispute.date,s:'alert',n:'AstroConnect support is reviewing this. Updates will appear here.'});
+  if(x.dispute){
+    const due=new Date(x.dispute.date.getTime()+3*DAY);
+    ev.push({t:'Dispute raised',d:x.dispute.date,s:x.status==='disputed'?'alert':'',n:x.status==='disputed'?`Your astrologer answers a dispute once, within 3 days (by ${fD(due)}).`:''});
+    if(x.status==='dispute_answered') ev.push({t:'Astrologer answered your dispute',d:x.dispute.answeredAt,s:'',n:'A dispute is answered once. No further dispute can be raised.'});
+    if(x.status==='admin_review') ev.push({t:'Moved to Admin Review',d:due,s:'alert',n:'Your astrologer did not answer within 3 days, so AstroConnect Admin is reviewing it.'});
+  }
   if(x.status==='refunded'||x.status==='refund_processing'){
     ev.push({t:'30-day deadline missed',d:dl,s:'alert',n:'The astrologer didn’t answer in time, so the question was cancelled automatically.'});
     ev.push({t:x.benefit?'Benefit question returned':`Refund of ${inr(x.amount)} started`,d:new Date(dl.getTime()+HR),s:''});
@@ -372,11 +398,46 @@ function attGroup(title,list){
   const imgs=list.filter(f=>f.src), rest=list.filter(f=>!f.src);
   return `<div class="att-group"><h5>${title}</h5>${imgs.length?`<div class="thumbs">${imgs.map(attView).join('')}</div>`:''}${rest.length?`<div class="files"${imgs.length?' style="margin-top:8px"':''}>${rest.map(attView).join('')}</div>`:''}</div>`;
 }
-function actionBanner(x){
-  if(x.status==='answered'){ const d=Math.max(1,winLeft(x)); return `<div class="act-banner"><div><b>Your answer has arrived</b><span>You have ${d} day${d>1?'s':''} left to rate it or raise a dispute. With no action, the question completes automatically after 7 days.</span></div><button class="btn btn-primary" data-action="review-open" data-id="${x.id}">Rate or dispute</button></div>`; }
+function actionBannerBase(x){
+  if(x.status==='answered'){ const d=Math.max(1,winLeft(x)); return `<div class="act-banner"><div><b>Your answer has arrived</b><span>You have ${d} day${d>1?'s':''} left to rate it or raise a dispute. With no action, the question completes automatically after 7 days.</span></div></div>`; }
+  if(x.status==='disputed'){ const due=new Date(x.dispute.date.getTime()+3*DAY); return `<div class="act-banner"><div><b>Waiting for your astrologer’s answer</b><span>You raised a dispute on ${fD(x.dispute.date)}. Your astrologer answers once, within 3 days (by ${fD(due)}).</span></div></div>`; }
+  if(x.status==='dispute_answered') return `<div class="act-banner ok"><div><b>Your astrologer answered your dispute</b><span>Answered on ${fD(x.dispute.answeredAt)}. A dispute is answered once, so no further dispute can be raised.</span></div></div>`;
+  if(x.status==='admin_review') return `<div class="act-banner"><div><b>With Admin Review</b><span>Your astrologer did not answer the dispute within 3 days, so AstroConnect Admin is reviewing it.</span></div></div>`;
   if(x.status==='completed' && x.review) return `<div class="act-banner ok"><div><b>Completed after your rating</b><span>You rated this answer ${x.review.stars} out of 5 on ${fD(x.review.date)}.</span></div></div>`;
   if(x.status==='completed' && x.auto) return `<div class="act-banner muted"><div><b>Completed automatically</b><span>You did not rate or dispute this answer within 7 days (closed ${fD(x.autoAt)}), so it was marked completed. Rating and disputes are now closed.</span></div></div>`;
   return '';
+}
+/* Long text is clipped to two lines; clicking it opens a small popup, inside the same section, with the full text. */
+function clipped(x,kind,title,text,prefix){
+  const full=(prefix||'')+text;
+  if(text.length<110) return `<p${kind==='resp'?' class="answer"':''}>${prefix?`<b>${esc(prefix)}</b>`:''}${esc(text)}</p>`;
+  const open=S.pop&&S.pop.id===x.id&&S.pop.kind===kind;
+  return `<button type="button" class="clip${kind==='resp'?' answer':''}" data-action="pop-open" data-id="${x.id}" data-kind="${kind}" aria-haspopup="dialog" aria-expanded="${open?'true':'false'}">${esc(full)}</button>`;
+}
+/* Star rating inside the right side of the top banner: stars, then a short comment and Submit once a star is chosen. */
+function canRate(x){ return !(x.review||x.auto||!x.answeredAt||!['answered','completed','dispute_answered'].includes(x.status)); }
+function ratingInline(x){
+  if(!canRate(x)) return '';
+  return `<div class="rate-inline"><button class="btn btn-primary" data-action="rt-open" data-id="${x.id}">Give rating</button></div>`;
+}
+function actionBanner(x){
+  const b=actionBannerBase(x), r=ratingInline(x);
+  if(!r) return b;
+  if(!b) return `<div class="act-banner"><div><b>Rate this answer</b><span>Tell us how helpful the answer was.</span></div>${r}</div>`;
+  return b.replace(/<\/div>$/,r+'</div>');
+}
+function ratePopup(x){
+  if(S.rtOpen!==x.id) return '';
+  const r=(S.rt&&S.rt.id===x.id)?S.rt:{stars:0};
+  const stars=[1,2,3,4,5].map(n=>`<button type="button" class="star${n<=r.stars?' on':''}" data-action="rt-star" data-id="${x.id}" data-n="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n<=r.stars}">★</button>`).join('');
+  return `<div class="aa-pop rate-pop" role="dialog" aria-label="Rate this answer"><div class="aa-pop-h"><b>Rate this answer <span class="req" title="Required">*</span></b><button type="button" class="btn-text" data-action="rt-close" aria-label="Close">✕</button></div><div class="star-row" role="group" aria-label="Rating (required)">${stars}</div><label class="rt-fb"><span>Feedback <small>(optional)</small></span><textarea id="rt-text" class="rt-text" rows="3" maxlength="300" data-id="${x.id}" placeholder="Share a few words about this answer">${esc(r.text||'')}</textarea></label><div class="rate-act"><button class="btn btn-primary" data-action="rt-submit" data-id="${x.id}"${r.stars?'':' disabled'}>Submit</button></div></div>`;
+}
+function popup(x){
+  if(S.rtOpen===x.id) return ratePopup(x);
+  if(!S.pop||S.pop.id!==x.id||!x.dispute) return '';
+  const resp=S.pop.kind==='resp', title=resp?'Astrologer’s response':'Your reason', text=resp?x.dispute.answer:x.dispute.reason;
+  if(!text) return '';
+  return `<div class="aa-pop" role="dialog" aria-label="${title}"><div class="aa-pop-h"><b>${title}</b><button type="button" class="btn-text" data-action="pop-close" aria-label="Close">✕</button></div><p>${esc(text)}</p></div>`;
 }
 function qDetail(x){
   const mine=(x.type==='personal'?(x.files||[]):[]), theirs=x.refs||[];
@@ -384,9 +445,15 @@ function qDetail(x){
   let h=`<div class="detail">${actionBanner(x)}
     <section class="sec"><h4>Question timeline</h4>${timeline(x)}</section>
     <section class="sec"><h4>Your question</h4><p>${esc(x.text)}</p>${meta}</section>`;
-  if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}"><h4>Astrologer’s answer</h4><p class="answer">${esc(x.answer)}</p></section>`;
+  if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}${x.status==='answered'?' has-disp':''}"><div class="ans-head"><h4>Astrologer’s answer</h4>${x.status==='answered'?`<button class="btn btn-danger btn-sm" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="answer">${esc(x.answer)}</p></section>`;
   if(mine.length||theirs.length) h+=`<section class="sec"><h4>Attachments and references</h4>${theirs.length?attGroup('From the astrologer',theirs):''}${mine.length?attGroup('From you',mine):''}</section>`;
+  if(x.dispute){
+    h+=`<section class="sec"><h4>Your dispute</h4>${x.dispute.reason?clipped(x,'reason','Your reason',x.dispute.reason,'Your reason: '):'<p class="muted">No reason was recorded for this dispute.</p>'}</section>`;
+    if(x.dispute.answer) h+=`<section class="sec"><h4>Astrologer’s response</h4>${clipped(x,'resp','Astrologer’s response',x.dispute.answer)}</section>`;
+  }
   if(x.review) h+=`<section class="sec"><h4>Your review</h4><div class="stars" aria-label="${x.review.stars} out of 5 stars">${'★'.repeat(x.review.stars)}${'☆'.repeat(5-x.review.stars)}</div><p style="margin-top:4px">${esc(x.review.text)}</p></section>`;
+  h+=popup(x);
+  if(x.status==='answered' && !x.answer) h+=`<div class="act-row"><button class="btn btn-danger" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button></div>`;
   return h+'</div>';
 }
 
@@ -488,17 +555,14 @@ function renderAN(){
     </div>
   </section>
   <section aria-labelledby="bc-h">
-    <div class="browse-head"><div><h2 id="bc-h">Browse campaigns by category</h2></div></div>
-    <div class="chips" id="cat-chips" role="group" aria-label="Categories">${chipsHtml()}</div>
+    <div class="browse-head"><div><h2 id="bc-h">Browse campaigns by category</h2></div>
+      <select id="bc-cat" class="bc-sel" aria-label="Campaign category">${chipsHtml()}</select></div>
     <div id="camp-list">${campList()}</div>
   </section>`;
 }
 function chipsHtml(){
   const counts={}; CAMPS.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
-  const chip=c=>`<button class="chip" aria-pressed="${S.cat===c}" data-action="cat" data-k="${c}">${c}<span>${counts[c]||0}</span></button>`;
-  const hidden=OTHER_CATS.reduce((n,c)=>n+(counts[c]||0),0);
-  if(S.catMore) return MAIN_CATS.map(chip).join('')+OTHER_CATS.map(chip).join('')+`<button class="chip chip-hide" data-action="cat-hide" aria-expanded="true">Hide</button>`;
-  return MAIN_CATS.map(chip).join('')+`<button class="chip" aria-pressed="${OTHER_CATS.includes(S.cat)}" data-action="cat-more" aria-expanded="false">Others<span>${hidden}</span></button>`;
+  return CATS.map(c=>`<option value="${c}"${S.cat===c?' selected':''}>${c} (${counts[c]||0})</option>`).join('');
 }
 function campList(){
   const list=CAMPS.filter(c=>c.cat===S.cat);
@@ -508,6 +572,14 @@ function campList(){
   return `<div class="camps two">${shown.map(c=>campCard(c,'b')).join('')}</div>
     ${list.length>BROWSE_LIMIT?`<div class="browse-more"><button class="btn btn-ghost" data-action="browse-all" aria-expanded="${all}">${all?'Show fewer':`View all ${list.length} ${S.cat} campaigns`}</button></div>`:''}`;
 }
+function slotsChip(a){
+  const cs=CAMPS.filter(c=>c.astro===a.id); if(!cs.length) return '';
+  return slotChip({left:cs.reduce((x,c)=>x+c.left,0),total:cs.reduce((x,c)=>x+c.total,0)});
+}
+function slotChip(sl,bare){
+  const r=sl.left/sl.total, tone=r>=0.8?'green':r>=0.5?'yellow':'red';
+  return `<span class="slots slots-${tone}" title="Question slots remaining">${sl.left}/${sl.total}${bare?'':'<small>slots left</small>'}</span>`;
+}
 function astroCard(a){
   const sel=S.selAstro===a.id;
   const pr=t=>{const p=disc(a.prices[t],a.offers[t]);return `<span>${t==='general'?'General':'Personal'}<strong>${inr(p)}</strong>${a.offers[t]?`<s>${inr(a.prices[t])}</s>`:''}</span>`;};
@@ -515,7 +587,7 @@ function astroCard(a){
     <span class="tick" aria-hidden="true"></span>
     <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span></span></span>
     <span class="ac-flag">${a.sub?`<span class="pill p-teal">Subscribed</span><small>until ${a.subUntil.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</small>`:`<span class="pill p-grey">Not subscribed</span><small>${inr(a.subPrice)}/month</small>`}</span>
-    <span class="ac-meta"><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small></span>
+    <span class="ac-meta"><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small>${slotsChip(a)}</span>
     <span class="ac-price">${pr('general')}${pr('personal')}</span>
   </button>`;
 }
@@ -653,7 +725,7 @@ function campCard(c,ctx){
     <p class="short">${esc(c.short)}</p>
     <dl class="camp-meta">
       <div><dt>Valid until</dt><dd>${fD(c.to)}</dd></div>
-      <div><dt>Slots left</dt><dd>${c.left}${c.left<=10?' <span style="color:var(--amber);font-weight:500;font-size:12px">few left</span>':''}</dd></div>
+      <div><dt>Slots left</dt><dd>${slotChip({left:c.left,total:c.total},true)}</dd></div>
       <div><dt>From</dt><dd>${inr(fromNow)}${fo.pct?`<s>${inr(fo.orig)}</s>`:''}</dd></div>
     </dl>
     <div class="camp-foot"><span class="offer-note">${maxOff(c)?esc(c.offer||'Offer price'):''}</span>
@@ -1004,6 +1076,15 @@ const act = {
   'form-submit':()=>{ S.confirm=true; renderOverlay(); },
   'confirm-no':()=>{ S.confirm=false; renderOverlay(); },
   'confirm-yes':()=>submitQuestion(),
+  'rt-open':t=>{ S.pop=null; S.rtOpen=t.dataset.id; S.rt={id:t.dataset.id,stars:0,text:''}; renderPanel(); },
+  'rt-close':()=>{ S.rtOpen=null; S.rt=null; renderPanel(); },
+  'rt-star':t=>{ const id=t.dataset.id; S.rt={id,stars:+t.dataset.n,text:S.rt&&S.rt.id===id?S.rt.text:''}; renderPanel(); },
+  'rt-submit':t=>{ const x=QUESTIONS.find(q=>q.id===t.dataset.id); if(!x||!S.rt||S.rt.id!==x.id||!S.rt.stars) return;
+    x.review={stars:S.rt.stars,text:(S.rt.text||'').trim(),date:new Date()}; const wasAnswered=x.status==='answered'; if(wasAnswered) x.status='completed'; S.rt=null; S.rtOpen=null; renderPanel();
+    toast(wasAnswered?'Thank you. Your rating was saved and the question is completed.':'Thank you. Your rating was saved.'); },
+  'pop-open':t=>{ S.rtOpen=null; const same=S.pop&&S.pop.id===t.dataset.id&&S.pop.kind===t.dataset.kind; S.pop=same?null:{id:t.dataset.id,kind:t.dataset.kind}; renderPanel(); },
+  'pop-close':()=>{ S.pop=null; renderPanel(); },
+  'dispute-open':t=>{ S.rev={id:t.dataset.id,mode:'dispute',stars:0,text:'',reason:''}; renderOverlay(); },
   'review-open':t=>{ S.rev={id:t.dataset.id,mode:'rate',stars:0,text:'',reason:''}; renderOverlay(); },
   'rev-close':()=>{ S.rev=null; renderOverlay(); },
   'rev-star':t=>{ S.rev.stars=+t.dataset.n; renderOverlay(); },
@@ -1079,6 +1160,7 @@ function npInput(el){
 }
 on('input',e=>{
   const id=e.target.id;
+  if(id==='rt-text'){ const qid=e.target.dataset.id; S.rt=S.rt&&S.rt.id===qid?S.rt:{id:qid,stars:0,text:''}; S.rt.text=e.target.value; return; }
   if(id==='rev-text'&&S.rev){ S.rev.text=e.target.value; return; }
   if(id==='rev-reason'&&S.rev){ S.rev.reason=e.target.value; const b=root.querySelector('[data-action="rev-dispute"]'); if(b) b.disabled=!e.target.value.trim(); return; }
   if(id==='mq-q'){ S.mq.page=1; S.mq.q=e.target.value; renderMQList(); }
@@ -1092,7 +1174,8 @@ on('input',e=>{
 });
 on('change',e=>{
   const id=e.target.id, v=e.target.value;
-  if(id==='mq-status'){S.mq.page=1;S.mq.status=v;renderMQList();}
+  if(id==='bc-cat'){ S.cat=v; $id('camp-list').innerHTML=campList(); }
+  else if(id==='mq-status'){S.mq.page=1;S.mq.status=v;renderMQList();}
   else if(id==='mq-cat'){S.mq.page=1;S.mq.cat=v;renderMQList();}
   else if(id==='mq-date'){S.mq.page=1;S.mq.date=v;renderMQList();}
   else if(id==='ps-status'){S.ps.status=v;renderPSList();}
@@ -1115,6 +1198,8 @@ on('change',e=>{
 });
 onDoc('keydown',e=>{
   if(e.key!=='Escape') return;
+  if(S.rtOpen && !S.lb && !S.rev && !S.form && !S.pay){ act['rt-close'](); return; }
+  if(S.pop && !S.lb && !S.rev && !S.form && !S.pay){ act['pop-close'](); return; }
   if(S.lb){ act['lb-close'](); }
   else if(S.rev){ act['rev-close'](); }
   else if(S.confirm){ S.confirm=false; renderOverlay(); }

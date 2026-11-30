@@ -82,11 +82,11 @@
 }
 
 /* Activity page: top tabs, notification rows, seg control */
-.ax-top{display:flex;gap:6px;margin:4px 0 14px;padding:4px;border-radius:14px;background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base));width:fit-content;max-width:100%}
-.ax-top button{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 15px var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ax-top{display:flex;gap:6px;margin:4px 0 14px;padding:4px;border-radius:14px;background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base));width:100%;max-width:100%}
+.ax-top button{flex:1;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 15px var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .ax-top button[aria-selected="true"]{background:#5a3cc0;color:#fff}
 .ax-ubadge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#f6c244;color:#26175c;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
-.ax-nbar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.ax-nbar{display:flex;align-items:center;justify-content:flex-end;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
 .ax-seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base))}
 .ax-seg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14px var(--font-body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .ax-seg button[aria-pressed="true"]{background:#5a3cc0;color:#fff}
@@ -115,3 +115,5 @@
   .ax-nrow.nf .ax-nmsg{-webkit-line-clamp:2}
   .ax-nrow.nf .ax-nchev,.ax-nrow.nf .ax-ki,.ax-nrow.nf .ax-dotu{margin-top:3px}
 }
+.ax-top button .ax-markmini{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;text-decoration:none;opacity:.9;cursor:pointer}
+.ax-top button .ax-markmini:focus-visible{outline:2px solid currentColor;outline-offset:2px}

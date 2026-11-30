@@ -76,9 +76,6 @@ export default function MyActivityTab() {
 
   return (
     <div>
-      <div className="ax-tabs" role="tablist" aria-label="Activity categories">
-        {tabs.map((t) => (<button key={t.key} className="ax-tab" role="tab" aria-selected={t.on} onClick={() => { setTab(t.key); setOpenId(""); }}>{t.label}<span className="ax-cnt">{t.count}</span></button>))}
-      </div>
       <div className="ax-filterbar">
         <label className="ax-search">{Ic.search}<span className="ax-vh">Search activity</span><input type="search" placeholder={SEARCH_PH[tab]} value={q} onChange={change(setQ)} /></label>
         <label className="ax-fld">Date
