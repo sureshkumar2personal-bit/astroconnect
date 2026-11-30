@@ -61,7 +61,6 @@ function InstantList() {
         </div>
         {kind === "history" ? null : (
           <>
-            <p className="il-intro">{k.intro}</p>
             <div className="il-sub"><span>{available.length + " available · " + busy.length + " busy"}</span><span className="il-wallet">Wallet <b>{inr(app.walletNow)}</b> <button className="in-link" onClick={app.openTop}>Recharge</button></span></div>
           </>
         )}

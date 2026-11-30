@@ -2,6 +2,7 @@ import React, { Component, Fragment } from "react";
 import { useParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import AppointmentSession from "./AppointmentSession";
 import { apptHelpers } from "./appointmentData";
 import { getProfiles, subscribeProfiles, placeText, placeIndexOf, addProfileFromDetails, PLACES } from "../../data/savedProfiles";
 import "./Appointment.css";
@@ -153,7 +154,7 @@ class Appointment extends Component {
     /* ===== HISTORY ===== */
     const fl = [['all', 'All'], ['upcoming', 'Upcoming'], ['completed', 'Completed'], ['cancelled', 'Cancelled'], ['noshow', 'Missed / No-show'], ['review', 'Under Review']];
     const fl2 = [['rescheduled', 'Rescheduled'], ['refund', 'Refund']];
-    const mkF = (f) => ({ label: f[1], count: all.filter((a) => this.matches(a, f[0])).length, on: st.filter === f[0], pick: () => set({ filter: f[0], pastShown: 5 }) });
+    const mkF = (f) => ({ key: f[0], label: f[1], count: all.filter((a) => this.matches(a, f[0])).length, on: st.filter === f[0], pick: () => set({ filter: f[0], pastShown: 5 }) });
     const filters = fl.map(mkF); const filters2 = fl2.map(mkF);
     const mode = st.mode; const anchor = st.anchor;
     const modes = [['month', 'Month'], ['week', 'Week'], ['day', 'Day']].map((m) => ({
@@ -457,7 +458,7 @@ class Appointment extends Component {
       isHistory: sc === 'history', wrapCls: (sc === 'b1' || sc === 'b2' || sc === 'bd' || sc === 'b3') ? 'wrap wide' : 'wrap', twoCls: '', expCls: st.rsId ? '' : 'apcard exp', chooseAnother: () => set({ pickAstro: true, error: '' }), noAstro: !(!!st.astroId && (!!st.rsId || !!st.subs[st.astroId])) || st.pickAstro, isBook: sc === 'b1' || sc === 'b2', isDet: sc === 'bd', isReview: sc === 'b3', isFlow: sc === 'bd' || sc === 'b3',
       bookSteps: bookSteps, astroGroups: astroGroups, q: st.q, onQ: (e) => set({ q: e.target.value }), sortBy: st.sortBy, onSort: (e) => set({ sortBy: e.target.value }),
       backFlow: () => set(sc === 'b3' ? { screen: 'bd', error: '' } : { screen: 'b1' }), backFlowLabel: sc === 'b3' ? 'Back to your details' : 'Back to astrologer, date and time', isResched: !!st.rsId, hasAstro: !!st.astroId && (!!st.rsId || !!st.subs[st.astroId]) && !st.pickAstro, isSuccess: sc === 'success', isSub: sc === 'sub',
-      filters: filters, filters2: filters2, modes: modes,
+      filters: filters, filters2: filters2, statusVal: fl2.some((f) => f[0] === st.filter) ? 'all' : st.filter, extraVal: fl2.some((f) => f[0] === st.filter) ? st.filter : '', onStatus: (e) => set({ filter: e.target.value, pastShown: 5 }), onExtra: (e) => set({ filter: e.target.value || 'all', pastShown: 5 }), modes: modes,
       calOn: st.view === 'cal', listOn: st.view === 'list', showCal: st.view === 'cal', showList: st.view === 'list',
       setCal: () => set({ view: 'cal', calDate: st.mode === 'day' ? anchor : st.calDate }),
       setList: () => set({ view: 'list' }),
@@ -516,6 +517,7 @@ class Appointment extends Component {
       quotaBoxes: quotaBoxes, quotaText: quotaText,
       contLabel: st.rsId ? (rsAstro ? 'Review new time' : 'Review reschedule') : 'Continue to Your Details',
       contAction: () => { if (st.rsId) { set({ dlg: { type: 'resched' }, reason: '' }); } else { set({ screen: 'bd', error: '' }); } },
+      joinRec: st.join ? byId[st.join] || null : null, joinStart: st.join && byId[st.join] ? this.parse(byId[st.join].dateIso).getTime() + byId[st.join].time * 60000 : 0,
       showJoin: !!st.join, joinName: st.join && byId[st.join] ? astroOf(byId[st.join].astro).name : '', joinAppId: st.join && byId[st.join] ? astroOf(byId[st.join].astro).appId : 0, joinClose: () => set({ join: null }),
       showRate: !!st.rate, rateName: st.rate && byId[st.rate.id] ? astroOf(byId[st.rate.id].astro).name : '',
       rateStars: [1, 2, 3, 4, 5].map((n) => ({ n: n, on: !!st.rate && st.rate.stars >= n, pick: () => set({ rate: Object.assign({}, st.rate, { stars: n }) }) })),
@@ -562,24 +564,18 @@ Appointment.prototype.render = function render() {
   <h1 className="vh">Appointments</h1>
   {v.hasToast ? (<><div className="toast" role="status"><span>{v.toast}</span><button className="clr" aria-label="Dismiss" onClick={v.clearToast}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></>) : null}
 
-  <div className="filters" role="group" aria-label="Filter by status">
-    {v.filters.map((f, f_i) => (<Fragment key={f_i}>
-      <button className="apchip" aria-pressed={f.on} onClick={f.pick}>{f.label}<span className="cnt">{f.count}</span></button>
-    </Fragment>))}
-  </div>
-  <div className="filters filters2" role="group" aria-label="Also filter by">
-    <span className="muted sm">Also show:</span>
-    {v.filters2.map((f, f_i) => (<Fragment key={f_i}>
-      <button className="apchip sec" aria-pressed={f.on} onClick={f.pick}>{f.label}<span className="cnt">{f.count}</span></button>
-    </Fragment>))}
-    <span className="muted sm fnote">These are extra details, not statuses, so counts can overlap and need not add up to the total.</span>
-  </div>
-
   <div className="toolbar">
     <div className="seg" role="group" aria-label="Calendar or list view">
       <button aria-pressed={v.calOn} onClick={v.setCal}>Calendar</button>
       <button aria-pressed={v.listOn} onClick={v.setList}>List</button>
     </div>
+    <select className="ta fsel" aria-label="Filter by status" value={v.statusVal} onChange={v.onStatus}>
+      {v.filters.map((f, f_i) => (<option key={f_i} value={f.key}>{f.label} ({f.count})</option>))}
+    </select>
+    <select className="ta fsel" aria-label="Also show" title="Extra details, not statuses, so counts can overlap and need not add up to the total." value={v.extraVal} onChange={v.onExtra}>
+      <option value="">Also show: None</option>
+      {v.filters2.map((f, f_i) => (<option key={f_i} value={f.key}>{f.label} ({f.count})</option>))}
+    </select>
     {v.showCal ? (<>
       <div className="seg" role="group" aria-label="Calendar range">
         {v.modes.map((m, m_i) => (<Fragment key={m_i}>
@@ -1025,16 +1021,7 @@ Appointment.prototype.render = function render() {
 </>) : null}
 
 </main>
-{v.showJoin ? (<>
-  <div className="overlay">
-    <div className="dialog callbox" role="dialog" aria-modal="true" aria-labelledby="joint">
-      <AstroAvatar id={v.joinAppId} size={72} name={v.joinName} />
-      <h2 className="h2" id="joint">Connecting to {v.joinName}</h2>
-      <p className="muted sm">This is a simulated voice call for the prototype. No real call is placed.</p>
-      <div className="actions" style={{ justifyContent: "center" }}><button className="btn btn-danger" onClick={v.joinClose}>End call</button></div>
-    </div>
-  </div>
-</>) : null}
+{v.showJoin && v.joinRec ? (<AppointmentSession rec={v.joinRec} appId={v.joinAppId} name={v.joinName} startMs={v.joinStart} onClose={v.joinClose} />) : null}
 {v.showRate ? (<>
   <div className="overlay">
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="ratet">

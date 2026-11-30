@@ -33,10 +33,11 @@ const hhmm = (t) => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", m
 const sizeTxt = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 
 // Live Instant Call or Chat: a floating panel (compact, minimised or expanded). Calls have mute, speaker, extend and end; chats have messages, attachments, extend and end.
-function InstantSession() {
+// With an `apt` prop it shows a booked appointment call instead: voice only, a fixed length, no extending and no charges.
+function InstantSession({ apt }) {
   const app = useApp();
   const navigate = useNavigate();
-  const si = app.sesInfo;
+  const si = apt ? apt.si : app.sesInfo;
   const live = !!si && si.status === "live";
   const isChat = !!si && si.kind === "Chat";
   const word = isChat ? "chat" : "call";
@@ -57,11 +58,12 @@ function InstantSession() {
   const pdfIn = useRef(null);
   useEffect(() => {
     if (!live) return undefined;
-    const t = setInterval(() => { tick((n) => n + 1); app.tickNow(); }, 1000);
+    const t = setInterval(() => { tick((n) => n + 1); if (!apt) app.tickNow(); }, 1000);
     return () => clearInterval(t);
   }, [live]);
   // When a session ends (by the user or because the package ran out), show the ended page with the rating prompt.
   useEffect(() => {
+    if (apt) return;
     if (live) { was.current = true; return; }
     if (was.current && si && si.status === "ended") { was.current = false; setEndAsk(false); setExt(false); setMenu(false); navigate("/session"); }
   }, [live, si && si.status]);
@@ -72,16 +74,16 @@ function InstantSession() {
   const a = app.exCards.find((x) => x.id === si.astro);
   const total = si.mins * 60;
   // Recomputed from the end time on every one-second tick (the shared state only changes when something happens).
-  const rem = si.disc ? si.remSec : Math.max(0, Math.floor((si.endsAt - Date.now() - si.skew) / 1000));
+  const rem = si.fixed != null ? si.fixed : si.disc ? si.remSec : Math.max(0, Math.floor((si.endsAt - Date.now() - si.skew) / 1000));
   const elapsed = Math.max(0, total - rem);
   const pct = Math.max(0, Math.min(100, (rem / total) * 100));
   const info = si.info || {};
   const f = info.file;
   const toggle = (k) => setOpen({ ...open, [k]: !open[k] });
-  const doEnd = () => { setEndAsk(false); app.endNow("user")(); };
+  const doEnd = () => { setEndAsk(false); if (apt) apt.onEnd(); else app.endNow("user")(); };
   const opts = PKGS[si.kind].filter((p) => [5, 10, 15].indexOf(p.mins) > -1);
   const pk = opts.find((p) => p.mins === extMins) || opts[0];
-  const status = si.disc ? "Reconnecting…" : isChat ? "Active chat, " + mmss(elapsed) : "On call, " + mmss(elapsed);
+  const status = si.disc ? "Reconnecting…" : si.waiting ? "Waiting for the consultation to start" : isChat ? "Active chat, " + mmss(elapsed) : "On call, " + mmss(elapsed);
   const last = si.msgs[si.msgs.length - 1];
   const typing = isChat && last && last.me && Date.now() - last.at < 1700;
   const send = () => { const t = draft.trim(); if (!t) return; app.instantChatSend(t); setDraft(""); };
@@ -100,7 +102,7 @@ function InstantSession() {
     <div className={cls}>
       <button className={"is-rb" + (muted ? " off" : "")} aria-pressed={muted} onClick={() => setMuted(!muted)}><span><Ic n={muted ? "micoff" : "mic"} /></span>{muted ? "Unmute" : "Mute"}</button>
       <button className={"is-rb sp" + (speaker ? "" : " off")} aria-pressed={speaker} onClick={() => setSpeaker(!speaker)}><span><Ic n={speaker ? "vol" : "voloff"} /></span>Speaker</button>
-      <button className="is-rb ex" onClick={() => setExt(true)}><span><Ic n="plus" /></span>Extend</button>
+      {apt ? null : <button className="is-rb ex" onClick={() => setExt(true)}><span><Ic n="plus" /></span>Extend</button>}
       <button className="is-rb end" onClick={() => setEndAsk(true)}><span><Ic n="end" /></span>End</button>
     </div>
   );
@@ -145,15 +147,15 @@ function InstantSession() {
   );
   const side = (
     <aside className="is-side">
-      <div className="is-who"><AstroAvatar id={si.astro} size={52} name={si.name} /><div><b>{si.name}</b><span>{a ? a.specLabel : ""}</span><em><Ic n={isChat ? "chat" : "phone"} s={13} />{"Instant " + si.kind}</em></div></div>
+      <div className="is-who"><AstroAvatar id={si.astro} size={52} name={si.name} /><div><b>{si.name}</b><span>{a ? a.specLabel : ""}</span><em><Ic n={isChat ? "chat" : "phone"} s={13} />{apt ? "Appointment voice call" : "Instant " + si.kind}</em></div></div>
       <div className="is-sec">
         <button className="is-sh" aria-expanded={open.booking} onClick={() => toggle("booking")}><b>Booking details</b><Ic n={open.booking ? "down" : "right"} s={16} /></button>
         {open.booking ? (
           <dl className="is-dl">
-            <div><dt>Service</dt><dd>{"Instant " + si.kind}</dd></div>
-            <div><dt>Amount paid</dt><dd>{inr(si.paid)}</dd></div>
-            <div><dt>Prepaid duration</dt><dd>{si.mins + " min"}</dd></div>
-            <div><dt>Session started</dt><dd>{hhmm(si.startedAt)}</dd></div>
+            <div><dt>Service</dt><dd>{apt ? "Appointment · voice call" : "Instant " + si.kind}</dd></div>
+            {apt ? <div><dt>Appointment ID</dt><dd>{apt.id}</dd></div> : <div><dt>Amount paid</dt><dd>{inr(si.paid)}</dd></div>}
+            <div><dt>{apt ? "Appointment length" : "Prepaid duration"}</dt><dd>{si.mins + " min"}</dd></div>
+            <div><dt>{apt ? "Scheduled start" : "Session started"}</dt><dd>{hhmm(apt ? apt.start : si.startedAt)}</dd></div>
             <div><dt>Remaining</dt><dd>{mmss(rem)}</dd></div>
           </dl>
         ) : null}
@@ -184,7 +186,7 @@ function InstantSession() {
     <>
       {mode === "min" ? (
         <button className="is-mini" onClick={() => setMode("compact")} aria-label={"Open the " + word + " panel"}>
-          <AstroAvatar id={si.astro} size={32} name={si.name} /><span><b>{si.name}</b><small>{si.disc ? "Reconnecting…" : (isChat ? "Chat · " : "On call · ") + mmss(rem) + " left"}</small></span><Ic n="expand" s={16} />
+          <AstroAvatar id={si.astro} size={32} name={si.name} /><span><b>{si.name}</b><small>{si.disc ? "Reconnecting…" : si.waiting ? "Waiting to start · " + mmss(rem) : (isChat ? "Chat · " : "On call · ") + mmss(rem) + " left"}</small></span><Ic n="expand" s={16} />
         </button>
       ) : null}
 
@@ -196,7 +198,7 @@ function InstantSession() {
             <button className="is-ib" onClick={() => setMode("expanded")} aria-label="Expand call"><Ic n="expand" s={16} /></button>
             <button className="is-ib" onClick={() => setMode("min")} aria-label="Minimise call"><Ic n="minus" s={16} /></button>
           </div>
-          <div className="is-row"><span>{"Prepaid " + si.mins + " min, " + inr(si.paid)}</span><b role="timer">{mmss(rem) + " left"}</b></div>
+          <div className="is-row"><span>{apt ? "Appointment · " + si.mins + " min" : "Prepaid " + si.mins + " min, " + inr(si.paid)}</span><b role="timer">{mmss(rem) + " left"}</b></div>
           <div className="is-prog" aria-hidden="true"><i style={{ width: pct + "%" }} /></div>
           {callBtns("is-btns")}
         </section>
@@ -233,7 +235,7 @@ function InstantSession() {
           <div className="is-mainp">
             <div className="is-fhead">
               <AstroAvatar id={si.astro} size={40} name={si.name} />
-              <div className="is-cname"><b>{si.name}</b><span><i className="is-live" />{si.disc ? "Reconnecting…" : isChat ? "Active chat, prepaid " + si.mins + " min" : "On call, prepaid " + si.mins + " min"}</span></div>
+              <div className="is-cname"><b>{si.name}</b><span><i className="is-live" />{si.disc ? "Reconnecting…" : isChat ? "Active chat, prepaid " + si.mins + " min" : (apt ? "Appointment call, " + si.mins + " min" : "On call, prepaid " + si.mins + " min")}</span></div>
               <div className="is-time"><small>{isChat ? "Elapsed" : "Duration"}</small><b>{mmss(elapsed)}</b></div>
               <div className="is-time"><small>Remaining</small><b role="timer">{mmss(rem)}</b></div>
               {isChat ? (
@@ -247,7 +249,7 @@ function InstantSession() {
                 <>
                   <button className={"is-ib big" + (muted ? " off" : "")} aria-pressed={muted} aria-label={muted ? "Unmute" : "Mute"} onClick={() => setMuted(!muted)}><Ic n={muted ? "micoff" : "mic"} /></button>
                   <button className={"is-ib big sp" + (speaker ? "" : " off")} aria-pressed={speaker} aria-label="Speaker" onClick={() => setSpeaker(!speaker)}><Ic n={speaker ? "vol" : "voloff"} /></button>
-                  <button className="is-ib big ex" aria-label="Extend call" onClick={() => setExt(true)}><Ic n="plus" /></button>
+                  {apt ? null : <button className="is-ib big ex" aria-label="Extend call" onClick={() => setExt(true)}><Ic n="plus" /></button>}
                   <button className="is-ib big end" aria-label="End call" onClick={() => setEndAsk(true)}><Ic n="end" /></button>
                   <button className="is-ib" aria-label="Collapse call" onClick={() => setMode("compact")}><Ic n="shrink" s={16} /></button>
                   <button className="is-ib" aria-label="Minimise call" onClick={() => setMode("min")}><Ic n="minus" s={16} /></button>
@@ -299,8 +301,8 @@ function InstantSession() {
         <>
           <button className="in-scrim" aria-label="Close" onClick={() => setEndAsk(false)} />
           <div className="in-modal is-modal" role="alertdialog" aria-modal="true" aria-label={"End " + word}>
-            <h3>Are you sure you want to end this consultation?</h3>
-            <p>{mmss(rem) + " of your prepaid time is left. Ending early is not refunded (D-45)."}</p>
+            <h3>{apt ? "End this appointment call?" : "Are you sure you want to end this consultation?"}</h3>
+            <p>{apt ? mmss(rem) + " of the appointment time is left." : mmss(rem) + " of your prepaid time is left. Ending early is not refunded (D-45)."}</p>
             <div className="in-modal-acts"><button className="btn-g" onClick={() => setEndAsk(false)}>Continue Consultation</button><button className="btn-p is-endbtn" onClick={doEnd}>{isChat ? "End Chat" : "End Call"}</button></div>
           </div>
         </>

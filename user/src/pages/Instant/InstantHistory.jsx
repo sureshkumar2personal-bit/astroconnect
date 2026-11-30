@@ -41,6 +41,7 @@ export default function InstantHistory() {
   const [to, setTo] = useState("");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState("");
+  const [pg, setPg] = useState(1);
   const [tr, setTr] = useState("");
   const [rv, setRv] = useState(null);
   const [rating, setRating] = useState(0);
@@ -60,6 +61,12 @@ export default function InstantHistory() {
   };
   const ql = q.trim().toLowerCase();
   const rows = HISTORY.filter((r) => r.kind === sub && (st === "All" || r.status === st) && inDate(r) && (!ql || nameOf(r.astro).toLowerCase().includes(ql) || r.id.toLowerCase().includes(ql))).sort((x, y) => y.bookedAt - x.bookedAt);
+  // Five records per page; a new tab, filter or search always starts again at page 1.
+  const PAGE = 5;
+  useEffect(() => { setPg(1); setOpenId(""); }, [sub, st, dk, from, to, q]);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const cur = Math.min(pg, pages);
+  const shown = rows.slice((cur - 1) * PAGE, cur * PAGE);
   const active = st !== "All" || dk !== "all" || q;
   const clear = () => { setSt("All"); setDk("all"); setFrom(""); setTo(""); setQ(""); };
   const reviewOf = (r) => r.review || reviews[r.id] || null;
@@ -111,18 +118,24 @@ export default function InstantHistory() {
 
   return (
     <div className="ih">
-      <div className="ih-seg" role="tablist" aria-label="Call History or Chat History">
-        {[["call", "Call History"], ["chat", "Chat History"]].map(([k, l]) => (<button key={k} role="tab" aria-selected={sub === k} className={sub === k ? "on" : ""} onClick={() => { setSub(k); setOpenId(""); }}>{l}</button>))}
+      <div className="ih-top">
+        <div className="ih-seg" role="tablist" aria-label="Call History or Chat History">
+          {[["call", "Call History"], ["chat", "Chat History"]].map(([k, l]) => (<button key={k} role="tab" aria-selected={sub === k} className={sub === k ? "on" : ""} onClick={() => { setSub(k); setOpenId(""); }}>{l}</button>))}
+        </div>
+        <select className="inp ih-sel" aria-label="Status" value={st} onChange={(e) => setSt(e.target.value)}>
+          {STATUSES.map((x) => (<option key={x} value={x}>{x === "All" ? "All statuses" : x}</option>))}
+        </select>
+        <select className="inp ih-sel" aria-label="Date" value={dk} onChange={(e) => setDk(e.target.value)}>
+          {DATES.map(([k, l]) => (<option key={k} value={k}>{l}</option>))}
+        </select>
       </div>
       <label className="il-search ih-search"><span className="sr-only">Search history</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search astrologer name or consultation ID" /></label>
-      <div className="ih-chips" role="group" aria-label="Status">{STATUSES.map((s) => (<button key={s} aria-pressed={st === s} className={st === s ? "on" : ""} onClick={() => setSt(s)}>{s}</button>))}</div>
-      <div className="ih-chips" role="group" aria-label="Date">{DATES.map(([k, l]) => (<button key={k} aria-pressed={dk === k} className={dk === k ? "on" : ""} onClick={() => setDk(k)}>{l}</button>))}</div>
       {dk === "custom" ? (
         <div className="ih-range"><label>From<input type="date" className="inp" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label><label>To<input type="date" className="inp" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} /></label></div>
       ) : null}
-      <div className="ih-count"><span>{rows.length + (rows.length === 1 ? " record" : " records")}</span>{active ? <button className="in-link" onClick={clear}>Clear filters</button> : null}</div>
+      <div className="ih-count"><span>{rows.length + (rows.length === 1 ? " record" : " records") + (pages > 1 ? " · page " + cur + " of " + pages : "")}</span>{active ? <button className="in-link" onClick={clear}>Clear filters</button> : null}</div>
       <section className="ih-list" aria-label={sub === "call" ? "Call History" : "Chat History"}>
-        {rows.map((r) => {
+        {shown.map((r) => {
           const open = openId === r.id;
           return (
             <article key={r.id} className={"ih-rec" + (open ? " open" : "")}>
@@ -139,6 +152,13 @@ export default function InstantHistory() {
         })}
         {rows.length === 0 ? <div className="ih-empty">{active ? "No records match your filters." : "No history yet."} {active ? <button className="in-link" onClick={clear}>Clear filters</button> : null}</div> : null}
       </section>
+      {pages > 1 ? (
+        <nav className="ih-pager" aria-label="History pages">
+          <button className="ih-pg" disabled={cur === 1} onClick={() => setPg(cur - 1)}>Previous</button>
+          {Array.from({ length: pages }, (_, i) => (<button key={i} className={"ih-pg" + (cur === i + 1 ? " on" : "")} aria-current={cur === i + 1 ? "page" : undefined} aria-label={"Page " + (i + 1)} onClick={() => setPg(i + 1)}>{i + 1}</button>))}
+          <button className="ih-pg" disabled={cur === pages} onClick={() => setPg(cur + 1)}>Next</button>
+        </nav>
+      ) : null}
 
       {trRec ? (
         <>
