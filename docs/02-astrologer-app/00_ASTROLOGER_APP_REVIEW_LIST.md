@@ -79,7 +79,7 @@ and are referenced here without modification.
 | 17 | [`17_REMEDY_TRACKER.md`](17_REMEDY_TRACKER.md) | Remedy Tracker | Draft | 2 | |
 | 18 | [`18_PENDING_DECISIONS_REPORT.md`](18_PENDING_DECISIONS_REPORT.md) | Pending decisions report (snapshot 2026-11-20) | Draft / Reference | — | |
 | 19 | [`19_SERVICE_MANAGEMENT.md`](19_SERVICE_MANAGEMENT.md) | Service Management | Draft | 1 | |
-| 20 | [`20_ASSISTANTS.md`](20_ASSISTANTS.md) | My Assistants | Draft | 1 | |
+| 20 | [`20_ASSISTANTS.md`](20_ASSISTANTS.md) | My Assistants | Draft | 3 | |
 | GL | — | Cross-cutting (Astrologer App) | — | 1 | |
 | X | — | Cross-app conflicts (§5) | — | 1 open / 24 resolved | |
 | PA | — | Platform Admin dependencies (§5.2) | — | 11 recorded | |
@@ -89,7 +89,7 @@ Files `01` – `17` exist as **Draft** specifications (`01` and `02` since
 None is approved or implementation-ready; UI implementation has not started
 and requires a separate plan and approval.
 
-**Open questions:** 32 open, of which 5 are **missing source information** (decisions reported as finalized but not present in any repository source) and 27 are genuinely unresolved. Resolved: AP-01-03, AP-01-05, AP-01-14, AP-02-25, AP-13-01.
+**Open questions:** 34 open, of which 5 are **missing source information** (decisions reported as finalized but not present in any repository source) and 29 are genuinely unresolved. Resolved: AP-01-03, AP-01-05, AP-01-14, AP-02-25, AP-13-01.
 
 ---
 
@@ -414,6 +414,7 @@ Source: product-owner request and the My Assistants reference design (2026-11-27
 | ID | Decision | Owning file | Referenced by | Confirmed |
 |----|----------|-------------|---------------|-----------|
 | AD-173 | **My Assistants:** the astrologer can invite team members (Assistant or Editor) by email, with a name, an email address, an Indian mobile number, a role and permissions. The invitation is valid for 7 days; the account is Pending until the assistant verifies their email, sets a password and accepts, then Active; an unaccepted invitation becomes Expired and can be resent. The astrologer can edit name and mobile, suspend, reactivate, resend, revoke an invitation and remove an assistant; removal is permanent, keeps the record as read-only history and blocks the email from reuse. Permissions are set per module (view, create, edit, manage, delete where applicable) starting from the Assistant or Editor preset and can be customised; changes apply immediately on save. Wallet transfers, withdrawals and Super Admin-only approvals can never be granted, and My Assistants and Settings cannot be delegated. Each assistant's details have three tabs: Profile (with the account actions that apply to the current status), Permissions, and Activity (read-only audit history kept after removal). There are no task or financial-access tabs. *(Added 2026-11-27 at the product owner's request.)* | 20 | 08 | ✅ |
+| AD-186 | **Invitation link and Assistant portal:** each invitation, and each resend, has its own invitation link. The astrologer can copy it from the Invitation sent screen and from a Pending assistant's Profile and share it with the assistant; resending replaces the link and the previous one stops working. The assistant pastes the link in a browser to open the invitation (who invited them, role, email, valid-until date) and accepts it in three steps: verify the email address with a 6-digit code sent to it, set a password, accept; the account then turns Active (AD-173). Expired, revoked, replaced, already-used or unknown links explain what happened. After accepting, the assistant opens the Assistant portal, separate from the astrologer's app, and can return later by signing in with their email and password. The portal home shows the assistant's details and only the modules and actions the astrologer granted, and blocks suspended or removed assistants. The invitation stays valid for 7 days (AD-173). The module screens inside the portal wait for AP-20-01. *(Added 2026-11-30 at the product owner's request. Frontend prototype: with no backend yet, the link works only in the browser where the invitation was created, and the verification code is shown on screen instead of being emailed.)* | 20 | — | ✅ |
 
 ## 4. Open Questions Register
 
@@ -560,6 +561,8 @@ No open questions.
 | ID | Question | Related | Status |
 |----|----------|---------|--------|
 | AP-20-01 | The module list, the Assistant and Editor presets and the permission actions (view, create, edit, manage, delete) in the My Assistants reference are illustrative. Confirm the real access-control definitions, including which modules an Editor may reach. PENDING DISCUSSION. | AD-173 | Open |
+| AP-20-03 | **Invitation link expiry conflict:** AD-173 and AD-186 keep the Astrologer Assistant invitation valid for **7 days**, but the Platform Admin draft (`docs/03-platform-admin/04-people-management/assistant-management.md` §9.3) says an Astrologer Assistant invitation link expires after **24 hours**. Confirm which applies; the Astrologer App keeps 7 days until then. PENDING DISCUSSION. | AD-173, AD-186 | Open |
+| AP-20-04 | **Assistant password rules:** the accept-invitation page asks for a password but no password policy is defined. The prototype only requires at least 8 characters and a matching confirmation. Confirm the real rules (length, character types, reuse, Forgot Password — the Platform Admin draft mentions Email OTP). PENDING DISCUSSION. | AD-186 | Open |
 
 ## 5. Cross-App Conflicts Register (X-01 to X-25)
 
@@ -770,6 +773,7 @@ Run this checklist on each Astrologer App specification file before marking it *
 | 2026-11-28 | `00`, `12` | **AD-184 amended (editor layout):** the editor now follows the Benefits & Content reference — main column (type and title, Post content, Rasi & Nakshatra) beside a sidebar (audience, publishing, Live preview). The User App preview follows the reference (phone, Post summary, action button below). | Product owner | Approved |
 | 2026-11-28 | `00`, `12` | **AD-184 amended (Rasi & Nakshatra and Live preview layout):** at the product owner's request the Rasi cards are listed in one full-width column, each card, the Live preview and both editor columns are as tall as their content, and the Live preview no longer scrolls inside its card. No content, data or behaviour changed. | Product owner | Approved |
 | 2026-11-28 | `00`, `11` | **Audience rebuilt from the "AstroConnect – Audience" reference.** AD-185 added at the product owner's request (summary, tabs with counts, search, Subscription / Follow / Customer since filters, sort, customer table, paging, Subscribers including expired with Active / Expired chips, profile side panel with subscription and activity history). The descriptive texts under the heading and the tabs are not shown. AD-135 – AD-137 unchanged. Sample customers from the reference added; the existing customers and their records are kept. | Product owner | Approved |
+| 2026-11-30 | `00`, `20` | **Invitation link and Assistant portal added** at the product owner's request: AD-186 recorded (copyable invitation link, accept page with email code, password and accept, Assistant portal with sign-in). New open questions AP-20-03 (7-day vs Platform Admin 24-hour link expiry) and AP-20-04 (password rules). AP-20-02 stays retired and is not reused. |
 
 **Retired IDs (never reuse):** AP-GL-01, AP-01-02, AP-01-06, AP-01-07, AP-01-08, AP-01-09, AP-01-10, AP-01-11, AP-01-12, AP-02-01, AP-02-02, AP-02-03, AP-02-04, AP-02-05, AP-02-06, AP-02-07, AP-02-08, AP-02-09, AP-02-10, AP-02-11, AP-02-12, AP-02-13, AP-02-14, AP-02-15, AP-02-17, AP-01-13, AP-02-18, AP-02-20, AP-01-01, AP-02-16, AP-02-19, AP-02-21, AP-01-04, AP-02-22, AP-02-23, AP-08-09, AP-20-02.
 
