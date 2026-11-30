@@ -299,3 +299,6 @@
 .cs .cs-phone { --card: #fffdf8; --cs-surf: #fffdf8; --text: #2b1e0f; --text-soft: #4a3b28; --cs-mut: #6b5b45; --cs-wash: #f7eedc; --cs-hair: #e9cf9c; --cs-priT: #7a1f3a; --cs-pri: #7a1f3a; --heading: #8f5a00; --cs-mix: #000; --cs-mixp: 38%; --track: #e3d6bf; color: var(--text); }
 :root[data-theme='dark'] .cs .cs-phone { --cs-pri: #7a1f3a; --cs-priT: #7a1f3a; --cs-mix: #000; --cs-mixp: 38%; --cs-hair: #e9cf9c; }
 :root[data-theme='dark'] .cs .cs-phone .a-public, :root[data-theme='dark'] .cs .cs-phone .t-general { --c: #7a1f3a; }
+
+/* UI audit: pagination fits 320px phones. */
+@media (max-width: 380px) { .cs .cs-pager { padding: 12px 14px; } .cs .cs-pages { gap: 4px; flex-wrap: wrap; } .cs .cs-pages button { min-width: 32px; } }

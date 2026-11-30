@@ -128,7 +128,8 @@
   .ac-tw__card { padding: 12px; }
   .ac-task { padding: 7px 8px; gap: 8px; grid-template-columns: 36px minmax(0, 1fr) auto 14px; }
   .ac-tw-section .ac-card__head { flex-wrap: wrap; }
-  .ac-goalc { margin-left: 0; flex: 1 1 100%; width: 100%; justify-content: flex-start; flex-wrap: nowrap; gap: 8px; font-size: 12px; }
+  .ac-goalc { margin-left: 0; flex: 1 1 100%; width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px 8px; font-size: 12px; }
+  .ac-goalc__n { flex: 1 1 100%; }
   .ac-goalc__t { display: none; }
   .ac-goalc__n::before { content: 'Daily Answer Goal · '; color: var(--heading); font-weight: 700; }
   .ac-goalc__bar { flex: 1 1 80px; width: auto; }
@@ -224,4 +225,18 @@
   /* Content never hides behind the bottom navigation (78px tall + 14px gap). */
   .ac-main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .ac-bottomnav { bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+
+/* UI audit: smallest phones. The Call / Chat / DND toggles get ~36px each at 320px, so the decorative icon beside
+   each label is hidden (label and switch stay); task rows put the status chip under the title so titles keep their width. */
+@media (max-width: 360px) {
+  .ac-tpill__icon { display: none; }
+}
+@media (max-width: 400px) {
+  .ac-task { grid-template-columns: 36px minmax(0, 1fr) 14px; row-gap: 4px; }
+  .ac-task__badge { grid-column: 1; grid-row: 1 / span 2; }
+  .ac-task__body { grid-column: 2; grid-row: 1; }
+  .ac-task__status { grid-column: 2; grid-row: 2; justify-self: start; }
+  .ac-task__status:empty { display: none; }
+  .ac-task__go { grid-column: 3; grid-row: 1 / span 2; }
 }
