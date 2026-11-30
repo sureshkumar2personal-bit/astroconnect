@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
+import { getGatewaySession } from "./auth/session.js";
 
 import Navbar from "./components/Navbar/Navbar";
 import NotifDropdown from "./components/NotifDropdown/NotifDropdown";
@@ -29,7 +30,6 @@ import AnswerDetail from "./pages/AnswerDetail/AnswerDetail";
 import EditProfile from "./pages/EditProfile/EditProfile";
 import Help from "./pages/Help/Help";
 import SavedJournals from "./pages/SavedJournals/SavedJournals";
-import Login from "./pages/Login/Login";
 import InstantList from "./pages/InstantList/InstantList";
 import { InstantProvider } from "./pages/Instant/InstantContext";
 import InstantDetails from "./pages/Instant/InstantDetails";
@@ -49,7 +49,7 @@ function Shell() {
   }, [pathname]);
 
   return (
-    <div className={"sky app-shell" + (pathname === "/login" || pathname === "/" ? "" : " has-art")}>
+    <div className={"sky app-shell" + (pathname === "/" ? "" : " has-art")}>
       <Navbar />
       <main className="scr app-main" ref={mainRef}>
         <div className="app-content">
@@ -87,7 +87,6 @@ function Shell() {
             <Route path="/edit" element={<Navigate to="/profile/edit" replace />} />
             <Route path="/help/*" element={<Help />} />
             <Route path="/journals" element={<SavedJournals />} />
-            <Route path="/login" element={<Login />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </InstantProvider>
@@ -102,6 +101,14 @@ function Shell() {
 }
 
 function App() {
+  const hasSession = Boolean(getGatewaySession());
+
+  useEffect(() => {
+    if (!hasSession) window.location.replace('/login');
+  }, [hasSession]);
+
+  if (!hasSession) return null;
+
   return (
     <AppProvider>
       <Shell />

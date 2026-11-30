@@ -1,17 +1,10 @@
 import { useId, useState } from 'react';
 import Icon from '../../../components/icons.jsx';
 import { href } from '../../../router/useHashRoute.js';
-import { SERVICE_NAMES } from '../../../data/dashboardService.js';
-import { EmptyNote, PendingTag, Tag } from './Common.jsx';
+import { EmptyNote, Tag } from './Common.jsx';
 
-const SERVICE_PATHS = {
-  text: '/services/text-questions',
-  appointment: '/services/appointments',
-  call: '/services/instant-call',
-  chat: '/services/instant-chat',
-};
-
-const STATUS_TONE = { 'Due Today': 'gold', Overdue: 'danger', Urgent: 'danger' };
+const PRIORITY = { Emergency: 0, Urgent: 0, Overdue: 1, 'Due Today': 2, Completed: 3, Resolved: 3 };
+const STATUS_TONE = { Emergency: 'danger', Urgent: 'danger', Overdue: 'danger', 'Due Today': 'gold', Completed: 'success', Resolved: 'success' };
 
 function Stat({ label, value, tone }) {
   return (
@@ -22,159 +15,74 @@ function Stat({ label, value, tone }) {
   );
 }
 
-// Section D.1 — Astrologer Tasks & Deadline (03 §6.1).
-export function AstrologerTasksAlert({ data }) {
-  const [open, setOpen] = useState(false);
-  const listId = useId();
+function TaskRow({ task, onClickPath, refId }) {
+  const status = task.statusLabel || task.status;
+  return (
+    <a className={`ptask${status === 'Emergency' || task.emergency ? ' ptask--emergency' : ''}`} href={href(onClickPath || task.path, refId ?? task.ref ?? task.id)}>
+      <span className="ptask__main">
+        <span className="ptask__meta">{task.category || task.serviceLabel}{task.astrologer ? ` · ${task.astrologer}` : ''}{task.ref ? ` · ${task.ref}` : task.id ? ` · ${task.id}` : ''}</span>
+        <span className="ptask__title">{task.title || task.deadline}</span>
+      </span>
+      <Tag tone={STATUS_TONE[status] || 'neutral'}>{status}</Tag>
+    </a>
+  );
+}
 
-  // Task list grouped by Astrologer, then Service.
-  const groups = new Map();
-  for (const task of data.tasks) {
-    if (!groups.has(task.astrologer)) groups.set(task.astrologer, []);
-    groups.get(task.astrologer).push(task);
-  }
-  const grouped = [...groups.entries()]
-    .map(([astrologer, tasks]) => ({
-      astrologer,
-      overdue: tasks.some((t) => t.status === 'Overdue'),
-      tasks: tasks.sort((a, b) => a.service.localeCompare(b.service) || a.id.localeCompare(b.id)),
-    }))
-    .sort((a, b) => Number(b.overdue) - Number(a.overdue) || a.astrologer.localeCompare(b.astrologer));
+function AlertCard({ icon, title, summary, tasks, emptyText, viewAllPath }) {
+  const [expanded, setExpanded] = useState(false);
+  const titleId = useId();
+  const sorted = [...tasks].sort((a, b) => (PRIORITY[a.statusLabel || a.status] ?? 9) - (PRIORITY[b.statusLabel || b.status] ?? 9));
+  const preview = sorted.slice(0, 3);
+  const remaining = sorted.slice(3);
 
   return (
-    <section className="alert" aria-labelledby={`${listId}-title`}>
+    <section className="alert" aria-labelledby={titleId}>
       <header className="alert__head">
-        <span className="alert__icon">
-          <Icon name="clock" size={18} />
-        </span>
-        <h3 id={`${listId}-title`} className="alert__title">
-          Astrologer Tasks &amp; Deadline
-        </h3>
+        <span className="alert__icon"><Icon name={icon} size={18} /></span>
+        <h3 id={titleId} className="alert__title">{title}</h3>
       </header>
-
       <div className="alert__stats">
-        <Stat label="Due Today" value={data.dueToday} tone="gold" />
-        <Stat label="Overdue" value={data.overdue} tone={data.overdue ? 'danger' : undefined} />
+        <Stat label="Urgent" value={summary.emergency || 0} tone={summary.emergency ? 'danger' : undefined} />
+        <Stat label="Overdue" value={summary.overdue || 0} tone={summary.overdue ? 'danger' : undefined} />
+        <Stat label="Due Today" value={summary.dueToday || 0} tone={summary.dueToday ? 'gold' : undefined} />
       </div>
-
-      <table className="mini-table">
-        <caption className="visually-hidden">Astrologer tasks by service</caption>
-        <thead>
-          <tr>
-            <th scope="col">Service</th>
-            <th scope="col">Due Today</th>
-            <th scope="col">Overdue</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.summary.map((row) => (
-            <tr key={row.key}>
-              <th scope="row">
-                <a href={href(SERVICE_PATHS[row.key])}>{row.label}</a>
-              </th>
-              <td>{row.dueToday}</td>
-              <td>
-                {row.overdue === null ? (
-                  <PendingTag id="PP-21">Not defined</PendingTag>
-                ) : (
-                  <span className={row.overdue ? 'is-danger' : undefined}>{row.overdue}</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <button
-        type="button"
-        className="alert__toggle"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen((v) => !v)}
-        disabled={!data.tasks.length}
-      >
-        {open ? 'Hide task list' : `View task list (${data.tasks.length})`}
-        <Icon name="chevronDown" size={16} className="alert__toggle-icon" />
-      </button>
-
-      <div id={listId} className="task-groups" hidden={!open}>
-        {grouped.map((g) => (
-          <div key={g.astrologer} className="task-group">
-            <h4 className="task-group__name">{g.astrologer}</h4>
-            <table className="task-table">
-              <thead className="visually-hidden">
-                <tr>
-                  <th scope="col">Task ID</th>
-                  <th scope="col">Service</th>
-                  <th scope="col">Deadline</th>
-                  <th scope="col">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {g.tasks.map((t) => (
-                  <tr key={t.id}>
-                    <td>
-                      <a href={href(SERVICE_PATHS[t.service], t.id)}>{t.id}</a>
-                    </td>
-                    <td>{SERVICE_NAMES[t.service]}</td>
-                    <td>{t.deadline}</td>
-                    <td>
-                      <Tag tone={STATUS_TONE[t.status]}>{t.status}</Tag>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
-      </div>
+      {sorted.length ? (
+        <>
+          <ul className="ptask-list">
+            {preview.map((t) => <li key={t.id}><TaskRow task={t} /></li>)}
+          </ul>
+          {remaining.length > 0 && (
+            <>
+              <button type="button" className="alert__toggle" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+                {expanded ? 'Hide' : `View All (${sorted.length})`}
+                <Icon name="chevronDown" size={16} className="alert__toggle-icon" />
+              </button>
+              {expanded && (
+                <ul className="ptask-list ptask-list--extra">
+                  {remaining.map((t) => <li key={t.id}><TaskRow task={t} /></li>)}
+                </ul>
+              )}
+            </>
+          )}
+        </>
+      ) : <EmptyNote>{emptyText}</EmptyNote>}
+      {viewAllPath && sorted.length > 0 && (
+        <div className="alert__foot"><a className="module-link" href={href(viewAllPath)}>View All <Icon name="arrowRight" size={15} /></a></div>
+      )}
     </section>
   );
 }
 
-// Section D.2 — Platform Tasks & Urgent alerts (03 §6.2).
+export function AstrologerTasksAlert({ data }) {
+  const tasks = data.tasks.map((t) => ({
+    ...t,
+    category: t.service === 'appointment' ? 'Appointment' : 'Task',
+    title: `${t.id} · ${t.deadline}`,
+    serviceLabel: t.service === 'appointment' ? 'Appointment' : 'Task',
+  }));
+  return <AlertCard icon="clock" title="Astrologer Tasks & Deadlines" summary={data} tasks={tasks} emptyText="No astrologer tasks need attention." viewAllPath="/services/appointments" />;
+}
+
 export function PlatformTasksAlert({ data }) {
-  const titleId = useId();
-  return (
-    <section className="alert" aria-labelledby={titleId}>
-      <header className="alert__head">
-        <span className="alert__icon">
-          <Icon name="alert" size={18} />
-        </span>
-        <h3 id={titleId} className="alert__title">
-          Platform Tasks &amp; Urgent
-        </h3>
-      </header>
-
-      <div className="alert__stats">
-        <Stat label="Due Today" value={data.dueToday} tone="gold" />
-        <Stat label="Overdue" value={data.overdue} tone={data.overdue ? 'danger' : undefined} />
-        <Stat label="Urgent" value={data.urgent} tone={data.urgent ? 'danger' : undefined} />
-      </div>
-
-      {data.tasks.length ? (
-        <ul className="ptask-list">
-          {data.tasks.map((t) => (
-            <li key={t.id}>
-              <a
-                className={`ptask${t.emergency ? ' ptask--emergency' : ''}`}
-                href={href(t.path, t.ref)}
-              >
-                <span className="ptask__main">
-                  <span className="ptask__meta">
-                    {t.emergency && <span className="ptask__flag">Emergency</span>}
-                    {t.category} · {t.ref}
-                  </span>
-                  <span className="ptask__title">{t.title}</span>
-                </span>
-                <Tag tone={STATUS_TONE[t.status]}>{t.status}</Tag>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyNote>No platform tasks need attention.</EmptyNote>
-      )}
-    </section>
-  );
+  return <AlertCard icon="alert" title="Platform Tasks & Urgent Issues" summary={data} tasks={data.tasks} emptyText="No platform tasks need attention." viewAllPath="/services/disputes" />;
 }

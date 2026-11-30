@@ -18,6 +18,7 @@ const AUDIT_KEY = 'astroconnect.profile.walletAudit';
 export const ADMIN_ROLE = 'Super Admin';
 
 const baseCache = new Map();
+if (import.meta.hot) import.meta.hot.dispose(() => baseCache.clear());
 
 function read(key) {
   try {

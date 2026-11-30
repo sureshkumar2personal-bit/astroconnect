@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PERMISSIONS, PERM_STATUS, LEGAL_DOCS } from '@/data/mockSettings.js';
 import { settingsActions, validatePassword } from '@/hooks/useSettings.js';
+import { signOutToGateway } from '@/lib/gatewaySession.js';
 import Ic from './stIcons.jsx';
 
 // Modals for Settings (reference dialogs). One overlay at a time, opened from the page with
@@ -136,7 +137,10 @@ function ConfirmModal({ modal, others, onClose, ui, sheet }) {
     c = {
       tile: 'logout', tone: 'pri', title: 'Log out of AstroConnect?', cta: 'Log out', danger: false,
       body: "You'll need to sign in again to use the Astrologer Portal on this device.",
-      go: () => setDone(true),
+      go: () => {
+        setDone(true);
+        signOutToGateway();
+      },
     };
   }
   return (

@@ -7,8 +7,7 @@ import ProfileHeader from './ProfileHeader.jsx';
 import ProfileTab from './tabs/ProfileTab.jsx';
 import WalletTab from './tabs/WalletTab.jsx';
 import ServicesTab from './tabs/ServicesTab.jsx';
-import FollowingTab from './tabs/FollowingTab.jsx';
-import SubscriptionsTab from './tabs/SubscriptionsTab.jsx';
+import AstrologersTab from './tabs/AstrologersTab.jsx';
 import RemediesTab from './tabs/RemediesTab.jsx';
 import DisputesTab from './tabs/DisputesTab.jsx';
 import ActivityTab from './tabs/ActivityTab.jsx';
@@ -16,15 +15,20 @@ import AccountTab from './tabs/AccountTab.jsx';
 import '../Users/UsersPage.css';
 import './UserProfilePage.css';
 
-// People Management → Users → User Profile
-// (docs/03-platform-admin/04-people-management/user-management.md §3 – §12).
-// Exactly nine tabs, in the documented order.
+const LEGACY_ASTRO_TABS = { following: 'following', subscriptions: 'subscriptions' };
+
+function resolveTab(requested) {
+  if (requested === 'astrologers') return { tab: 'astrologers', subtab: 'following' };
+  if (LEGACY_ASTRO_TABS[requested]) return { tab: 'astrologers', subtab: LEGACY_ASTRO_TABS[requested] };
+  if (TABS.some((t) => t.id === requested)) return { tab: requested, subtab: 'following' };
+  return { tab: 'profile', subtab: 'following' };
+}
+
 export const TABS = [
   { id: 'profile', label: 'Profile', Component: ProfileTab },
   { id: 'wallet', label: 'Wallet', Component: WalletTab },
   { id: 'services', label: 'Services', Component: ServicesTab },
-  { id: 'following', label: 'Following', Component: FollowingTab },
-  { id: 'subscriptions', label: 'Subscriptions', Component: SubscriptionsTab },
+  { id: 'astrologers', label: 'Astrologers', Component: AstrologersTab },
   { id: 'remedies', label: 'Remedies', Component: RemediesTab },
   { id: 'disputes', label: 'Disputes', Component: DisputesTab },
   { id: 'activity', label: 'Activity', Component: ActivityTab },
@@ -32,8 +36,10 @@ export const TABS = [
 ];
 
 export default function UserProfilePage({ userId, initialTab, session }) {
+  const initial = resolveTab(initialTab);
   const [state, setState] = useState({ status: 'loading', profile: null, message: '' });
-  const [tab, setTab] = useState(() => (TABS.some((t) => t.id === initialTab) ? initialTab : 'profile'));
+  const [tab, setTab] = useState(initial.tab);
+  const [astroSubtab, setAstroSubtab] = useState(initial.subtab);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const tabRefs = useRef([]);
@@ -65,9 +71,12 @@ export default function UserProfilePage({ userId, initialTab, session }) {
   }, []);
 
   function selectTab(id) {
-    setTab(id);
-    // Keep the tab in the address so refresh and shared links reopen it.
-    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${href(userProfilePath(userId))}?tab=${id}`);
+    const next = resolveTab(id);
+    setTab(next.tab);
+    setAstroSubtab(next.subtab);
+    // Keep backward-compatible tab values in the address for Following/Subscriptions.
+    const tabParam = id === 'following' || id === 'subscriptions' ? id : next.tab;
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${href(userProfilePath(userId))}?tab=${tabParam}`);
   }
 
   function onTabKey(event, index) {
@@ -169,7 +178,15 @@ export default function UserProfilePage({ userId, initialTab, session }) {
       </div>
 
       <div id="ptab-panel" role="tabpanel" aria-labelledby={`ptab-${tab}`} className="p-panel-body" tabIndex={-1}>
-        <Active key={tab} profile={profile} session={session} refresh={refresh} notify={notify} goToTab={selectTab} />
+        <Active
+          key={tab === 'astrologers' ? `astrologers-${astroSubtab}` : tab}
+          profile={profile}
+          session={session}
+          refresh={refresh}
+          notify={notify}
+          goToTab={selectTab}
+          initialSubtab={astroSubtab}
+        />
       </div>
 
       <div className="u-toast-region" aria-live="polite" role="status">

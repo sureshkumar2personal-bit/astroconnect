@@ -18,6 +18,7 @@ export default function DisputesTab({ profile, notify }) {
     { header: 'Date / Time', value: (r) => dt(r.raisedAt), width: 20 },
     { header: 'Category', value: (r) => r.category, width: 18 },
     { header: 'Status', value: (r) => r.status, width: 20 },
+    { header: 'Admin Review', value: (r) => (r.currentlyWithAdmin ? 'Currently with Admin' : r.everEscalated ? 'Previously escalated' : 'Not escalated'), width: 22 },
   ];
   const all = [...disputes, ...complaints];
   return (
@@ -28,7 +29,8 @@ export default function DisputesTab({ profile, notify }) {
           ['Service Disputes', disputes.length, 'gold'],
           ['Technical Complaints', complaints.length, 'gold'],
           ['Open Items', all.filter((x) => !CLOSED.includes(x.status)).length],
-          ['Escalated to Admin Review', disputes.filter((x) => x.timeline.some((t) => t.text.includes('Admin Review'))).length],
+          ['Currently with Admin', all.filter((x) => x.currentlyWithAdmin).length],
+          ['Ever Escalated to Admin Review', all.filter((x) => x.everEscalated).length],
         ]}
       />
       <Section
@@ -49,6 +51,7 @@ export default function DisputesTab({ profile, notify }) {
             { key: 'at', header: 'Date / Time', render: (r) => dt(r.raisedAt) },
             { key: 'deadline', header: 'Answer Deadline', render: (r) => dt(r.deadline) },
             { key: 'status', header: 'Status', render: (r) => <Pill value={r.status} /> },
+            { key: 'admin', header: 'Admin Review', render: (r) => (r.currentlyWithAdmin ? 'Currently with Admin' : r.everEscalated ? `Escalated ${dt(r.escalatedAt)}` : 'Not escalated') },
             { key: 'actions', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
           ]}
         />
@@ -66,6 +69,7 @@ export default function DisputesTab({ profile, notify }) {
             { key: 'user', header: 'User', render: (r) => `${r.user.name} (${r.user.id})` },
             { key: 'at', header: 'Date / Time', render: (r) => dt(r.raisedAt) },
             { key: 'status', header: 'Status', render: (r) => <Pill value={r.status} /> },
+            { key: 'admin', header: 'Admin Review', render: (r) => (r.currentlyWithAdmin ? 'Currently with Admin' : r.everEscalated ? `Escalated ${dt(r.escalatedAt)}` : 'Not escalated') },
             { key: 'actions', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
           ]}
         />
@@ -80,6 +84,8 @@ export default function DisputesTab({ profile, notify }) {
               ['Category', open.category],
               ['Status', <Pill key="s" value={open.status} />],
               ['Deadline', open.deadline ? `Astrologer answer due ${dt(open.deadline)}` : 'Not set', { wide: true }],
+              ['Currently with Admin', open.currentlyWithAdmin ? 'Yes' : 'No'],
+              ['Ever Escalated', open.everEscalated ? `Yes · ${dt(open.escalatedAt)}` : 'No'],
             ]}
           />
           <SubHeading>Evidence</SubHeading>
