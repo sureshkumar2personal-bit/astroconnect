@@ -52,7 +52,7 @@ export const tickerItems = [
 ];
 
 export const quickActions = [
-  { key: 'campaigns', icon: 'megaphone', label: 'Campaign Questions', short: 'Campaign', sub: 'Answer campaign requests.', href: '#/work/questions/TQ-98241/answer' },
+  { key: 'campaigns', icon: 'megaphone', label: 'Campaign Questions', short: 'Campaign', sub: 'Answer campaign requests.', href: '#/work/questions' },
   { key: 'peak', icon: 'bars', label: 'Peak Demand Hours', short: 'Peak Hours', sub: 'See your busiest hours.' },
   { key: 'content', icon: 'edit', label: 'Content Creation', short: 'Content', sub: 'Post benefits and content.', href: '#/content' },
   { key: 'remedies', icon: 'lotus', label: 'Remedy Tracker', short: 'Remedy', sub: 'Follow client remedies.', href: '#/remedies' },
