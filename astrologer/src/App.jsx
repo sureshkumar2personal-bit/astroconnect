@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Sidebar from '@/layout/Sidebar.jsx';
 import BottomNav from '@/layout/BottomNav.jsx';
 import HomeHeader from '@/layout/HomeHeader.jsx';
@@ -21,6 +22,7 @@ import { useStore } from '@/lib/store.js';
 import { notificationsStore, unreadCount } from '@/hooks/useNotifications.js';
 import useMediaQuery from '@/hooks/useMediaQuery.js';
 import { SECTION_KEYS, parseRoute, useHashPath } from '@/lib/router.js';
+import { getGatewaySession } from '@/lib/gatewaySession.js';
 import WorkPage from '@/pages/WorkPage.jsx';
 import SectionPage from '@/pages/SectionPage.jsx';
 import { astrologer, earnings, peakDemand, quickActions } from '@/data/mockHome.js';
@@ -38,7 +40,15 @@ const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'num
 // Assistant pages (AD-174) render on their own, outside the astrologer's shell: the invitation link
 // (#/invite/<token>) and the Assistant portal (#/assistant-portal). Everything else is the astrologer app.
 export default function App() {
+  const hasSession = Boolean(getGatewaySession());
   const path = useHashPath();
+
+  useEffect(() => {
+    if (!hasSession) window.location.replace('/login');
+  }, [hasSession]);
+
+  if (!hasSession) return null;
+
   const m = /^\/invite\/([^/?#]+)/.exec(path);
   if (m || path.startsWith('/assistant-portal')) return <AssistantPages token={m ? decodeURIComponent(m[1]) : null} />;
   return <AstrologerApp />;

@@ -1,22 +1,20 @@
-// Dashboard data access. Today it reads the local demonstration snapshot; a
-// real API can later replace fetchDashboard() without changing the screens.
-//
-// For reviewing states in the browser: add "?mock=empty" or "?mock=error"
-// to the page URL (before the "#").
+// Dashboard data access. Mock/static only; replace fetchDashboard() with a
+// real API later without changing the screens.
 
 import * as mock from './mock/dashboardMock.js';
 
-const SERVICE_LABELS = {
+export const DASHBOARD_AUTO_REFRESH_MS = 60_000;
+export const IST_TIMEZONE = 'Asia/Kolkata';
+
+export const SERVICE_LABELS = {
   text: 'Text Questions',
   appointment: 'Appointments',
   call: 'Instant Calls',
   chat: 'Instant Chats',
 };
 
-const SHORT_LABELS = { text: 'Questions', appointment: 'Appts', call: 'Calls', chat: 'Chats' };
-
 const EMPTY = {
-  SNAPSHOT_TIME: mock.SNAPSHOT_TIME,
+  ...mock,
   accounts: {
     users: { total: 0, online: 0 },
     astrologers: { total: 0, online: 0 },
@@ -24,10 +22,17 @@ const EMPTY = {
   },
   registrations: { users: Array(14).fill(0), astrologers: Array(14).fill(0) },
   servicesToday: mock.servicesToday.map((s) => ({ ...s, new: 0, completed: 0 })),
-  revenueBlocks: [],
+  previousDayRevenue: 0,
+  commissionByService: mock.commissionByService.map((s) => ({ ...s, amount: 0 })),
+  analytics: {
+    today: { serviceDistribution: [], servicePerformance: [], growth: [] },
+    '7d': { serviceDistribution: [], servicePerformance: [], growth: [] },
+    '30d': { serviceDistribution: [], servicePerformance: [], growth: [] },
+    month: { serviceDistribution: [], servicePerformance: [], growth: [] },
+  },
   appointmentsToday: [],
-  questionsDueToday: [],
-  liveNow: { calls: [], chats: [], availableAstrologers: 0 },
+  pendingTextQuestions: [],
+  liveNow: { calls: [], chats: [] },
   cancellationsToday: [],
   overdueAppointmentTasks: [],
   platformTasks: [],
@@ -35,144 +40,131 @@ const EMPTY = {
 };
 
 const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
-const pad = (n) => String(n).padStart(2, '0');
 
-function lastDays(count, today = new Date()) {
-  return Array.from({ length: count }, (_, i) => {
-    const d = new Date(today);
-    d.setDate(today.getDate() - (count - 1 - i));
-    return d;
-  });
+function revenueComparison(todayRevenue, previousDayRevenue) {
+  if (!Number.isFinite(previousDayRevenue) || previousDayRevenue <= 0) {
+    return { label: 'No comparison available', tone: 'neutral', delta: null };
+  }
+  const delta = ((todayRevenue - previousDayRevenue) / previousDayRevenue) * 100;
+  if (!Number.isFinite(delta)) return { label: 'No comparison available', tone: 'neutral', delta: null };
+  const rounded = Math.round(delta * 10) / 10;
+  const sign = rounded > 0 ? '+' : '';
+  return {
+    label: `${sign}${rounded}% vs previous day`,
+    tone: rounded > 0 ? 'success' : rounded < 0 ? 'danger' : 'neutral',
+    delta: rounded,
+  };
 }
 
-/** Turn the raw snapshot into everything the Dashboard displays. */
-export function buildDashboard(raw, today = new Date()) {
-  const services = raw.servicesToday;
-  const revenue = raw.revenueBlocks.map((b) => ({
-    label: pad(b.start),
-    fullLabel: `${pad(b.start)}:00 – ${pad(b.start + 2)}:00${b.partial ? ' (in progress)' : ''}`,
-    values: { call: b.call, chat: b.chat, appointment: b.appointment },
-  }));
-  const revenueBy = {
-    call: sum(raw.revenueBlocks, (b) => b.call),
-    chat: sum(raw.revenueBlocks, (b) => b.chat),
-    appointment: sum(raw.revenueBlocks, (b) => b.appointment),
-  };
+function istDateLabel(date = new Date()) {
+  return new Intl.DateTimeFormat('en-IN', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: IST_TIMEZONE,
+  }).format(date);
+}
 
-  const days = lastDays(raw.registrations.users.length, today);
-  const growth = days.map((d, i) => ({
-    label: String(d.getDate()),
-    fullLabel: d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }),
-    users: raw.registrations.users[i],
-    astrologers: raw.registrations.astrologers[i],
-  }));
+function istTimestamp(date = new Date()) {
+  return new Intl.DateTimeFormat('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: true, timeZone: IST_TIMEZONE, timeZoneName: 'short',
+  }).format(date);
+}
 
-  // Astrologer Tasks & Deadline (03 §6.1).
+function normalizeAnalyticsSet(set) {
+  const distribution = (set?.serviceDistribution ?? []).map((s) => ({ ...s, count: s.value ?? s.count ?? 0 }));
+  const performance = (set?.servicePerformance ?? []).map((s) => ({
+    key: s.key,
+    label: s.label,
+    shortLabel: SERVICE_LABELS[s.key] ?? s.label,
+    fullLabel: s.label,
+    values: { new: s.new ?? 0, completed: s.completed ?? 0 },
+  }));
+  const growth = (set?.growth ?? []).map((d, i, arr) => ({
+    label: d.label,
+    fullLabel: d.fullLabel ?? d.label,
+    users: d.users ?? 0,
+    astrologers: d.astrologers ?? 0,
+    isLast: i === arr.length - 1,
+  }));
+  return { serviceDistribution: distribution, servicePerformance: performance, growth };
+}
+
+export function buildDashboard(raw, now = new Date()) {
+  const servicesNew = sum(raw.servicesToday, (s) => s.new);
+  const servicesCompleted = sum(raw.servicesToday, (s) => s.completed);
+  const commissionTotal = sum(raw.commissionByService, (s) => s.amount);
+  const comparison = revenueComparison(commissionTotal, raw.previousDayRevenue);
+
   const astrologerTasks = [
-    ...raw.questionsDueToday.map((q) => ({
-      id: q.id,
-      service: 'text',
-      astrologer: q.astrologer,
-      deadline: 'Today',
-      status: 'Due Today',
-    })),
     ...raw.appointmentsToday.map((a) => ({
-      id: a.id,
-      service: 'appointment',
-      astrologer: a.astrologer,
-      deadline: `Today ${a.time}`,
-      status: 'Due Today',
+      id: a.id, service: 'appointment', astrologer: a.astrologer,
+      deadline: `Today ${a.time}`, status: 'Due Today', path: '/services/appointments',
     })),
     ...raw.overdueAppointmentTasks.map((a) => ({
-      id: a.id,
-      service: 'appointment',
-      astrologer: a.astrologer,
-      deadline: `Today ${a.time}`,
-      status: 'Overdue',
+      id: a.id, service: 'appointment', astrologer: a.astrologer,
+      deadline: `Today ${a.time}`, status: 'Overdue', path: '/services/appointments',
     })),
   ];
-  const taskSummary = ['text', 'appointment', 'call', 'chat'].map((key) => {
-    const tasks = astrologerTasks.filter((t) => t.service === key);
-    return {
-      key,
-      label: SERVICE_LABELS[key],
-      dueToday: tasks.filter((t) => t.status === 'Due Today').length,
-      // Text Question "Overdue" is not defined yet (PP-21).
-      overdue: key === 'text' ? null : tasks.filter((t) => t.status === 'Overdue').length,
-    };
-  });
+  const taskOrder = { Emergency: 0, Urgent: 0, Overdue: 1, 'Due Today': 2, Completed: 3, Resolved: 3 };
+  astrologerTasks.sort((a, b) => (taskOrder[a.status] ?? 9) - (taskOrder[b.status] ?? 9) || a.astrologer.localeCompare(b.astrologer));
 
-  const order = { Urgent: 0, Overdue: 1, 'Due Today': 2 };
   const platformTasks = [...raw.platformTasks].sort(
-    (a, b) => Number(Boolean(b.emergency)) - Number(Boolean(a.emergency)) || order[a.status] - order[b.status]
+    (a, b) => Number(Boolean(b.emergency)) - Number(Boolean(a.emergency)) || (taskOrder[a.status] ?? 9) - (taskOrder[b.status] ?? 9)
+  ).map((t) => ({ ...t, statusLabel: t.emergency ? 'Emergency' : t.status }));
+
+  const analytics = Object.fromEntries(
+    Object.entries(raw.analytics ?? {}).map(([key, value]) => [key, normalizeAnalyticsSet(value)])
   );
 
   return {
-    dateLabel: today.toLocaleDateString('en-IN', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }),
-    snapshotTime: raw.SNAPSHOT_TIME,
+    dateLabel: istDateLabel(now),
+    snapshotTime: istTimestamp(now),
     counts: [
       { key: 'users', label: 'Users', path: '/people/users', ...raw.accounts.users },
       { key: 'astrologers', label: 'Astrologers', path: '/people/astrologers', ...raw.accounts.astrologers },
       { key: 'assistants', label: 'Assistants', path: '/people/assistants', ...raw.accounts.assistants },
     ],
     kpis: {
-      newUsers: growth.at(-1)?.users ?? 0,
-      newAstrologers: growth.at(-1)?.astrologers ?? 0,
-      servicesNew: sum(services, (s) => s.new),
-      servicesCompleted: sum(services, (s) => s.completed),
+      newUsers: raw.registrations.users.at(-1) ?? 0,
+      newAstrologers: raw.registrations.astrologers.at(-1) ?? 0,
+      servicesNew,
+      servicesCompleted,
       activeCalls: raw.liveNow.calls.length,
       activeChats: raw.liveNow.chats.length,
-      revenue: revenueBy.call + revenueBy.chat + revenueBy.appointment,
+      revenue: commissionTotal,
+      revenueComparison: comparison,
     },
     operations: {
       appointments: raw.appointmentsToday,
-      questions: raw.questionsDueToday,
-      live: {
-        calls: raw.liveNow.calls.length,
-        chats: raw.liveNow.chats.length,
-        available: raw.liveNow.availableAstrologers,
+      pendingTextQuestions: {
+        count: raw.pendingTextQuestions.length,
+        items: raw.pendingTextQuestions,
       },
+      live: { calls: raw.liveNow.calls.length, chats: raw.liveNow.chats.length },
       cancellations: raw.cancellationsToday,
     },
-    astrologerTasks: {
-      tasks: astrologerTasks,
-      summary: taskSummary,
-      dueToday: astrologerTasks.filter((t) => t.status === 'Due Today').length,
-      overdue: astrologerTasks.filter((t) => t.status === 'Overdue').length,
+    attention: {
+      astrologer: {
+        tasks: astrologerTasks,
+        dueToday: astrologerTasks.filter((t) => t.status === 'Due Today').length,
+        overdue: astrologerTasks.filter((t) => t.status === 'Overdue').length,
+        emergency: astrologerTasks.filter((t) => t.status === 'Urgent' || t.status === 'Emergency').length,
+      },
+      platform: {
+        tasks: platformTasks,
+        dueToday: platformTasks.filter((t) => t.status === 'Due Today').length,
+        overdue: platformTasks.filter((t) => t.status === 'Overdue').length,
+        emergency: platformTasks.filter((t) => t.emergency || t.status === 'Urgent').length,
+      },
     },
-    platformTasks: {
-      tasks: platformTasks,
-      dueToday: platformTasks.filter((t) => t.status === 'Due Today').length,
-      overdue: platformTasks.filter((t) => t.status === 'Overdue').length,
-      urgent: platformTasks.filter((t) => t.status === 'Urgent').length,
-    },
-    charts: {
-      services: services.map((s) => ({
-        label: s.label,
-        shortLabel: SHORT_LABELS[s.key],
-        fullLabel: s.label,
-        values: { new: s.new, completed: s.completed },
-      })),
-      revenue,
-      revenueBy,
-      growth,
-    },
-    activity: raw.recentActivity.slice(0, 10),
+    analytics,
+    commissionBreakdown: raw.commissionByService,
+    activity: raw.recentActivity.slice(0, 8),
   };
 }
-
-export const SERVICE_NAMES = SERVICE_LABELS;
 
 export async function fetchDashboard() {
   const scenario = new URLSearchParams(window.location.search).get('mock');
   await new Promise((resolve) => setTimeout(resolve, 300));
-  if (scenario === 'error') {
-    throw new Error('The dashboard data could not be loaded.');
-  }
+  if (scenario === 'error') throw new Error('The dashboard data could not be loaded.');
   return buildDashboard(scenario === 'empty' ? EMPTY : mock);
 }

@@ -1,5 +1,9 @@
 /* Astrologer Profile — extends UserProfilePage.css. */
 
+.a-profile .p-tabs-wrap {
+  top: var(--a-sticky-top, var(--topbar-h, 64px));
+}
+
 .a-profile .p-tab {
   padding: 10px 11px 9px;
   font-size: 13.5px;

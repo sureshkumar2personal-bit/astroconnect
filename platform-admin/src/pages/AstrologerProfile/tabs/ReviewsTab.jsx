@@ -31,6 +31,7 @@ export default function ReviewsTab({ profile, notify }) {
         label="Reviews overview"
         items={[
           ['Total', reviews.length, 'gold'],
+          ['Published Reviews Average', rating === null || rating === undefined ? '—' : rating.toFixed(1), 'gold'],
           ['Published', published.length, 'green'],
           ['Pending Publication', reviews.filter((r) => r.status === 'Pending Publication').length],
           ['Hidden', reviews.filter((r) => r.status === 'Hidden').length],
@@ -41,6 +42,7 @@ export default function ReviewsTab({ profile, notify }) {
       <Section id="arv-summary" title="Average Rating and Distribution" description="Calculated from Published reviews only. Hidden reviews are not shown in the User App and remain visible to Admin.">
         <div className="a-rating-summary">
           <div className="a-rating-big">
+            <p className="p-small p-muted">Published Reviews Average</p>
             <Rating value={rating} count={published.length} />
           </div>
           <ul className="a-dist" aria-label="Rating distribution (published reviews)">

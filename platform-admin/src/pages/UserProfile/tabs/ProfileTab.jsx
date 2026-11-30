@@ -32,31 +32,16 @@ export default function ProfileTab({ profile, session, refresh, notify }) {
         />
       </Section>
 
-      <div className="p-grid-2">
-        <Section id="pf-birth" title="Birth Details" description="Mandatory profile details used for consultations, shared with an astrologer only with the user’s consent.">
-          <Fields
-            columns={3}
-            items={[
-              ['Birth Date', d(personal.birth.date)],
-              ['Birth Time', personal.birth.time],
-              ['Birth Place', personal.birth.place],
-            ]}
-          />
-        </Section>
-
-        <Section id="pf-account" title="Account Information">
-          <Fields
-            columns={2}
-            items={[
-              ['Last Login', dt(account.lastLoginAt)],
-              ['Last Active', dt(user.lastActiveAt)],
-              ['Account Created', dt(user.registeredAt)],
-              ['Registration Method', account.registrationMethod],
-              ['Account Type', user.accountType],
-            ]}
-          />
-        </Section>
-      </div>
+      <Section id="pf-birth" title="Birth Details" description="Mandatory profile details used for consultations, shared with an astrologer only with the user’s consent.">
+        <Fields
+          columns={3}
+          items={[
+            ['Birth Date', d(personal.birth.date)],
+            ['Birth Time', personal.birth.time],
+            ['Birth Place', personal.birth.place],
+          ]}
+        />
+      </Section>
 
       <Section id="pf-pref" title="Preferences and Consent">
         <Fields

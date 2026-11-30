@@ -47,6 +47,7 @@ const COLUMNS = (wallet) => [
 // packages. No call audio or chat transcript access (PP-04, AD-111).
 export default function ServicesTab({ profile, notify }) {
   const { services, wallet, astrologer } = profile;
+  const excluded = profile.metrics?.integrity?.services ?? 0;
   const [type, setType] = useState('all');
   const [status, setStatus] = useState('all');
   const [payment, setPayment] = useState('all');
@@ -76,7 +77,7 @@ export default function ServicesTab({ profile, notify }) {
 
   return (
     <div className="p-stack">
-      <Section id="as-overview" title="Service Overview" description="Totals by approved service status (Text Questions AD-51, Appointments AD-89, Instant Call and Chat sessions).">
+      <Section id="as-overview" title="Service Overview" description={`Totals by approved service status. Records outside the astrologer's active period are excluded (${excluded}).`}>
         <DataTable
           caption="Service overview"
           rows={overview}

@@ -472,7 +472,6 @@
 .tq .au .au-search:focus-within { border-color: var(--au-priT); box-shadow: 0 0 0 3px color-mix(in srgb, var(--au-pri) 16%, transparent); }
 .tq .au .au-btn.au-filters-btn { display: none; }
 .tq .au .au-filters { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; }
-.tq .au .au-filters > :last-child { margin-left: auto; }
 .tq .au .au-sel { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border: 1.5px solid var(--au-hair); border-radius: 12px; background: var(--card); min-width: 0; }
 .tq .au .au-sel__k { font-size: 13px; color: var(--au-mut); white-space: nowrap; }
 .tq .au .au-sel select { border: 0; background: transparent; font-weight: 700; padding: 0 2px; height: 100%; min-width: 0; cursor: pointer; outline: 0; }

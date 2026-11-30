@@ -151,7 +151,7 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
       <>
         <WorkHeader mobile={mobile} title={appointmentsTitle(route, mobile)} crumb={null}
           onBack={mobile && route.id ? leaveAppointment : mobile && route.calendar ? () => navigate(routes.appointments) : mobile ? () => navigate(routes.hub) : null}
-          theme={theme} onToggleTheme={onToggleTheme} unread={unread} availability={availability} profile={astrologerProfile} />
+          theme={theme} onToggleTheme={onToggleTheme} unread={unread} availability={availability} profile={astrologerProfile} showTools={false} />
         <div className={mobile ? 'screen apt' : 'apt'}>
           {/* Back: list → My Work; an appointment or Calendar & Availability → Appointments (phones use the ‹ in the header). */}
           <BackBtn mobile={mobile} onClick={route.id ? leaveAppointment : () => navigate(route.calendar ? routes.appointments : routes.hub)} />
@@ -202,6 +202,7 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
         unread={unread}
         availability={availability}
         profile={astrologerProfile}
+        showTools={view === 'hub'} // only the My Work page keeps the theme toggle, status, notifications and account
       />
       <div className={`pg pg--work${mobile ? ' screen' : ''}`}>
         <div className="pg-top">

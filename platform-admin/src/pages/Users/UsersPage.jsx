@@ -223,7 +223,14 @@ export default function UsersPage({ session }) {
         {isMobile ? (
           <UserCardList rows={rows} onAction={(user, action) => setDialog({ user, action })} />
         ) : (
-          <UsersTable rows={rows} sort={sort} onSort={onSort} onAction={(user, action) => setDialog({ user, action })} />
+          <UsersTable
+            rows={rows}
+            sort={sort}
+            onSort={onSort}
+            onAction={(user, action) => setDialog({ user, action })}
+            page={currentPage}
+            pageSize={pageSize}
+          />
         )}
         <Pagination
           page={currentPage}
@@ -239,15 +246,6 @@ export default function UsersPage({ session }) {
   return (
     <div className="users">
       <header className="u-head">
-        <nav aria-label="Breadcrumb" className="u-crumbs">
-          <ol>
-            <li>
-              <a href={href('/dashboard')}>Dashboard</a>
-            </li>
-            <li>People Management</li>
-            <li aria-current="page">Users</li>
-          </ol>
-        </nav>
         <div className="u-head__row">
           <div>
             <h1 className="u-head__title">Users</h1>

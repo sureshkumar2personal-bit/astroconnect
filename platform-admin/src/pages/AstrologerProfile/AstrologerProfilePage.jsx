@@ -46,6 +46,7 @@ export default function AstrologerProfilePage({ astrologerId, initialTab, sessio
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const tabRefs = useRef([]);
+  const pageRef = useRef(null);
 
   const load = useCallback(() => {
     let cancelled = false;
@@ -60,6 +61,20 @@ export default function AstrologerProfilePage({ astrologerId, initialTab, sessio
   }, [astrologerId]);
   useEffect(() => load(), [load]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(() => {
+    const topbar = document.querySelector('.topbar');
+    const page = pageRef.current;
+    if (!topbar || !page) return undefined;
+    const update = () => page.style.setProperty('--a-sticky-top', `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(topbar);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [state.status]);
 
   const refresh = useCallback(() => setState((s) => ({ ...s, profile: getAstrologerProfile(astrologerId) })), [astrologerId]);
   const notify = useCallback((tone, text) => {
@@ -139,7 +154,7 @@ export default function AstrologerProfilePage({ astrologerId, initialTab, sessio
   const { profile } = state;
   const Active = TABS.find((t) => t.id === tab).Component;
   return (
-    <div className="p-page a-profile">
+    <div className="p-page a-profile" ref={pageRef}>
       <AstroHeader astrologer={profile.astrologer} rating={profile.rating} reviewCount={profile.publishedCount} />
       <div className="p-tabs-wrap">
         <div className="p-tabs" role="tablist" aria-label="Astrologer profile sections">

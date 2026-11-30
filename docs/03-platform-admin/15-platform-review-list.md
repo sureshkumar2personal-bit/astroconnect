@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Application | Platform Admin |
-| Version | 0.1 (Draft) |
-| Last Updated | 2026-11-25 |
+| Version | 0.2 (Draft) |
+| Last Updated | 2026-11-30 |
 | Status | Draft — awaiting product-owner review; not committed |
 | Governance | [`00-platform-governance.md`](00-platform-governance.md) |
 
@@ -33,9 +33,9 @@ Counts: **24 pending** (PP-01 – PP-24) · **15 conflicts** (PC-01 – PC-15:
 |----|-------------------|----------|--------|
 | PF-01 | Documentation governance (current `CLAUDE.md` hierarchy — ruling C10) | [00](00-platform-governance.md) | Finalized |
 | PF-02 | Platform-wide rules: IDs, roles, Super Admin, account statuses, audit, privacy, finance separation, dispute classification | [01](01-platform-rules.md) | Finalized (ID formats PP-15) |
-| PF-03 | Common login page, role-based navigation, demo scope, no admin approval for astrologer registration | [02](02-platform-login.md) | Finalized |
-| PF-04 | Dashboard: header, KPIs, Today's Services, Today's Operations, two alert cards, three charts, activity preview, exclusions | [03](03-dashboard.md) | Finalized (PP-21) |
-| PF-05 | User Management: list and 9 profile tabs | [04.1](04-people-management/user-management.md) | Finalized (rulings C1, C3 – C6, C9 applied) |
+| PF-03 | Common login page, role-based navigation, demo scope, no admin approval for astrologer registration. Amended 2026-11-30: role order Platform Admin → User → Astrologer; one login at `/` and `/login`; shared session/role protection and logout return to `/login` | [02](02-platform-login.md) | Finalized (amended 2026-11-30) |
+| PF-04 | Dashboard: header, KPIs, Today's Services, Today's Operations, two alert cards, three charts, activity preview, exclusions | [03](03-dashboard.md) | Finalized for confirmed Dashboard scope (PP-21 remains Open for Text Question business-rule meaning) |
+| PF-05 | User Management: list and profile tabs (Astrologers tab combines Following/Subscriptions subtabs) | [04.1](04-people-management/user-management.md) | Finalized (rulings C1, C3 – C6, C9 applied; 2026-11-29 Users/User Profile refinement confirmed) |
 | PF-06 | Astrologer Management: list and 13 profile tabs | [04.2](04-people-management/astrologer-management.md) | Finalized (rulings C1 – C6 applied) |
 | PF-07 | Assistant Management: types, access, permissions, financial restrictions, audit, invitation, permanent email non-reuse, removal | [04.3](04-people-management/assistant-management.md) | Finalized (ruling C8) |
 | PF-08 | Service Management overview and common rules | [05.0](05-service-management/service-overview.md) | Finalized (rulings C3, C4) |
@@ -123,9 +123,12 @@ Counts: **24 pending** (PP-01 – PP-24) · **15 conflicts** (PC-01 – PC-15:
 | Date | Change | Result |
 |------|--------|--------|
 | 2026-11-25 | Initial Platform Admin documentation drafted from the owner's finalized requirements; rulings C1 – C10 applied; PP-01 – PP-24, PC-01 – PC-15, PX-01 – PX-12 recorded. | Draft — awaiting review |
+| 2026-11-29 | Confirmed Dashboard display decision recorded in [03-dashboard.md](03-dashboard.md): Pending Text Questions show count and compact preview only; no Due Today/Overdue for Text Questions on Dashboard; Text Questions removed from Astrologer deadline alert group. Unrelated Text Question business rules unchanged. | PP-21 remains **Open** |
+| 2026-11-30 | PF-03 amended in [02-platform-login.md](02-platform-login.md): role order Platform Admin → User → Astrologer; one common login at `/` and `/login`; role-based redirects to `/admin/#/dashboard`, `/user/`, and `/astrologer/#/`; shared session/role protection; logout returns to `/login`. | Finalized decision recorded |
 
 ## 7. Change History
 
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1 | 2026-11-25 | Initial review list. |
+| 0.2 | 2026-11-30 | PF-03 amendment and review-log entry recorded for common login role order, redirects, session/role protection, and logout. |

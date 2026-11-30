@@ -227,6 +227,45 @@
   outline: none;
 }
 
+.p-subtabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  width: fit-content;
+}
+
+.p-subtab {
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.p-subtab:hover {
+  color: var(--text);
+  background: rgba(246, 234, 208, 0.5);
+}
+
+.p-subtab.is-active {
+  background: var(--gold-soft);
+  color: var(--gold-deep);
+  box-shadow: inset 0 0 0 1px rgba(196, 150, 47, 0.24);
+}
+
+.p-subtab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(201, 150, 46, 0.45);
+}
+
 /* ---------- Sections ---------- */
 .p-section {
   min-width: 0;

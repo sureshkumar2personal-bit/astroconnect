@@ -3,7 +3,7 @@
 // Text Questions / Appointments / Instant Call mock data. Counts are sample data, never real (AD-137).
 
 export const FILTERS = [['all', 'All Users'], ['followers', 'Followers'], ['subscribers', 'Subscribers']]; // AD-135
-export const SORTS = [['recent', 'Recent activity'], ['name', 'Name (A–Z)'], ['since_new', 'Customer since (newest)'], ['since_old', 'Customer since (oldest)']];
+export const SORTS = [['recent', 'Recent activity'], ['name', 'Name (A–Z)']];
 export const SUB_FILTERS = [['all', 'All'], ['active', 'Active'], ['expired', 'Expired'], ['none', 'No subscription']];
 export const FOLLOW_FILTERS = [['all', 'All'], ['following', 'Following'], ['not', 'Not following']];
 

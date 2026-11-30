@@ -23,34 +23,38 @@ standalone modules; the User Profile shows them view-only.
 ## 2. All Users List
 
 Columns:
-- User Photo
-- User Name
-- User ID
-- Mobile Number
-- Email
-- Account Type
+- S.No
+- Name (avatar + full name; opens the User Profile)
+- ID
+- Account Type (`Registered`)
 - Account Status
 - Registration Date
-- Last Active
-- Actions
 
-Search / filters: Name · User ID · Mobile · Email · Account Status · Registration Date.
+Search / filters: Name · ID · Mobile · Email · Account Status · Registration Date.
+
+Account status actions (Suspend, Block, Reactivate, Unblock, as applicable)
+are available from a compact row-level menu. The separate Actions column and
+redundant View action are not shown.
 
 Also: pagination; **PDF / Excel export** of the currently filtered list.
 
 ## 3. User Profile — tabs
 
-Exactly nine tabs, in this order:
+Exactly eight tabs, in this order:
 
 1. Profile
 2. Wallet
 3. Services
-4. Following
-5. Subscriptions
-6. Remedies
-7. Disputes
-8. Activity
-9. Account
+4. Astrologers
+5. Remedies
+6. Disputes
+7. Activity
+8. Account
+
+The **Astrologers** tab contains two internal subtabs: **Following** and
+**Subscriptions** (default: Following). Existing `?tab=following` and
+`?tab=subscriptions` URLs remain backward-compatible and open the
+corresponding Astrologers subtab.
 
 ## 4. Profile tab
 
@@ -71,7 +75,7 @@ Account metadata:
 - Last Active
 - Account Created / Registration Date
 - Registration Method
-- Account Type: Guest / Registered
+- Account Type: Registered (all user accounts)
 
 Preferences and consent:
 - Preferred Language
@@ -262,7 +266,14 @@ to [Payments & Finance](../06-payments-finance.md)). Records link through the
 same Transaction ID. Example: for a ₹390 Text Question, show User Paid
 Amount ₹390 only.
 
-## 7. Following tab
+## 7. Astrologers tab
+
+Combines the previously separate Following and Subscriptions views into one
+top-level tab with two internal subtabs: **Following** (default) and
+**Subscriptions**. Existing `?tab=following` and `?tab=subscriptions` URLs
+open the corresponding subtab.
+
+### 7.1 Following subtab
 
 Separate from Subscriptions.
 - Total Following Count.
@@ -276,7 +287,7 @@ Separate from Subscriptions.
 Follow is free and never subscribes; Subscribe is paid and automatically
 follows (User `D-36`).
 
-## 8. Subscriptions tab
+### 7.2 Subscriptions subtab
 
 Overview: **Active · Expired · Cancelled · Total Purchases.** Failed payments
 are not subscriptions; they appear in Payment Details.
@@ -303,7 +314,7 @@ Subscription price, duration, renewal, and cancellation/refund rules remain
 Benefit questions: Silver 1, Gold 3, Platinum 4 (`D-31`); auto-renewal is
 optional and off by default (`D-36`).
 
-## 9. Remedies tab
+## 8. Remedies tab
 
 Uses the approved Remedy rules in [Remedy Management](../08-remedy-management.md)
 (view-only here except flag / review / hide).
@@ -318,7 +329,7 @@ Daily tracking values: **Completed for Today · Not Done · Unable to Do –
 Reason · Missed Update.** Every update records Date / Time; a missed day does
 not cancel or reset the Remedy.
 
-## 10. Disputes tab
+## 9. Disputes tab
 
 Shows only this User's own **Service Disputes** and **Technical
 Complaints**, from the same underlying records as the standalone
@@ -341,7 +352,7 @@ see [Dispute & Complaint Management](../07-dispute-complaint-management.md)
 (status mapping to the approved flow is open — PC-11; refund and partial
 refund are pending — `PP-03`).
 
-## 11. Activity tab
+## 10. Activity tab
 
 Timeline with links to related records, including:
 - Account Created · Login / Logout · Last Active
@@ -367,7 +378,7 @@ Supports timeline, filters, search, month-wise history, details, and
 **PDF / Excel export**. Important account, payment, service, and dispute
 audit history is never deleted.
 
-## 12. Account tab
+## 11. Account tab
 
 **Status:** Active · Suspended · Blocked.
 
@@ -379,7 +390,7 @@ Status — in immutable Admin Activity History.
 Suspended / Blocked Users cannot log in or use services. Historical
 transactions, wallet, and service history are preserved.
 
-### 12.1 Account deletion
+### 11.1 Account deletion
 - The User may start deletion directly; no Admin review is required.
 - After the User confirms, deletion begins. Legally / financially required
   transaction, payment, wallet, refund, and settlement records are preserved
@@ -387,11 +398,11 @@ transactions, wallet, and service history are preserved.
 - Admin can view deletion status and history.
 - Alignment with the User App — `PX-04`.
 
-### 12.2 Privacy and consent
+### 11.2 Privacy and consent
 Terms Accepted Date · Privacy Policy Accepted Date · Marketing Consent ·
 Consent History · internal Admin Notes. **Password and OTP are never visible.**
 
-## 13. Pending Discussion – Not Finalized
+## 12. Pending Discussion – Not Finalized
 
 | ID | Item |
 |----|------|
@@ -401,19 +412,20 @@ Consent History · internal Admin Notes. **Password and OTP are never visible.**
 | PP-06 | Text Question "Follow-up / Revision" |
 | PP-16 | Subscription price, duration, renewal, cancellation / refund (X-14) |
 
-## 14. Acceptance criteria
+## 13. Acceptance criteria
 
 - [ ] List columns, filters, pagination, and filtered export as §2.
-- [ ] Exactly nine profile tabs in order.
+- [ ] Exactly eight profile tabs in order; Astrologers tab has Following and Subscriptions subtabs with backward-compatible legacy tab URLs.
 - [ ] Wallet shows Available Balance only; adjustments only via Super Admin–approved requests; ₹500 retained on withdrawal.
 - [ ] Services tab is view-only and never shows commission or astrologer earnings; Call/Chat shown as prepaid packages.
 - [ ] Following shows current follows only; history kept for Admin.
 - [ ] Subscriptions exclude failed payments; status cannot be changed by Admin.
-- [ ] Remedies, Disputes, Activity, and Account follow §9 – §12.
+- [ ] Remedies, Disputes, Activity, and Account follow §8 – §11.
 - [ ] Password and OTP never displayed.
 
-## 15. Change History
+## 14. Change History
 
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1 | 2026-11-25 | Initial draft from owner-finalized User Management requirements, with rulings C1, C3, C4, C5, C6, C9 applied (prepaid packages; approved Text Question and Appointment rules; dispute flow; transcript access pending; Category / Follow-up pending). |
+| 0.2 | 2026-11-29 | Confirmed Users/User Profile refinement: removed Guest account type (all Registered); simplified Users directory columns and row-level status menu; removed duplicate page breadcrumbs; combined Following and Subscriptions into one Astrologers tab with Following/Subscriptions subtabs and backward-compatible legacy tab URLs; deduplicated repeated profile/account summary fields while preserving required information. |
