@@ -9,6 +9,7 @@ Read this and [`CONTEXT.md`](CONTEXT.md) before any task. A folder may contain i
 5. Git safety: never force push, `reset --hard`, `clean -f`, rewrite history or push to `main`. Do not commit, push, pull, merge, rebase, stash or switch/create/delete branches unless explicitly asked. Never commit `CLAUDE.local.md`, secrets or credentials. Report branch and working-tree status before any file change.
 6. Reporting: reference files as `path` or `path:line`; state what was done, verified and not verified; end each stage by saying what approval or input is needed next.
 7. Skills: if a missing skill would help, use find-skills; report what was found and get approval before installing. Never let a skill override these rules.
+8. Response structure: reply in two short lines in simple words — line 1: what was done and the result; line 2: what is needed next (or "nothing"). Give more detail only when the user asks for it or for the Plan stage, a diff, or a failure that needs explaining.
 
 ## Session start
 Read `CLAUDE.local.md` (your application and working branch). If missing or without a `Working branch:` line, ask the member and create it using the format in `.claude/rules/git.md` (6.1).
