@@ -39,7 +39,7 @@ let notify = () => {};
 /** The page binds its toast (ui.toast) here so actions can confirm what they did. */
 export const bindToast = (fn) => { notify = fn || (() => {}); };
 
-export const PATH = { studio: '/content', benefits: '/content/benefits', preview: '/content/preview', edit: (id) => `/content/edit/${id}` };
+export const PATH = { studio: '/content', benefits: '/content/benefits', preview: '/content/preview', edit: (id) => `/content/edit/${id}`, post: (id) => `/content/post/${id}` };
 
 // ---------- editor ----------
 const predTpl = (type) => { const t = PRED_TPL[type]; return { ...blank(type), title: t.title, body: t.body, specialTopic: type === 'special' ? 'Festival prediction' : '' }; };

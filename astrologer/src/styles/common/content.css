@@ -304,3 +304,114 @@
 
 /* UI audit: pagination fits 320px phones. */
 @media (max-width: 380px) { .cs .cs-pager { padding: 12px 14px; } .cs .cs-pages { gap: 4px; flex-wrap: wrap; } .cs .cs-pages button { min-width: 32px; } }
+
+/* ---- Content Studio (reference "Benefits & Content"): header row, post-type picker, Your content table ---- */
+.cs .cs-headrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.cs .cs-picker { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.cs .cs-picker__lbl { font-size: 13px; font-weight: 700; color: var(--cs-mut); }
+.cs .cs-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.cs .cs-typebtn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 66px; padding: 12px 14px; text-align: left; border: 1.5px solid var(--cs-hair); border-radius: 14px; background: var(--card); cursor: pointer; }
+.cs .cs-typebtn b { font-size: 14.5px; } .cs .cs-typebtn small { font-size: 12.5px; color: var(--cs-mut); }
+.cs .cs-typebtn:hover { border-color: var(--cs-pri); background: var(--cs-wash); }
+.cs .cs-pcard { overflow: visible; }
+.cs .cs-ptabs { display: flex; gap: 26px; padding: 0 22px; border-bottom: 1px solid var(--cs-hair); overflow-x: auto; scrollbar-width: none; }
+.cs .cs-ptab { display: inline-flex; align-items: center; gap: 8px; height: 54px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; font-weight: 700; font-size: 15px; color: var(--text-soft); cursor: pointer; white-space: nowrap; }
+.cs .cs-ptab[aria-selected='true'] { color: var(--text); border-bottom-color: var(--cs-pri); }
+.cs .cs-pbody { padding: 14px 16px 18px; }
+.cs .cs-pbody .cs-card { box-shadow: none; }
+.cs .cs-ptool { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 22px; border-bottom: 1px solid var(--cs-hair); }
+.cs .cs-ptool .cs-search { flex: 1 1 260px; max-width: 360px; }
+.cs .cs-ptable { display: flex; flex-direction: column; min-width: 0; }
+.cs .cs-prow { display: grid; grid-template-columns: minmax(0, 1fr) 110px 170px 80px 232px; gap: 14px; align-items: center; padding: 12px 22px; border-top: 1px solid var(--cs-hair); transition: background .3s; }
+.cs .cs-prow:hover, .cs .cs-prow.is-new { background: var(--cs-wash); }
+.cs .cs-prow--head { background: var(--cs-wash); border-top: 0; padding-top: 9px; padding-bottom: 9px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cs-mut); }
+.cs .cs-prow--head:hover { background: var(--cs-wash); }
+.cs .cs-prow__r { text-align: right; justify-self: end; }
+.cs .cs-prow__post { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cs .cs-pic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; background: color-mix(in srgb, var(--c, #7a1f3a) 13%, var(--card)); color: var(--c, #7a1f3a); }
+.cs .cs-pic i { display: block; width: 100%; height: 100%; } .cs .cs-pic img { width: 100%; height: 100%; object-fit: cover; }
+.cs .cs-prow__txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cs .cs-prow__title { border: 0; background: none; padding: 0; text-align: left; font-weight: 700; font-size: 15px; color: var(--text); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.cs .cs-prow__title:hover { color: var(--cs-priT); text-decoration: underline; }
+.cs .cs-prow__sub { font-size: 12.5px; color: var(--cs-mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs .cs-prow__st { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.cs .cs-prow__views { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cs .cs-prow__act { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.cs .cs-pfoot { padding: 12px 22px; border-top: 1px solid var(--cs-hair); font-size: 12.5px; color: var(--cs-mut); }
+.cs .cs-more { position: relative; display: inline-flex; }
+.cs .cs-more__btn { width: 38px; padding: 0; font-size: 18px; line-height: 1; letter-spacing: 1px; }
+.cs .cs-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 190px; display: flex; flex-direction: column; padding: 6px; background: var(--card); border: 1px solid var(--cs-hair); border-radius: 12px; box-shadow: var(--cs-shadow); }
+.cs .cs-menu button { height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; text-align: left; font-weight: 600; font-size: 14px; cursor: pointer; }
+.cs .cs-menu button:hover { background: var(--cs-wash); } .cs .cs-menu .is-danger { color: var(--danger); }
+.cs .cs-menu__sep { height: 1px; margin: 4px 6px; background: var(--cs-hair); }
+.cs .cs-prow:last-of-type .cs-menu, .cs .cs-prow:nth-last-of-type(-n+2) .cs-menu { top: auto; bottom: calc(100% + 6px); }
+
+/* ---- Post details (reference "Post details") ---- */
+.cs .cs-pdhead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
+.cs .cs-pdhead__main { min-width: 0; flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; }
+.cs .cs-pdhead__title { font-family: var(--cs-serif); font-size: 28px; line-height: 1.2; color: var(--heading); overflow-wrap: anywhere; }
+.cs .cs-pdhead__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13.5px; }
+.cs .cs-pdhead__when { color: var(--text-soft); }
+.cs .cs-pdhead__sep { width: 4px; height: 4px; border-radius: 50%; background: var(--cs-mut); }
+.cs .cs-pdtag { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 13px; font-size: 12.5px; font-weight: 700; background: var(--cs-wash); border: 1px solid var(--cs-hair); }
+.cs .cs-pdhead__act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cs .cs-pdhead__act .cs-more__btn { height: 42px; }
+.cs .cs-pdgrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.cs .cs-pdcard { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.cs .cs-pdlbl { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cs-mut); }
+.cs .cs-pdh { font-size: 17px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
+.cs .cs-pdpost { border: 1px solid var(--cs-hair); border-radius: 14px; overflow: hidden; background: var(--card); }
+.cs .cs-pdpost__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.cs .cs-pdpost__img { display: block; width: 100%; aspect-ratio: 21 / 9; max-height: 320px; object-fit: cover; }
+.cs .cs-pdpost__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.cs .cs-pdpost__body h4 { margin: 0; font-size: 18px; } .cs .cs-pdpost__body p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.cs .cs-pdpost__stats { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-top: 12px; border-top: 1px solid var(--cs-hair); color: var(--text-soft); font-size: 13.5px; }
+.cs .cs-pdpost__stats span { display: inline-flex; align-items: center; gap: 7px; } .cs .cs-pdpost__stats svg { color: var(--danger); }
+.cs .cs-pdpost__stats span + span svg { color: var(--text-soft); }
+.cs .cs-pdrasi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cs .cs-pdrasi li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 10px; border-radius: 10px; background: var(--cs-wash); font-size: 13.5px; }
+.cs .cs-pdrasi small { flex: 1 1 100%; color: var(--text-soft); font-size: 13px; } .cs .cs-pdrasi__more { color: var(--cs-mut); }
+.cs .cs-pdcm__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cs .cs-pdcm { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--cs-hair); }
+.cs .cs-pdcm__item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--cs-hair); }
+.cs .cs-pdcm__item:last-child { border-bottom: 0; }
+.cs .cs-pdcm__av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--cs-wash); color: var(--cs-priT); }
+.cs .cs-pdcm__item:nth-child(3n+2) .cs-pdcm__av { background: color-mix(in srgb, #3c74d0 16%, var(--card)); color: #3c74d0; }
+.cs .cs-pdcm__item:nth-child(3n) .cs-pdcm__av { background: color-mix(in srgb, #2e8a64 16%, var(--card)); color: #2e8a64; }
+.cs .cs-pdcm__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; } .cs .cs-pdcm__who small { color: var(--cs-mut); font-size: 12px; }
+.cs .cs-pdcm__item p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.cs .cs-pdcm__all { align-self: flex-start; }
+.cs .cs-pdempty { padding: 6px 0 2px; }
+.cs .cs-pdacc { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
+.cs .cs-pdacc .cs-pdh { flex: 1 1 auto; } .cs .cs-pdacc__sum { font-size: 13px; color: var(--cs-mut); }
+.cs .cs-pdacc svg { transition: transform .15s; flex: none; } .cs .cs-pdacc svg.is-open { transform: rotate(180deg); }
+.cs .cs-pdperf { display: flex; flex-direction: column; gap: 12px; }
+.cs .cs-pdtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cs .cs-pdtiles > div { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 12px; background: var(--cs-wash); }
+.cs .cs-pdtiles b { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; } .cs .cs-pdtiles span { font-size: 12px; color: var(--cs-mut); }
+.cs .cs-pdtiles .is-likes { background: color-mix(in srgb, #b42318 12%, var(--card)); } .cs .cs-pdtiles .is-likes b { color: #b42318; }
+.cs .cs-pdtiles .is-cm { background: color-mix(in srgb, #3c74d0 12%, var(--card)); } .cs .cs-pdtiles .is-cm b { color: #3c74d0; }
+:root[data-theme='dark'] .cs .cs-pdtiles .is-likes b { color: #ff9a8d; } :root[data-theme='dark'] .cs .cs-pdtiles .is-cm b { color: #9db8f7; }
+.cs .cs-pddl { margin: 0; display: flex; flex-direction: column; }
+.cs .cs-pddl > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--cs-hair); font-size: 13.5px; }
+.cs .cs-pddl dt { color: var(--cs-mut); flex: none; } .cs .cs-pddl dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.cs .cs-pddel { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cs .cs-pdlink { align-self: flex-start; }
+.cs .cs-pdcm__head .cs-chip__n { margin-left: 2px; }
+@container (max-width: 980px) { .cs .cs-pdgrid { grid-template-columns: minmax(0, 1fr); } .cs .cs-prow { grid-template-columns: minmax(0, 1fr) 100px 150px 70px 206px; gap: 10px; } }
+@container (max-width: 760px) {
+  .cs .cs-prow--head { display: none; }
+  .cs .cs-prow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'post post' 'aud st' 'views act'; row-gap: 10px; padding: 14px 16px; }
+  .cs .cs-prow__post { grid-area: post; } .cs .cs-prow > [data-label='Audience'] { grid-area: aud; } .cs .cs-prow__st { grid-area: st; align-items: flex-end; }
+  .cs .cs-prow__views { grid-area: views; justify-self: start; text-align: left; } .cs .cs-prow__views::before { content: attr(data-label) ' '; font-weight: 400; color: var(--cs-mut); }
+  .cs .cs-prow__act { grid-area: act; }
+  .cs .cs-ptabs { padding: 0 16px; gap: 18px; } .cs .cs-ptool, .cs .cs-pfoot { padding-left: 16px; padding-right: 16px; }
+  .cs .cs-pdcard { padding: 16px; } .cs .cs-pdhead__title { font-size: 23px; } .cs .cs-pdhead__act { width: 100%; } .cs .cs-pdhead__act .cs-btn:not(.cs-more__btn) { flex: 1 1 auto; }
+}
+.cs .cs-pdh, .cs .cs-pdlbl { font-family: inherit; }
+/* Post details: closer match to the reference (plain count next to Comments, gold author avatar, dark title). */
+.cs .cs-pdhead__title { color: var(--text); }
+.cs .cs-pdcm__head .cs-chip__n { background: none; padding: 0; margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--cs-mut); }
+.cs .cs-pdpost__head .cs-post__av { background: color-mix(in srgb, var(--accent) 34%, var(--card)); color: #7a1f3a; font-family: var(--cs-serif); font-weight: 700; }
+:root[data-theme='dark'] .cs .cs-pdpost__head .cs-post__av { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--card)); }
+.cs .cs-pdlbl { letter-spacing: .12em; }
