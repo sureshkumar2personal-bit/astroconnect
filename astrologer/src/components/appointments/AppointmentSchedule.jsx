@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '@/lib/store.js';
 import { scheduleStore } from '@/hooks/useAppointments.js';
 import { ME } from '@/data/mockCalls.js';
@@ -25,7 +25,16 @@ const W30 = { on: true, work: [['10:00', '13:00'], ['17:00', '21:00']], breaks: 
 export default function AppointmentSchedule({ apt, onOpenBooking }) {
   const [dayOpen, setDayOpen] = useState(true); // selected-date panel (collapsible on narrow screens)
   const [moreOpen, setMoreOpen] = useState(false); // "More actions" list in the selected-date panel
-  const [prevOpen, setPrevOpen] = useState(false); // Preview User Availability (secondary, collapsed by default)
+  const [prevOpen, setPrevOpen] = useState(false); // Preview as client (dialog)
+  const [verOpen, setVerOpen] = useState(false); // My schedules (drawer)
+  const [pubOpen, setPubOpen] = useState(false); // Publish menu (Schedule publication…)
+  const [legendAll, setLegendAll] = useState(false); // calendar legend: all statuses
+  useEffect(() => {
+    if (!prevOpen && !verOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') { setPrevOpen(false); setVerOpen(false); } };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [prevOpen, verOpen]);
   const S0 = useStore(scheduleStore);
   const BOOK = useMemo(() => bookingsFrom(apt.list), [apt.list]);
   const E = useMemo(() => engine(BOOK), [BOOK]);
@@ -210,6 +219,9 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
   ];
   const steps = stepDefs.map((s, i) => { const o = S.step === s.id; return { ...s, n: i + 1, open: o, bg: o ? 'var(--c-sub)' : 'var(--c-card)', numBg: o ? 'var(--c-pri)' : 'var(--c-num)', numFg: o ? 'var(--c-onpri)' : 'var(--c-soft)', rot: o ? 'rotate(180deg)' : 'none', toggle: () => set({ step: o ? null : s.id }) }; });
 
+  const accs = steps.filter((x) => x.id !== 'period');
+  const openStep = ['weekly', 'pricing', 'timeoff'].includes(S.step) ? S.step : (S.step === 'period' ? 'weekly' : null);
+
   const periods = dk.periods.map((pp) => {
     const a = pp.id === p.id, st = stOf(pp), nb = E.bookingsIn(k, pp.start, pp.end).length, rl = frl(pp.start, pp.end);
     const note = pp.status === 'published' ? (nb ? `${nb} confirmed ${k}-min appointment${nb > 1 ? 's' : ''}` : 'Open for booking') : pp.status === 'scheduled' ? `Goes live ${fdt(pp.schedAt)}` : pp.status === 'draft' ? 'Not visible to customers yet' : 'Dates saved · hours not set up yet';
@@ -266,6 +278,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
       toggleOn: () => mut((d) => { const q = d.periods[pi]; const t = q.applyAll ? q.weekly[0] : q.weekly[i]; t.on = !t.on; }),
       ed: exp ? rangeEd((d) => { const q = d.periods[pi]; return q.applyAll ? q.weekly[0] : q.weekly[i]; }, w) : null };
   });
+  const ed0 = rangeEd((d) => d.periods[pi].weekly[0], wk(p, 0));
   const customiseDays = WD.slice(1).map((nm, j) => { const i = j + 1; return { label: nm, pick: () => mut((d) => { const q = d.periods[pi]; const m = clone(q.weekly[0]); q.applyAll = false; for (let x = 0; x < 7; x++) q.weekly[x] = clone(m); }, { expDay: i, wmsg: { text: `${WDL[i]} is now separate. Other days keep Monday’s hours until you change them.` } }) }; });
   const toggleApply = () => {
     const on = !p.applyAll; const differ = on ? p.weekly.some((w) => JSON.stringify(w) !== JSON.stringify(p.weekly[0])) : false;
@@ -356,7 +369,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
   const pinfo = pdays.map(info); let mAv = 0, mBk = 0, mOp = 0, mCl = 0;
   pinfo.forEach((d) => { if (d.status === 'none') return; mAv += d.total; mBk += d.booked; mOp += d.open; if (d.c.closed) mCl++; });
   const metrics = [{ v: mAv, label: 'Available slots', c: 'var(--c-ink)' }, { v: mBk, label: 'Confirmed', c: 'var(--c-pritext)' }, { v: mOp, label: 'Remaining', c: 'var(--st-av-c)' }, { v: mCl, label: 'Closed days', c: 'var(--c-mut)' }];
-  const pmodes = [['mine', 'My schedule'], ['user', 'User app']].map(([id, label]) => { const a = S.pmode === id, sg = seg(a); return { id, label, active: a, bg: sg.bg, shadow: sg.shadow, pick: () => set({ pmode: id }) }; });
+  const pmodes = [['user', 'What clients see'], ['mine', 'My summary']].map(([id, label]) => { const a = S.pmode === id, sg = seg(a); return { id, label, active: a, bg: sg.bg, shadow: sg.shadow, pick: () => set({ pmode: id }) }; });
   const pranges = [[7, '7 days'], [30, '30 days']].map(([id, label]) => { const a = S.prange === id, sg = seg(a); return { id, label, active: a, bg: sg.bg, shadow: sg.shadow, pick: () => set({ prange: id, appDate: null, appSlot: null }) }; });
   const prevRows = pinfo.map((d) => { const s = ST[d.status]; return { iso: d.iso, label: `${WD[dow(d.iso)]} ${fd(d.iso)}`, dot: s.c, stLabel: s.label + (d.c.modified ? ' · custom' : ''), chips: d.slots.map((sl) => chipOf(sl, false)), emptyText: d.c.kind === 'none' ? `Not in a ${k}-min period` : s.label + (d.conflicts.length ? ` · ${d.conflicts.length} confirmed booking kept` : ''), pick: () => set({ sel: d.iso, calMonth: d.iso.slice(0, 8) + '01' }) }; });
   const prevTiles = pinfo.map((d) => { const s = ST[d.status]; return { iso: d.iso, wd: WD[dow(d.iso)], dlabel: fd(d.iso), dot: s.c, sub: d.c.closed ? s.label : d.status === 'full' ? 'Full' : `${d.open} open · ${d.booked} bkd`, bg: d.c.closed ? 'var(--c-sub2)' : 'var(--c-card)', aria: `${fd(d.iso)} ${s.label}`, pick: () => set({ sel: d.iso, calMonth: d.iso.slice(0, 8) + '01' }) }; });
@@ -402,69 +415,76 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
   const publishNow = () => { const n = nothingTo('publish'); if (n) { flash(n); return; } const is = validate('publish'); if (is.some((x) => x.lvl === 'err')) { set({ issues: is }); return; } if (is.some((x) => x.lvl === 'warn')) { set({ modal: 'confirm', modalIssues: is }); return; } commit('publish'); };
   const closeCount = closedConflicts(dk, p).length;
   const recCountsText = `${recs.drafts.length} draft · ${recs.scheduled.length} scheduled · ${recs.published.length} live`;
-  const toMine = (e) => { e.preventDefault(); document.getElementById('my-schedules')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const segBtn = (v, extra = '') => ({ ...sx(`border: 0; border-radius: 7px; padding: 0 14px; height: 34px; font-weight: 500; font-size: 13px; color: var(--c-ink)${extra}`), background: v.bg, boxShadow: v.shadow });
 
   return (
     <div className="asc">
       <main className="msc">
-        <header className="msc-head">
-          <div>
-            <h1 className="msc-h1">My Schedules</h1>
-          </div>
-          <button type="button" className="msc-btn msc-btn--p" onClick={() => openPicker('add')}><Svg w={16} stroke="currentColor" sw="2.2" d={ICON.plus} />Add New Period</button>
-        </header>
-        <div className="msc-status" aria-label="Schedule versions">
-          <a href="#my-schedules" onClick={toMine}><i style={{ background: 'var(--st-av-c)' }} />{recs.published.length} Live</a>
-          <a href="#my-schedules" onClick={toMine}><i style={{ background: 'var(--st-un-c)' }} />{recs.drafts.length} Draft</a>
-          {recs.scheduled.length > 0 && <a href="#my-schedules" onClick={toMine}><i style={{ background: 'var(--st-mod-c)' }} />{recs.scheduled.length} Scheduled</a>}
-        </div>
-
-        <div className="msc-dur">
-          <div role="tablist" aria-label="Appointment duration" className="msc-seg">
-            {durTabs.map((t) => (
-              <button key={t.kk} type="button" role="tab" aria-selected={t.active} onClick={t.pick} className="msc-seg__b"><b>{t.label}</b><span>{t.sub}</span></button>
-            ))}
-          </div>
-          <div className="msc-range">
-            <span className="msc-range__l">Selected dates</span>
-            <b>{ctx.range}</b>
-            <span className="msc-chip" style={{ background: ctx.stBg, color: ctx.stFg }}>{ctx.stText}</span>
-            {ctx.dirty && <span className="msc-unsaved"><i />Unsaved changes</span>}
-          </div>
-        </div>
-
-        <nav className="msc-steps" aria-label="Schedule setup">
-          {steps.map((s) => (
-            <button key={s.id} type="button" className={'msc-step' + (s.open ? ' on' : '')} aria-expanded={s.open} onClick={s.toggle}>
-              <span className="msc-step__n">{s.n}</span>
-              <span className="msc-step__t"><b>{s.title}</b><small>{s.summary}</small></span>
-              <Svg w={14} stroke="var(--c-mut)" d={ICON.chev} style={{ transform: s.rot, flex: 'none' }} />
+        <header className="mav-head">
+          <p className="mav-sub">Set when clients can book a voice consultation with you.</p>
+          <div className="mav-head__acts">
+            <button type="button" className="msc-btn" onClick={() => { set({ pmode: 'user' }); setPrevOpen(true); }}>
+              <Svg w={16} sw="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Svg>Preview as client
             </button>
-          ))}
-        </nav>
-        {steps.filter((s) => s.open).map((s) => (
-          <section key={s.id} className="msc-panel" aria-label={s.title}>
-                {s.open && s.id === 'period' && (
-                  <div style={sx('padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 8px')}>
-                    {periods.map((pp) => (
-                      <div key={pp.id} style={{ ...sx('display: flex; align-items: center; gap: 2px; border-radius: 12px; padding-right: 4px'), border: `1px solid ${pp.bd}`, background: pp.bg }}>
-                        <button type="button" onClick={pp.pick} aria-pressed={pp.active} style={sx('flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; border: 0; background: none; padding: 10px 12px; min-height: 56px; text-align: left; border-radius: 12px; color: var(--c-ink)')}>
-                          <span style={sx('display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px')}><span style={sx('font-weight: 600; font-size: 14.5px')}>{pp.range}</span><span style={{ ...sx('font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px'), background: pp.stBg, color: pp.stFg }}>{pp.stText}</span></span>
-                          <span style={sx('font-size: 12.5px; color: var(--c-mut)')}>{pp.note}</span>
-                        </button>
-                        <button type="button" onClick={pp.edit} aria-label={`Change dates for ${pp.range}`} title="Change dates" style={sx('width: 40px; height: 40px; flex: none; border: 0; background: none; border-radius: 8px; display: flex; align-items: center; justify-content: center')}><Svg w={17} stroke="var(--c-pri)" sw="1.8" d={ICON.edit} /></button>
-                        <button type="button" onClick={pp.del} aria-label={`Delete ${pp.range}`} title="Delete" style={sx('width: 40px; height: 40px; flex: none; border: 0; background: none; border-radius: 8px; display: flex; align-items: center; justify-content: center')}><Svg w={17} stroke={pp.delFg} sw="1.8" d={ICON.del} /></button>
-                      </div>
-                    ))}
-                    <button type="button" onClick={() => openPicker('add')} style={sx('margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid var(--c-pri); background: var(--c-card); border-radius: 10px; min-height: 44px; font-weight: 600; color: var(--c-pritext)')}>
-                      <Svg stroke="var(--c-pri)" sw="2.2" d={ICON.plus} />Add New Period
-                    </button>
-                  </div>
-                )}
-                {s.open && s.id === 'weekly' && (
+            <button type="button" className="msc-btn" onClick={() => setVerOpen(true)}>
+              My schedules
+              <span className="mav-pill mav-pill--live"><i />{recs.published.length} live</span>
+              <span className="mav-pill"><i />{recs.drafts.length} draft</span>
+              {recs.scheduled.length > 0 && <span className="mav-pill mav-pill--sch"><i />{recs.scheduled.length} scheduled</span>}
+            </button>
+          </div>
+        </header>
+
+        <div role="tablist" aria-label="Appointment duration" className="mav-durs">
+          {durTabs.map((t) => {
+            const dst = stOf(ap(S.data[t.kk], t.kk));
+            return (
+              <button key={t.kk} type="button" role="tab" aria-selected={t.active} onClick={t.pick} className="mav-dur">
+                <span className="mav-dur__t"><b>{t.kk} min</b><small>{t.sub}</small></span>
+                <span className="msc-chip" style={{ background: dst.bg, color: dst.fg }}>{dst.t}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <section className="mav-period" aria-label="Schedule period">
+          <span className="mav-period__l">Period</span>
+          <select className="sel mav-period__sel" aria-label="Schedule period" value={p.id} onChange={(e) => { const x = periods.find((q) => q.id === e.target.value); if (x) x.pick(); }}>
+            {periods.map((q) => <option key={q.id} value={q.id}>{q.range}</option>)}
+          </select>
+          <span className="mav-period__note"><i style={{ background: ctx.stFg }} />{ctx.stText} · {(periods.find((q) => q.active) || {}).note}</span>
+          <span className="mav-period__acts">
+            <button type="button" className="mav-link" onClick={() => openPicker('edit', p)}>Change dates</button>
+            <button type="button" className="mav-ibtn" aria-label="Delete period" title="Delete period" onClick={() => set({ del: p.id })}><Svg w={18} sw="1.8" d={ICON.del} /></button>
+            <button type="button" className="msc-btn" onClick={() => openPicker('add')}><Svg w={14} sw="2.2" d={ICON.plus} />Add period</button>
+          </span>
+        </section>
+
+        <div className="mav-grid">
+          <section className="mav-setup" aria-label="Schedule setup">
+            <h2 className="mav-setup__h">Setup</h2>
+            {accs.map((s) => {
+              const o = openStep === s.id;
+              return (
+                <div key={s.id} className="mav-acc">
+                  <button type="button" className="mav-acc__h" aria-expanded={o} onClick={() => set({ step: o ? null : s.id })}>
+                    <span className="mav-acc__t"><b>{s.title}</b><small>{s.summary}</small></span>
+                    <Svg w={16} stroke="var(--c-mut)" d={ICON.chev} style={{ transform: o ? 'rotate(180deg)' : 'none', flex: 'none' }} />
+                  </button>
+                {o && s.id === 'weekly' && (
                   <div style={sx('padding: 0 18px 16px; display: flex; flex-direction: column')}>
-                    {days.filter((d) => d.visible).map((d) => (
+                    <div role="radiogroup" aria-label="Hours pattern" className="mav-seg">
+                      <button type="button" role="radio" aria-checked={!!p.applyAll} onClick={() => { if (!p.applyAll) toggleApply(); }}>Same every day</button>
+                      <button type="button" role="radio" aria-checked={!p.applyAll} onClick={() => { if (p.applyAll) toggleApply(); }}>Different per day</button>
+                    </div>
+                    {p.applyAll && (
+                      <div className="mav-same">
+                        <label className="mav-same__on"><input type="checkbox" className="sw" checked={wk(p, 0).on} onChange={() => mut((d) => { const q = d.periods[pi]; q.weekly[0].on = !q.weekly[0].on; })} aria-label="Open on these days" /><span>Open Monday–Sunday</span></label>
+                        <HoursEditor ed={ed0} />
+                        <div style={sx('font-size: 12.5px; color: var(--c-soft)')}>{ed0.slotNote}</div>
+                      </div>
+                    )}
+                    {!p.applyAll && days.filter((d) => d.visible).map((d) => (
                       <div key={d.i} style={sx('border-bottom: 1px solid var(--c-line3)')}>
                         <div style={sx('display: flex; align-items: center; gap: 10px')}>
                           <button type="button" onClick={d.toggle} aria-expanded={d.expanded} style={sx('flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 8px 0; min-height: 48px; text-align: left; color: var(--c-ink)')}>
@@ -503,7 +523,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                     {S.wmsg && <div role="status" style={sx('margin-top: 10px; font-size: 13px; border-radius: 10px; padding: 10px 12px; background: var(--tq-infoS); color: var(--tq-infoT)')}>{S.wmsg.text}</div>}
                   </div>
                 )}
-                {s.open && s.id === 'pricing' && (
+                {o && s.id === 'pricing' && (
                   <div style={sx('padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 16px')}>
                     <label style={sx('display: flex; flex-direction: column; gap: 6px')}>
                       <span className="lbl">Price per {ctx.durText} session</span>
@@ -525,7 +545,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                     </div>
                   </div>
                 )}
-                {s.open && s.id === 'timeoff' && (
+                {o && s.id === 'timeoff' && (
                   <div style={sx('padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 16px')}>
                     <div style={sx('display: flex; flex-direction: column; gap: 6px')}>
                       <span className="lbl">Public holidays · {ctx.durText} schedule</span>
@@ -562,10 +582,12 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                     </div>
                   </div>
                 )}
+                </div>
+              );
+            })}
           </section>
-        ))}
 
-        <div className="msc-work">
+        <div className="mav-main">
           <section className="msc-cal" aria-label="Availability calendar">
             <div className="msc-cal__bar">
               <div className="msc-cal__nav">
@@ -581,8 +603,10 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
               </div>
             </div>
             <div className="msc-legend">
-              {legend.map((lg) => <span key={lg.label}><i style={{ background: lg.c }} />{lg.label}</span>)}
-              <span><i className="msc-legend__bar" />Selected period</span>
+              {legend.filter((lg) => legendAll || ['Available', 'Partially booked', 'Fully booked'].includes(lg.label)).map((lg) => <span key={lg.label}><i style={{ background: lg.c }} />{lg.label}</span>)}
+              <span><i style={{ background: 'var(--st-none-bg)', border: '1px solid var(--c-line4)' }} />{other}-min schedule</span>
+              {legendAll && <span><i className="msc-legend__bar" />Selected period</span>}
+              <button type="button" className="mav-link" onClick={() => setLegendAll(!legendAll)}>{legendAll ? 'Show less' : 'All statuses'}</button>
             </div>
                   {isMonth && (
                     <div className="msc-mgrid" style={sx('display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))')}>
@@ -657,6 +681,12 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                     <dt>Breaks</dt><dd>{dt.breaks.map((x, i) => <span key={i}>{x}</span>)}</dd>
                     <dt>Buffer</dt><dd>{dt.buffer}</dd>
                   </dl>
+                  {sd.slots.length > 0 && (
+                    <div className="mav-slots">
+                      <span className="lbl">Slots for this day</span>
+                      <div>{sd.slots.map((sl, i) => { const ch = chipOf(sl, false); return <span key={i} title={ch.title} style={{ background: ch.bg, color: ch.fg, textDecoration: ch.td }}>{ch.label}</span>; })}</div>
+                    </div>
+                  )}
                 </>
               )}
                   {editing && (
@@ -684,13 +714,14 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                 </div>
               )}
               <div className="msc-acts">
-                {prim.map((ac) => <button type="button" key={ac.label} onClick={ac.run} className="msc-btn msc-btn--p">{ac.label}</button>)}
-                {secd.length > 0 && (
+                {prim.map((ac) => <button type="button" key={ac.label} onClick={ac.run} className="msc-btn">{ac.label}</button>)}
+                {secd.slice(0, 1).map((ac) => <button type="button" key={ac.label} onClick={ac.run} className="msc-btn">{ac.label}</button>)}
+                {secd.length > 1 && (
                   <>
-                    <button type="button" className="msc-btn" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>More actions<Svg w={14} stroke="currentColor" d={ICON.chev} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none' }} /></button>
+                    <button type="button" className="msc-btn mav-more" aria-label="More date actions" aria-expanded={moreOpen} onClick={() => setMoreOpen(!moreOpen)}>⋯</button>
                     {moreOpen && (
                       <div className="msc-menu">
-                        {secd.map((ac) => <button type="button" key={ac.label} onClick={() => { setMoreOpen(false); ac.run(); }}>{ac.label}</button>)}
+                        {secd.slice(1).map((ac) => <button type="button" key={ac.label} onClick={() => { setMoreOpen(false); ac.run(); }}>{ac.label}</button>)}
                       </div>
                     )}
                   </>
@@ -701,14 +732,61 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
           </aside>
         </div>
 
-        <section className="msc-sec msc-prev" aria-label="Preview User Availability">
-          <button type="button" className="msc-sec__head" aria-expanded={prevOpen} onClick={() => setPrevOpen(!prevOpen)}>
-            <span className="msc-sec__tt"><b>Preview User Availability</b><small>{S.pmode === 'mine' ? 'Your internal view' : 'What clients see when booking'} · {k} min · from {fd(pStart)}</small></span>
-            <span className="msc-sec__sum">{metrics.map((mt) => <span key={mt.label}><b style={{ color: mt.c }}>{mt.v}</b> {mt.label}</span>)}</span>
-            <Svg w={16} stroke="var(--c-mut)" d={ICON.chev} style={{ transform: prevOpen ? 'rotate(180deg)' : 'none', flex: 'none' }} />
-          </button>
-          {prevOpen && (
-            <div className="msc-sec__body">
+        </div>
+      </main>
+
+      {/* ACTION BAR */}
+      <div className="asc-bar" style={sx('position: sticky; z-index: 5; background: var(--c-bar); border-top: 1px solid var(--c-line4); box-shadow: 0 -6px 20px rgba(33,28,24,.06)')}>
+        {issues.length > 0 && (
+          <div role="alert" style={sx('padding: 12px 20px 0; box-sizing: border-box')}>
+            <div style={sx('border: 1px solid var(--c-issueln); background: var(--c-issuebg); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start')}>
+              <div style={sx('flex: 1; display: flex; flex-direction: column; gap: 6px')}>
+                <span style={sx('font-weight: 600')}>{nErr ? `Fix ${nErr} issue${nErr > 1 ? 's' : ''} before publishing` : 'Notes on this schedule'}</span>
+                {issues.map((is, i) => <Issue key={i} is={is} />)}
+              </div>
+              <button type="button" onClick={() => set({ issues: null })} aria-label="Dismiss" style={sx('width: 32px; height: 32px; border: 0; background: none; flex: none')}><Svg w={14} stroke="var(--c-mut)" d={ICON.x} /></button>
+            </div>
+          </div>
+        )}
+        {S.toast && (
+          <div role="status" style={sx('padding: 12px 20px 0; box-sizing: border-box')}>
+            <div style={sx('display: flex; align-items: center; gap: 10px; background: var(--c-toast); color: #FFFFFF; border-radius: 12px; padding: 10px 14px; font-size: 13.5px')}>
+              <Svg stroke="var(--c-toastic)" sw="2.4" d={ICON.check} />
+              <span style={sx('flex: 1')}>{S.toast}</span>
+              <button type="button" onClick={() => set({ toast: null })} aria-label="Dismiss" style={sx('width: 28px; height: 28px; border: 0; background: none; color: #FFFFFF; flex: none')}>×</button>
+            </div>
+          </div>
+        )}
+        <div className="mav-bar">
+          <div className="mav-bar__info">
+            <span className="mav-bar__t">{ctx.durText} · {ctx.range}</span>
+            <span className={'mav-bar__n' + (ctx.dirty ? ' is-dirty' : '')}>{ctx.dirty && <i />}{ctx.barNote}</span>
+          </div>
+          <div className="mav-bar__acts">
+            <button type="button" className="mav-bar__cancel" onClick={cancel}>Cancel</button>
+            <button type="button" className="msc-btn mav-bar__btn" onClick={saveDraft}>Save as draft</button>
+            <div className="mav-pub">
+              <button type="button" className="mav-pub__main" onClick={() => { setPubOpen(false); publishNow(); }}>Publish now</button>
+              <button type="button" className="mav-pub__more" aria-label="More publish options" aria-expanded={pubOpen} onClick={() => setPubOpen(!pubOpen)}><Svg w={14} sw="2.2" d={ICON.chev} style={{ transform: 'rotate(180deg)' }} /></button>
+              {pubOpen && (
+                <div className="mav-pub__menu">
+                  <button type="button" onClick={() => { setPubOpen(false); openSchedule(); }}><b>Schedule publication…</b><span>Pick a future date and time</span></button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {prevOpen && (
+        <div className="mav-scrim" onClick={(e) => e.target === e.currentTarget && setPrevOpen(false)}>
+          <div className="mav-modal" role="dialog" aria-modal="true" aria-label="Schedule preview">
+            <div className="mav-modal__h">
+              <div><h2>Preview · next {S.prange} days</h2><span>{S.pmode === 'mine' ? 'Your internal view' : 'What clients see when booking'} · {k} min · from {fd(pStart)}</span></div>
+              <button type="button" className="mav-x" aria-label="Close preview" onClick={() => setPrevOpen(false)}>×</button>
+            </div>
+            <div className="mav-metrics">{metrics.map((mt) => <div key={mt.label}><b style={{ color: mt.c }}>{mt.v}</b><span>{mt.label}</span></div>)}</div>
+            <div className="mav-modal__b">
               <div className="msc-prev__tools">
                 <div role="group" aria-label="Preview mode" className="msc-vseg">{pmodes.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} className="msc-vseg__b">{v.label}</button>)}</div>
                 <div role="group" aria-label="Preview range" className="msc-vseg">{pranges.map((v) => <button type="button" key={v.id} onClick={v.pick} aria-pressed={v.active} className="msc-vseg__b">{v.label}</button>)}</div>
@@ -805,13 +883,18 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                 </div>
               )}
             </div>
-          )}
-        </section>
-
-        <section id="my-schedules" className="msc-sec msc-ver" aria-label="My Schedule Versions">
-          <div className="msc-sec__head msc-sec__head--static">
-            <span className="msc-sec__tt"><b>My Schedule Versions</b><small>Both durations · saved versions only</small></span>
           </div>
+        </div>
+      )}
+      {verOpen && (
+        <div className="mav-scrim mav-scrim--r" onClick={(e) => e.target === e.currentTarget && setVerOpen(false)}>
+          <aside className="mav-drawer" role="dialog" aria-modal="true" aria-label="My schedules" id="my-schedules">
+            <div className="mav-modal__h">
+              <div><h2>My schedules</h2><span>Both durations · saved versions only</span></div>
+              <button type="button" className="mav-x" aria-label="Close" onClick={() => setVerOpen(false)}>×</button>
+            </div>
+            <div className="mav-vstats"><div><b>{recs.drafts.length}</b><span>Drafts</span></div><div><b>{recs.scheduled.length}</b><span>Scheduled</span></div><div><b>{recs.published.length}</b><span>Published</span></div></div>
+            <div className="mav-modal__b">
           <div role="tablist" aria-label="Schedule status" className="msc-tabs">
             {recTabs.map((rt) => (
               <button type="button" key={rt.id} role="tab" aria-selected={rt.active} onClick={rt.pick} className="msc-tab" style={{ color: rt.fg, borderBottomColor: rt.line }}>
@@ -826,7 +909,7 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
                 <div className="msc-ver__main"><b>{rr.range}</b><span>{rr.ver}</span><small>{rr.note}</small></div>
                 <span className="msc-chip" style={{ background: rr.stBg, color: rr.stFg }}>{rr.st}</span>
                 <span className="msc-ver__upd">{rr.updated && rr.updated !== '—' ? `Updated ${rr.updated}` : ''}</span>
-                <button type="button" className="msc-btn msc-btn--sm" onClick={rr.open}>{rr.action}</button>
+                <button type="button" className="msc-btn msc-btn--sm" onClick={() => { rr.open(); setVerOpen(false); }}>{rr.action}</button>
               </div>
             ))}
             {!recRows.length && <p className="msc-ver__empty">{S.tab === 'drafts' ? 'No drafts. Use “Save as draft” to keep work in progress.' : S.tab === 'scheduled' ? 'Nothing scheduled.' : 'Nothing published yet.'}</p>}
@@ -837,45 +920,10 @@ export default function AppointmentSchedule({ apt, onOpenBooking }) {
               {S.activity.map((av, i) => <div key={i}><span>{av.when}</span><span>{av.text}</span></div>)}
             </div>
           )}
-        </section>
-      </main>
-
-      {/* ACTION BAR */}
-      <div className="asc-bar" style={sx('position: sticky; z-index: 5; background: var(--c-bar); border-top: 1px solid var(--c-line4); box-shadow: 0 -6px 20px rgba(33,28,24,.06)')}>
-        {issues.length > 0 && (
-          <div role="alert" style={sx('padding: 12px 20px 0; box-sizing: border-box')}>
-            <div style={sx('border: 1px solid var(--c-issueln); background: var(--c-issuebg); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: flex-start')}>
-              <div style={sx('flex: 1; display: flex; flex-direction: column; gap: 6px')}>
-                <span style={sx('font-weight: 600')}>{nErr ? `Fix ${nErr} issue${nErr > 1 ? 's' : ''} before publishing` : 'Notes on this schedule'}</span>
-                {issues.map((is, i) => <Issue key={i} is={is} />)}
-              </div>
-              <button type="button" onClick={() => set({ issues: null })} aria-label="Dismiss" style={sx('width: 32px; height: 32px; border: 0; background: none; flex: none')}><Svg w={14} stroke="var(--c-mut)" d={ICON.x} /></button>
             </div>
-          </div>
-        )}
-        {S.toast && (
-          <div role="status" style={sx('padding: 12px 20px 0; box-sizing: border-box')}>
-            <div style={sx('display: flex; align-items: center; gap: 10px; background: var(--c-toast); color: #FFFFFF; border-radius: 12px; padding: 10px 14px; font-size: 13.5px')}>
-              <Svg stroke="var(--c-toastic)" sw="2.4" d={ICON.check} />
-              <span style={sx('flex: 1')}>{S.toast}</span>
-              <button type="button" onClick={() => set({ toast: null })} aria-label="Dismiss" style={sx('width: 28px; height: 28px; border: 0; background: none; color: #FFFFFF; flex: none')}>×</button>
-            </div>
-          </div>
-        )}
-        <div style={sx('padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px')}>
-          <div style={sx('display: flex; flex-direction: column; min-width: 0')}>
-            <span style={sx('font-weight: 600; font-size: 13.5px')}>{ctx.durText} appointments · {ctx.range}</span>
-            <span style={sx('font-size: 12.5px; color: var(--c-mut)')}>{ctx.barNote}</span>
-          </div>
-          <div style={sx('display: flex; flex-wrap: wrap; gap: 8px')}>
-            <button type="button" onClick={cancel} style={sx('border: 0; background: none; height: 44px; padding: 0 14px; font-weight: 500; color: var(--c-soft)')}>Cancel</button>
-            <button type="button" onClick={saveDraft} style={sx('border: 1px solid var(--c-line5); background: var(--c-card); border-radius: 10px; height: 44px; padding: 0 16px; font-weight: 600; color: var(--c-ink)')}>Save as draft</button>
-            <button type="button" onClick={openSchedule} style={sx('border: 1px solid var(--c-line5); background: var(--c-card); border-radius: 10px; height: 44px; padding: 0 16px; font-weight: 600; color: var(--c-ink)')}>Schedule publication</button>
-            <button type="button" onClick={publishNow} style={sx('border: 0; background: var(--c-pri); color: var(--c-onpri); border-radius: 10px; height: 44px; padding: 0 20px; font-weight: 600')}>Publish now</button>
-          </div>
+          </aside>
         </div>
-      </div>
-
+      )}
       {S.modal === 'schedule' && <ScheduleModal v={{ ctx, schedDate: S.schedDate, schedTime: S.schedTime, setSchedDate: (e) => set({ schedDate: e.target.value }), setSchedTime: (e) => set({ schedTime: e.target.value }), modalIssues: mapIs(S.modalIssues), closeModal: () => set({ modal: null, modalIssues: [] }), confirmSchedule }} />}
       {S.modal === 'confirm' && <ConfirmModal v={{ ctx, closeCount, modalIssues: mapIs(S.modalIssues), closeModal: () => set({ modal: null, modalIssues: [] }), confirmPublish: () => commit('publish') }} />}
       {pkv && <PeriodPicker pk={pkv} wdShort={WD} />}

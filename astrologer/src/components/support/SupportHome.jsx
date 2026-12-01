@@ -194,7 +194,6 @@ export default function SupportHome({ tickets, ui, onNew, onOpen, focusId }) {
             </div>
           </div>
         )}
-        <p className="sp-statusnote">Ticket statuses are listed as suggested in the source: <PendingTag id="AP-16-01" /></p>
       </section>
 
       <div className="support-grid">

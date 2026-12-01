@@ -202,7 +202,7 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
         unread={unread}
         availability={availability}
         profile={astrologerProfile}
-        showTools={view === 'hub'} // only the My Work page keeps the theme toggle, status, notifications and account
+        showTools={false} // the My Work page no longer shows the theme toggle, status, notifications and account (product owner request)
       />
       <div className={`pg pg--work${mobile ? ' screen' : ''}`}>
         <div className="pg-top">
