@@ -843,7 +843,7 @@
    Setup column + calendar and selected-date cards, preview dialog, My schedules drawer and the sticky save bar. ---- */
 .tq .asc .mav-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
 .tq .asc .mav-sub { margin: 4px 0 0; font-size: 14px; color: var(--c-mut); flex: 1 1 240px; min-width: 0; }
-.tq .asc .mav-head__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tq .asc .mav-head__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .tq .asc .mav-head__acts .msc-btn { height: 40px; }
 .tq .asc .mav-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--c-soft); }
 .tq .asc .mav-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--st-un-c); }
@@ -874,12 +874,19 @@
 .tq .asc .mav-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .tq .asc .mav-main .msc-cal, .tq .asc .mav-main .msc-day { border-radius: 14px; }
 .tq .asc .mav-main .msc-day { position: static; }
+.tq .asc .mav-datemodal .msc-day { position: static; }
 .tq .asc .mav-main .msc-day__head { cursor: default; }
+.tq .asc .mav-datemodal .msc-day__head { cursor: default; }
 .tq .asc .mav-main .msc-stats { gap: 10px; border: 0; border-radius: 0; }
+.tq .asc .mav-datemodal .msc-stats { gap: 10px; border: 0; border-radius: 0; }
 .tq .asc .mav-main .msc-stats > div { border: 0 !important; border-radius: 12px; padding: 10px 14px; background: var(--c-sub2); }
+.tq .asc .mav-datemodal .msc-stats > div { border: 0 !important; border-radius: 12px; padding: 10px 14px; background: var(--c-sub2); }
 .tq .asc .mav-main .msc-stats > div:nth-child(2) { background: var(--st-full-bg); } .tq .asc .mav-main .msc-stats > div:nth-child(2) b { color: var(--st-full-fg); }
+.tq .asc .mav-datemodal .msc-stats > div:nth-child(2) { background: var(--st-full-bg); } .tq .asc .mav-datemodal .msc-stats > div:nth-child(2) b { color: var(--st-full-fg); }
 .tq .asc .mav-main .msc-stats > div:nth-child(3) { background: var(--st-av-bg); } .tq .asc .mav-main .msc-stats > div:nth-child(3) b { color: var(--st-av-fg); }
+.tq .asc .mav-datemodal .msc-stats > div:nth-child(3) { background: var(--st-av-bg); } .tq .asc .mav-datemodal .msc-stats > div:nth-child(3) b { color: var(--st-av-fg); }
 .tq .asc .mav-main .msc-stats b { font-size: 22px; }
+.tq .asc .mav-datemodal .msc-stats b { font-size: 22px; }
 .tq .asc .mav-slots { display: flex; flex-direction: column; gap: 6px; }
 .tq .asc .mav-slots > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .tq .asc .mav-slots span:not(.lbl) { height: 32px; padding: 0 11px; display: inline-flex; align-items: center; border-radius: 9px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--c-line2); }
@@ -939,4 +946,65 @@
 .tq .asc .mav-main .msc-cal__bar { border-bottom: 0; padding: 14px 16px 6px; }
 .tq .asc .mav-main .msc-legend { border-bottom: 0; padding: 4px 16px 10px; }
 .tq .asc .mav-main .msc-day__head { padding: 14px 16px 10px; }
+.tq .asc .mav-datemodal .msc-day__head { padding: 14px 16px 10px; }
 .tq .asc .mav-main .msc-day__body { padding: 4px 16px 16px; }
+.tq .asc .mav-datemodal .msc-day__body { padding: 4px 16px 16px; }
+
+/* Selected-date popup: the day details live in a dialog only (nothing is shown under the calendar). */
+.tq .asc .mav-datemodal { width: min(600px, 100%); }
+.tq .asc .mav-datemodal .mav-modal__b { padding: 0; }
+.tq .asc .mav-datemodal .msc-day { border: 0; border-radius: 0; background: transparent; position: static; }
+.tq .asc .mav-datemodal .msc-day__head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 14px 16px 10px; }
+.tq .asc .mav-datemodal .msc-day__title { flex: 1 1 auto; min-width: 0; }
+.tq .asc .mav-datemodal .msc-day__body { padding: 4px 16px 16px; }
+/* Alignment: Preview as client dialog and My Schedule header rows. */
+.tq .asc .mav-modal__h { align-items: center; }
+.tq .asc .mav-modal__h > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tq .asc .mav-modal__b .msc-prev__tools { padding: 10px 18px; }
+.tq .asc .mav-modal__b > div[style] { box-sizing: border-box; }
+.tq .asc .mav-head { align-items: center; }
+.tq .asc .mav-durs, .tq .asc .mav-period, .tq .asc .mav-grid { width: 100%; box-sizing: border-box; }
+.tq .asc .mav-dur { min-width: 210px; justify-content: space-between; }
+.tq .asc .mav-period { min-height: 56px; }
+.tq .asc .mav-period__l, .tq .asc .mav-period__note, .tq .asc .mav-period__acts { align-self: center; }
+.tq .asc .mav-setup__h { padding-left: 2px; }
+.tq .asc .mav-main .msc-cal__nav { gap: 4px; } .tq .asc .mav-main .msc-cal__t { margin-left: 8px; }
+.tq .asc .mav-main .msc-mgrid > span { text-align: left; padding-left: 10px !important; }
+.tq .asc .mav-main .msc-mgrid > button { align-items: stretch; }
+.tq .asc .mav-main .msc-legend { align-items: center; row-gap: 6px; }
+@media (max-width: 760px) { .tq .asc .mav-scrim { align-items: flex-end; padding: 0; } .tq .asc .mav-modal { width: 100%; max-height: 88dvh; border-radius: 16px 16px 0 0; } }
+/* The dialogs sit inside .msc only to inherit the schedule styles; they must not act as a container or add layout. */
+.tq .asc .msc.mav-layer { container-type: normal; contain: none; display: contents; padding: 0; gap: 0; }
+/* Schedule actions under the Setup column: same buttons as the bottom bar, one row. */
+.tq .asc .mav-setup__acts { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
+.tq .asc .mav-setup__acts .mav-bar__cancel { flex: 0 0 auto; padding: 0 10px; }
+.tq .asc .mav-setup__acts .mav-bar__btn { flex: 1 1 auto; min-width: 0; padding: 0 10px; white-space: nowrap; }
+.tq .asc .mav-setup__acts .mav-pub { flex: 1 1 auto; min-width: 0; }
+.tq .asc .mav-setup__acts .mav-pub__main { flex: 1 1 auto; min-width: 0; padding: 0 12px; }
+.tq .asc .mav-setup__acts .mav-pub__menu { right: auto; left: 0; max-width: calc(100vw - 32px); }
+.tq .asc .mav-setup__acts .mav-bar__btn { height: 42px; font-weight: 600; font-size: 14px; border-radius: 10px; }
+.tq .asc .mav-bar__btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--c-line5); background: var(--c-card); color: var(--c-ink); border-radius: 10px; font-weight: 600; font-size: 14px; padding: 0 16px; height: 42px; }
+.tq .asc .mav-setup__acts .mav-bar__btn { padding: 0 10px; }
+.tq .asc .mav-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.tq .asc .mav-top .mav-durs { flex: 0 1 auto; }
+.tq .asc .mav-top .mav-head__acts { margin-left: auto; }
+.tq .asc .mav-setup__acts .mav-bar__cancel { padding-left: 4px; }
+
+/* My schedules drawer: compact, aligned version cards (Drafts / Scheduled / Published). */
+.tq .asc .mav-drawer .msc-tabs { padding: 0 16px; }
+.tq .asc .mav-drawer .msc-ver__list { padding: 12px 16px; gap: 10px; }
+.tq .asc .mav-drawer .msc-ver__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'dur main chip' 'dur upd act'; align-items: center; gap: 6px 12px; padding: 12px 14px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-card); box-shadow: 0 1px 2px rgba(33, 28, 24, .06); }
+.tq .asc .mav-drawer .msc-ver__dur { grid-area: dur; align-self: start; }
+.tq .asc .mav-drawer .msc-ver__main { grid-area: main; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tq .asc .mav-drawer .msc-ver__main b { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.tq .asc .mav-drawer .msc-ver__main span { font-size: 12px; color: var(--c-mut); }
+.tq .asc .mav-drawer .msc-ver__main small { font-size: 12px; color: var(--c-soft); line-height: 1.35; }
+.tq .asc .mav-drawer .msc-ver__row > .msc-chip { grid-area: chip; justify-self: end; align-self: start; }
+.tq .asc .mav-drawer .msc-ver__upd { grid-area: upd; grid-column: auto; font-size: 12px; color: var(--c-mut); white-space: normal; }
+.tq .asc .mav-drawer .msc-ver__row > .msc-btn { grid-area: act; justify-self: end; height: 34px; }
+.tq .asc .mav-drawer .msc-ver__empty { padding: 24px 16px; text-align: center; }
+.tq .asc .mav-drawer .msc-act { margin: 0 16px 16px; border-radius: 12px; }
+@media (max-width: 480px) {
+  .tq .asc .mav-drawer .msc-ver__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'dur chip' 'main main' 'upd act'; }
+}
+.tq .asc .mav-drawer .msc-ver__dur { justify-self: start; }

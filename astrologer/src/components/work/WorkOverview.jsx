@@ -64,9 +64,9 @@ export default function WorkOverview({ questions, appointments, onAptTab, tq, ap
   );
   return (
     <>
-      <p className="wk-sum">{tOpen + upcoming.length} open items · {tOpen} question{tOpen === 1 ? '' : 's'} and {upcoming.length} appointment{upcoming.length === 1 ? '' : 's'}</p>
       {/* History active: only the History panel; the cards are hidden (not removed). */}
-      {showHistory ? <><WorkHistory tq={tq} apt={apt} mobile={mobile} openDialog={openDialog} toast={toast} />{histBtn}</> : (
+      {histBtn}
+      {showHistory ? <WorkHistory tq={tq} apt={apt} mobile={mobile} openDialog={openDialog} toast={toast} /> : (
       <>
       <Grid size="lg">
         <section className="card sec wk-card">
@@ -131,7 +131,6 @@ export default function WorkOverview({ questions, appointments, onAptTab, tq, ap
           </div>
         </section>
       </Grid>
-      {histBtn}
       </>
       )}
     </>
