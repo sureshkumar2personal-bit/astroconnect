@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n gateway,user,astrologer,admin -c cyan,green,magenta,yellow \"vite\" \"npm --prefix ../user run dev\" \"npm --prefix ../astrologer run dev -- --port 5174 --strictPort\" \"npm --prefix ../platform-admin run dev\"",
+    "dev": "concurrently -k -n gateway,user,astrologer,admin -c cyan,green,magenta,yellow \"vite\" \"npm --prefix ../user run dev -- --logLevel warn\" \"npm --prefix ../astrologer run dev -- --port 5174 --strictPort --logLevel warn\" \"npm --prefix ../platform-admin run dev -- --logLevel warn\"",
     "build": "vite build",
     "preview": "vite preview",
     "dev:only": "vite"
