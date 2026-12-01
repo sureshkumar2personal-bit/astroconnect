@@ -16,16 +16,11 @@ export default function RemOverview({ s, d, ctx, ui }) {
       <div className="rm-panel rm-fbar">
         <div className="rm-frow">
           <Search label="Search by remedy name" placeholder="Search remedy name" value={s.oq} onChange={(v) => set({ oq: v })} />
-          <Search label="Search by user name" placeholder="Search user name" value={s.ouq} onChange={(v) => set({ ouq: v })} />
           <button type="button" className="rm-btn rm-btn--s rm-ftoggle" onClick={() => set({ ofOpen: !s.ofOpen })}><Ic n="filter" size={16} />{s.ofOpen ? 'Hide filters' : `Filters${o.chips.length ? ` · ${o.chips.length}` : ''}`}</button>
         </div>
         <div className={`rm-fextra${s.ofOpen ? ' open' : ''}`}>
           <Sel label="Service" value={s.oservice} onChange={(v) => set({ oservice: v })} options={SEL_SERVICE} />
           <Sel label="Status" value={s.ostatus} onChange={(v) => set({ ostatus: v })} options={[['all', 'All Statuses'], ['started', 'Started'], ['ongoing', 'Ongoing'], ['skipped', 'Skipped'], ['completed', 'Completed'], ['pending', 'Pending / No Update']]} />
-          <label className="rm-dt">Assigned from<input type="date" value={s.ofrom} onChange={(e) => set({ ofrom: e.target.value })} /></label>
-          <label className="rm-dt">to<input type="date" value={s.oto} onChange={(e) => set({ oto: e.target.value })} /></label>
-          <Sel label="Sort" value={s.osort} onChange={(v) => set({ osort: v })} options={[['newest', 'Sort: Newest'], ['oldest', 'Sort: Oldest'], ['most', 'Sort: Most Used']]} />
-          <button type="button" className="rm-btn rm-btn--g rm-btn--sm" onClick={reset}>Reset filters</button>
         </div>
         {o.chips.length > 0 && (
           <div className="rm-chips"><span className="rm-muted rm-sm">Active filters:</span>

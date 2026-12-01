@@ -117,7 +117,6 @@ export function PeriodPicker({ pk, wdShort }) {
           <div style={sx('display: flex; flex-direction: column; gap: 4px')}>
             <span style={sx('font-size: 12px; font-weight: 600; color: var(--c-gold)')}>{pk.durLabel}</span>
             <H3 size={22}>{pk.title}</H3>
-            <p style={sx('margin: 0; font-size: 14px; color: var(--c-soft)')}>Choose the dates when you want to accept appointments.</p>
           </div>
           <button type="button" onClick={pk.close} aria-label="Close" style={sx('width: 40px; height: 40px; flex: none; border: 0; background: none; border-radius: 8px')}><Svg stroke="var(--c-mut)" d={ICON.x} /></button>
         </div>

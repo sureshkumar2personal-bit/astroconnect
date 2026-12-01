@@ -15,5 +15,6 @@ export const SECTIONS = {
   settings: { title: 'Settings', load: () => import('./SettingsPage.jsx') },
   support: { title: 'Help & Support', load: () => import('./SupportPage.jsx') },
   services: { title: 'Service Management', load: () => import('./ServiceManagementPage.jsx') },
+  feed: { title: 'Astrology Feed', load: () => import('./AstrologyFeedPage.jsx') },
   assistants: { title: 'My Assistants', load: () => import('./AssistantPage.jsx') },
 };

@@ -30,7 +30,6 @@ export default function ServiceOverview() {
       <div className="sv-note sv-note--foot"><Icon name="info" size={16} />
         <span><Chip tone="teal">Editable</Chip> services have settings you can change here. <Chip tone="gold">View &amp; links</Chip> shows rules and takes you to the module where the service is run. Switch any service on or off from your Home Dashboard.</span>
       </div>
-      <a className="btn btn-o sv-link" href="#/">Go to Home Dashboard</a>
     </div>
   );
 }
