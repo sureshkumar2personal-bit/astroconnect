@@ -23,6 +23,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .btn-g:hover{background-color:color-mix(in srgb, rgb(var(--gl)) 15%, var(--glass-base))}
 .nv{background:transparent;border:0;color:var(--muted);padding:9px 18px;border-radius:999px;font-size:16px;min-height:44px}
 .nv:hover{color:#fff;background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base))}
+:root[data-theme="light"] .nv:hover{color:var(--em)}
 .nv.on{background:#5a3cc0;color:#fff}
 .chip{background:color-mix(in srgb, rgb(var(--gl)) 10%, var(--glass-base));border:1px solid rgba(var(--ln),.3);color:var(--em);border-radius:999px;padding:7px 16px;min-height:40px;font-size:16px;white-space:nowrap}
 .chip:hover{background:color-mix(in srgb, rgb(var(--gl)) 20%, var(--glass-base))}
