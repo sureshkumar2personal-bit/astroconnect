@@ -1,46 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { FILTERS, SORTS, SUB_FILTERS, FOLLOW_FILTERS } from '@/data/mockAudience.js';
-import { audienceActions, audienceCounts, effectiveFilters, subStatus, visibleUsers, SINCE_PRESETS } from '@/hooks/useAudience.js';
-import CustomerCard, { Ic, fmtD } from './CustomerCard.jsx';
+import { useState } from 'react';
+import { FILTERS, SUB_FILTERS, FOLLOW_FILTERS } from '@/data/mockAudience.js';
+import { audienceActions, audienceCounts, effectiveFilters, subStatus, visibleUsers } from '@/hooks/useAudience.js';
+import CustomerCard, { Ic } from './CustomerCard.jsx';
 
 const PER_PAGE = 10;
 const UNIT = { all: ['user', 'users'], followers: ['follower', 'followers'], subscribers: ['subscriber', 'subscribers'] };
-
-/** "Customer since" range: From / To dates and presets in a popover (reference "Customer since · Any time"). */
-function SinceFilter({ f }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const away = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
-  }, [open]);
-  const label = f.from && f.to ? `${fmtD(f.from)} – ${fmtD(f.to)}` : f.from ? `From ${fmtD(f.from)}` : f.to ? `Until ${fmtD(f.to)}` : 'Any time';
-  return (
-    <div className="au-since-f" ref={box}>
-      <button type="button" className={`au-sel au-sel--btn${f.from || f.to ? ' is-set' : ''}`} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
-        <Ic n="calendar" size={15} /><span className="au-sel__k">Customer since</span><b>{label}</b>
-      </button>
-      {open && (
-        <div className="au-pop" role="dialog" aria-label="Customer since">
-          <div className="au-pop__dates">
-            <label><span>From</span><input type="date" value={f.from} max={f.to || undefined} onChange={(e) => audienceActions.setFilter('from', e.target.value)} /></label>
-            <label><span>To</span><input type="date" value={f.to} min={f.from || undefined} onChange={(e) => audienceActions.setFilter('to', e.target.value)} /></label>
-          </div>
-          <div className="au-pop__presets">
-            {SINCE_PRESETS.map(([l, from, to]) => <button type="button" key={l} className={`au-chip${f.from === from && f.to === to ? ' is-on' : ''}`} onClick={() => audienceActions.setFilters({ from, to })}>{l}</button>)}
-          </div>
-          <div className="au-pop__foot">
-            <button type="button" className="au-link" onClick={() => audienceActions.setFilters({ from: '', to: '' })}>Clear dates</button>
-            <button type="button" className="au-btn au-btn--p" onClick={() => setOpen(false)}>Done</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 const Select = ({ k, label, options, value }) => (
   <label className="au-sel">
@@ -50,7 +14,7 @@ const Select = ({ k, label, options, value }) => (
 );
 
 // The one Audience list (AD-135): summary, All Users / Followers / Subscribers tabs, search by name or User ID,
-// subscription / follow / customer-since filters, sort and pages (AD-137). Filter state lives in the store, so it is
+// subscription / follow filters and pages (AD-137). Filter state lives in the store, so it is
 // kept while a profile is open and when coming back (AD-77).
 export default function AudienceList({ s, onView }) {
   const f = s.filters;
@@ -62,7 +26,7 @@ export default function AudienceList({ s, onView }) {
   const page = Math.min(f.page, pages);
   const rows = users.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const [showFilters, setShowFilters] = useState(false);
-  const active = (f.q.trim() ? 1 : 0) + (eff.subF !== 'all' ? 1 : 0) + (eff.followF !== 'all' ? 1 : 0) + (f.from || f.to ? 1 : 0);
+  const active = (f.q.trim() ? 1 : 0) + (eff.subF !== 'all' ? 1 : 0) + (eff.followF !== 'all' ? 1 : 0);
   const [one, many] = UNIT[f.f];
   const subsInTab = s.list.filter((u) => subStatus(u) !== 'none');
   const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
@@ -95,8 +59,6 @@ export default function AudienceList({ s, onView }) {
         <div className={`au-filters${showFilters ? ' is-open' : ''}`}>
           {f.f !== 'subscribers' && <Select k="subF" label="Subscription" options={SUB_FILTERS} value={eff.subF} />}
           {f.f !== 'followers' && <Select k="followF" label="Follow" options={FOLLOW_FILTERS} value={eff.followF} />}
-          <SinceFilter f={f} />
-          <Select k="sort" label="Sort" options={SORTS} value={f.sort} />
         </div>
       </div>
 
@@ -122,7 +84,7 @@ export default function AudienceList({ s, onView }) {
         <div className="au-empty">
           <span className="au-empty__ic"><Ic n={f.q.trim() ? 'search' : 'users'} size={22} /></span>
           <b>{f.q.trim() ? `No results for “${f.q.trim()}”` : `No ${many} match these filters`}</b>
-          <span>{f.q.trim() ? 'Check the spelling, or search by User ID — for example U-44821.' : 'Try a different filter or date range.'}</span>
+          <span>{f.q.trim() ? 'Check the spelling, or search by User ID — for example U-44821.' : 'Try a different filter.'}</span>
           {active > 0 && <button type="button" className="au-btn" onClick={audienceActions.resetFilters}>Clear filters</button>}
         </div>
       )}

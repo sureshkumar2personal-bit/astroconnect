@@ -31,7 +31,7 @@ export default function PeakDemandCard({ data }) {
           );
         })}
       </ul>
-      <p className="ac-pd__foot">Last 7 days · text questions and appointments · IST</p>
+      <p className="ac-pd__foot">Last 7 days · written guidance and appointments · IST</p>
     </Card>
   );
 }

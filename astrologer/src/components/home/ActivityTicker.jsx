@@ -1,37 +1,71 @@
-import { useRef } from 'react';
-import useDailyActivity from '@/hooks/useDailyActivity.js';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import Icon from '@/components/ui/Icon.jsx';
+import useMediaQuery from '@/hooks/useMediaQuery.js';
+import { tickerItems } from '@/data/mockHome.js';
+import { TODAY } from '@/lib/format.js';
 
-const WELCOME = 'Welcome! Your daily activity updates will appear here.';
+const ORDER = { urgent: 0, pending: 1, activity: 2 };
+const SHOWN = 6; // up to six messages at a time
+const SPEED = 38; // px per second: a slow, calm drift
 
-// Live Activity ticker (AD-166): plain scrolling text (no card, box or badge) that runs right to left and loops.
-// Counts come from live app state; all three updates are always shown, and when every count is 0
-// the welcome message is shown. DND stops it (AD-166). Hover or touch pauses it; reduced-motion users get a static line.
-export default function ActivityTicker({ apt, paused = false }) {
-  const live = useDailyActivity(apt);
-  // While DND is on the ticker stands still and shows the updates as they were when DND started;
-  // when DND is turned off it scrolls again with the current counts.
-  const frozen = useRef(null);
-  if (paused) frozen.current = frozen.current || live;
-  else frozen.current = null;
-  const items = paused ? frozen.current : live;
-  const active = items.some((m) => m.n > 0);
-  const messages = active
-    ? items.map((m) => (
-        <span key={m.key} className="ac-ticker__msg">
-          <b className="ac-ticker__num">{m.n}</b>{m.post}
-        </span>
-      ))
-    : [<span key="welcome" className="ac-ticker__msg">{WELCOME}</span>];
-  const text = active ? items.map((m) => `${m.n}${m.post}`).join(' ') : WELCOME;
-  // The message set is repeated so the loop has no gap; the duration scales with the amount of text.
-  const secs = Math.max(18, Math.round(text.length * 0.32));
+function current(items) {
+  return items
+    .filter((x) => !x.done && (!x.until || new Date(x.until) >= TODAY))
+    .sort((a, b) => ORDER[a.tone] - ORDER[b.tone])
+    .slice(0, SHOWN);
+}
+
+// Updates ticker: the messages drift slowly and continuously from right to left with a clear gap between them
+// (the list is repeated once so the loop has no jump). Scrolling pauses while the pointer hovers, while the area is
+// touched / held / dragged, and while a link inside has keyboard focus; it resumes from the same spot.
+export default function ActivityTicker({ paused = false }) {
+  const items = useMemo(() => current(tickerItems), []);
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [hovered, setHovered] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [secs, setSecs] = useState(60);
+  const track = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!track.current) return undefined;
+    const fit = () => setSecs(Math.max(30, Math.round(track.current.scrollWidth / 2 / SPEED)));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [items.length]);
+
+  useEffect(() => {
+    if (!held) return undefined;
+    const release = () => setHeld(false);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    return () => { window.removeEventListener('pointerup', release); window.removeEventListener('pointercancel', release); };
+  }, [held]);
+
+  if (!items.length) return null;
+  const still = paused || reduced || hovered || held || focused;
+  const loop = reduced ? items : [...items, ...items];
   return (
-    <section className={`ac-ticker${paused ? ' is-paused' : ''}`} aria-label="Live activity">
-      <div className="ac-ticker__view" role="status" aria-live="off">
-        <span className="ac-sr">{text}</span>
-        <div className="ac-ticker__track" aria-hidden="true" style={{ '--ticker-secs': `${secs}s` }}>
-          <div className="ac-ticker__set">{messages}</div>
-          <div className="ac-ticker__set">{messages}</div>
+    <section className={`ac-ticker${still ? ' is-paused' : ''}${reduced ? ' is-static' : ''}`}
+      aria-label="Reminders and activity"
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHovered(false); }}
+      onPointerDown={() => setHeld(true)}
+      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+    >
+      <div className="ac-ticker__view">
+        <div className="ac-ticker__track" ref={track} style={{ '--ticker-secs': `${secs}s` }}>
+          {loop.map((item, i) => {
+            const copy = i >= items.length;
+            return (
+              <a key={`${item.id}-${copy ? 'b' : 'a'}`} href={item.href} className={`ac-ticker__msg ac-ticker__msg--${item.tone}`}
+                tabIndex={copy ? -1 : undefined} aria-hidden={copy ? 'true' : undefined}>
+                <Icon name={item.icon} size={15} />
+                <span>{item.text}</span>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>

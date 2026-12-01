@@ -24,6 +24,10 @@ export const RASIS = [
   { id: "meenam", ta: "மீனம்", en: "Pisces", nta: "பூரட்டாதி (பாதம் 4) · உத்திரட்டாதி · ரேவதி", nen: "Poorattathi (4) · Uthirattathi · Revathi" }
 ];
 
+// The 12 Rasis are written in six pairs. A pair shares one text: the editor stores that same text for both Rasis, so a
+// post still keeps one entry per Rasi in `preds` (the preview, saved posts and older posts all read that shape).
+export const RASI_GROUPS = [0, 1, 2, 3, 4, 5].map((i) => ({ id: `g${i + 1}`, ids: [RASIS[2 * i].id, RASIS[2 * i + 1].id], rasis: [RASIS[2 * i], RASIS[2 * i + 1]] }));
+
 export const TYPES = [
   { id: "general", label: "General Post", sub: "Text or image update", color: "#3A1020", soft: "#EEF1F6" },
   { id: "daily", label: "Daily Prediction", sub: "Guidance for one day", color: "#7A1F3A", soft: "#E3F0EE" },
@@ -108,7 +112,7 @@ export const SAMPLE_HISTORY = [
 ];
 
 export const SERVICES = [
-  { id: "text", name: "Text Questions", group: "Consultations" },
+  { id: "text", name: "Written Guidance", group: "Consultations" },
   { id: "appt", name: "Appointments", group: "Consultations" },
   { id: "call", name: "Instant Call", group: "Consultations" },
   { id: "chat", name: "Instant Chat", group: "Consultations" },
@@ -137,7 +141,7 @@ export const TIERS = [
 ];
 
 export const OFFERS = [
-  { id: "o1", name: "Silver welcome question", service: "Text Questions", tier: "Silver", unit: 199, pct: 100, users: 38, uses: 38, acq: 9 },
+  { id: "o1", name: "Silver welcome question", service: "Written Guidance", tier: "Silver", unit: 199, pct: 100, users: 38, uses: 38, acq: 9 },
   { id: "o2", name: "Gold chat 15% off", service: "Instant Chat", tier: "Gold", unit: 240, pct: 15, users: 54, uses: 121, acq: 6 },
   { id: "o3", name: "Silver appointment 10% off", service: "Appointments", tier: "Silver", unit: 600, pct: 10, users: 29, uses: 31, acq: 4 },
   { id: "o4", name: "Platinum priority appointment", service: "Appointments", tier: "Platinum", unit: 900, pct: 20, users: 12, uses: 15, acq: 2 },

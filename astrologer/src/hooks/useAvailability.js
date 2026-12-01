@@ -5,7 +5,7 @@ import { isFreshLogin, loadAvailability, saveAvailability } from '@/lib/session.
 // Home, Instant Call & Chat and Profile (App passes one instance to every page).
 // mode: 'online' | 'offline' | null (null = DND just turned off, AD-08).
 // pu: Planned Unavailability period { start, end } (YYYY-MM-DD) or null (AD-09).
-// Daily Answer Goal default 10, as in the reference (tq.goal).
+// Daily Answer Goal: 20, 25 or 30 per day (default 20). An older saved value that isn't one of these resets to 20.
 /** Confirmation shown after Instant Call / Instant Chat is switched; `on` is the new state. */
 export const SERVICE_MESSAGES = {
   chat: {
@@ -19,17 +19,20 @@ export const SERVICE_MESSAGES = {
 };
 export const serviceMessage = (service, on) => SERVICE_MESSAGES[service][on ? 'on' : 'off'];
 
+const GOALS = [20, 25, 30]; // the Daily Answer Goal choices on Home
+
 export default function useAvailability(answeredToday) {
   // Login (new tab or after Logout): Online, DND off, and Instant Call and Instant Chat OFF — the
   // astrologer switches each one on from the dashboard header when ready. Refresh in the same session:
   // everything as it was. Call and Chat are independent switches (AD-04 – AD-06); requests only arrive
   // for a service that is ON while Online and not on DND (availableFor in hooks/useCalls.js).
   const [state, setState] = useState(() => {
-    const base = { mode: 'online', call: false, chat: false, dnd: false, goal: 10, pu: null };
+    const base = { mode: 'online', call: false, chat: false, dnd: false, goal: 20, pu: null };
     const saved = loadAvailability();
     if (!saved) return base;
-    if (isFreshLogin) return { ...base, goal: saved.goal ?? 10, pu: saved.pu ?? null };
-    return { ...base, ...saved };
+    const goal = GOALS.includes(Number(saved.goal)) ? Number(saved.goal) : 20;
+    if (isFreshLogin) return { ...base, goal, pu: saved.pu ?? null };
+    return { ...base, ...saved, goal };
   });
   // Saved on every change, so every page and a refresh see the same availability.
   useEffect(() => { saveAvailability(state); }, [state]);
@@ -58,8 +61,8 @@ export default function useAvailability(answeredToday) {
   if (dnd) note = 'DND is on: your whole profile is hidden and no new service can be booked or submitted. Confirmed appointments stay valid; submitted questions keep their 30-day deadlines.';
   else if (mode === null) note = 'DND is off. Choose Online or Offline to resume.';
   else if (mode === 'offline')
-    note = 'Offline: Text Questions and Appointments can still arrive. Instant Call and Chat cannot.';
-  else note = 'DND stops all new services. Offline still allows Text Questions and Appointments.';
+    note = 'Offline: Written Guidance and Appointments can still arrive. Instant Call and Chat cannot.';
+  else note = 'DND stops all new services. Offline still allows Written Guidance and Appointments.';
 
   return {
     mode, call, chat, dnd, goal, pu,

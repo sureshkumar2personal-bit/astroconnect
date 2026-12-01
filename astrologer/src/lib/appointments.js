@@ -112,27 +112,37 @@ export function freeSlots(settings, list, iso) {
   return out;
 }
 
-/** Summary tiles (real data only; "Growth" compares with the previous month's bookings). */
+/** Status breakdown of a set of appointments; the parts always add up to items.length (nothing is left out). */
+function breakdown(items) {
+  const done = items.filter((a) => a.status === 'Completed').length;
+  const cancelled = items.filter((a) => a.status === 'Cancelled').length;
+  const missed = items.filter((a) => a.status === 'Missed / No-show').length;
+  const upcoming = items.filter((a) => isOpenStatus(a) && minsFromNow(a) > 0).length;
+  const other = items.length - done - cancelled - missed - upcoming;
+  return [[done, 'completed'], [upcoming, 'upcoming'], [cancelled, 'cancelled'], [missed, 'missed'], [other, 'other']].filter(([n]) => n > 0).map(([n, l]) => `${n} ${l}`).join(' · ');
+}
+
+/** Compact metrics (real data only). Total counts every booking this month (cancelled and missed included, as before),
+ *  and its note is the full status breakdown, so the figures reconcile with the records. */
 export function summary(list) {
   const mKey = TODAY_ISO.slice(0, 7);
-  const prev = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1);
-  const pKey = isoOf(prev).slice(0, 7);
   const inMonth = list.filter((a) => a.at.startsWith(mKey));
-  const prevCount = list.filter((a) => a.at.startsWith(pKey)).length;
   const today = list.filter((a) => dateOfA(a) === TODAY_ISO);
-  const ahead = today.filter((a) => minsFromNow(a) > 0 && a.status !== 'Cancelled').length;
   const upcoming = list.filter((a) => minsFromNow(a) > 0 && isOpenStatus(a));
-  const growth = prevCount ? (inMonth.length - prevCount) / prevCount * 100 : null;
-  const mon = MON[TODAY.getMonth()], pmon = MON[prev.getMonth()];
   return [
-    { label: `Total · ${MON_FULL[TODAY.getMonth()]}`, value: inMonth.length, sub: `${inMonth.filter((a) => a.status === 'Completed').length} completed so far`, color: 'var(--a-ink)' },
-    { label: 'Today', value: today.length, sub: `${today.filter((a) => a.status === 'Completed').length} done · ${ahead} still ahead`, color: 'var(--a-tl)' },
-    { label: 'Upcoming', value: upcoming.length, sub: `${upcoming.filter((a) => a.status === 'Under Review').length} under review`, color: 'var(--a-grb)' },
-    { label: `Cancelled · ${MON_FULL[TODAY.getMonth()]}`, value: inMonth.filter((a) => a.status === 'Cancelled').length, sub: 'Kept in history', color: 'var(--a-rdb)' },
-    growth == null
-      ? { label: `Growth vs ${pmon}`, value: '—', sub: `No prior data for ${pmon}`, color: 'var(--a-gd)' }
-      : { label: `Growth vs ${pmon}`, value: `${growth >= 0 ? '+' : ''}${growth.toFixed(1)}%`, sub: `${inMonth.length} vs ${prevCount} bookings in ${pmon}`, color: 'var(--a-gd)', cls: growth >= 0 ? 'up' : 'dn', mon },
+    { label: `Total · ${MON_FULL[TODAY.getMonth()]}`, value: inMonth.length, sub: breakdown(inMonth) || 'No appointments' },
+    { label: 'Today', value: today.length, sub: breakdown(today) || 'No appointments' },
+    { label: 'Upcoming', value: upcoming.length, sub: `${upcoming.filter((a) => a.status === 'Under Review').length} under review` },
   ];
+}
+
+/** The next appointment still to start (Confirmed / Under Review), with a countdown from the app's current time. */
+export function nextAppointment(list) {
+  const a = list.filter((x) => isOpenStatus(x) && !inCall(x) && minsFromNow(x) > 0).sort((p, q) => new Date(p.at) - new Date(q.at))[0] || null;
+  if (!a) return null;
+  const m = Math.round(minsFromNow(a)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mi = m % 60;
+  const left = d ? `${d}d ${h}h` : h ? `${h}h ${mi}m` : `${mi} min`;
+  return { a, left };
 }
 const MON_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 

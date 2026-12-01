@@ -4,6 +4,13 @@ import * as C from '@/hooks/useStudio.js';
 import { Ic, Pill } from './csShared.jsx';
 
 const BKEY = { 'Free benefit': 'free', Discount: 'discount', 'Exclusive access': 'exclusive', 'Subscriber access': 'subscriber', 'Special benefit': 'special', 'Not set': 'notset' };
+// How each figure is counted (shown as a hover tip on its tile).
+const DEFS = {
+  'New subscribers via offers': 'People whose first paid subscription started with an offer. Counted once.',
+  'Unique offer users': 'Existing and new subscribers who used any offer. A person who used two offers is counted once.',
+  'Total redemptions': 'Every individual use, including repeat uses by the same person.',
+  'Offer income': 'The amount customers paid on offer transactions, before the platform fee.',
+};
 const RANGES = [['today', 'Today'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['custom', 'Custom']];
 const ViewEarnings = () => <button type="button" className="cs-btn cs-btn--sm" onClick={() => navigate('/earnings')}>View Earnings<Ic n="arrowUp" size={15} /></button>;
 
@@ -110,24 +117,17 @@ export default function BenefitsOffers({ s }) {
           </div>
         )}
         <div className="cs-card cs-metrics">
-          {metrics.map(([l, v, h]) => <div className="cs-metric" key={l}><span className="cs-metric__l">{l}</span><span className="cs-metric__v">{v}</span><span className="cs-metric__h">{h}</span></div>)}
+          {metrics.map(([l, v, h]) => <div className="cs-metric" key={l} title={DEFS[l]}><span className="cs-metric__l">{l}</span><span className="cs-metric__v">{v}</span><span className="cs-metric__h">{h}</span></div>)}
         </div>
-        <div className="cs-two">
-          <div className="cs-card cs-pad cs-stack">
-            <h3 className="cs-h3">Offer-wise redemptions</h3>
+        <div className="cs-card cs-pad cs-stack">
+          <h3 className="cs-h3">Offer-wise redemptions</h3>
+          <div className="cs-bars">
             {rows.map((r) => (
               <div className="cs-bar" key={r.o.id}>
                 <div className="cs-bar__top"><span className="cs-bar__n">{r.o.name}</span><span className="cs-bar__v">{r.uses} uses · {inr(r.paid)}</span></div>
                 <div className="cs-bar__track"><i className={r.o.pct === 100 ? 'is-gold' : ''} style={{ width: `${Math.round((r.uses / maxUses) * 100)}%` }} /></div>
               </div>
             ))}
-          </div>
-          <div className="cs-card cs-pad cs-stack">
-            <h3 className="cs-h3">How these numbers are counted</h3>
-            <p className="cs-def"><strong>New subscribers via offers</strong> — people whose first paid subscription started with an offer. Counted once.</p>
-            <p className="cs-def"><strong>Unique offer users</strong> — existing and new subscribers who used any offer. A person who used two offers is counted once.</p>
-            <p className="cs-def"><strong>Redemptions</strong> — every individual use, including repeat uses by the same person.</p>
-            <p className="cs-def"><strong>Offer income</strong> — the amount customers paid on offer transactions, before the platform fee.</p>
           </div>
         </div>
         <div className="cs-card">
@@ -158,7 +158,7 @@ export default function BenefitsOffers({ s }) {
           <label className="cs-search"><span className="cs-sr">Search transactions</span><Ic n="search" size={16} /><input type="search" value={s.txQuery} onChange={txSel('txQuery')} placeholder="Search customer or offer" /></label>
           <select aria-label="Date" value={s.txRange} onChange={txSel('txRange')}><option value="all">All dates</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select>
           <select aria-label="Offer" value={s.txOffer} onChange={txSel('txOffer')}><option value="all">All offers</option>{OFFERS.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
-          <select aria-label="Service" value={s.txService} onChange={txSel('txService')}><option value="all">All services</option>{['Text Questions', 'Appointments', 'Instant Call', 'Instant Chat'].map((x) => <option key={x}>{x}</option>)}</select>
+          <select aria-label="Service" value={s.txService} onChange={txSel('txService')}><option value="all">All services</option>{['Written Guidance', 'Appointments', 'Instant Call', 'Instant Chat'].map((x) => <option key={x}>{x}</option>)}</select>
           <select aria-label="Status" value={s.txStatus} onChange={txSel('txStatus')}><option value="all">All statuses</option>{['Completed', 'Pending', 'Refunded'].map((x) => <option key={x}>{x}</option>)}</select>
         </div>
         <div className="cs-card">

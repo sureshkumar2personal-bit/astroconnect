@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | Application | Platform Admin (common login for all roles) |
-| Version | 0.1 (Draft) |
-| Last Updated | 2026-11-25 |
-| Status | Draft — awaiting product-owner review; not committed |
+| Version | 0.2 (Draft) |
+| Last Updated | 2026-11-30 |
+| Status | Draft — common login implementation updated; not committed |
 | Review list | [`15-platform-review-list.md`](15-platform-review-list.md) |
 
 ---
@@ -17,8 +17,9 @@ the role-based navigation after login.
 
 ## 2. Common Login page
 
-One common Login page containing:
-- **Role selection:** User · Astrologer · Admin.
+One common Login page, served at `/` and `/login`, containing:
+- **Role selection, in order:** Platform Admin · User · Astrologer.
+- **Sign In / Sign Up.**
 - **Email / Phone Number.**
 - **Password.**
 - **Forgot Password.**
@@ -35,9 +36,14 @@ One common Login page containing:
 
 | Selected role | Opens |
 |---------------|-------|
-| User | User App |
-| Astrologer | Astrologer App |
-| Admin | Platform Admin |
+| Platform Admin | Platform Admin (`/admin/#/dashboard`) |
+| User | User App (`/user/`) |
+| Astrologer | Astrologer App (`/astrologer/#/`) |
+
+Every path in all three apps checks the shared demo session and the role
+required by that app. A missing session or a session for another role returns
+the visitor to `/login`. Logging out clears the shared session and returns to
+`/login`.
 
 Admin Assistants use the Platform Admin Dashboard (assigned sections only);
 Astrologer Assistants use their assigned Astrologer's dashboard (allowed
@@ -48,8 +54,11 @@ Forgot Password uses Email OTP.
 ## 5. Current demo scope
 
 - Frontend demo.
-- Mock data.
-- No real backend authentication, API, or database in this documentation phase.
+- Mock data and a shared frontend-only session.
+- No real backend authentication, API, database, OAuth, or OTP in this documentation phase.
+- Presentation-only demo accounts:
+  - User: `priya.sharma@astroconnect.demo` / `UserDemo2026`.
+  - Astrologer: `ananya@astroconnect.demo` / `AstrologerDemo2026`.
 
 ## 6. Astrologer registration
 
@@ -81,9 +90,11 @@ Forgot Password uses Email OTP.
 
 ## 10. Acceptance criteria
 
-- [ ] One login page with role selection (User, Astrologer, Admin), Email/Phone, Password, Forgot Password, Login/Continue.
+- [ ] One login page at `/` and `/login` with role selection (Platform Admin, User, Astrologer), Email/Phone, Password, Forgot Password, Login/Continue.
 - [ ] Google and social-media login UI shown for demo only.
-- [ ] User → User App; Astrologer → Astrologer App; Admin → Platform Admin.
+- [ ] Platform Admin → Platform Admin; User → User App; Astrologer → Astrologer App.
+- [ ] Each app protects its paths by shared session and role and returns missing/wrong roles to `/login`.
+- [ ] Logout from any app clears the shared session and returns to `/login`.
 - [ ] Astrologer registration does not wait for Platform Admin approval.
 
 ## 11. Change History
@@ -91,3 +102,4 @@ Forgot Password uses Email OTP.
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1 | 2026-11-25 | Initial draft from owner-finalized login requirements. |
+| 0.2 | 2026-11-30 | Role order, common login paths, role-based redirects, shared session/role protection, logout, and demo accounts recorded. |

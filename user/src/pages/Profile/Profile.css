@@ -69,3 +69,20 @@ button.pf-row:hover { background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--gl
 .pf-sh { font-family:var(--font-head); font-size:24px; font-weight:700; }
 .pf-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:80; background:var(--surf); color:var(--ink); border:1px solid rgba(var(--ln), .35); border-radius:12px; padding:12px 18px; font-size:14px; box-shadow:0 8px 24px rgba(8,4,30,.5); max-width:calc(100% - 24px); }
 @media (max-width:560px) { .pf-row { flex-wrap:wrap; } .pf-top h1 { font-size:24px; } .pf-name { font-size:24px; } }
+
+/* Notification sources: the note shown under a source that is switched off */
+.pf-warn { color:var(--gold); }
+
+/* Compact hub */
+.pf-hero.pf-flat { background:none; border:0; border-radius:0; padding:4px 2px; gap:14px; flex-wrap:nowrap; }
+.pf-hero.pf-flat .pf-av { width:56px; height:56px; font-size:20px; }
+.pf-hero.pf-flat .pf-name { font-size:24px; }
+.pf-ver { color:var(--green); font-weight:600; }
+.pf-cue { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 14px; border-radius:12px; background:rgba(var(--gd), .16); color:var(--gold); font-size:14px; }
+.pf-cue .pf-link { color:inherit; min-height:32px; }
+.pf-hc { margin-top:2px; font-size:13px; letter-spacing:.04em; text-transform:uppercase; font-family:var(--font-body); color:var(--muted); font-weight:700; }
+.pf-grp .pf-row { min-height:48px; padding:10px 16px; }
+.pf-grp .pf-ico { width:32px; height:32px; border-radius:10px; }
+.pf-time { width:auto; min-width:130px; min-height:40px; }
+.pf-grp.pf-danger { border-color:rgba(240,120,120,.4); }
+@media (max-width:560px) { .pf-hero.pf-flat .pf-btn2 { padding:0 14px; } }

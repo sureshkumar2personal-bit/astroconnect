@@ -22,7 +22,7 @@ import { CancelAppointment, CloseDate, EditDay } from '@/components/appointments
 // #/work/campaigns [/new | /open | /:id]; #/work/templates; #/work/history; #/work/appointments….
 
 const SUB_TITLES = {
-  text: ['Text-Based Questions', ''], // subtitle removed at the user's request (2026-11-20)
+  text: ['Written Guidance', ''], // subtitle removed at the user's request (2026-11-20)
   sub: ['Subscription Questions', 'Questions offered to subscribers as a benefit: Silver 1 · Gold 3 · Platinum 4'],
 };
 
@@ -95,8 +95,8 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
   const campaignAction = (kind, id) => {
     const c = camp(id);
     const map = {
-      slots: ['Increase / Decrease Slots', (cl) => <SlotsBody c={c} free={tq.free} onCancel={cl} onSave={(g, p) => { tq.setSlots(id, g, p); cl(); toast('Slots updated'); }} />],
-      realloc: ['Reallocate Slots', (cl) => <ReallocBody c={c} campaigns={tq.campaigns} onCancel={cl} onMove={(fk, tid, tk, n) => { tq.reallocate(id, fk, tid, tk, n); cl(); toast(`${n} slots moved`); }} />],
+      slots: ['Increase / Decrease Slots', (cl) => <SlotsBody c={c} free={tq.free} onCancel={cl} onSave={(g, p) => { const r = tq.setSlots(id, g, p); if (!r.ok) return toast(r.error); cl(); toast('Slots updated'); }} />],
+      realloc: ['Reallocate Slots', (cl) => <ReallocBody c={c} campaigns={tq.campaigns} onCancel={cl} onMove={(fk, tid, tk, n) => { const r = tq.reallocate(id, fk, tid, tk, n); if (!r.ok) return toast(r.error); cl(); toast(`${n} slots moved`); }} />],
       extend: ['Extend Campaign', (cl) => <ExtendBody c={c} toast={toast} onCancel={cl} onExtend={(d) => { tq.extendCampaign(id, d); cl(); toast(`Campaign extended to ${fmtDate(d)}`); }} />],
       cancel: ['Cancel Campaign', (cl) => <CancelBody c={c} questions={tq.questions} onKeep={cl} onConfirm={() => { tq.cancelCampaign(id); cl(); toast('Campaign cancelled'); }} />],
       delete: ['Delete Campaign', (cl) => <DeleteBody c={c} onKeep={cl} onConfirm={() => { tq.deleteCampaign(id); cl(); toast('Campaign deleted'); }} />],
@@ -110,13 +110,13 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
       title: c ? 'Edit campaign' : 'Create campaign',
       body: (cl) => (
         <CampaignEditor dialog campaign={c} statusLabel={c ? STATUS_LABEL[campStatus(c)] : ''} free={tq.free} onCancel={cl}
-          onSave={(v) => { tq.saveCampaign(v); cl(); toast(v.status === 'Draft' ? 'Draft saved' : (!c || c.status === 'Draft') && (v.publishAt || isScheduledStart(v.start)) ? `Campaign scheduled for ${v.publishAt ? fmtDateTime(v.publishAt) : fmtDate(v.start)}` : c && c.status !== 'Draft' ? 'Campaign updated' : 'Campaign created'); }} />
+          onSave={(v) => { const r = tq.saveCampaign(v); if (!r.ok) return toast(r.error); cl(); toast(v.status === 'Draft' ? 'Draft saved' : (!c || c.status === 'Draft') && (v.publishAt || isScheduledStart(v.start)) ? `Campaign scheduled for ${v.publishAt ? fmtDateTime(v.publishAt) : fmtDate(v.start)}` : c && c.status !== 'Draft' ? 'Campaign updated' : 'Campaign created'); }} />
       ),
     });
   };
   const openSettings = () => setDialog({
     title: 'Open questions settings',
-    body: (cl) => <OpenSettingsBody tq={tq} onCancel={cl} onSave={(v) => { tq.setOpen(v); cl(); toast('Open questions settings updated'); }} />,
+    body: (cl) => <OpenSettingsBody tq={tq} onCancel={cl} onSave={(v) => { const r = tq.setOpen(v); if (!r.ok) return toast(r.error); cl(); toast('Open questions settings updated'); }} />,
   });
   const editTemplate = (id) => {
     const t = id ? tq.templates.find((x) => x.id === id) : null;
@@ -144,14 +144,17 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
 
   // ---- Screen ----
   if (view === 'appointments') {
+    // An open appointment goes back one step in history (Home, a notification, …) instead of pushing another entry;
+    // with nothing to go back to (opened directly) it falls back to the Appointments screen.
+    const leaveAppointment = () => (window.history.length > 1 ? window.history.back() : navigate(routes.appointments));
     return (
       <>
         <WorkHeader mobile={mobile} title={appointmentsTitle(route, mobile)} crumb={null}
-          onBack={mobile && (route.id || route.calendar) ? () => navigate(routes.appointments) : mobile ? () => navigate(routes.hub) : null}
-          theme={theme} onToggleTheme={onToggleTheme} unread={unread} availability={availability} profile={astrologerProfile} />
+          onBack={mobile && route.id ? leaveAppointment : mobile && route.calendar ? () => navigate(routes.appointments) : mobile ? () => navigate(routes.hub) : null}
+          theme={theme} onToggleTheme={onToggleTheme} unread={unread} availability={availability} profile={astrologerProfile} showTools={false} />
         <div className={mobile ? 'screen apt' : 'apt'}>
-          {/* Appointments list: Back goes to My Work (phones use the ‹ in the header). */}
-          {!route.id && !route.calendar && <BackBtn mobile={mobile} onClick={() => navigate(routes.hub)} />}
+          {/* Back: list → My Work; an appointment or Calendar & Availability → Appointments (phones use the ‹ in the header). */}
+          <BackBtn mobile={mobile} onClick={route.id ? leaveAppointment : () => navigate(route.calendar ? routes.appointments : routes.hub)} />
           <AppointmentsPage apt={apt} route={route} mobile={mobile} openDialog={openDialog} toast={toast} />
         </div>
         <Dialog open={!!dialog} title={dTitle} onClose={close} sheet={mobile}>{dBody}</Dialog>
@@ -174,7 +177,7 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
       ? <div className="empty"><b>Campaign not found</b></div>
       : (
         <CampaignEditor key={route.camp} campaign={c} free={tq.free} onCancel={() => navigate(routes.campaigns)}
-          onSave={(v) => { tq.saveCampaign(v); toast(v.status === 'Draft' ? 'Draft saved' : isScheduledStart(v.start) ? `Campaign scheduled for ${fmtDate(v.start)}` : c && c.status !== 'Draft' ? 'Campaign updated' : 'Campaign created'); navigate(routes.campaigns); }} />
+          onSave={(v) => { const r = tq.saveCampaign(v); if (!r.ok) return toast(r.error); toast(v.status === 'Draft' ? 'Draft saved' : isScheduledStart(v.start) ? `Campaign scheduled for ${fmtDate(v.start)}` : c && c.status !== 'Draft' ? 'Campaign updated' : 'Campaign created'); navigate(routes.campaigns); }} />
       );
   } else if (view === 'campaigns') content = <CampaignsPage tq={tq} onAction={campaignAction} onEditOpen={openSettings} onCreate={() => campaignForm()} onEditCampaign={campaignForm} />;
   else if (view === 'templates') content = <TemplatesPage templates={tq.templates} onEdit={editTemplate} onDelete={deleteTemplate} />;
@@ -199,6 +202,7 @@ export default function WorkPage({ route, path, mobile, tq, apt, theme, onToggle
         unread={unread}
         availability={availability}
         profile={astrologerProfile}
+        showTools={view === 'hub'} // only the My Work page keeps the theme toggle, status, notifications and account
       />
       <div className={`pg pg--work${mobile ? ' screen' : ''}`}>
         <div className="pg-top">

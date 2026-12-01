@@ -150,7 +150,7 @@ export function buildRecords({ questions, apts, hist, past, posts, tx }) {
   });
   const L = past.map((p) => ({ ...stamp(p.date), id: p.id, title: p.topic, participants: p.parts || 0, comments: p.comments || 0, peak: p.peak || 0, durMin: parseInt(p.dur, 10) || 0, date: p.date }));
   const POSTS = posts.filter((p) => p.st === 'Published').map((p) => ({ ...stamp(p.at), id: p.id, title: p.title, kind: p.kind, aud: p.aud.split(',').map((x) => x.trim()), views: p.views || 0, likes: p.likes || 0, comments: p.comments || 0 }));
-  const SVC = { 'Text Question': 'tq', Appointment: 'ap', 'Instant Call': 'call', 'Instant Chat': 'chat' };
+  const SVC = { 'Written Guidance': 'tq', Appointment: 'ap', 'Instant Call': 'call', 'Instant Chat': 'chat' };
   const E = tx.filter((t) => SVC[t.svc] && t.g > 0).map((t) => ({ ...stamp(t.at), id: t.id, svc: SVC[t.svc], who: t.user, what: t.ref, amt: t.g }));
   return { Q, A, I, L, POSTS, E };
 }

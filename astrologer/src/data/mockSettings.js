@@ -24,7 +24,7 @@ export const NOTIFICATION_GROUPS = [
 ];
 export const NOTIFICATION_CATEGORIES = [
   { id: 'A', group: 'consult', name: 'New Activity & Customers', desc: 'New customers and activity on your profile', icon: 'users' },
-  { id: 'B', group: 'consult', name: 'Text Questions', desc: 'Questions from customers and answer reminders', icon: 'messageQ',
+  { id: 'B', group: 'consult', name: 'Written Guidance', desc: 'Questions from customers and answer reminders', icon: 'messageQ',
     events: [
       { id: 'nq', name: 'New Question Received', desc: 'When a customer sends you a question' },
       { id: 'apr', name: 'Answer Pending Reminder', desc: 'When a question is still waiting for your answer' },
@@ -85,7 +85,7 @@ export const ACTIVITY_KIND = {
 };
 
 export const APP_VERSION = '1.0.0';
-export const ABOUT_TEXT = 'AstroConnect brings astrologers and seekers together through text questions, scheduled appointments, instant calls and chat, content and live sessions.';
+export const ABOUT_TEXT = 'AstroConnect brings astrologers and seekers together through written guidance, scheduled appointments, instant calls and chat, content and live sessions.';
 
 export const settingsSeed = {
   push: true,

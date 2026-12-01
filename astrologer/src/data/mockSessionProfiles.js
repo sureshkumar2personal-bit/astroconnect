@@ -23,11 +23,11 @@ export const sessionProfiles = {
   'U-44821': profile('Career', 'Is this a good year to change my job, or should I wait until 2027?',
     { dob: '12 Mar 1998', time: '6:40 AM', place: 'Chennai, Tamil Nadu', rasi: 'Kanni', nakshatra: 'Hastham', lagnam: 'Meenam' },
     { Meenam: ['La', 'Sa', 'Ra'], Mesham: ['Ju'], Kumbam: ['Su', 'Me'], Magaram: ['Ve'], Kanni: ['Mo', 'Ke'], Viruchigam: ['Ma'] },
-    [['Text Question', 'TQ-98241'], ['Instant Call', 'CON-7781']]),
+    [['Written Guidance', 'TQ-98241'], ['Instant Call', 'CON-7781']]),
   'U-39017': profile('Marriage', 'When are my marriage prospects strongest in the next two years?',
     { dob: '21 Aug 1994', time: '11:05 PM', place: 'Coimbatore, Tamil Nadu', rasi: 'Mesham', nakshatra: 'Bharani', lagnam: 'Rishabam' },
     { Rishabam: ['La'], Mesham: ['Mo', 'Ra'], Simmam: ['Su', 'Me'], Kadagam: ['Ve'], Thulam: ['Ju', 'Ke'], Dhanusu: ['Sa'], Magaram: ['Ma'] },
-    [['Text Question', 'TQ-97790']]),
+    [['Written Guidance', 'TQ-97790']]),
   'U-41870': profile('Health', 'My father has been unwell. Which months need extra care this year?',
     { dob: '3 Jan 1990', time: '4:15 AM', place: 'Tiruchirappalli, Tamil Nadu', rasi: 'Thulam', nakshatra: 'Swathi', lagnam: 'Viruchigam' },
     { Viruchigam: ['La', 'Ma'], Thulam: ['Mo'], Dhanusu: ['Su', 'Me'], Magaram: ['Ve', 'Ke'], Rishabam: ['Ju'], Kumbam: ['Sa'], Kadagam: ['Ra'] },
@@ -42,7 +42,7 @@ export const sessionProfiles = {
   'U-38877': profile('Business', 'Will a partnership business work for me this year?',
     { dob: '29 Jul 1992', time: '2:30 PM', place: 'Erode, Tamil Nadu', rasi: 'Dhanusu', nakshatra: 'Moolam', lagnam: 'Thulam' },
     { Thulam: ['La'], Dhanusu: ['Mo'], Kadagam: ['Su', 'Me'], Simmam: ['Ve'], Rishabam: ['Ju', 'Ma'], Magaram: ['Sa'], Meenam: ['Ra'], Kanni: ['Ke'] },
-    [['Appointment', 'APT-5009'], ['Text Question', 'TQ-97821']]),
+    [['Appointment', 'APT-5009'], ['Written Guidance', 'TQ-97821']]),
 };
 
 const FALLBACK = profile('General', 'No question was added with this request.',

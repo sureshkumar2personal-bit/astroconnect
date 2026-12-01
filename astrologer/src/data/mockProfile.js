@@ -71,6 +71,23 @@ export const profileSeed = {
 // approval is PENDING DISCUSSION (AP-04-02); the UI shows that tag wherever this is used.
 export const APPROVAL_FIELDS = ['Full Name', 'Years of Experience', 'Certifications', 'Astrology types'];
 
+// Which profile details users can see (the astrologer decides in Edit Profile). Key = `${section}:${label}`.
+// Defaults keep today's public profile exactly as it is: details already shown start Visible, the others start Hidden.
+// Name, Astrologer ID, private contact details, files and documents are never part of this (Name is always shown).
+export const VISIBILITY_DEFAULTS = {
+  'personal:About Me / Bio': true,
+  'professional:Professional Introduction': false,
+  'professional:Years of Experience': true,
+  'professional:Education': true,
+  'professional:Certifications': true,
+  'professional:Languages': false,
+  'expertise:Astrology types': true,
+  'expertise:Specializations': true,
+  'expertise:Expertise areas': true,
+  'expertise:Consultation languages': true,
+  'services:Consultation Services': true,
+};
+
 // Service prices shown in the User App preview (managed in their own modules — AD-84, AD-106).
 // Reference sample values; Appointment price comes from the Appointments settings.
 export const TQ_FROM_PRICE = 149;

@@ -1,12 +1,25 @@
-import { AUD, AUDM, STATUS, TYPE } from '@/data/mockStudio.js';
+import { STATUS } from '@/data/mockStudio.js';
 import * as C from '@/hooks/useStudio.js';
-import { Ic, Pill, artStyle, AUD_ICON } from './csShared.jsx';
+import { Ic, Pill, artStyle } from './csShared.jsx';
 import { SAMPLES } from '@/data/mockStudio.js';
 
 const FILTERS = [['all', 'All posts'], ['draft', 'Drafts'], ['scheduled', 'Scheduled'], ['published', 'Published']];
 
-/** Your content: toolbar (search + status filters) and the aligned post list (image, title, audience, status, actions). */
-export default function PostsList({ s }) {
+/** Your content: toolbar (search + status filters) and the aligned post list (image, title, status, actions).
+ *  Published and scheduled posts: Edit · Delete · Draft. Unpublished (draft) posts: Preview · Edit · Duplicate. */
+export default function PostsList({ s, ui }) {
+  const askDelete = (p) => ui.dialog({
+    title: 'Delete post',
+    body: (close) => (
+      <div className="stack">
+        <p>Delete “{p.title || 'Untitled post'}”?</p>
+        <div className="btn-row">
+          <button type="button" className="btn btn-o" onClick={close}>Keep</button>
+          <button type="button" className="btn btn-o danger" onClick={() => { C.deletePost(p); close(); }}>Delete</button>
+        </div>
+      </div>
+    ),
+  });
   const q = (s.postQuery || '').trim().toLowerCase();
   const counts = { all: s.posts.length, draft: 0, scheduled: 0, published: 0 };
   s.posts.forEach((p) => { if (counts[p.status] !== undefined) counts[p.status] += 1; });
@@ -22,10 +35,9 @@ export default function PostsList({ s }) {
         </div>
       </div>
       <div className="cs-card cs-list">
-        <div className="cs-lhead" aria-hidden="true"><span /><span>Post</span><span>Audience</span><span>Status</span><span>Actions</span></div>
+        <div className="cs-lhead" aria-hidden="true"><span /><span>Post</span><span>Status</span><span>Actions</span></div>
         {visible.map((p) => {
-          const t = TYPE[p.type]; const a = AUDM[p.audience] || AUD[0]; const st = STATUS[p.status] || STATUS.draft; const img = p.image;
-          const fmt = p.type === 'general' ? (img ? (p.body ? 'Text + image' : 'Image') : 'Text') + (p.useRasi ? ' · Rasi sections' : '') : (p.format === 'rasi' ? 'Rasi & Nakshatra' : 'General prediction');
+          const st = STATUS[p.status] || STATUS.draft; const img = p.image;
           return (
             <div className={`cs-row${s.highlight === p.id ? ' is-new' : ''}`} key={p.id}>
               <div className="cs-thumb">
@@ -35,16 +47,16 @@ export default function PostsList({ s }) {
               </div>
               <div className="cs-row__main">
                 <div className="cs-row__title">{p.title || 'Untitled post'}</div>
-                <div className="cs-row__meta"><span className={`cs-type t-${p.type}`}>{t.label}</span><span>{fmt}</span><span>Created {p.created}</span></div>
+                <div className="cs-row__tools">
+                  <button type="button" className="cs-btn cs-btn--sm" onClick={() => C.editPost(p)}><Ic n="edit" size={15} />Edit</button>
+                  <button type="button" className="cs-btn cs-btn--ghost cs-btn--sm" onClick={() => askDelete(p)}><Ic n="x" size={15} />Delete</button>
+                  {p.status !== 'draft' && <button type="button" className="cs-btn cs-btn--ghost cs-btn--sm" onClick={() => C.unpublishPost(p)}><Ic n="undo" size={15} />Draft</button>}
+                </div>
               </div>
-              <div className="cs-row__aud"><Pill cls={`a-${p.audience}`}><Ic n={AUD_ICON[p.audience] || 'users'} size={13} />{a.label}</Pill></div>
-              <div className="cs-row__st"><Pill cls={`s-${p.status}`}><i className="cs-dot" />{st.label}</Pill><span className="cs-row__when">{p.when}</span></div>
+              <div className="cs-row__st"><Pill cls={`s-${p.status}`}><i className="cs-dot" />{st.label}</Pill>{!/^Unpublished/.test(p.when || '') && <span className="cs-row__when">{p.when}</span>}</div>
               <div className="cs-row__act">
                 <button type="button" className="cs-btn cs-btn--sm" onClick={() => C.openPreview(p, 'studio')}><Ic n="eye" size={15} />Preview</button>
-                <button type="button" className="cs-btn cs-btn--sm" onClick={() => C.editPost(p)}><Ic n="edit" size={15} />Edit</button>
-                {p.status === 'published' && <><button type="button" className="cs-btn cs-btn--ghost cs-btn--sm" onClick={() => C.duplicatePost(p)}><Ic n="copy" size={15} />Duplicate</button>
-                  <button type="button" className="cs-btn cs-btn--ghost cs-btn--sm" onClick={() => C.unpublishPost(p)}><Ic n="undo" size={15} />Unpublish</button></>}
-                {p.status === 'scheduled' && <button type="button" className="cs-btn cs-btn--p cs-btn--sm" onClick={() => C.publishPostNow(p)}><Ic n="send" size={15} />Publish now</button>}
+                <button type="button" className="cs-btn cs-btn--ghost cs-btn--sm" onClick={() => C.duplicatePost(p)}><Ic n="copy" size={15} />Duplicate</button>
               </div>
             </div>
           );

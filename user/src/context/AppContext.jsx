@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { signOutToGateway } from "../auth/session.js";
+import { rateOf, minTotal } from "../data/instantRates";
+import { dayStart, remedyView, remedyGroup } from "../data/remedyModel";
+import { buildNotifications, makeSeeds } from "../data/notifications";
 import { GR, ASTRO, CATS, CAMPS, ACTS0, ICON, APPT_PRICE, PKGS, REQ_BEHAVIOR, REVIEWS, TIERS, TIER_DAYS, POSTS, ASTRO_META } from "../data/mockData";
 
 // Converts an inline-style string ("a:b;c:d") into a React style object.
@@ -31,6 +35,10 @@ function loadState(base) {
   return migrate(base);
 }
 function migrate(o) {
+  if (o.pname === "Priya Sharma") o.pname = "Priya Raman"; // one account name across the app
+  if (o.rmStat === "Completed") o.rmStat = "Successfully Completed";
+  if (!o.ntSeed) { o.ntBase = o.ntBase || Date.now(); o.ntSeed = makeSeeds(o.ntBase); } // sample notifications are created once, so their times never drift
+  if (o.remedies && !o.remedies.some((r) => r.id === "ATN-6")) o.remedies = o.remedies.concat(extraRemedies(Date.now()));
   if (o.remedies) {
     o.remedies = o.remedies.map((r, i) => {
       const x = r.id ? r : { ...r, id: "seed" + i, type: "Remedy", actId: i === 0 ? 1 : 0, astro: 0 };
@@ -61,7 +69,6 @@ const IST = { timeZone: "Asia/Kolkata" };
 const fmtT = (t) => new Date(t).toLocaleTimeString("en-IN", { ...IST, hour: "numeric", minute: "2-digit" });
 const fmtD = (t) => new Date(t).toLocaleDateString("en-IN", { ...IST, weekday: "short", day: "numeric", month: "short" });
 const fmtDT = (t) => fmtD(t) + ", " + fmtT(t);
-const dayStart = (t) => Math.floor((t + 19800000) / DAY) * DAY - 19800000; // midnight IST
 const fmtLong = (t) => new Date(t).toLocaleDateString("en-IN", { ...IST, weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 // Atonement (multi-day remedy) templates. Titles, gods, items and times are sample content.
@@ -73,18 +80,25 @@ const ATONE_TPL = {
   lakshmi: { days: 7, title: "Seven-day Lakshmi pooja for financial stability.", god: "Goddess Lakshmi", instruction: "Light two lamps and offer flowers before the idol each morning.", things: ["Lotus or marigold flowers", "Two lamps", "Rice"] },
 };
 const mkAtone = (key, source, o) => {
-  const t = ATONE_TPL[key];
-  return { id: o.id, type: "Remedy", actId: o.actId, astro: o.astro, src: o.src, source, ...t, notes: "Mark each day once you have performed the ritual.", place: "Temple", time: "7:30 am", startDate: dayStart(o.now), completedDays: o.completed || [], proofs: o.proofs || {}, status: o.status || "Pending", done: o.status === "Completed" };
+  const t = { ...ATONE_TPL[key], ...(o.over || {}) };
+  const sd = dayStart(o.now);
+  const doneAts = Object.fromEntries((o.completed || []).map((i) => [i, sd + i * DAY + 27000000])); // completed at 7:30 am IST
+  return { id: o.id, type: "Remedy", actId: o.actId, astro: o.astro, src: o.src, source, ...t, notes: "Mark each day once you have performed the ritual.", place: "Temple", time: "7:30 am", startDate: sd, completedDays: o.completed || [], doneAts, proofs: o.proofs || {}, proofReq: t.days > 1, status: o.status || "Pending", done: o.status === "Completed" };
 };
+// A text-question remedy with a skipped day (Day 3), to show that later days stay open.
+const extraRemedies = (now) => [
+  mkAtone("lakshmi", "Text", { id: "ATN-6", actId: 6, astro: 2, src: "Text Question · Lakshmi Varma", now: now - 4 * DAY, completed: [0, 1, 3], over: { title: "Seven-day Lakshmi lamp offering to steady your energy and savings.", things: ["Two ghee lamps", "Lotus or marigold flowers", "Rice"] } }),
+];
 const seedRemedies = (now) => [
   mkAtone("one", "Text", { id: "ATN-1", actId: 1, astro: 0, src: "Text Question · Meenakshi Iyer", now }),
   mkAtone("five", "Chat", { id: "ATN-2", actId: 4, astro: 5, src: "Instant Chat · Rahul Menon", now: now - 2 * DAY, completed: [0, 1] }),
   mkAtone("three", "Call", { id: "ATN-3", actId: 3, astro: 3, src: "Instant Call · Karthik Subramanian", now: now - 5 * DAY, completed: [0, 1, 2], proofs: { 0: { name: "day1.jpg", type: "image/jpeg", size: 120000 }, 1: { name: "day2.jpg", type: "image/jpeg", size: 130000 }, 2: { name: "day3.jpg", type: "image/jpeg", size: 110000 } }, status: "Completed" }),
   { id: "ND-11", type: "Note", actId: 11, astro: 0, src: "Appointment · Meenakshi Iyer", title: "We reviewed family timing and agreed to revisit in a month." },
   { id: "RP-11", type: "Report", actId: 11, astro: 0, src: "Appointment · Meenakshi Iyer", title: "Summary of your chart reading from this consultation." },
-  mkAtone("three", "Appointment", { id: "ATN-5", actId: 11, astro: 0, src: "Appointment · Meenakshi Iyer", now: now - 3 * DAY, completed: [0, 1, 2], proofs: { 0: { name: "d1.jpg", type: "image/jpeg", size: 90000 }, 1: { name: "d2.jpg", type: "image/jpeg", size: 90000 }, 2: { name: "d3.jpg", type: "image/jpeg", size: 90000 } }, status: "Completed" }),
+  mkAtone("three", "Appointment", { id: "ATN-5", actId: 11, astro: 0, src: "Appointment · Meenakshi Iyer", now: now - 3 * DAY, over: { title: "Three-day sunrise Surya Arghya for harmony at home.", god: "Lord Surya", instruction: "Offer water to the rising Sun facing east and chant the Gayatri mantra three times.", things: ["Copper vessel", "Water", "Red flowers"] }, completed: [0, 1, 2], proofs: { 0: { name: "d1.jpg", type: "image/jpeg", size: 90000 }, 1: { name: "d2.jpg", type: "image/jpeg", size: 90000 }, 2: { name: "d3.jpg", type: "image/jpeg", size: 90000 } }, status: "Completed" }),
   { id: "ND-12", type: "Recommendation", actId: 12, astro: 1, src: "Appointment · Arvind Nair", title: "Plan important decisions after the new moon." },
   mkAtone("seven", "Appointment", { id: "ATN-4", actId: 2, astro: 1, src: "Appointment · Arvind Nair", now: now - DAY, completed: [0] }),
+  ...extraRemedies(now),
 ];
 const SLOT_MINS = [...Array(17)].map((_, i) => 600 + i * 30); // 10:00 - 18:00 IST
 const slotTaken = (astro, start) => (astro * 7 + Math.floor(start / 1800000) * 13) % 5 === 0; // sample availability
@@ -156,7 +170,7 @@ function advance(st) {
         const fresh = REMINDERS.filter(([ms]) => !sent.includes("r" + ms) && now >= a.start - ms && a.start - ms >= (a.bookedAt || 0) && now < a.start);
         if (fresh.length) {
           a = { ...a, sent: sent.concat(fresh.map(([ms]) => "r" + ms)) };
-          nl = nl.concat(fresh.map(([ms, lb]) => ({ id: now + "-" + ms + "-" + a.id, text: "Reminder: your appointment with " + a.who + " is in " + lb + " (" + fmtDT(a.start) + " IST).", at: now })));
+          nl = nl.concat(fresh.map(([ms, lb]) => ({ id: a.id + "-r" + ms, kind: "apptRem", who: a.who, start: a.start, lb, text: "Reminder: your appointment with " + a.who + " is in " + lb + " (" + fmtDT(a.start) + " IST).", at: a.start - ms })));
         }
         if (now >= a.start + 5 * 60000) {
           if (ASTRO[a.astro] && !ASTRO[a.astro].online) {
@@ -239,7 +253,7 @@ export function AppProvider({ children }) {
   const { pathname } = useLocation();
   const st = pathname === "/" ? "home" : pathname.split("/")[1];
 
-  const [state, setRaw] = useState(() => loadState({slotLog:[],slotFilter:'Total',txStep:'pick',rmSrc:'All Sources',rmStat:'All',rdFile:'',consentChk:false,focusId:null,follows:[0,6,7,8,9,10,11,12,13],subInfo:{0:{tier:'Silver',startedAt:Date.now()-10*86400000,expiresAt:Date.now()+20*86400000,autoRenew:false}},lives:[],liveIn:{},liveCm:{},liveDraft:'',postLike:{},postCm:{},cmDraft:{},subTier:'Gold',autoRen:false,revSt:{},pendBio:{},apprBio:{},tqSusp:{},campOv:{},payMode:'wallet',upi:'',payM:'UPI',wdAmt:'',req:null,sess:null,pkgMins:5,skew:0,dnd:{},hold:null,apptDur:30,apptDay:1,apptSlot:null,apptWeek:0,reschedId:null,reschedFree:false,notifLog:[],astro:0,campBase:Date.now(),askType:'General',qFiles:[],useSaved:false,preview:false,q:'',cat:'All',online:false,remState:{doneOn:0,snoozeUntil:0},subs:[0],slots:[{id:'seed-slot-1',astro:0,type:'General',label:'Quick Answer',boughtAt:Date.now()-1*DAY,expiresAt:Date.now()+5*DAY+3*3600000,price:99}],qty:1,wallet:500,txns:[{label:'Money added',when:'Last week',amt:500,sign:1}],actTab:'All',acts:ACTS0,disputed:{},reviewed:{},toggles:{push:true,inapp:true},modal:false,amt:500,toast:'',notifOpen:false,theme:T0,draft:'',day:0,time:0,kind:'Call',phase:'idle',msgs:[],chatDraft:'',lastId:0,bps:[{name:'Self',dob:'01 Jan 1990',tob:'06:30 AM',pob:'Chennai'},{name:'Family member',dob:'12 Aug 1962',tob:'09:10 PM',pob:'Madurai'}],bp:0,files:[],remedies:seedRemedies(Date.now()),faq:-1,loginStep:1,dlg:null,rate:0,note:'',ansId:1,prof:{email:'',gender:'',dob:'',city:'',lang:'English',hideName:false,kundliOnly:true},pname:'Priya Sharma',empty:false}));
+  const [state, setRaw] = useState(() => loadState({slotLog:[],slotFilter:'Total',txStep:'pick',rmSrc:'All Sources',rmStat:'All',rdFile:'',consentChk:false,focusId:null,follows:[0,6,7,8,9,10,11,12,13],subInfo:{0:{tier:'Silver',startedAt:Date.now()-10*86400000,expiresAt:Date.now()+20*86400000,autoRenew:false}},lives:[],liveIn:{},liveCm:{},liveDraft:'',postLike:{},postCm:{},cmDraft:{},subTier:'Gold',autoRen:false,revSt:{},pendBio:{},apprBio:{},tqSusp:{},campOv:{},payMode:'wallet',upi:'',payM:'UPI',wdAmt:'',req:null,sess:null,pkgMins:5,skew:0,dnd:{},hold:null,apptDur:30,apptDay:1,apptSlot:null,apptWeek:0,reschedId:null,reschedFree:false,notifLog:[],astro:0,campBase:Date.now(),askType:'General',qFiles:[],useSaved:false,preview:false,q:'',cat:'All',online:false,ntRead:{},subs:[0],slots:[{id:'seed-slot-1',astro:0,type:'General',label:'Quick Answer',boughtAt:Date.now()-1*DAY,expiresAt:Date.now()+5*DAY+3*3600000,price:99}],qty:1,wallet:500,txns:[{label:'Money added',when:'Last week',amt:500,sign:1}],actTab:'All',acts:ACTS0,disputed:{},reviewed:{},toggles:{push:true,inapp:true},modal:false,amt:500,toast:'',notifOpen:false,theme:T0,draft:'',day:0,time:0,kind:'Call',phase:'idle',msgs:[],chatDraft:'',lastId:0,bps:[{name:'Self',dob:'01 Jan 1990',tob:'06:30 AM',pob:'Chennai'},{name:'Family member',dob:'12 Aug 1962',tob:'09:10 PM',pob:'Madurai'}],bp:0,files:[],remedies:seedRemedies(Date.now()),faq:-1,loginStep:1,dlg:null,rate:0,note:'',ansId:1,prof:{email:'',gender:'',dob:'',city:'',lang:'English',hideName:false,kundliOnly:true},pname:'Priya Raman',empty:false}));
   const ref = useRef(state);
   const timer = useRef(null);
   const payRef = useRef(null);
@@ -275,6 +289,12 @@ export function AppProvider({ children }) {
   useEffect(() => {
     runAdvance();
     const t = setInterval(runAdvance, 3000);
+    return () => clearInterval(t);
+  }, []);
+  // Re-evaluate time-based Home items (ticker, attention list) twice a minute even when nothing else changes.
+  const [, setBeat] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setBeat((b) => b + 1), 30000);
     return () => clearInterval(t);
   }, []);
 
@@ -333,10 +353,15 @@ const addAct=(type,title,status,when)=>{const id=Date.now();setState({acts:[{id,
 const bp=s.bps[s.bp];
 const setBp=k=>e=>{const b=s.bps.slice();b[s.bp]={...b[s.bp],[k]:e.target.value};setState({bps:b});};
 const faqs=[['Can I dispute an answer?','Only Text Questions can be disputed, within 7 days after you receive the answer, to request an additional answer (D-08). Appointments, Instant Calls and Instant Chats have no dispute option (D-09).'],['When do question slots expire?','A purchased slot must be used within 7 days of purchase. Holding it does not extend this, and expired slots are not refunded (D-06, D-07).'],['Which notifications can I turn off?','Critical alerts — appointment, question, payment/wallet, subscription, security and account — are always on (D-15). Push and in-app are the confirmed channels (D-16).'],['Can I review a consultation?','Yes. You can submit a review after an Appointment, Instant Call or Instant Chat (D-10).']];
-const NT0=[['Question','Your question to Meenakshi Iyer was answered.','2 days ago','answer','View answer'],['Question','A held question slot expires in 2 days.','Today','text','Use a slot'],['Payment/wallet','₹500 was added to your wallet.','Last week','wallet','Open wallet'],['Subscription','Your subscription to Meenakshi Iyer is active.','Last week','follow','Manage subscriptions'],['Security','New login to your account.','Last week','profile','Open profile'],['Appointment','Appointment with Arvind Nair is on Saturday.','Yesterday','activity','Open Activity']];
-const NT=(s.notifLog||[]).slice().reverse().map(n=>[n.cat||'Appointment',n.text,fmtDT(n.at)+' IST',n.go||'activity',n.cta||'Open Activity']).concat(NT0);
-const NL=NT.map((n,i)=>({cat:n[0],text:n[1],crit:critCats.includes(n[0]),open:openDlg('notif',{i})}));
-const dn=s.dlg&&s.dlg.k==='notif'?NT[s.dlg.i]:NT[0];
+// Notifications: one list (data/notifications.js) feeds the header bell and Activity > Notifications. Read state is kept by id.
+const ntCards=s.remedies.filter(r=>(r.type||'Remedy')==='Remedy'&&r.days).map(r=>({id:r.id,who:(ASTRO[r.astro]||{}).name||'Astrologer',title:r.title,v:remedyView(r,nowT)}));
+const ntR=s.ntRead||{};
+const NF=buildNotifications({log:s.notifLog||[],acts:s.acts,cards:ntCards,seed:s.ntSeed||[],now:nowT}).map(n=>({...n,read:ntR[n.id]!==undefined?!!ntR[n.id]:n.at<(s.ntBase||nowT)-2*DAY,when:fmtDT(n.at)+' IST'}));
+const markRead=k=>setState({ntRead:{...(ref.current.ntRead||{}),[k]:1}});
+const setNfRead=(ids,val)=>{const m={...(ref.current.ntRead||{})};ids.forEach(i=>{m[i]=val;});setState({ntRead:m});};
+const openNf=n=>()=>{setNfRead([n.id],true);setState({notifOpen:false,profMenu:false,dlg:null});if(n.to&&typeof n.to==='object')navTo(n.to.screen,n.to.patch);else navigate(n.to||'/activity');};
+const NL=NF.map(n=>({...n,crit:n.pri==='Critical',open:openNf(n)}));
+const dn0=(s.dlg&&s.dlg.k==='notif'&&NF[s.dlg.i])||NF[0]||{cat:'',text:'',when:'',pri:'Normal',to:'/activity',id:''};
 const ansItem=s.acts.find(x=>x.id===s.ansId)||s.acts[0]||{who:'',when:'',title:'',status:'New'};
 const ansDone=!!ansItem.answeredAt,ansDsp=!!ansItem.dispute,ansCancelled=!!ansItem.cancelled;
 const ansLeft=dayLeft(ansItem),dpo=ansItem.dispute||null,cmpt=ansItem.complaint||null;
@@ -464,7 +489,7 @@ otherList:ASTRO.filter(a=>!isFol(a.id)&&!isSub(a.id)&&vis(a)).slice(0,4).map(a=>
 const xcard=a=>{const mt=ASTRO_META[a.id]||{},busy=(REQ_BEHAVIOR[a.id]||'')==='busy',av2=!a.online?'Offline':busy?'Busy':'Online';
 const go2=kind=>()=>{setState({astro:a.id,kind,notifOpen:false,dlg:null});navigate('/session');};
 return{...card(a),avail:av2,availCls:'ex-'+av2.toLowerCase(),years:(mt.years||0)+' Years',followers:(mt.followers||'0')+' Followers',expertise:mt.exp||[],langList:a.langs.split(', '),
-ratingAvg:(ratingOf(a.id)||{}).avg||'–',ratingN:(ratingOf(a.id)||{}).n||0,yearsN:mt.years||0,fol:isFol(a.id),callFrom:PKGS.Call[0].price,chatFrom:PKGS.Chat[0].price,priceText:'Call from ₹'+PKGS.Call[0].price+' · Chat from ₹'+PKGS.Chat[0].price+' (prepaid, 5 min minimum)',canContact:a.online,call:go2('Call'),chat:go2('Chat')};};
+ratingAvg:(ratingOf(a.id)||{}).avg||'–',ratingN:(ratingOf(a.id)||{}).n||0,yearsN:mt.years||0,fol:isFol(a.id),callFrom:minTotal(a.id,'call'),chatFrom:minTotal(a.id,'chat'),priceText:'Call ₹'+rateOf(a.id,'call')+'/min · Chat ₹'+rateOf(a.id,'chat')+'/min (prepaid, 5 min minimum)',canContact:a.online,call:go2('Call'),chat:go2('Chat')};};
 const ratingNum=id=>{const r=ratingOf(id);return r?parseFloat(r.avg):0;};
 const exSubs=ASTRO.filter(a=>isSub(a.id)&&vis(a)),exFol=ASTRO.filter(a=>isFol(a.id)&&!isSub(a.id)&&vis(a)),
 exSug=ASTRO.filter(a=>!isFol(a.id)&&!isSub(a.id)&&vis(a)).slice().sort((a,b)=>ratingNum(b.id)-ratingNum(a.id));
@@ -474,6 +499,7 @@ const exGroups={subscribed:{title:'Subscribed Astrologers',list:exSubs,empty:'Yo
 const qq=(s.q||'').trim().toLowerCase();
 const exFound=qq?ASTRO.filter(a=>vis(a)&&(a.name+' '+a.spec+' '+a.langs+' '+((ASTRO_META[a.id]||{}).exp||[]).join(' ')).toLowerCase().indexOf(qq)>=0).map(xcard):[];
 const exVals={exSections:Object.keys(exGroups).map(k=>({key:k,title:exGroups[k].title,empty:exGroups[k].empty,items:exGroups[k].list.slice(0,3).map(exCard),has:exGroups[k].list.length>0,more:exGroups[k].list.length>3,view:()=>navigate('/explore/'+k)})),
+relAll:ASTRO.filter(vis).map(a=>({...exCard(a),tierText:tierOf(a.id)||'',until:isSub(a.id)&&s.subInfo[a.id]?fmtIST(s.subInfo[a.id].expiresAt)+' (IST)':'',follow:()=>{setState({follows:s.follows.includes(a.id)?s.follows:s.follows.concat(a.id)});showToast('Following '+a.name);},unfollow:()=>{setState({follows:s.follows.filter(x=>x!==a.id)});showToast('Unfollowed '+a.name);},subscribe:openSub(a.id)})),
 exAll:k=>exGroups[k]?{title:exGroups[k].title,empty:exGroups[k].empty,items:exGroups[k].list.map(exCard)}:null,exSearching:!!qq,exFound,exCards:ASTRO.filter(a=>vis(a)).map(exCard),exSetFollow:(id,on)=>{const has=s.follows.includes(id);if(on&&!has)setState({follows:s.follows.concat(id)});if(!on&&has)setState({follows:s.follows.filter(i=>i!==id)});}};
 const pf=(()=>{
 const all=revsOf(cur.id),pub=all.filter(r=>r.status==='Published');
@@ -557,23 +583,26 @@ money:canc?(x.paid>0?'Refunded · ₹'+x.paid:'Refunded'):(x.paid>0?'Paid · ₹
 const histMonths=[...new Set(histQs.map(q=>q.month))];
 const apptHist=s.acts.filter(x=>x.type==='Appointment'&&x.start).slice().sort((a,b)=>b.start-a.start).map(x=>{const stt=x.status,key=(stt==='Upcoming'||stt==='In progress')?'booked':stt==='Completed'?'completed':'cancelled';
 const rel=s.remedies.filter(r=>r.actId===x.id),at=rel.find(r=>(r.type||'Remedy')==='Remedy');
-return{id:x.id,bookingId:'apt-'+Number(x.id).toString(36).slice(-8),who:x.who,spec:ASTRO[x.astro]?ASTRO[x.astro].spec:'',status:stt==='Upcoming'?'Booked':stt,statusKey:key,rescheduled:(x.reschedCount||0)>0,
+return{id:x.id,bookingId:'AC-APT-'+(2000+Number(x.id)),who:x.who,spec:ASTRO[x.astro]?ASTRO[x.astro].spec:'',status:stt==='Upcoming'?'Booked':stt,statusKey:key,rescheduled:(x.reschedCount||0)>0,
 paid:'₹'+x.price+' paid',start:x.start,dayText:fmtD(x.start),timeText:fmtT(x.start)+' – '+fmtT(x.start+x.dur*60000),durText:x.dur+' Minutes',
 bookedOn:x.bookedAt?fmtDT(x.bookedAt)+' IST':'—',payVia:x.payVia||'Wallet',ref:x.txn||'TXN-'+Number(x.id).toString(36).toUpperCase().slice(-6),
 refund:/refunded/.test(stt)?'₹'+x.price+' refunded to your Wallet (D-32)':'',
 notes:rel.filter(r=>(r.type||'Remedy')!=='Remedy').map(r=>({kind:r.type,title:r.title})),atoneId:at?at.id:null,atoneTitle:at?at.title:'',openAtone:()=>at&&navigate('/remedy/'+at.id),
 manage:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})};});
-const homeTicker=(()=>{const out=[],cut=t=>t.length>44?t.slice(0,43)+'…':t,td=dayStart(nowT);
+const homeTicker=(()=>{const out=[],cut=t=>t.length>44?t.slice(0,43)+'…':t,td=dayStart(nowT),rd=s.ntRead||{};
 const qs=s.acts.filter(x=>x.type==='Question'&&x.answeredAt&&!x.cancelled);
-qs.filter(x=>nowT-x.answeredAt<7*DAY).slice().sort((p,q)=>q.answeredAt-p.answeredAt).slice(0,3).forEach(x=>out.push({key:'ans'+x.id,icon:'✦',text:x.who+' answered your question: “'+cut(x.title)+'”',go:()=>navTo('activity',{focusId:x.id,actTab:'Questions'})}));
+const goQ=(x,k)=>()=>{if(k)markRead(k);navTo('activity',{focusId:x.id,actTab:'Questions'});};
+qs.filter(x=>nowT-x.answeredAt<7*DAY&&!rd['ans'+x.id]).slice().sort((p,q)=>q.answeredAt-p.answeredAt).slice(0,3).forEach(x=>out.push({key:'ans'+x.id,icon:'✦',text:x.who+' answered your question: “'+cut(x.title)+'”',go:goQ(x,'ans'+x.id)}));
+s.acts.filter(x=>x.type==='Question'&&!x.answeredAt&&!x.cancelled).slice(0,2).forEach(x=>out.push({key:'pq'+x.id,icon:'💬',text:'Your question to '+x.who+(x.openedAt?' is being answered':' was sent and is waiting to be opened'),go:()=>navTo('activity',{focusId:x.id,actTab:'Questions'})}));
 s.acts.filter(x=>x.type==='Appointment'&&x.start&&(x.status==='Upcoming'||x.status==='In progress')).slice().sort((p,q)=>p.start-q.start).forEach(x=>{const d=x.start-nowT;if(d<-x.dur*60000)return;const go=()=>navTo('activity',{focusId:x.id,actTab:'Appointments'});
 if(d>0&&d<=3600000)out.push({key:'soon'+x.id,icon:'⏰',text:'Appointment with '+x.who+' starts in '+Math.max(1,Math.round(d/60000))+' min',go});
-else if(dayStart(x.start)===td)out.push({key:'tod'+x.id,icon:'📅',text:'Today '+fmtT(x.start)+' · Audio Call with '+x.who,go});});
-s.remedies.filter(r=>(r.type||'Remedy')==='Remedy'&&r.days&&r.status!=='Completed'&&!r.done).forEach(r=>{const di=Math.floor((td-r.startDate)/DAY);if(di>=0&&di<r.days&&!(r.completedDays||[]).includes(di))out.push({key:'atn'+r.id,icon:'🪔',text:'Today: do your '+(r.god||'')+' atonement · '+(r.time||'')+' · day '+(di+1)+' of '+r.days,go:()=>navigate('/remedy/'+r.id)});});
-qs.filter(x=>!s.reviewed[x.id]&&!x.dispute).slice(0,2).forEach(x=>out.push({key:'rate'+x.id,icon:'★',text:'Rate the answer from '+x.who,go:()=>navTo('activity',{focusId:x.id,actTab:'Questions'})}));
+else if(d>0&&dayStart(x.start)===td)out.push({key:'tod'+x.id,icon:'📅',text:'Today '+fmtT(x.start)+' · Audio Call with '+x.who,go});});
+qs.filter(x=>!s.reviewed[x.id]&&!x.dispute&&!rd['rate'+x.id]).slice(0,2).forEach(x=>out.push({key:'rate'+x.id,icon:'★',text:'Rate the answer from '+x.who,go:goQ(x,'rate'+x.id)}));
 s.acts.filter(x=>x.type==='Appointment'&&x.start&&x.status==='Upcoming'&&dayStart(x.start)===td+DAY).forEach(x=>out.push({key:'tom'+x.id,icon:'🗓',text:'Tomorrow '+fmtT(x.start)+' · '+x.who,go:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})}));
+// Unread notifications that no other ticker item already covers (appointments and questions come from live data above).
+NF.filter(n=>!n.read&&!['Appointments','Questions'].includes(n.cat)).slice(0,2).forEach(n=>out.push({key:'nt'+n.id,icon:'🔔',text:n.text,go:openNf(n)}));
 return out;})();
-const homeUpcoming=s.acts.filter(x=>x.type==='Appointment'&&x.start&&(x.status==='Upcoming'||x.status==='In progress')&&x.start+x.dur*60000>nowT).slice().sort((a,b)=>a.start-b.start).map(x=>({id:x.id,who:x.who,spec:ASTRO[x.astro]?ASTRO[x.astro].spec:'',dayText:fmtD(x.start),timeText:fmtT(x.start)+' – '+fmtT(x.start+x.dur*60000),durText:x.dur+' min',status:x.status==='Upcoming'?'Booked':x.status,open:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})}));
+const homeUpcoming=s.acts.filter(x=>x.type==='Appointment'&&x.start&&(x.status==='Upcoming'||x.status==='In progress')&&x.start+x.dur*60000>nowT).slice().sort((a,b)=>a.start-b.start).map(x=>({id:x.id,start:x.start,who:x.who,spec:ASTRO[x.astro]?ASTRO[x.astro].spec:'',dayText:fmtD(x.start),timeText:fmtT(x.start)+' – '+fmtT(x.start+x.dur*60000),durText:x.dur+' min',status:x.status==='Upcoming'?'Booked':x.status,open:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})}));
 const homeActions=(()=>{const out=[];
 const ap=homeUpcoming[0];
 if(ap){const it=s.acts.find(x=>x.id===ap.id);out.push({key:'appt',rel:(()=>{const d=Math.round((dayStart(it?it.start:nowT)-dayStart(nowT))/DAY);return d<=0?'Today':d===1?'Tomorrow':'In '+d+' days';})(),label:'Upcoming appointment',badge:ap.status,title:'Voice consultation',sub:'with '+ap.who,rows:[['Date',ap.dayText],['Time',ap.timeText.split(' – ')[0]],['Type','Audio Call'],['Duration',it?it.dur+' minutes':ap.durText]],cta:'View details',go:ap.open});}
@@ -585,11 +614,24 @@ return out;})();
 const ago=t=>{const m=Math.max(1,Math.round((nowT-t)/60000));return m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' day(s) ago';};
 const ansQ=s.acts.filter(x=>x.type==='Question'&&x.answeredAt&&!x.cancelled).slice().sort((p,q)=>q.answeredAt-p.answeredAt)[0];
 const homeAnswer=ansQ?{who:ansQ.who,topic:(ansQ.kind||'Question')+' question',ago:ago(ansQ.answeredAt),go:()=>navTo('activity',{focusId:ansQ.id,actTab:'Questions'})}:null;
-const remDue=s.remedies.find(r=>(r.type||'Remedy')==='Remedy'&&r.days&&r.status!=='Completed'&&!r.done&&(()=>{const di=Math.floor((dayStart(nowT)-r.startDate)/DAY);return di>=0&&di<r.days&&!(r.completedDays||[]).includes(di);})());
-const rst=s.remState||{doneOn:0,snoozeUntil:0},todayK=dayStart(nowT);
-const homeReminder={god:remDue?(remDue.god||'Your atonement'):'Lord Ganesha',when:'Every day · '+(remDue?(remDue.time||'7:30 am'):'7:30 am'),doneToday:rst.doneOn===todayK,snoozed:rst.snoozeUntil>nowT,snoozeText:rst.snoozeUntil>nowT?'We will remind you again at '+fmtT(rst.snoozeUntil):'',
-done:()=>{setState({remState:{...rst,doneOn:todayK,snoozeUntil:0}});showToast('Reminder marked as done for today');},
-snooze:()=>{setState({remState:{...rst,snoozeUntil:nowT+30*60000}});showToast('Reminder snoozed for 30 minutes');}};
+// Atonement / Remedy tracking. Every screen reads progress through remedyView() on the same stored record (data/remedyModel.js).
+const isAtone=r=>(r.type||'Remedy')==='Remedy'&&r.days;
+const astroName=id=>ASTRO[id]?ASTRO[id].name:'Astrologer';
+const SRC_LABEL={Text:'Text',Call:'Call',Chat:'Chat',Appointment:'Appointment'};
+const consultOpen=r=>{const act=s.acts.find(x=>x.id===r.actId);if(!act)return null;return()=>act.type==='Question'?navTo('answer',{ansId:act.id}):act.type==='Appointment'?navigate('/appt/my'):(act.type==='Call'||act.type==='Chat')?navigate('/services/history?h='+act.type.toLowerCase()):navTo('activity',{focusId:act.id,actTab:'All'});};
+// The one handler that completes a day: used by the details page and by Home. Reads the latest state, so repeated clicks add nothing.
+const completeDay=(id,i,proof)=>{const c=ref.current,now=Date.now()+(c.skew||0),r=c.remedies.find(x=>x.id===id);
+if(!r||!isAtone(r))return false;
+const v=remedyView(r,now),d=v.days[i];
+if(!d||d.state==='Completed')return false;
+if(d.state!=='Due Today'){showToast(d.state==='Skipped'?'This day was skipped and stays marked as skipped':'This day has not started yet');return false;}
+if(i===v.last&&v.proofReq&&!proof&&!(r.proofs||{})[i]){showToast('Add your photo proof to complete the final day');return false;}
+const nx={...r,completedDays:(r.completedDays||[]).concat([i]),doneAts:{...(r.doneAts||{}),[i]:now},proofs:proof?{...(r.proofs||{}),[i]:proof}:(r.proofs||{})};
+const fin=remedyView(nx,now).status==='Successfully Completed';
+setState({remedies:c.remedies.map(x=>x.id===id?{...nx,status:fin?'Completed':'Pending',done:fin,doneAt:fin?now:x.doneAt}:x)});
+showToast(fin?'Remedy successfully completed':'Day '+(i+1)+' marked as completed');return true;};
+const atoneCard=r=>({id:r.id,astro:r.astro,who:astroName(r.astro),source:r.source,sourceLabel:SRC_LABEL[r.source]||r.source,daysN:r.days,title:r.title,v:remedyView(r,nowT),open:()=>navigate('/remedy/'+r.id)});
+const homeRemedies=s.remedies.filter(isAtone).map(atoneCard).filter(c=>c.v.status!=='Successfully Completed'&&c.v.dueI>=0).sort((p,q)=>remedyGroup(p.v)-remedyGroup(q.v)).map(c=>({id:c.id,who:c.who,title:c.title,source:c.sourceLabel,dayN:c.v.dueI+1,daysN:c.daysN,doneN:c.v.doneN,status:c.v.status,needsProof:c.v.proofReq&&c.v.dueI===c.v.last&&!c.v.proofOk,done:()=>completeDay(c.id,c.v.dueI),open:c.open}));
 const homeLog=s.acts.map((x,i)=>({x,i})).sort((p,q)=>((q.x.submittedAt||q.x.bookedAt||0)-(p.x.submittedAt||p.x.bookedAt||0))||p.i-q.i).map(o=>o.x).map(x=>{const isQ=x.type==='Question';const status=isQ?(x.dispute?dispLabel(x.dispute):qStatus(x)):x.status;const ts=x.submittedAt||x.bookedAt;return{id:x.id,type:x.type,status,st:chipSt(status)+';',title:x.title,who:x.who||'',dateText:ts?fmtD(ts):(x.when||''),open:()=>navTo('activity',{focusId:x.id,actTab:'All'})};});
 const instantSend=(id,kind,mins,info)=>{const a=ASTRO[id],pk=PKGS[kind].find(p=>p.mins===mins)||PKGS[kind][0];if(!a||s.dnd[id]){showToast('This astrologer is unavailable right now');return false;}if(!a.online){showToast('Choose an available astrologer');return false;}
 const busy=(REQ_BEHAVIOR[id]||'')==='busy';setState({astro:id,kind,pkgMins:pk.mins,req:{astro:id,kind,mins:pk.mins,price:pk.price,sentAt:Date.now(),status:busy?'Busy':'Waiting',info:info||null}});showToast(busy?a.name+' is busy right now':'Request sent - waiting for '+a.name+' to accept');navigate('/session');return true;};
@@ -600,7 +642,7 @@ const instantExtend=mins=>{const sx0=s.sess;if(!sx0||sx0.status!=='live')return;
 const CHAT_REPLIES=['Thank you for the details. I have your chart open now.','I see a supportive period ahead. Let me look at the timing more closely.','That is a good question. Give me a moment while I check your chart.','Based on your chart, steady effort will pay off. Would you like specific dates?','Understood. I will explain the reason behind this in simple terms.'];
 const instantChatSend=(text,att)=>{const c0=ref.current.sess;if(!c0||c0.status!=='live'||!(text||att))return;const t=Date.now()+(ref.current.skew||0);setState({sess:{...c0,msgs:c0.msgs.concat([{me:true,t:text||'',at:t,att:att||null}])}});
 setTimeout(()=>{const c2=ref.current.sess;if(c2&&c2.status==='live'){const n=c2.msgs.filter(m=>!m.me&&!m.sys).length;setState({sess:{...c2,msgs:c2.msgs.concat([{me:false,t:CHAT_REPLIES[n%CHAT_REPLIES.length],at:Date.now()+(ref.current.skew||0)}])}});}},1600);};
-const txVals={instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeReminder,homeToast:showToast,goKundli:go('kundli'),homeActions,homeTicker,homeUpcoming,homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
+const txVals={instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeRemedies,homeToast:showToast,goKundli:go('kundli'),homeActions,homeTicker,homeUpcoming,apptAstroInfo:Object.fromEntries(ASTRO.filter(a=>[0,1,2,3,5].includes(a.id)).map(a=>{const x=xcard(a);return[a.id,{avg:x.ratingAvg,n:x.ratingN,yrs:x.yearsN}];})),apptActs:s.acts.filter(x=>x.type==='Appointment'),apptRatings:Object.fromEntries(s.acts.filter(x=>x.type==='Appointment').map(x=>[x.id,x.rating||0])),apptRate:id=>openDlg('qrate',{id})(),homeRel:{follows:s.follows,subs:Object.fromEntries(ASTRO.filter(a=>isSub(a.id)&&s.subInfo[a.id]).map(a=>[a.id,s.subInfo[a.id]]))},homeAvail:ASTRO.filter(a=>a.online&&vis(a)&&(REQ_BEHAVIOR[a.id]||'')!=='busy').slice(0,3).map(xcard),homeFollow:id=>{const c=ref.current.follows||[];if(c.indexOf(id)<0){setState({follows:c.concat(id)});showToast('Following '+(ASTRO[id]?ASTRO[id].name:'astrologer'));}},homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
 txSub:ASTRO.filter(a=>isSub(a.id)&&vis(a)).map(a=>{const inf=s.subInfo[a.id];return{...xcard(a),days:inf?Math.max(0,Math.ceil((inf.expiresAt-nowT)/DAY)):0,tier:inf?inf.tier:'',susp:!!s.tqSusp[a.id],pick:()=>setState({astro:a.id,txStep:'buy',preview:false})};}),
 txRec:ASTRO.filter(a=>!isSub(a.id)&&vis(a)).map(a=>({...xcard(a),susp:!!s.tqSusp[a.id],subscribe:openSub(a.id)})),
 txCounts:{q:s.acts.filter(x=>x.type==='Question').length,slots:liveSlots.length}};
@@ -608,7 +650,7 @@ return{
 ...txVals,...exVals,...fp,...subVals,tqSuspCur:!!s.tqSusp[cur.id],dndCur:!!s.dnd[cur.id],
 ...ap,...ss,...pf,campCtl,mySlots,hasSlots:mySlots.length>0,mySlotsPaid:mySlots.filter(x=>!x.benefit),mySlotsBen:mySlots.filter(x=>x.benefit),benefitN:liveSlots.filter(x=>x.astro===s.astro&&x.benefit).length,nav,sHome:st==='home',sExplore:st==='explore',sAstro:st==='astro',sServices:st==='services',sText:st==='text',sActivity:st==='activity',sWallet:st==='wallet',sProfile:st==='profile',sAppt:st==='appt',sSession:st==='session',sKundli:st==='kundli',sFollow:st==='follow',sNotifs:st==='notifs',sRemedy:st==='remedy',sHelp:st==='help',sLogin:st==='login',goNotifs:go('notifs'),goRemedy:go('remedy'),
 goHome:go('home'),goExplore:go('explore'),goServices:go('services'),goActivity:go('activity'),goWallet:go('wallet'),goProfile:go('profile'),goText:go('text'),
-toggleNotif:()=>setState({notifOpen:!s.notifOpen,profMenu:false}),profMenu:!!s.profMenu,toggleProf:()=>setState({profMenu:!s.profMenu,notifOpen:false}),closeProf:()=>setState({profMenu:false}),viewProfile:go('profile'),logout:go('login',{loginStep:1}),notifOpen:s.notifOpen,wallet:s.wallet,services,
+toggleNotif:()=>setState({notifOpen:!s.notifOpen,profMenu:false}),profMenu:!!s.profMenu,toggleProf:()=>setState({profMenu:!s.profMenu,notifOpen:false}),closeProf:()=>setState({profMenu:false}),viewProfile:go('profile'),logout:signOutToGateway,notifOpen:s.notifOpen,wallet:s.wallet,services,
 onlineList:ASTRO.filter(a=>a.online&&vis(a)).slice(0,3).map(xcard),lastAct:s.acts.length?{...s.acts[0],st:chipSt(s.acts[0].status)+';'}:{type:'New',title:'No activity yet — start with a Text Question.',status:'Start',st:'background:color-mix(in srgb, rgb(var(--gd)) 16%, var(--glass-base));color:var(--gold);'},lastGo:s.acts.length?go('activity'):go('services'),
 q:s.q,onQ:e=>setState({q:e.target.value}),onlineCls:'chip'+(s.online?' on':''),toggleOnline:()=>setState({online:!s.online}),
 cats:CATS.map(c=>({label:c,cls:'chip'+(s.cat===c?' on':''),go:()=>setState({cat:c})})),exploreList:list,noResults:list.length===0,
@@ -646,7 +688,7 @@ withdraw:()=>{const a=parseInt(s.wdAmt||'0',10);const mx=Math.max(0,s.wallet-500
 if(a>mx){showToast('A withdrawal must leave at least ₹500 in your Wallet (D-32). You can withdraw up to ₹'+mx);return;}
 setState({wallet:s.wallet-a,wdAmt:'',txns:[{label:'Withdrawal to bank account',when:'Just now',amt:a,sign:-1}].concat(s.txns)});showToast('₹'+a+' withdrawn to your bank account');},
 payNow:()=>{setState({wallet:s.wallet+s.amt,modal:false,txns:[{label:'Money added',when:'Just now',amt:s.amt,sign:1}].concat(s.txns)});showToast('₹'+s.amt+' added to wallet');},
-menu:[{label:'Wallet',go:go('wallet')},{label:'Birth profiles & Kundli',go:go('kundli')},{label:'Following & subscriptions',go:go('follow')},{label:'Remedy Tracker',go:go('remedy')},{label:'Notifications',go:go('notifs')},{label:'Help & support',go:go('help')},{label:'Log out',go:go('login',{loginStep:1})}],
+menu:[{label:'Wallet',go:go('wallet')},{label:'Birth profiles & Kundli',go:go('kundli')},{label:'My Astrologers',go:go('follow')},{label:'Remedy Tracker',go:go('remedy')},{label:'Notifications',go:go('notifs')},{label:'Help & support',go:go('help')},{label:'Log out',go:signOutToGateway}],
 toggles:[tgl('push','Push notifications','Channel confirmed (D-16)'),tgl('inapp','In-app notifications','Channel confirmed (D-16)'),{label:'Critical alerts',note:'Always on (D-15)',on:'true',just:'justify-content:flex-end;opacity:.6',go:()=>showToast('Critical alerts cannot be turned off')}],
 soon,
 isDark:s.theme==='dark',isLight:s.theme==='light',themeLabel:s.theme==='dark'?'Switch to light mode':'Switch to dark mode',toggleTheme:()=>{const n=s.theme==='dark'?'light':'dark';try{localStorage.setItem('ac-theme',n);}catch(e){}setState({theme:n});},
@@ -668,32 +710,19 @@ stars:[1,2,3,4,5].map(n=>({label:n+' star'+(n>1?'s':''),cls:'chip'+(s.rate>=n?' 
 submitReview:()=>{if(!s.rate){showToast('Select a rating first');return;}setState({reviewed:{...s.reviewed,[s.dlg.id]:1},dlg:null});showToast('Review submitted. Thank you!');},
 submitDispute:()=>{const q=s.acts.find(x=>x.id===s.dlg.id);if(!q||q.dispute||!q.answeredAt||dayLeft(q)<=0){showToast('A dispute is no longer available for this question');setState({dlg:null});return;}
 setState({acts:s.acts.map(x=>x.id===q.id?{...x,dispute:{raisedAt:nowT,simStart:Date.now(),reason:(s.note||'').trim()}}:x),dlg:null});showToast('Dispute raised - the astrologer answers once within 3 days (D-19)');},
-dn:{crit:critCats.includes(dn[0]),cat:dn[0],text:dn[1],time:dn[2],cta:dn[4],go:go(dn[3])},openTerms:openDlg('terms'),openReport:openDlg('report'),
+dn:{crit:dn0.pri==='Critical',cat:dn0.cat,text:dn0.text,time:dn0.when,cta:'Open',go:openNf(dn0)},openTerms:openDlg('terms'),openReport:openDlg('report'),
 terms:[['Price','P-14-02'],['Duration','P-14-03'],['Renewal','P-14-04'],['Cancellation & refund','P-14-05']].map(x=>({l:x[0],p:x[1]})),
 noTxns:s.txns.length===0,noRem:s.remedies.length===0,
 bps:s.bps.map((b,i)=>({name:b.name,cls:'chip'+(s.bp===i?' on':''),go:()=>setState({bp:i})})),bp,addBp:()=>setState({bps:s.bps.concat([{name:'New profile',dob:'',tob:'',pob:''}]),bp:s.bps.length}),
 setName:setBp('name'),setDob:setBp('dob'),setTob:setBp('tob'),setPob:setBp('pob'),saveBp:()=>showToast('Saved — Kundli updated automatically. Uploaded files unchanged.'),
 files:s.files.map(n=>({name:n})),onFile:e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/\.(jpe?g|png|pdf)$/i.test(f.name)){showToast('Only JPG, PNG or PDF files');return;}setState({files:s.files.concat([f.name])});showToast('Uploaded '+f.name);},
 noSubs:s.subs.length===0,
-notifs:NL,bellList:NL.slice(0,3),
-focusId:s.focusId,rmSrcChips:['All Sources','Text','Calls & Chats','Appointments'].map(x=>({label:x,cls:'chip'+(s.rmSrc===x?' on':''),go:()=>setState({rmSrc:x})})),rmStat:s.rmStat,onRmStat:e=>setState({rmStat:e.target.value}),
-atoneList:s.remedies.filter(r=>(r.type||'Remedy')==='Remedy'&&r.days&&(s.rmSrc==='All Sources'||(s.rmSrc==='Text'&&r.source==='Text')||(s.rmSrc==='Calls & Chats'&&(r.source==='Call'||r.source==='Chat'))||(s.rmSrc==='Appointments'&&r.source==='Appointment'))&&(s.rmStat==='All'||r.status===s.rmStat)).map(r=>{const dn=(r.completedDays||[]).length,who=ASTRO[r.astro]?ASTRO[r.astro].name:'Astrologer';
-return{id:r.id,who,status:r.status,source:({Text:'Text Based',Call:'Call',Chat:'Chat',Appointment:'Appointment'})[r.source]||r.source,daysLabel:r.days+'-Day Remedy',title:r.title,progress:r.status==='Completed'?r.days+' of '+r.days+' days':'Day '+Math.min(dn+1,r.days)+' of '+r.days,view:()=>navigate('/remedy/'+r.id)};}),
-noteList:s.remedies.filter(r=>(r.type||'Remedy')!=='Remedy').map(r=>{const act=s.acts.find(x=>x.id===r.actId);return{kindLabel:r.type,title:r.title,srcText:'From '+r.src,canView:!!act,view:()=>act&&act.type==='Question'?navTo('answer',{ansId:act.id}):navTo('activity',{focusId:r.actId,actTab:'All'})};}),
-atoneOf:id=>{const r=s.remedies.find(x=>x.id===id);if(!r||(r.type||'Remedy')!=='Remedy'||!r.days)return null;
-const who=ASTRO[r.astro]?ASTRO[r.astro].name:'Astrologer',act=s.acts.find(x=>x.id===r.actId),comp=r.completedDays||[],pr=r.proofs||{};
-const days=[...Array(r.days)].map((_,i)=>{const dt=r.startDate+i*DAY,done=comp.includes(i),locked=dt>nowT;return{i,n:i+1,date:fmtLong(dt),state:done?'Completed':locked?'Locked':'Pending',done,locked,proof:pr[i]||null};});
-const proofN=days.filter(d=>d.proof).length,last=r.days-1;
-const addProof=i=>e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-if(!/^(image|video|audio)\//.test(f.type)&&!/\.(jpe?g|png|gif|webp|mp4|mov|webm|mp3|wav|m4a|ogg)$/i.test(f.name)){showToast('Attach a photo, video or audio file');return;}
-if(f.size>2*1024*1024){showToast('Proofs can be up to 2 MB');return;}
-setState({remedies:s.remedies.map(x=>x.id===id?{...x,proofs:{...(x.proofs||{}),[i]:{name:f.name,type:f.type,size:f.size}}}:x)});showToast('Proof added for day '+(i+1));};
-const markDay=i=>()=>{const d=days[i];if(d.done)return;if(d.locked){showToast('This day is locked until its date');return;}
-if(i===last){if(days.slice(0,last).some(x=>!x.done)){showToast('Complete the earlier days first');return;}if(proofN<r.days){showToast('Attach proofs for all '+r.days+' days before completing');return;}}
-const nd=comp.concat([i]),all=nd.length===r.days;
-setState({remedies:s.remedies.map(x=>x.id===id?{...x,completedDays:nd,status:all?'Completed':'Pending',done:all,doneAt:all?nowT:x.doneAt}:x)});showToast(all?'Atonement completed. Only you can mark days completed (D-29)':'Day '+(i+1)+' marked completed');};
-return{id,who,title:r.title,source:r.source,daysN:r.days,doneN:comp.length,status:r.status,god:r.god,instruction:r.instruction,things:r.things||[],notes:r.notes,place:r.place,time:r.time,days,proofN,last,
-proofsText:proofN+' / '+r.days+' Attached · Required Before Complete',canView:!!act,view:()=>act&&act.type==='Question'?navTo('answer',{ansId:act.id}):navTo('activity',{focusId:r.actId,actTab:'All'}),addProof,markDay};},
+notifs:NL,bellList:NL.slice(0,5),actsAll:s.acts,navScreen:navTo,nfList:NL,nfUnread:NF.filter(n=>!n.read).length,nfSetRead:setNfRead,nfMarkAll:()=>setNfRead(NF.map(n=>n.id),true),goNotifCenter:()=>{setState({notifOpen:false,profMenu:false,dlg:null});navigate('/activity?tab=notifications');},
+focusId:s.focusId,rmSrc:s.rmSrc,rmStat:s.rmStat,setRm:(k,v)=>setState({[k]:v}),
+atoneAll:s.remedies.filter(isAtone).map(atoneCard),
+noteList:s.remedies.filter(r=>(r.type||'Remedy')!=='Remedy').map(r=>{const act=s.acts.find(x=>x.id===r.actId),t=act&&(act.start||act.startedAt||act.submittedAt||act.answeredAt);return{id:r.id,kindLabel:r.type,title:r.title,who:astroName(r.astro),srcLabel:(r.src||'').split(' · ')[0],dateText:t?fmtD(t):'',view:consultOpen(r)};}),
+atoneOf:id=>{const r=s.remedies.find(x=>x.id===id);if(!r||!isAtone(r))return null;
+return{id,astro:r.astro,who:astroName(r.astro),title:r.title,source:r.source,sourceLabel:SRC_LABEL[r.source]||r.source,daysN:r.days,v:remedyView(r,nowT),god:r.god,instruction:r.instruction,things:r.things||[],place:r.place,time:r.time,openConsult:consultOpen(r),complete:(i,proof)=>completeDay(id,i,proof),toast:showToast};},
 
 rdTitle:(()=>{const r=s.dlg&&s.dlg.k==='rdone'?s.remedies.find(x=>x.id===s.dlg.id):null;return r?r.title:'';})(),rdFile:s.rdFile,
 onRdFile:e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/\.(jpe?g|png|pdf|docx?|txt)$/i.test(f.name)){showToast('Attach a photo or document (JPG, PNG, PDF, DOC or TXT)');return;}if(f.size>10*1024*1024){showToast('Files can be up to 10 MB');return;}setState({rdFile:f.name});},

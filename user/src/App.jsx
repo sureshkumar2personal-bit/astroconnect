@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
+import { getGatewaySession } from "./auth/session.js";
 
 import Navbar from "./components/Navbar/Navbar";
 import NotifDropdown from "./components/NotifDropdown/NotifDropdown";
@@ -28,12 +29,13 @@ import Remedy from "./pages/Remedy/Remedy";
 import AnswerDetail from "./pages/AnswerDetail/AnswerDetail";
 import EditProfile from "./pages/EditProfile/EditProfile";
 import Help from "./pages/Help/Help";
-import Login from "./pages/Login/Login";
+import SavedJournals from "./pages/SavedJournals/SavedJournals";
 import InstantList from "./pages/InstantList/InstantList";
 import { InstantProvider } from "./pages/Instant/InstantContext";
 import InstantDetails from "./pages/Instant/InstantDetails";
 import InstantPay from "./pages/Instant/InstantPay";
 import InstantWaiting from "./pages/Instant/InstantWaiting";
+import InstantRequest from "./pages/Instant/InstantRequest";
 import InstantRefund from "./pages/Instant/InstantRefund";
 
 function Shell() {
@@ -47,7 +49,7 @@ function Shell() {
   }, [pathname]);
 
   return (
-    <div className={"sky app-shell" + (pathname === "/login" || pathname === "/" ? "" : " has-art")}>
+    <div className={"sky app-shell" + (pathname === "/" ? "" : " has-art")}>
       <Navbar />
       <main className="scr app-main" ref={mainRef}>
         <div className="app-content">
@@ -59,6 +61,7 @@ function Shell() {
             <Route path="/astro" element={<AstrologerProfile />} />
             <Route path="/services" element={<Services />} />
             <Route path="/services/instant/details" element={<InstantDetails />} />
+            <Route path="/services/instant/request" element={<InstantRequest />} />
             <Route path="/services/instant/pay" element={<InstantPay />} />
             <Route path="/services/instant/waiting" element={<InstantWaiting />} />
             <Route path="/services/instant/refund" element={<InstantRefund />} />
@@ -77,12 +80,13 @@ function Shell() {
             <Route path="/follow" element={<Following />} />
             <Route path="/notifs" element={<Notifications />} />
             <Route path="/perks" element={<Perks />} />
+            <Route path="/perks/:tab" element={<Perks />} />
             <Route path="/remedy" element={<Remedy />} />
             <Route path="/remedy/:id" element={<Remedy />} />
             <Route path="/answer" element={<AnswerDetail />} />
             <Route path="/edit" element={<Navigate to="/profile/edit" replace />} />
-            <Route path="/help" element={<Help />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/help/*" element={<Help />} />
+            <Route path="/journals" element={<SavedJournals />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </InstantProvider>
@@ -97,6 +101,14 @@ function Shell() {
 }
 
 function App() {
+  const hasSession = Boolean(getGatewaySession());
+
+  useEffect(() => {
+    if (!hasSession) window.location.replace('/login');
+  }, [hasSession]);
+
+  if (!hasSession) return null;
+
   return (
     <AppProvider>
       <Shell />

@@ -26,7 +26,7 @@ export function buildRemedies(appointments = [], questions = []) {
 
   questions.forEach((q) => {
     if (q.answeredAt && q.remedy?.trim()) {
-      add({ id: `RM-${q.id}`, uid: q.uid, user: q.name, src: 'Text Question', ref: q.id, href: qHref(q.id), text: q.remedy.trim(), date: q.answeredAt, done: false, file: '' });
+      add({ id: `RM-${q.id}`, uid: q.uid, user: q.name, src: 'Written Guidance', ref: q.id, href: qHref(q.id), text: q.remedy.trim(), date: q.answeredAt, done: false, file: '' });
     }
     if (q.disputeRemedy?.trim()) {
       add({ id: `RM-${q.id}-D`, uid: q.uid, user: q.name, src: 'Dispute Answer', ref: q.id, href: qHref(q.id), text: q.disputeRemedy.trim(), date: q.disputeAnsweredAt || TODAY.toISOString(), done: false, file: '' });

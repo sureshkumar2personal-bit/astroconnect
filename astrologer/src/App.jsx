@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Sidebar from '@/layout/Sidebar.jsx';
 import BottomNav from '@/layout/BottomNav.jsx';
 import HomeHeader from '@/layout/HomeHeader.jsx';
@@ -6,10 +7,11 @@ import DndBanner from '@/components/home/DndBanner.jsx';
 import RequestRail from '@/components/home/RequestRail.jsx';
 import SessionWindow from '@/components/calls/SessionWindow.jsx';
 import EarningsCard from '@/components/home/EarningsCard.jsx';
+import InstantCallsCard from '@/components/home/InstantCallsCard.jsx';
 import TodaysWorkSection from '@/components/home/TodaysWorkSection.jsx';
 import useHomeUi from '@/components/home/useHomeUi.jsx';
-import RecentActivityCard from '@/components/home/RecentActivityCard.jsx';
 import RecentReviewsCard from '@/components/home/RecentReviewsCard.jsx';
+import AstrologyFeedCard from '@/components/home/AstrologyFeedCard.jsx';
 import useTheme from '@/hooks/useTheme.js';
 import useAvailability from '@/hooks/useAvailability.js';
 import { useIncomingRequests } from '@/lib/requestSource.js';
@@ -20,9 +22,12 @@ import { useStore } from '@/lib/store.js';
 import { notificationsStore, unreadCount } from '@/hooks/useNotifications.js';
 import useMediaQuery from '@/hooks/useMediaQuery.js';
 import { SECTION_KEYS, parseRoute, useHashPath } from '@/lib/router.js';
+import { getGatewaySession } from '@/lib/gatewaySession.js';
 import WorkPage from '@/pages/WorkPage.jsx';
 import SectionPage from '@/pages/SectionPage.jsx';
-import { astrologer, earnings, peakDemand, recentActivity, quickActions } from '@/data/mockHome.js';
+import { astrologer, earnings, peakDemand, quickActions } from '@/data/mockHome.js';
+import InviteAccept from '@/components/assistant/InviteAccept.jsx';
+import AssistantPortal from '@/components/assistant/AssistantPortal.jsx';
 
 const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   .format(TODAY) // the prototype's fixed today, as in the reference (fD(TODAY))
@@ -32,7 +37,29 @@ const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'num
 // then the AD-02 sections in order; Availability (AD-02 #2) lives in the header.
 // My Work → Text Questions, Appointments and their sub-pages render in WorkPage.
 // Live, Earnings, Profile and the "More" pages render in SectionPage (pages/sections.js).
+// Assistant pages (AD-174) render on their own, outside the astrologer's shell: the invitation link
+// (#/invite/<token>) and the Assistant portal (#/assistant-portal). Everything else is the astrologer app.
 export default function App() {
+  const hasSession = Boolean(getGatewaySession());
+  const path = useHashPath();
+
+  useEffect(() => {
+    if (!hasSession) window.location.replace('/login');
+  }, [hasSession]);
+
+  if (!hasSession) return null;
+
+  const m = /^\/invite\/([^/?#]+)/.exec(path);
+  if (m || path.startsWith('/assistant-portal')) return <AssistantPages token={m ? decodeURIComponent(m[1]) : null} />;
+  return <AstrologerApp />;
+}
+
+function AssistantPages({ token }) {
+  const { theme, toggle } = useTheme();
+  return token ? <InviteAccept token={token} theme={theme} onToggleTheme={toggle} /> : <AssistantPortal theme={theme} onToggleTheme={toggle} />;
+}
+
+function AstrologerApp() {
   const { theme, toggle } = useTheme();
   const textQuestions = useTextQuestions();
   const availability = useAvailability(answeredToday(textQuestions.questions, 'text'));
@@ -61,17 +88,16 @@ export default function App() {
       ) : (
         <main className="ac-main">
           <HomeHeader theme={theme} onToggleTheme={toggle} name={astrologer.firstName} initial={astrologer.initial} unread={unread} dateLabel={dateLabel}
-            availability={availability} ui={home.ui} earnToday={earnings.today} actions={quickActions} />
+            availability={availability} ui={home.ui} earnToday={earnings.today} actions={quickActions} peak={peakDemand} />
           <DndBanner a={availability} ui={home.ui} />
           <RequestRail a={availability} home />
-          <ActivityTicker apt={appointments} paused={availability.dnd} />
+          <ActivityTicker paused={availability.dnd} />
           <TodaysWorkSection tq={textQuestions} apt={appointments} a={availability} />
-          <div className="ac-grid ac-grid--triple">
-            <EarningsCard data={earnings} peak={peakDemand} />
-          </div>
-          <div className="ac-grid ac-grid--pair">
+          <div className="ac-grid ac-grid--dashboard">
+            <EarningsCard data={earnings} />
+            <InstantCallsCard />
             <RecentReviewsCard />
-            <RecentActivityCard items={recentActivity} />
+            <AstrologyFeedCard />
           </div>
           {home.node}
         </main>

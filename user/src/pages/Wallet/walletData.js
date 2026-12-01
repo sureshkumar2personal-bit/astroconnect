@@ -29,21 +29,30 @@ export const ST = { Successful: "ok", Pending: "pend", Failed: "fail", Refunded:
 
 // Seed transactions are written for 28 Nov 2026 and shifted by the number of days between then and today.
 const DELTA = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(2026, 10, 28)) / 86400000);
-const T = (ref, kind, title, amt, status, mo, d, h, mi) => ({ ref, kind, title, amt, status, ts: new Date(2026, mo, d + DELTA, h, mi).getTime() });
+// Each record says who the money went to or came from (party), what it was for (purpose) and how it was paid (method).
+const T = (ref, kind, title, amt, status, mo, d, h, mi, x) => ({ ref, kind, title, amt, status, ts: new Date(2026, mo, d + DELTA, h, mi).getTime(), ...x });
+const UPI = { party: "Your UPI ID", method: "UPI" };
+const NETB = { party: "HDFC Bank account •••• 4821", method: "Net banking" };
+const W = "Wallet balance";
 export const SEED_TXNS = [
-  T("AC47381K", "chat", "Instant Chat Payment", -180, "Successful", 10, 28, 10, 15),
-  T("AC47352M", "recharge", "Wallet Recharge", 1000, "Successful", 10, 27, 19, 42),
-  T("AC47310P", "appointment", "Appointment Payment", -500, "Pending", 10, 26, 16, 30),
-  T("AC47288T", "call", "Instant Call Payment", -360, "Successful", 10, 25, 20, 5),
-  T("AC47245Q", "question", "Text Question Payment", -99, "Successful", 10, 24, 9, 20),
-  T("AC47190R", "refund", "Refund", 500, "Refunded", 10, 22, 12, 10),
-  T("AC47144W", "withdraw", "Withdrawal", -1000, "Successful", 10, 20, 15, 0),
-  T("AC47103B", "recharge", "Wallet Recharge", 2000, "Failed", 10, 18, 11, 48),
-  T("AC47062D", "appointment", "Appointment Payment", -1200, "Successful", 10, 15, 18, 0),
-  T("AC46990H", "recharge", "Wallet Recharge", 5000, "Successful", 10, 10, 8, 55),
-  T("AC46931L", "chat", "Instant Chat Payment", -240, "Successful", 10, 6, 21, 10),
-  T("AC46822N", "call", "Instant Call Payment", -420, "Successful", 9, 29, 19, 25),
-  T("AC46777C", "question", "Text Question Payment", -99, "Successful", 9, 21, 13, 40),
-  T("AC46701G", "recharge", "Wallet Recharge", 2000, "Successful", 9, 14, 10, 5),
+  T("AC47381K", "chat", "Instant Chat Payment", -180, "Successful", 10, 28, 10, 15, { party: "Arvind Nair", purpose: "Instant Chat session", method: W }),
+  T("AC47352M", "recharge", "Wallet Recharge", 1000, "Successful", 10, 27, 19, 42, { ...UPI, purpose: "Wallet recharge" }),
+  T("AC47310P", "appointment", "Appointment Payment", -500, "Pending", 10, 26, 16, 30, { party: "Meenakshi Iyer", purpose: "Appointment booking · held until the appointment", method: W }),
+  T("AC47288T", "call", "Instant Call Payment", -360, "Successful", 10, 25, 20, 5, { party: "Meenakshi Iyer", purpose: "Instant Call session", method: W }),
+  T("AC47245Q", "question", "Text Question Payment", -99, "Successful", 10, 24, 9, 20, { party: "Karthik Subramanian", purpose: "Text Question · General", method: W }),
+  T("AC47190R", "refund", "Refund", 500, "Refunded", 10, 22, 12, 10, { party: "Arvind Nair", purpose: "Refund · cancelled appointment", method: "Back to wallet balance", refOf: "AC47118V" }),
+  T("AC47118V", "appointment", "Appointment Payment", -500, "Refunded", 10, 21, 17, 0, { party: "Arvind Nair", purpose: "Appointment booking · cancelled", method: W }),
+  T("AC47144W", "withdraw", "Withdrawal", -1000, "Successful", 10, 20, 15, 0, { ...NETB, purpose: "Withdrawal to your bank account", method: "Bank transfer" }),
+  T("AC47103B", "recharge", "Wallet Recharge", 2000, "Failed", 10, 18, 11, 48, { ...UPI, purpose: "Wallet recharge · payment not completed" }),
+  T("AC47062D", "appointment", "Appointment Payment", -1200, "Successful", 10, 15, 18, 0, { party: "Lakshmi Varma", purpose: "Appointment · voice consultation", method: W }),
+  T("AC46990H", "recharge", "Wallet Recharge", 5000, "Successful", 10, 10, 8, 55, { ...UPI, purpose: "Wallet recharge" }),
+  T("AC46931L", "chat", "Instant Chat Payment", -240, "Successful", 10, 6, 21, 10, { party: "Karthik Subramanian", purpose: "Instant Chat session", method: W }),
+  T("AC46822N", "call", "Instant Call Payment", -420, "Successful", 9, 29, 19, 25, { party: "Arvind Nair", purpose: "Instant Call session", method: W }),
+  T("AC46777C", "question", "Text Question Payment", -99, "Successful", 9, 21, 13, 40, { party: "Meenakshi Iyer", purpose: "Text Question · General", method: W }),
+  T("AC46701G", "recharge", "Wallet Recharge", 2000, "Successful", 9, 14, 10, 5, { ...NETB, purpose: "Wallet recharge" }),
 ];
+// "To Arvind Nair · Instant Chat session" / "From Your UPI ID · Wallet recharge"
+export const txWho = (t) => (t.party ? (t.amt > 0 ? "From " : "To ") + t.party : "");
+export const txLine = (t) => [txWho(t), t.purpose].filter(Boolean).join(" · ");
+export const PARTY_LABEL = { recharge: "Added from", withdraw: "Sent to", refund: "Refunded by" };
 export const SEED_BANK = { holder: "Aarav Mehta", bankName: "HDFC Bank", acct: "50100234564821", ifsc: "HDFC0001234" };

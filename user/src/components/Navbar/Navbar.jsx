@@ -14,11 +14,9 @@ function Navbar() {
   const navigate = useNavigate();
   const activity = byLabel("Activity");
   const moreItems = [
-    { label: "Activity", paths: ["/activity", "/answer"], go: app.goActivity },
+    { label: "Activity", paths: ["/activity", "/answer"], go: app.goNotifCenter },
     { label: "Remedy Tracker", paths: ["/remedy"], go: app.goRemedy },
-    { label: "Following and Subscriptions", paths: ["/follow"], go: () => navigate("/follow") },
-    { label: "Birth Profiles and Kundli", paths: ["/kundli"], go: app.goKundli },
-    { label: "Notifications", paths: ["/notifs"], go: app.goNotifs },
+    { label: "My Astrologers", paths: ["/follow"], go: () => navigate("/follow") },
     { label: "Perks & Benefits", paths: ["/perks"], go: () => navigate("/perks") },
   ];
   const itemOn = (it) => it.paths.some((p) => pathname === p || pathname.startsWith(p + "/"));
@@ -110,22 +108,8 @@ function Navbar() {
             </svg>
           ) : null}
         </button>
-        <button className="ico" onClick={app.goWallet} aria-label={"Wallet balance ₹" + app.wallet}>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--acc)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true">
-            <path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l2-3h12M16 14h2" />
-          </svg>
-          ₹{app.wallet}
-        </button>
-        <button className="ico" onClick={app.toggleNotif} aria-label="Notifications">
+        <button className="ico navbar-bell" onClick={app.toggleNotif} aria-label={app.nfUnread ? "Notifications, " + app.nfUnread + " unread" : "Notifications"} aria-haspopup="dialog" aria-expanded={!!app.notifOpen}>
+          {app.nfUnread ? <span className="navbar-badge" aria-hidden="true">{app.nfUnread > 9 ? "9+" : app.nfUnread}</span> : null}
           <svg
             width="20"
             height="20"

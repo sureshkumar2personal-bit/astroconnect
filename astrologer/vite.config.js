@@ -9,6 +9,7 @@ const dir = (p) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({
   root: dir('.'),
+  base: '/astrologer/',
   // optimize: false — CSS is minified by Vite's default minifier (as before Tailwind), so the
   // existing stylesheets ship unchanged; Tailwind's own optimizer would rewrite some values.
   plugins: [react(), tailwindcss({ optimize: false })],

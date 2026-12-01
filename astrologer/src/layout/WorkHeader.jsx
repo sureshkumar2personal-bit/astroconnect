@@ -13,15 +13,17 @@ function statusOf(a) {
 // My Work header. Desktop/tablet: breadcrumb, title, theme, status, bell, account.
 // Mobile: the same brand row as Home (plus the All sections menu), then a back button and the screen title.
 // Section pages outside My Work pass their own `crumb` (or none).
-export default function WorkHeader({ mobile, title, subtitle, crumb = 'My Work', onBack, theme, onToggleTheme, unread, availability, profile }) {
+// `showTools` (default true) shows the theme toggle, online status, notifications and account block; only Home (its own
+// header) and the My Work page show them, every other page passes false.
+export default function WorkHeader({ mobile, title, subtitle, crumb = 'My Work', onBack, theme, onToggleTheme, unread, availability, profile, showTools = true }) {
   if (mobile) {
     return (
       <>
       <header className="mtop">
         <div className="ac-header__brand">
           <Logo theme={theme} className="ac-header__logo" />
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-          <Bell unread={unread} />
+          {showTools && <ThemeToggle theme={theme} onToggle={onToggleTheme} />}
+          {showTools && <Bell unread={unread} />}
           <MoreMenu />
         </div>
         <div className="row">
@@ -43,13 +45,17 @@ export default function WorkHeader({ mobile, title, subtitle, crumb = 'My Work',
         <h1>{title}</h1>
         {subtitle && <p className="muted">{subtitle}</p>}
       </div>
-      <ThemeToggle theme={theme} onToggle={onToggleTheme} />
-      <span className="status"><span className={`dot dot-${s.kind}`} />{s.label}</span>
-      <Bell unread={unread} />
-      <div className="me">
-        <span className="av av-me" aria-hidden="true">{profile.initial}</span>
-        <div><b>{profile.name}</b><div className="muted sm">{profile.role}</div></div>
-      </div>
+      {showTools && (
+        <>
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <span className="status"><span className={`dot dot-${s.kind}`} />{s.label}</span>
+          <Bell unread={unread} />
+          <div className="me">
+            <span className="av av-me" aria-hidden="true">{profile.initial}</span>
+            <div><b>{profile.name}</b><div className="muted sm">{profile.role}</div></div>
+          </div>
+        </>
+      )}
     </header>
     <RequestRail a={availability} />
     </>

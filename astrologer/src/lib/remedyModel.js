@@ -4,7 +4,7 @@
 export const TODAY = '2026-11-27';
 export const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-export const SERVICE_NAMES = { text: 'Text Questions', appt: 'Appointments', chat: 'Instant Chat', call: 'Instant Call' };
+export const SERVICE_NAMES = { text: 'Written Guidance', appt: 'Appointments', chat: 'Instant Chat', call: 'Instant Call' };
 export const DAYLABEL = { completed: 'Completed', skipped: 'Skipped', pending: 'Pending / No Update', today: 'Not Started · Today', upcoming: 'Upcoming', halted: 'Not tracked · Stopped', cancelled: 'Cancelled' };
 export const DAYCLS = { completed: 's-completed', skipped: 's-skipped', pending: 's-pending', today: 's-today', upcoming: 's-upcoming', halted: 's-cancelled', cancelled: 's-cancelled' };
 

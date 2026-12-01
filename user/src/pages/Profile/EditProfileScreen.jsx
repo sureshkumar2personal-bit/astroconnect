@@ -10,7 +10,8 @@ export default function EditProfileScreen({ s, set, toast, go }) {
   const setEd = (p) => set((x) => ({ ed: { ...x.ed, ...p } }));
   const save = () => {
     if (!ed.name.trim()) { set({ nameErr: true }); return; }
-    set({ name: ed.name.trim(), lang: ed.lang, photo: ed.photo, nameErr: false });
+    app.saveProfile(ed.name.trim(), app.profile);
+    set({ lang: ed.lang, photo: ed.photo, nameErr: false });
     if ((ed.theme === "Dark") !== !!app.isDark) app.toggleTheme();
     toast("Profile updated"); go("/profile");
   };
@@ -18,7 +19,7 @@ export default function EditProfileScreen({ s, set, toast, go }) {
     <>
       <Group>
         <div className="pf-pad pf-photo">
-          <div className="pf-av lg">{ed.photo ? ini(ed.name || s.name) : "+"}</div>
+          <div className="pf-av lg">{ed.photo ? ini(ed.name || app.pname) : "+"}</div>
           <div><div className="pf-t">Profile photo</div>
             <div className="pf-btns"><button className="pf-btn2" onClick={() => { setEd({ photo: true }); toast("New photo selected"); }}><Ic n="camera" size={16} />Change</button><button className="pf-btn2" onClick={() => setEd({ photo: false })}>Remove</button></div></div>
         </div>

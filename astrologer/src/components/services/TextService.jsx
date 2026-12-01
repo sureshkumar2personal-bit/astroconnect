@@ -72,7 +72,7 @@ export default function TextService({ ui }) {
 
   return (
     <div className="sv">
-      <PageHead icon="chatQuestion" title="Text-Based Questions" />
+      <PageHead icon="chatQuestion" title="Written Guidance" />
 
       <Card title="Question categories" id="sv-cat">
         <div className="sv-sub"><h3>Platform categories</h3><span>{d.platform.filter((c) => c.on).length} of {d.platform.length} on</span></div>
@@ -156,7 +156,7 @@ export default function TextService({ ui }) {
       </Card>
 
       <Card title="Availability & monthly quota" id="sv-quota">
-        <div className="sv-note"><Icon name="info" size={16} /><span>Text-Based Questions availability is controlled from the Home Dashboard. There is no separate on/off switch here.</span></div>
+        <div className="sv-note"><Icon name="info" size={16} /><span>Written Guidance availability is controlled from the Home Dashboard. There is no separate on/off switch here.</span></div>
         <a className="btn btn-o sv-link" href="#/">Go to Home Dashboard</a>
         <dl className="sv-kv">
           <div><dt>Shared monthly quota</dt><dd>1,000 questions, shared by Campaign Questions and Open Questions</dd></div>

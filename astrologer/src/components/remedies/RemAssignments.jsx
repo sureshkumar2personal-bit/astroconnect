@@ -60,7 +60,7 @@ export default function RemAssignments({ s, d, remedyId }) {
               <div className="rm-cell"><span className="rm-ml">Assigned</span>{x.assignedF}<div className="rm-uid">Starts {x.startF}</div></div>
               <div className="rm-cell"><span className="rm-ml">Duration</span>{x.durationLabel}</div>
               <div className="rm-cell rm-prog"><span className="rm-ml">Progress</span><span className="rm-sm"><b>{x.progressLabel}</b></span><div className="rm-pb"><span style={{ width: `${x.pct}%` }} /></div></div>
-              <div className="rm-cell rm-stcell"><span className="rm-ml" style={{ width: '100%' }}>Status</span><Flags d={x} /></div>
+              <div className="rm-cell rm-stcell"><span className="rm-ml" style={{ width: '100%' }}>Status</span><Pill cls={x.statusCls.replace('pill ', '')}>{x.label}</Pill></div>
               <div className="rm-cell"><span className="rm-ml">Last updated</span>{x.lastUpdF}</div>
               <button type="button" className={`rm-iconbtn rm-exp rm-xbtn${exp ? ' on' : ''}`} aria-label={exp ? 'Collapse details' : 'Expand details'} aria-expanded={exp} onClick={() => R.toggleExpanded(x.id)}><Ic n="chevronDown" /></button>
               {exp && (

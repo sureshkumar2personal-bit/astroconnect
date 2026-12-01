@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, inr, fmt, fmtD, rangeOf, inRange } from "./walletData";
+import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine } from "./walletData";
 import "./Wallet.css";
 
 const Svg = ({ d, size = 18, w = 1.8 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
-const TITLES = { add: "Add Money", withdraw: "Withdraw" };
+const TITLES = { add: "Add Money", withdraw: "Withdraw", txn: "Transaction details" };
 
 // Wallet: balance, add money, withdraw, payout methods, transaction history and statement download. Prototype data only: nothing is charged or sent.
 function Wallet() {
@@ -15,8 +15,16 @@ function Wallet() {
   const [editId, setEditId] = useState(null);
   const [upis, setUpis] = useState([]); // a user can also save many UPI IDs
   const [def, setDef] = useState("b1");
+  const [pmMenu, setPmMenu] = useState(null);
+  useEffect(() => {
+    if (!pmMenu) return undefined;
+    const close = () => setPmMenu(null);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [pmMenu]);
   const [removing, setRemoving] = useState(null);
-  const [view, setView] = useState(null); // add | withdraw | bank | upi
+  const [view, setView] = useState(null); // add | withdraw | bank | upi | txn
+  const [selRef, setSelRef] = useState(null);
   const [step, setStep] = useState("form");
   const [amt, setAmt] = useState("");
   const [err, setErr] = useState("");
@@ -57,9 +65,9 @@ function Wallet() {
   const isAdd = view === "add", isWd = view === "withdraw";
   const amtSheet = isAdd || isWd;
 
-  const addTxn = (kind, title, a, status) => {
+  const addTxn = (kind, title, a, status, extra) => {
     seq.current += 1;
-    const t = { ref: "AC" + (48210 + seq.current * 7) + "X", kind, title, amt: a, status, ts: Date.now() };
+    const t = { ref: "AC" + (48210 + seq.current * 7) + "X", kind, title, amt: a, status, ts: Date.now(), ...extra };
     setTxns((l) => [t].concat(l)); setShown((n) => Math.max(n, 6));
     return t;
   };
@@ -90,7 +98,7 @@ function Wallet() {
   const ql = q.trim().toLowerCase();
   const list = txns.slice().sort((a, b) => b.ts - a.ts).filter((t) =>
     (fType === "all" || (fType === "credit" ? t.amt > 0 : t.amt < 0)) && (fStatus === "all" || t.status === fStatus) && inRange(t.ts, r) &&
-    (!ql || t.title.toLowerCase().includes(ql) || t.ref.toLowerCase().includes(ql)));
+    (!ql || [t.title, t.ref, t.party, t.purpose].some((x) => (x || "").toLowerCase().includes(ql))));
   const rows = list.slice(0, shown);
   const resetPage = () => setShown(6);
   const clearFilters = () => { setFType("all"); setFStatus("all"); setFRange("all"); setFFrom(""); setFTo(""); setQ(""); setShown(6); };
@@ -130,10 +138,10 @@ function Wallet() {
     setStep("busy");
     later(() => {
       if (isAdd) {
-        const t = addTxn("recharge", "Wallet Recharge", num, "Successful");
+        const t = addTxn("recharge", "Wallet Recharge", num, "Successful", { party: "Payment gateway", purpose: "Wallet recharge", method: "Payment gateway" });
         setBalance((b) => b + num); setDone({ ref: t.ref, amt: num }); setStep("done");
       } else {
-        const t = addTxn("withdraw", "Withdrawal", -num, "Pending");
+        const t = addTxn("withdraw", "Withdrawal", -num, "Pending", { party: payLabel, purpose: "Withdrawal to your account", method: "Bank / UPI transfer" });
         setBalance((b) => b - num); setDone({ ref: t.ref, amt: num }); setStep("done");
         later(() => { setTxns((l) => l.map((x) => (x.ref === t.ref ? { ...x, status: "Successful" } : x))); flash("Withdrawal of " + inr(num) + " completed"); }, 5000);
       }
@@ -168,6 +176,8 @@ function Wallet() {
   };
   const upiMsgs = { idle: "Enter your UPI ID and tap Verify", checking: "Verifying…", ok: "✓ Verified", bad: "Enter a valid UPI ID, like name@bank" };
   const sheetTitle = view === "bank" ? (editing ? "Edit Bank Account" : "Add Bank Account") : view === "upi" ? (editing ? "Edit UPI ID" : "Add UPI ID") : TITLES[view] || "";
+  const selTxn = view === "txn" ? txns.find((x) => x.ref === selRef) : null;
+  const openTxn = (x) => { setSelRef(x.ref); setView("txn"); };
   const setF = (k, v) => { setForm((f) => ({ ...f, [k]: v })); setFormErr(""); };
 
   return (
@@ -192,39 +202,35 @@ function Wallet() {
 
           <section aria-labelledby="wx-pm-h" className="wx-card wx-pad">
             <div className="wx-sechead"><h2 id="wx-pm-h">Payment Methods</h2></div>
-            {[{ kind: "bank", title: "Banks", rows: methods.filter((m) => m.isB), add: "Add bank", aria: "Add a bank account", none: "No bank accounts added yet." },
-              { kind: "upi", title: "UPI", rows: methods.filter((m) => !m.isB), add: "Add UPI", aria: "Add a UPI ID", none: "No UPI IDs added yet." }].map((g) => (
-              <div key={g.kind} className="wx-group">
-                <div className="wx-ghead"><h3>{g.title}</h3><button className="wx-btn wx-sec wx-small" aria-label={g.aria} onClick={() => openForm(g.kind, false)}><Svg size={18} w={2.2} d="M12 5v14M5 12h14" />{g.add}</button></div>
-                {g.rows.length === 0 ? <p className="wx-empty wx-mut wx-s13">{g.none}</p> : null}
-                <ul className="wx-mgrid">
-                  {g.rows.map((m) => (
-                <li key={m.key} className="wx-method">
-                      <div className="wx-mrow">
-                        <span className={"wx-ico" + (m.saved ? " on" : "")}><Svg size={20} d={m.isB ? ICON.withdraw : ICON.upi} /></span>
-                        <div className="wx-mtxt">
-                          <div className="wx-mt"><span className="wx-mtitle">{m.title}</span>
-                            {m.saved && def === m.key ? <span className="wx-badge wx-gold">Default payout</span> : null}
-                            {m.saved && !m.isB ? <span className="wx-badge wx-ok">Verified</span> : null}
-                          </div>
-                          <p className="wx-mut wx-s12">{m.sub}</p>
-                        </div>
-                      </div>
-                      {m.saved ? (
-                        <div className="wx-macts">
-                          {def !== m.key ? <button className="wx-link" onClick={() => { setDef(m.key); flash((m.isB ? "Bank account" : "UPI ID") + " set as default payout"); }}>Set as default</button> : null}
-                          <button className="wx-link" onClick={() => openForm(m.isB ? "bank" : "upi", true, m.key)}>Edit</button>
-                          <button className="wx-link wx-danger" onClick={() => setRemoving(m.key)}>Remove</button>
-                        </div>
-                      ) : null}
-                      {removing === m.key ? (
-                        <div className="wx-remove" role="alert"><span>Remove this method?</span><button className="wx-link wx-danger" onClick={() => confirmRemove(m.key)}>Yes, remove</button><button className="wx-link" onClick={() => setRemoving(null)}>Keep</button></div>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <ul className="wx-gp" aria-label="Linked payment methods">
+              {methods.filter((m) => m.saved).map((m) => (
+                <li key={m.key} className="wx-gprow">
+                  <span className={"wx-gpico" + (m.isB ? "" : " upi")}><Svg size={22} d={m.isB ? ICON.withdraw : ICON.upi} /></span>
+                  <div className="wx-gptxt">
+                    <div className="wx-mt"><span className="wx-mtitle">{m.title}</span>
+                      {def === m.key ? <span className="wx-badge wx-gold">Default</span> : null}
+                      {!m.isB ? <span className="wx-badge wx-ok">Verified</span> : null}
+                    </div>
+                    <p className="wx-mut wx-s12">{m.isB ? "•••• " + last4(m.item) + " · " + m.item.holder : "UPI ID"}</p>
+                  </div>
+                  <button className="wx-gpmore" aria-label={"Options for " + m.title} aria-haspopup="menu" aria-expanded={pmMenu === m.key} onClick={(e) => { e.stopPropagation(); setPmMenu(pmMenu === m.key ? null : m.key); }}>
+                    <Svg size={20} w={2.4} d="M12 5.5v.01M12 12v.01M12 18.5v.01" />
+                  </button>
+                  {pmMenu === m.key ? (
+                    <div className="wx-gppop" role="menu" onClick={(e) => e.stopPropagation()}>
+                      {def !== m.key ? <button role="menuitem" onClick={() => { setPmMenu(null); setDef(m.key); flash((m.isB ? "Bank account" : "UPI ID") + " set as default payout"); }}>Set as default payout</button> : null}
+                      <button role="menuitem" onClick={() => { setPmMenu(null); openForm(m.isB ? "bank" : "upi", true, m.key); }}>Edit</button>
+                      <button role="menuitem" className="wx-danger" onClick={() => { setPmMenu(null); setRemoving(m.key); }}>Remove</button>
+                    </div>
+                  ) : null}
+                  {removing === m.key ? (
+                    <div className="wx-remove" role="alert"><span>Remove this method?</span><button className="wx-link wx-danger" onClick={() => confirmRemove(m.key)}>Yes, remove</button><button className="wx-link" onClick={() => setRemoving(null)}>Keep</button></div>
+                  ) : null}
+                </li>
+              ))}
+              <li><button className="wx-gpadd" aria-label="Add a bank account" onClick={() => openForm("bank", false)}><span className="wx-gpplus"><Svg size={18} w={2.2} d="M12 5v14M5 12h14" /></span>Add bank account</button></li>
+              <li><button className="wx-gpadd" aria-label="Add a UPI ID" onClick={() => openForm("upi", false)}><span className="wx-gpplus"><Svg size={18} w={2.2} d="M12 5v14M5 12h14" /></span>Add UPI ID</button></li>
+            </ul>
             <p className="wx-mut wx-hl wx-s11 wx-note">Never share your UPI PIN, banking password or OTP. We never ask for them.</p>
           </section>
 
@@ -286,12 +292,15 @@ function Wallet() {
               {rows.map((t) => {
                 const cr = t.amt > 0, fail = t.status === "Failed";
                 return (
-                  <li key={t.ref} className="wx-hl wx-tx">
-                    <span className={"wx-ico sm" + (cr ? " cr" : "")}><Svg size={18} d={ICON[t.kind]} /></span>
-                    <div className="wx-txbody">
-                      <div className="wx-txline"><span className="wx-txtitle">{t.title}</span><span className={"wx-num wx-amt" + (cr ? " cr" : "") + (fail ? " fail" : "")}>{(cr ? "+" : "−") + inr(Math.abs(t.amt))}</span></div>
-                      <div className="wx-txline wx-sub"><span className="wx-mut wx-s12">{fmt(t.ts) + " · " + t.ref}</span><span className={"wx-badge wx-" + ST[t.status]}>{t.status}</span></div>
-                    </div>
+                  <li key={t.ref} className="wx-hl">
+                    <button className="wx-txbtn" onClick={() => openTxn(t)} aria-label={t.title + ", " + (cr ? "plus " : "minus ") + inr(Math.abs(t.amt)) + ". View details"}>
+                      <span className={"wx-ico sm" + (cr ? " cr" : "")}><Svg size={18} d={ICON[t.kind]} /></span>
+                      <div className="wx-txbody">
+                        <div className="wx-txline"><span className="wx-txtitle">{t.title}</span><span className={"wx-num wx-amt" + (cr ? " cr" : "") + (fail ? " fail" : "")}>{(cr ? "+" : "−") + inr(Math.abs(t.amt))}</span></div>
+                        {txLine(t) ? <div className="wx-txwho">{txLine(t)}</div> : null}
+                        <div className="wx-txline wx-sub"><span className="wx-mut wx-s12">{fmt(t.ts) + " · " + t.ref}</span><span className={"wx-badge wx-" + ST[t.status]}>{t.status}</span></div>
+                      </div>
+                    </button>
                   </li>
                 );
               })}
@@ -366,6 +375,28 @@ function Wallet() {
                     <div className="wx-doneref"><span className="wx-mut wx-s12">{"Ref " + done.ref}</span><span className={"wx-badge wx-" + ST[doneStatus]}>{doneStatus}</span></div>
                   </div>
                   <button className="wx-btn wx-pri" onClick={() => setView(null)}>Done</button>
+                </>
+              ) : null}
+
+              {selTxn ? (
+                <>
+                  <div className="wx-donebox">
+                    <span className={"wx-ico" + (selTxn.amt > 0 ? " cr" : "")}><Svg size={22} d={ICON[selTxn.kind]} /></span>
+                    <p className="wx-b7 wx-s16">{selTxn.title}</p>
+                    <p className={"wx-num wx-txbig" + (selTxn.amt > 0 ? " cr" : "") + (selTxn.status === "Failed" ? " fail" : "")}>{(selTxn.amt > 0 ? "+" : "−") + inr(Math.abs(selTxn.amt))}</p>
+                    <span className={"wx-badge wx-" + ST[selTxn.status]}>{selTxn.status}</span>
+                  </div>
+                  <dl className="wx-kvs">
+                    {[
+                      [PARTY_LABEL[selTxn.kind] || "Paid to", selTxn.party],
+                      ["Purpose", selTxn.purpose],
+                      ["Payment method", selTxn.method],
+                      ["Date and time", fmtD(selTxn.ts) + " · " + fmt(selTxn.ts).split(", ")[1]],
+                      ["Reference", selTxn.ref],
+                      selTxn.refOf ? ["Refund for", selTxn.refOf] : null,
+                    ].filter((r) => r && r[1]).map((r) => (<div key={r[0]} className="wx-kvrow"><dt>{r[0]}</dt><dd className={r[0] === "Reference" || r[0] === "Refund for" ? "wx-num" : ""}>{r[1]}</dd></div>))}
+                  </dl>
+                  <button className="wx-btn wx-pri" onClick={() => setView(null)}>Close</button>
                 </>
               ) : null}
 

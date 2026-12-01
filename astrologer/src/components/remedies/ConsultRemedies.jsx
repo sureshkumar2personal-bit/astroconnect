@@ -16,7 +16,7 @@ export default function ConsultRemedies({ ctx, ui }) {
   return (
     <section className="rm-panel rm-consult" aria-label="Remedies from consultations">
       <div className="rm-sech">
-        <div><p className="rm-ptitle">Remedies from consultations</p><div className="rm-muted rm-sm">Prescribed in Text Question answers and Appointments. The User marks these completed.</div></div>
+        <div><p className="rm-ptitle">Remedies from consultations</p><div className="rm-muted rm-sm">Prescribed in Written Guidance answers and Appointments. The User marks these completed.</div></div>
         <Seg label="Filter remedies" options={REMEDY_FILTERS} value={filter} onChange={setRemedyFilter} />
       </div>
       {list.length

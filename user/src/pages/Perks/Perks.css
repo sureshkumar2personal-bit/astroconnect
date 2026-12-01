@@ -20,7 +20,9 @@
 :root .perks-page .pk-card { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
 :root .perks-page .pk-narrow { max-width: 520px; }
 :root .perks-page .pk-row { display: flex; align-items: center; gap: 12px; }
-:root .perks-page .pk-row.pk-end { margin-top: 6px; }
+:root .perks-page .pk-row.pk-end { margin-top: auto; padding-top: 8px; }
+/* Buttons sit at the same place in every card of a row */
+:root .perks-page .pk-card > .pk-acts { margin-top: auto; padding-top: 8px; }
 :root .perks-page .pk-sp { flex: 1; }
 :root .perks-page .pk-who b { display: block; font-size: 16px; }
 :root .perks-page .pk-who small { color: var(--subtle); font-size: 14px; }
@@ -91,3 +93,57 @@
   :root .perks-page .pk-grid { grid-template-columns: 1fr; }
   :root .perks-page .pk-rg { grid-template-columns: 1fr; }
 }
+
+/* Using a benefit */
+:root .perks-page .pk-ta { width:100%; margin-top:10px; padding:12px 14px; border-radius:14px; border:1px solid rgba(var(--ln), .35); background:color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); color:var(--ink); font:inherit; resize:vertical; box-sizing:border-box; }
+:root .perks-page .pk-counter { text-align:right; margin-top:4px; }
+:root .perks-page .pk-sent { margin-top:10px; border-top:1px dashed rgba(var(--ln), .25); padding-top:8px; font-size:14px; }
+:root .perks-page .pk-sent summary { cursor:pointer; font-weight:600; min-height:32px; display:flex; align-items:center; }
+:root .perks-page .pk-sentrow { display:flex; flex-direction:column; gap:2px; padding:6px 0; }
+:root .perks-page .pk-sentq { overflow-wrap:anywhere; }
+:root .perks-page .pk-acts { align-items:center; }
+:root .perks-page .pk-bm { background: none; border: 0; border-radius: 10px; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); cursor: pointer; flex: none; }
+:root .perks-page .pk-bm:hover { background: rgba(var(--gl), .15); }
+:root .perks-page .pk-bm.on { color: var(--acc); }
+
+/* Perks & Benefits refresh: featured offer, memberships, plan cards, history */
+:root .perks-page .pk-feat { margin-bottom: 14px; background: linear-gradient(120deg, rgba(var(--gd), .16), color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)) 65%); border-color: var(--gold); }
+:root .perks-page .pk-feat .pk-h3 { font-size: 28px; }
+:root .perks-page .pk-badge { margin-left: auto; font-size: 12px; font-weight: 700; background: var(--gold); color: #2a1a33; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+:root .perks-page .pk-price s { font: 400 13px var(--font-body); color: var(--subtle); margin-left: 6px; }
+:root .perks-page .pk-save { font-size: 12px; font-weight: 700; color: var(--green); }
+:root .perks-page .pk-mem { margin-bottom: 12px; }
+:root .perks-page .pk-mname { font: 600 22px var(--font-head) !important; }
+:root .perks-page .pk-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+:root .perks-page .pk-tr { border: 1px solid rgba(var(--ln), .3); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+:root .perks-page .pk-tr.cur { border-color: var(--gold); background: rgba(var(--gd), .12); }
+:root .perks-page .pk-tr small { color: var(--subtle); font-size: 12.5px; }
+:root .perks-page .pk-tp { font: 600 22px var(--font-head); color: var(--em); }
+:root .perks-page .pk-tr button { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+:root .perks-page .pk-dim { opacity: .75; }
+:root .perks-page .pk-seg { display: flex; gap: 4px; margin: 4px 0; }
+:root .perks-page .pk-seg i { height: 7px; flex: 1; max-width: 44px; border-radius: 9px; background: var(--gold); }
+:root .perks-page .pk-seg i.u { background: rgba(var(--ln), .3); }
+:root .perks-page .pk-mcard { position: relative; overflow: hidden; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px; color: #f6ead0; background: linear-gradient(135deg, #3e1f4d, #5d3070); border: 1px solid rgba(var(--ln), .3); }
+:root .perks-page .pk-mcard .pk-who small, :root .perks-page .pk-mg small { color: #d9c8a8; display: block; font-size: 12.5px; }
+:root .perks-page .pk-mcard .pk-mname { color: #fff; }
+:root .perks-page .pk-mtier { margin: 8px 0 2px; color: #f1e6cb; font-weight: 600; }
+:root .perks-page .pk-mg { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 6px 0; color: #fff; font-size: 14px; }
+:root .perks-page .pk-mcard .pk-ben { color: #f6ead0; }
+:root .perks-page .pk-mcard .btn-g { color: #f6ead0; border-color: rgba(246, 234, 208, .5); background: none; }
+:root .perks-page .pk-mcard .btn-p { background: var(--gold); color: #2a1a33; border-color: var(--gold); }
+:root .perks-page .pk-plat { max-width: 560px; }
+:root .perks-page .pk-pk { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--gd), .2); color: var(--gold); flex: none; }
+:root .perks-page .pk-hrow { align-items: flex-end; margin-top: 12px; }
+:root .perks-page .pk-hrow .pk-sec { margin-bottom: 6px; }
+:root .perks-page .pk-hist { padding: 0; overflow: hidden; }
+:root .perks-page .pk-hr { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid rgba(var(--ln), .2); flex-wrap: wrap; }
+:root .perks-page .pk-hr:first-child { border-top: 0; }
+:root .perks-page .pk-danger { color: var(--redb) !important; border-color: var(--redb) !important; }
+:root .perks-page .pk-okc { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: rgba(var(--gn), .2); color: var(--green); margin-bottom: 8px; }
+:root .perks-page .pk-sw { width: 44px; height: 24px; border-radius: 99px; border: 0; background: rgba(var(--ln), .4); position: relative; padding: 0; flex: none; }
+:root .perks-page .pk-sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; }
+:root .perks-page .pk-sw.on { background: var(--green); } :root .perks-page .pk-sw.on::after { left: 23px; }
+:root .perks-page .pk-terms { margin: 8px 0; } :root .perks-page .pk-terms summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+:root .perks-page .pk-logt { text-align: right; overflow-wrap: anywhere; }
+@media (max-width: 600px) { :root .perks-page .pk-tiers { grid-template-columns: 1fr; } }

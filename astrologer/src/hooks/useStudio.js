@@ -63,6 +63,10 @@ export function ensureEditor(id) {
 export const patchDraft = (p) => patchS((s) => ({ draft: { ...s.draft, ...p }, err: '' }));
 export const setOpen = (id) => patchS((s) => ({ draft: { ...s.draft, open: { ...s.draft.open, [id]: !s.draft.open?.[id] } } }));
 export const setPred = (id, v) => patchS((s) => ({ draft: { ...s.draft, preds: { ...s.draft.preds, [id]: v } } }));
+/** A Rasi pair counts as open when either of its Rasis is open; toggling opens or closes both. */
+export const setGroupOpen = (ids) => patchS((s) => { const o = s.draft.open || {}; const on = !ids.some((i) => o[i]); return { draft: { ...s.draft, open: { ...o, ...Object.fromEntries(ids.map((i) => [i, on])) } } }; });
+/** One shared text for a Rasi pair: the same text is stored for each of its Rasis. */
+export const setGroupPred = (ids, v) => patchS((s) => ({ draft: { ...s.draft, preds: { ...s.draft.preds, ...Object.fromEntries(ids.map((i) => [i, v])) } } }));
 export const setAll = (open) => patchS((s) => ({ draft: { ...s.draft, open } }));
 export const pickType = (id) => {
   const d = S().draft; const p = { type: id };
@@ -115,6 +119,8 @@ export function duplicatePost(p) {
   const c = { ...p, id: `p${Date.now()}`, status: 'draft', title: `${p.title} (copy)`, created: '27 Nov 2026', when: 'Duplicated just now' };
   patchS((s) => ({ posts: [c, ...s.posts], highlight: c.id })); notify('Copy saved to drafts');
 }
+/** Delete a post from Your content (the page asks for confirmation first). */
+export function deletePost(p) { patchS((s) => ({ posts: s.posts.filter((x) => x.id !== p.id), highlight: s.highlight === p.id ? '' : s.highlight })); notify('Post deleted'); }
 export function unpublishPost(p) { setPost(p.id, (x) => ({ ...x, status: 'draft', when: 'Unpublished just now' })); notify('Post moved to drafts'); }
 export function publishPostNow(p) { setPost(p.id, (x) => ({ ...x, status: 'published', publishMode: 'now', when: 'Published just now · 0 views' })); notify('Post published'); }
 export function retryDelivery(h) {

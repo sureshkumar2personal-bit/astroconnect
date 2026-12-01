@@ -108,7 +108,7 @@ export function findUser(uid, ctx) {
     sub: '',
     since: '2026-11-01',
     last: '2026-11-20',
-    inter: [...qs.map((q) => ['Text Question', q.id]), ...as.map((a) => ['Appointment', a.id])],
+    inter: [...qs.map((q) => ['Written Guidance', q.id]), ...as.map((a) => ['Appointment', a.id])],
     unknown: true,
   };
 }

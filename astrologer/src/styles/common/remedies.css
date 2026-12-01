@@ -131,7 +131,7 @@
 .rm .tone-saffron{ --tn: #e0802b; } .rm .tone-teal{ --tn: #2f8f86; } .rm .tone-rose{ --tn: #c0485c; } .rm .tone-gold{ --tn: #c9a24a; } .rm .tone-indigo{ --tn: #5b4bc4; }
 
 /* overview */
-.rm .rm-ovgrid{ display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.rm .rm-ovgrid{ display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: stretch; }
 .rm .rm-lhead{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
 .rm .rm-rrow{ position: relative; display: grid; grid-template-columns: minmax(180px, 1.2fr) minmax(280px, 1.6fr) 150px 20px; gap: 20px; align-items: center; padding: 16px 18px; border-top: 1px solid var(--rm-line2); }
 .rm .rm-rrow:hover, .rm .rm-arow:hover, .rm .rm-attrow:hover, .rm .rm-hrow:hover{ background: color-mix(in srgb, var(--chip) 55%, transparent); }
@@ -175,7 +175,7 @@
 .rm .rm-lquad{ display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; }
 .rm .rm-lquad > div{ display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--rm-mut); }
 .rm .rm-lquad b{ color: var(--text); font-size: 16px; }
-.rm .rm-ahead, .rm .rm-arow{ display: grid; grid-template-columns: minmax(170px, 1.5fr) minmax(130px, 1.2fr) 110px 100px 70px minmax(110px, 1fr) minmax(140px, 1.2fr) 96px 36px; gap: 14px; align-items: center; padding: 12px 18px; }
+.rm .rm-ahead, .rm .rm-arow{ display: grid; grid-template-columns: minmax(170px, 1.5fr) minmax(130px, 1.2fr) 142px 122px 70px minmax(110px, 1fr) minmax(140px, 1.2fr) 96px 36px; gap: 14px; align-items: center; padding: 12px 18px; }
 .rm .rm-ahead{ font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--rm-mut); border-bottom: 1px solid var(--rm-line2); padding-top: 14px; }
 .rm .rm-arow{ position: relative; border-top: 1px solid var(--rm-line2); }
 .rm .rm-auser{ display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -275,7 +275,7 @@
 .rm .rm-note p{ font-size: 13.5px; white-space: pre-line; }
 .rm .rm-nmeta{ display: flex; align-items: center; gap: 4px; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--rm-mut); }
 .rm .rm-act{ display: flex; flex-direction: column; max-height: 420px; overflow-y: auto; padding-right: 4px; }
-.rm .rm-ai{ display: grid; grid-template-columns: 12px 1fr; gap: 12px; padding: 8px 0; position: relative; }
+.rm .rm-ai{ display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; padding: 8px 0; position: relative; }
 .rm .rm-ai::before{ content: ''; position: absolute; left: 5px; top: 22px; bottom: -8px; width: 2px; background: var(--rm-line2); }
 .rm .rm-ai:last-child::before{ display: none; }
 .rm .rm-adot{ width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--rm-line); background: var(--c-cancelled); position: relative; z-index: 1; }
@@ -329,9 +329,9 @@
 .rm .rm-rules{ padding: 16px 18px; margin-bottom: 16px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .rm .rm-rule{ display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
 .rm .rm-rule .rm-sel{ height: 34px; } .rm .rm-rule i{ width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.rm .rm-attrow{ position: relative; display: grid; grid-template-columns: minmax(170px, 1.3fr) minmax(140px, 1.2fr) 110px 110px minmax(120px, 1fr) minmax(200px, 1.6fr) 20px; gap: 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--rm-line2); }
+.rm .rm-attrow{ position: relative; display: grid; grid-template-columns: minmax(170px, 1.3fr) minmax(140px, 1.2fr) 142px 110px minmax(120px, 1fr) minmax(200px, 1.6fr) 20px; gap: 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--rm-line2); }
 .rm .rm-reasons{ display: flex; gap: 4px; flex-wrap: wrap; }
-.rm .rm-hrow{ position: relative; display: grid; grid-template-columns: minmax(170px, 1.3fr) minmax(140px, 1.2fr) 110px minmax(150px, 1.1fr) 120px 96px minmax(170px, 1.2fr) 20px; gap: 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--rm-line2); }
+.rm .rm-hrow{ position: relative; display: grid; grid-template-columns: minmax(170px, 1.3fr) minmax(140px, 1.2fr) 142px minmax(150px, 1.1fr) 120px 96px minmax(170px, 1.2fr) 20px; gap: 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--rm-line2); }
 .rm .rm-reason{ grid-column: 1 / -1; font-size: 12.5px; background: color-mix(in srgb, var(--c-skipped) 14%, var(--card)); border-radius: 8px; padding: 6px 10px; margin-top: -4px; }
 .rm .rm-arch{ display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--rm-line2); }
 .rm .rm-arch > div{ flex: 1; min-width: 0; }
@@ -510,11 +510,11 @@
 @container (max-width: 900px) { .rm .rm-dmasonry{ column-count: 1; } }
 .rm .rm-dsec__h{ font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
 .rm .rm-dsec{ border-top: 1px solid var(--rm-line2); padding-top: 12px; margin-top: 12px; }
-.rm .rm-act{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 32px; max-height: none; overflow: visible; padding-right: 0; }
+.rm .rm-act{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 0 32px; max-height: none; overflow: visible; padding-right: 0; }
 .rm .rm-ai::before{ display: none; }
 
 @container (min-width: 1101px) {
-  .rm .rm-hrow{ grid-template-columns: minmax(170px, 1.3fr) minmax(130px, 1.1fr) 112px minmax(140px, 1fr) 130px 84px 214px 20px; padding-top: 12px; padding-bottom: 12px; }
+  .rm .rm-hrow{ grid-template-columns: minmax(170px, 1.3fr) minmax(130px, 1.1fr) 142px minmax(140px, 1fr) 130px 84px 214px 20px; padding-top: 12px; padding-bottom: 12px; }
 }
 .rm .rm-hrow .rm-reason{ margin: 0; padding: 5px 10px; }
 
@@ -638,3 +638,9 @@
 .rm .rm-fcol .rm-fsec .rm-fbody > label textarea{ flex: 1 1 auto; min-height: 96px; }
 .rm .rm-fcol .rm-fsec .rm-fbody > .rm-dropzone, .rm .rm-fcol .rm-fsec .rm-fbody > .rm-imgwrap{ flex: 1 1 auto; }
 .rm .rm-fcol .rm-dropzone{ justify-content: center; min-height: 150px; }
+
+/* UI audit: long reason pills wrap on small phones instead of widening the page. */
+@media (max-width: 480px) { .rm .rm-reasons .rm-pill { white-space: normal; height: auto; min-height: 22px; max-width: 100%; padding-top: 3px; padding-bottom: 3px; } .rm .rm-ai div { overflow-wrap: anywhere; } }
+
+/* Status labels in the assigned-user and history lists stay inside their column (long ones such as "Completed with Skipped Days" wrap). */
+.rm .rm-arow .rm-stcell .rm-pill, .rm .rm-hrow .rm-pill { max-width: 100%; white-space: normal; height: auto; min-height: 24px; padding-top: 3px; padding-bottom: 3px; line-height: 1.25; }

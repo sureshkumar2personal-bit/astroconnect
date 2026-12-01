@@ -16,7 +16,7 @@ export const NCATS = Object.entries(NCAT).map(([k, label]) => ({ k, label, tone:
 
 // My Activity categories (the activity feed has no category field: it is derived from the related page).
 export const ACATS = [
-  { k: 'tq', label: 'Text Questions', tone: 'teal' },
+  { k: 'tq', label: 'Written Guidance', tone: 'teal' },
   { k: 'apt', label: 'Appointments', tone: 'navy' },
   { k: 'calls', label: 'Instant Call & Chat', tone: 'teal' },
   { k: 'content', label: 'Content', tone: 'plum' },

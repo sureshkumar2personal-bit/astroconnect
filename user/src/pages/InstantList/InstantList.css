@@ -1,5 +1,4 @@
 :root .il-page .il-head { display:flex; flex-direction:column; gap:4px; }
-:root .il-page .il-intro { margin:0; color:var(--muted); font-size:16px; }
 :root .il-page .il-count { margin:0; color:var(--subtle); font-size:14px; }
 
 :root .il-page .il-tabs { display:flex; gap:8px; margin:12px 0 4px; }
@@ -34,3 +33,38 @@
 :root .il-page .xp-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 @media (max-width:1024px) { :root .il-page .xp-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:640px) { :root .il-page .xp-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Compact astrologer rows */
+:root .il-page .il-sub { display:flex; justify-content:space-between; align-items:center; gap:8px 16px; flex-wrap:wrap; color:var(--subtle); font-size:14px; }
+:root .il-page .il-wallet b { color:var(--ink); }
+:root .il-page .il-sec { margin:14px 0 8px; font-size:20px; }
+:root .il-page .il-tab { max-width:none; }
+:root .il-page .ir-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+:root .il-page .ir { background:color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); border:1px solid rgba(var(--ln), .25); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+:root .il-page .ir-top { display:flex; align-items:center; gap:12px; min-width:0; }
+:root .il-page .ir-ph { background:none; border:0; padding:0; flex:none; cursor:pointer; }
+:root .il-page .ir-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+:root .il-page .ir-l1 { display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; }
+:root .il-page .ir-name { font-size:16px; }
+:root .il-page .ir-badges { display:inline-flex; gap:4px; flex-wrap:wrap; }
+:root .il-page .ir-b { font-style:normal; font-size:11px; font-weight:700; padding:1px 8px; border-radius:999px; background:color-mix(in srgb, rgb(var(--gl)) 18%, var(--glass-base)); color:var(--muted); }
+:root .il-page .ir-b.plan { background:rgba(var(--gd), .2); color:var(--gold); }
+:root .il-page .ir-b.new { background:rgba(var(--gn), .2); color:var(--green); }
+:root .il-page .ir-spec { color:var(--muted); font-size:13px; }
+:root .il-page .ir-meta { display:flex; gap:4px 10px; flex-wrap:wrap; font-size:12px; color:var(--subtle); }
+:root .il-page .ir-meta b { color:var(--gold); display:inline-flex; align-items:center; gap:3px; }
+:root .il-page .ir-cb { color:var(--acc); font-weight:600; }
+:root .il-page .ir-price { font-size:14px; } :root .il-page .ir-price small { color:var(--muted); font-size:12px; }
+:root .il-page .ir-cta { flex:none; min-height:42px; padding:0 16px; white-space:nowrap; }
+:root .il-page .ir-wait { display:flex; flex-direction:column; gap:8px; }
+:root .il-page .ir-wl { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--subtle); }
+:root .il-page .ir-btns { display:grid; grid-template-columns:1fr 1.3fr; gap:8px; }
+:root .il-page .ir-btns button { min-height:48px; padding:4px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-weight:700; font-size:14px; gap:1px; }
+:root .il-page .ir-btns small { font-size:11px; font-weight:500; opacity:.85; }
+:root .il-page .ir-notify { background:transparent; color:var(--acc); border:1.5px dashed var(--acc); border-radius:999px; cursor:pointer; flex-direction:column; }
+:root .il-page .ir-notify[aria-pressed="true"] { background:rgba(var(--gl), .15); border-style:solid; }
+:root .il-page .ir-notify svg { margin-bottom:1px; }
+:root .il-page .ir-join[disabled] { opacity:.5; cursor:not-allowed; }
+@media (max-width:900px) { :root .il-page .ir-list { grid-template-columns:minmax(0,1fr); } }
+:root .il-page .ir-nl { display:inline-flex; align-items:center; gap:5px; }
+@media (max-width:480px) { :root .il-page .il-tab { padding:0 6px; font-size:14px; white-space:nowrap; } }
