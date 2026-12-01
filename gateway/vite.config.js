@@ -12,6 +12,7 @@ export default defineConfig({
   server: {
     port: 5170,
     strictPort: true,
+    open: "/login",
     proxy: {
       "/user": app(5173),
       "/astrologer": app(5174),
