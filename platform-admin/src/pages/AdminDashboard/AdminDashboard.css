@@ -12,23 +12,11 @@
 .dashboard__intro {
   margin-bottom: -4px;
 }
+/* Same heading scale as every other Platform Admin page (.u-head__title / __subtitle). */
 .dashboard__heading { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.dashboard__eyebrow { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-deep); }
-.dashboard__eyebrow-icon { width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 7px; background: var(--gold-soft); color: var(--gold-deep); }
-.dashboard__title { margin: 0; font-family: var(--font-head); font-size: clamp(32px, 4vw, 42px); font-weight: 700; line-height: 1.05; color: var(--text); letter-spacing: -0.01em; }
-
-.dashboard__date {
-  margin: 0;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-soft);
-  font-variant-numeric: tabular-nums;
-}
-.dashboard__date-icon { color: var(--gold-deep); flex: none; }
+.dashboard__title { margin: 0; font-family: var(--font-head); font-size: 32px; font-weight: 700; line-height: 1.1; color: var(--text); }
+.dashboard__subtitle { margin: 0; font-size: 14px; color: var(--text-soft); }
+@media (max-width: 720px) { .dashboard__title { font-size: 28px; } }
 
 /* ---------- Shared bits ---------- */
 .dash-section {
@@ -745,14 +733,14 @@
 }
 
 .ptask--emergency {
-  border-color: #e7b5a8;
+  border-color: var(--danger-border);
   background: var(--danger-soft);
   box-shadow: inset 3px 0 0 var(--danger);
 }
 
 .ptask--emergency:hover {
   border-color: var(--danger);
-  background: #f9e1da;
+  background: var(--danger-tint);
 }
 
 .ptask__main {
@@ -776,7 +764,7 @@
   padding: 0 6px;
   border-radius: 4px;
   background: var(--danger);
-  color: #fff;
+  color: var(--on-solid);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1079,7 +1067,7 @@
 
 
 /* --- Dashboard refresh/meta --- */
-.dashboard__meta { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.dashboard__meta { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .dashboard__meta-right { display:flex; align-items:center; gap:10px; margin-left:auto; flex-wrap:wrap; }
 .dashboard__updated { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500; color:var(--text-soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .dashboard__updated-icon { color: var(--gold-deep); flex: none; }

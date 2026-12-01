@@ -67,12 +67,11 @@ export default function AdminDashboard() {
   return (
     <div className="dashboard">
       <div className="dashboard__intro">
-        <h1 className="visually-hidden">Dashboard</h1>
         <div className="dashboard__meta">
+          {/* Today's date/time is shown once, in the top bar. */}
           <div className="dashboard__heading">
-            <p className="dashboard__eyebrow"><span className="dashboard__eyebrow-icon" aria-hidden="true"><Icon name="dashboard" size={16} /></span>Platform Admin</p>
-            <h2 className="dashboard__title">Dashboard</h2>
-            {state.status === 'ready' && <p className="dashboard__date"><Icon name="calendar" size={15} className="dashboard__date-icon" /><span>{state.data.dateLabel}</span></p>}
+            <h1 className="dashboard__title">Dashboard</h1>
+            <p className="dashboard__subtitle">Alerts, platform counts, today's operations, analytics and recent activity.</p>
           </div>
           <div className="dashboard__meta-right">
             {lastUpdated && <span className="dashboard__updated"><Icon name="clock" size={14} className="dashboard__updated-icon" />Last updated: {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })} IST</span>}

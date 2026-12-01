@@ -50,5 +50,5 @@
 }
 
 .sp-priority.is-high { background: var(--danger-soft); color: var(--danger); }
-.sp-priority.is-medium { background: var(--gold-soft); color: #87601a; }
+.sp-priority.is-medium { background: var(--gold-soft); color: var(--gold-ink); }
 .sp-priority.is-low { background: var(--ivory-deep); color: var(--text-soft); }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Icon from '../../../components/icons.jsx';
+import FilterToggle from '../../../components/FilterToggle.jsx';
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js';
 import Pagination, { PAGE_SIZES } from '../../Users/components/Pagination.jsx';
 import { formatDate, formatDateTime } from '../../../data/usersStore.js';
@@ -247,10 +248,16 @@ export function Timeline({ items }) {
 }
 
 // ---------- filters ----------
+// One filter row for every list: search, filters and sort wrap on one line and
+// "Clear filters" closes the row. On phones everything except the search field
+// collapses behind a "Filters" button (FilterToggle).
 export function FilterBar({ children, onClear, canClear }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
   return (
-    <div className="p-filters">
+    <div id={id} className={`p-filters${open ? ' is-open' : ''}`}>
       {children}
+      <FilterToggle open={open} onToggle={() => setOpen((v) => !v)} controls={id} active={Boolean(canClear)} />
       {onClear && (
         <button type="button" className="u-btn u-btn--ghost p-filters__clear" onClick={onClear} disabled={!canClear}>
           Clear filters

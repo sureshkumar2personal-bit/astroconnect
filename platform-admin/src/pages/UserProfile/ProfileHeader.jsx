@@ -6,6 +6,18 @@ export default function ProfileHeader({ user }) {
   return (
     <header className="p-header">
       <div className="p-header__nav">
+        <nav aria-label="Breadcrumb" className="u-crumbs">
+          <ol>
+            <li>
+              <a href={href('/dashboard')}>Dashboard</a>
+            </li>
+            <li>People Management</li>
+            <li>
+              <a href={href('/people/users')}>Users</a>
+            </li>
+            <li aria-current="page">User Profile</li>
+          </ol>
+        </nav>
         <a className="u-btn p-back" href={href('/people/users')}>
           <Icon name="chevronLeft" size={16} />
           Back to Users

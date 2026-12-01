@@ -3,8 +3,8 @@
 | Field | Value |
 |-------|-------|
 | Application | Platform Admin |
-| Version | 0.2 (Draft) |
-| Last Updated | 2026-11-29 |
+| Version | 0.3 (Draft) |
+| Last Updated | 2026-12-01 |
 | Status | Draft — updated for confirmed Dashboard implementation scope |
 | Review list | [`15-platform-review-list.md`](15-platform-review-list.md) |
 
@@ -18,12 +18,14 @@ Admin Assistants see only the Dashboard sections of their assigned departments (
 
 ## 2. Shell / header
 
-The Platform Admin shell (Sidebar + Header + Dashboard) supports Light and Dark themes.
+The whole Platform Admin application — shell (Sidebar + Header) and every page — supports Light and Dark themes (full-app Dark theme approved 2026-12-01).
 
 - **Default theme:** Light.
+- **Theme toggle:** in the header; the choice applies to every page.
 - **User preference:** persisted locally in browser storage.
 - **Sidebar:** main navigation visible; secondary menus expandable/collapsible; complete sidebar can collapse/expand on desktop; existing menu destinations preserved.
-- **Header:** AstroConnect logo, Dashboard title, current date/time in IST, Global Search, Notifications bell with unread count, Admin profile/avatar.
+- **Header:** AstroConnect logo (when the sidebar is hidden), current date/time in IST, Global Search, Notifications bell with unread count, theme toggle, Admin profile/avatar. The date/time appears only here, once, to the minute.
+- **Page title:** each page shows its breadcrumb and title once, in the page heading (the Dashboard title included); the header does not repeat them (approved 2026-12-01).
 - **Global Search:** client-side mock search across Users, Astrologers, Assistants, Appointment/service IDs, Transaction IDs, Dispute IDs. Selecting a result navigates to the relevant existing management page/ref.
 - **Notifications:** bell with unread count; dropdown shows latest notifications; clicking a notification navigates to its related existing page/ref; **View All** is present but its destination is deferred for a later decision. No dedicated Notifications page/route is created in this scope. Static mock data only.
 
@@ -207,3 +209,4 @@ Rules:
 |---------|------|--------|
 | 0.1 | 2026-11-25 | Initial draft from owner-finalized Dashboard requirements. PP-21 recorded for Text Question deadlines. |
 | 0.2 | 2026-11-29 | Updated to confirmed Dashboard implementation scope: exact section order, 3/5/4 metric structure, analytics pie/bar/line + commission breakdown rules, refresh/IST behavior, Light/Dark shell, search/notifications behavior, and PP-21 display-only decision (PP-21 remains open). |
+| 0.3 | 2026-12-01 | §2 aligned with the approved Stage 1 shared UI corrections: Dark theme extended to every Platform Admin page; theme toggle listed in the header; the header shows the IST date/time once (to the minute) and no longer repeats the page title, which appears once in each page's heading and breadcrumb. No other Dashboard rule changed. |

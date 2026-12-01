@@ -14,6 +14,9 @@ import {
   sortAstrologers,
 } from '../../data/astrologersStore.js';
 import Pagination from '../Users/components/Pagination.jsx';
+import DirectoryExport from '../Users/components/DirectoryExport.jsx';
+import FilterToggle from '../../components/FilterToggle.jsx';
+import { href } from '../../router/useHashRoute.js';
 import StatusActionDialog from '../Users/components/StatusActionDialog.jsx';
 import AstroTable from './components/AstroTable.jsx';
 import AstroCardList from './components/AstroCardList.jsx';
@@ -61,6 +64,7 @@ export default function AstrologersPage({ session }) {
   const [dialog, setDialog] = useState(null);
   const [toast, setToast] = useState(null);
   const [exporting, setExporting] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const toastTimer = useRef(null);
   const isMobile = useMediaQuery('(max-width: 720px)');
   const uid = useId();
@@ -216,6 +220,15 @@ export default function AstrologersPage({ session }) {
   return (
     <div className="users astrologers">
       <header className="u-head">
+        <nav aria-label="Breadcrumb" className="u-crumbs">
+          <ol>
+            <li>
+              <a href={href('/dashboard')}>Dashboard</a>
+            </li>
+            <li>People Management</li>
+            <li aria-current="page">Astrologers</li>
+          </ol>
+        </nav>
         <div className="u-head__row">
           <div>
             <h1 className="u-head__title">Astrologers</h1>
@@ -254,16 +267,19 @@ export default function AstrologersPage({ session }) {
           <h2 id="astro-dir-title" className="u-directory__title">
             Astrologer Directory
           </h2>
-          {load.status === 'ready' && load.list.length > 0 && (
-            <span className="u-directory__count">
-              {formatNumber(sorted.length)} astrologer{sorted.length === 1 ? '' : 's'}
-              {hasFilters ? ' match' : ''}
-            </span>
-          )}
+          <div className="u-directory__tools">
+            {load.status === 'ready' && load.list.length > 0 && (
+              <span className="u-directory__count">
+                {formatNumber(sorted.length)} astrologer{sorted.length === 1 ? '' : 's'}
+                {hasFilters ? ' match' : ''}
+              </span>
+            )}
+            <DirectoryExport label="Export filtered astrologers" exporting={exporting} disabled={!sorted.length || load.status !== 'ready'} onExport={onExport} />
+          </div>
         </div>
 
         <div className="u-toolbar">
-          <div className="u-toolbar__filters">
+          <div id={`${uid}-filters`} className={`u-toolbar__filters${filtersOpen ? ' is-open' : ''}`}>
             <div className="u-field u-field--search">
               <label htmlFor={`${uid}-q`} className="visually-hidden">
                 Search astrologers
@@ -276,6 +292,7 @@ export default function AstrologersPage({ session }) {
                 </button>
               )}
             </div>
+            <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((v) => !v)} controls={`${uid}-filters`} active={hasFilters && !filters.query} />
             <div className="u-field">
               <label htmlFor={`${uid}-sort`} className="u-label">
                 Sort by
@@ -299,18 +316,8 @@ export default function AstrologersPage({ session }) {
               </select>
             </div>
             {select('status', 'Account Status', [['all', 'All'], ['Active', 'Active'], ['Suspended', 'Suspended'], ['Blocked', 'Blocked'], ...(filters.status === 'restricted' ? [['restricted', 'Suspended + Blocked']] : [])])}
-            <button type="button" className="u-btn u-btn--ghost" onClick={() => set(EMPTY_FILTERS)} disabled={!hasFilters}>
+            <button type="button" className="u-btn u-btn--ghost u-toolbar__reset" onClick={() => set(EMPTY_FILTERS)} disabled={!hasFilters}>
               Clear filters
-            </button>
-          </div>
-          <div className="u-toolbar__export" role="group" aria-label="Export filtered astrologers">
-            <button type="button" className="u-btn" onClick={() => onExport('pdf')} disabled={!sorted.length || Boolean(exporting) || load.status !== 'ready'}>
-              <Icon name="download" size={16} />
-              {exporting === 'pdf' ? 'Preparing PDF…' : 'Export PDF'}
-            </button>
-            <button type="button" className="u-btn" onClick={() => onExport('excel')} disabled={!sorted.length || Boolean(exporting) || load.status !== 'ready'}>
-              <Icon name="download" size={16} />
-              {exporting === 'excel' ? 'Preparing Excel…' : 'Export Excel'}
             </button>
           </div>
         </div>

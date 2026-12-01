@@ -14,6 +14,7 @@ import {
 } from '../../data/usersStore.js';
 import StatusCards from './components/StatusCards.jsx';
 import UsersToolbar from './components/UsersToolbar.jsx';
+import DirectoryExport from './components/DirectoryExport.jsx';
 import UsersTable from './components/UsersTable.jsx';
 import UserCardList from './components/UserCardList.jsx';
 import Pagination from './components/Pagination.jsx';
@@ -246,6 +247,15 @@ export default function UsersPage({ session }) {
   return (
     <div className="users">
       <header className="u-head">
+        <nav aria-label="Breadcrumb" className="u-crumbs">
+          <ol>
+            <li>
+              <a href={href('/dashboard')}>Dashboard</a>
+            </li>
+            <li>People Management</li>
+            <li aria-current="page">Users</li>
+          </ol>
+        </nav>
         <div className="u-head__row">
           <div>
             <h1 className="u-head__title">Users</h1>
@@ -267,12 +277,15 @@ export default function UsersPage({ session }) {
           <h2 id="users-dir-title" className="u-directory__title">
             User Directory
           </h2>
-          {load.status === 'ready' && load.users.length > 0 && (
-            <span className="u-directory__count">
-              {formatNumber(sorted.length)} {sorted.length === 1 ? 'user' : 'users'}
-              {hasFilters ? ' match' : ''}
-            </span>
-          )}
+          <div className="u-directory__tools">
+            {load.status === 'ready' && load.users.length > 0 && (
+              <span className="u-directory__count">
+                {formatNumber(sorted.length)} {sorted.length === 1 ? 'user' : 'users'}
+                {hasFilters ? ' match' : ''}
+              </span>
+            )}
+            <DirectoryExport label="Export filtered users" exporting={exporting} disabled={!(load.status === 'ready' && sorted.length > 0)} onExport={onExport} />
+          </div>
         </div>
         <UsersToolbar
           query={query}
@@ -286,9 +299,6 @@ export default function UsersPage({ session }) {
           dateError={dateError}
           hasFilters={hasFilters}
           onReset={onReset}
-          exporting={exporting}
-          canExport={load.status === 'ready' && sorted.length > 0}
-          onExport={onExport}
         />
         {directoryBody}
       </section>

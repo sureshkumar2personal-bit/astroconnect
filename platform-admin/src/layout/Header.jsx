@@ -13,24 +13,26 @@ const istDateTime = new Intl.DateTimeFormat('en-IN', {
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
-  second: '2-digit',
   hour12: true,
   timeZone: 'Asia/Kolkata',
   timeZoneName: 'short',
 });
 
+// The only date/time shown in the app shell (dashboard spec §2: current IST date/time).
 function IstClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
+    const id = window.setInterval(() => setNow(new Date()), 15000);
     return () => window.clearInterval(id);
   }, []);
-  return <p className="topbar__clock" aria-live="off">{istDateTime.format(now)}</p>;
+  return (
+    <time className="topbar__clock" dateTime={now.toISOString()} aria-live="off">
+      {istDateTime.format(now)}
+    </time>
+  );
 }
 
 export default function Header({
-  title,
-  group,
   session,
   onSignOut,
   onOpenNav,
@@ -68,14 +70,9 @@ export default function Header({
       <div className="topbar__brand">
         <BrandMark />
       </div>
-      <div className="topbar__title">
-        {group && <span className="topbar__crumb">{group}</span>}
-        <span className="topbar__page">
-          <span className="topbar__page-icon" aria-hidden="true"><Icon name={title === 'Dashboard' ? 'dashboard' : 'document'} size={16} /></span>
-          <span>{title}</span>
-        </span>
-        <IstClock />
-      </div>
+      {/* The page name and its section are shown once, in the page heading and
+          breadcrumb; the top bar keeps the date/time and the tools. */}
+      <IstClock />
       <div className="topbar__actions">
         <GlobalSearch />
         <NotificationsMenu />

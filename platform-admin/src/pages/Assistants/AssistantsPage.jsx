@@ -18,6 +18,8 @@ import {
   sortAssistants,
 } from '../../data/assistantsStore.js';
 import Pagination from '../Users/components/Pagination.jsx';
+import DirectoryExport from '../Users/components/DirectoryExport.jsx';
+import FilterToggle from '../../components/FilterToggle.jsx';
 import ActionsMenu from '../Users/components/ActionsMenu.jsx';
 import { Avatar } from '../Users/components/UserBits.jsx';
 import { ACTION_ICONS, AssistantActionDialog, AssistantStatus, RoleTag, TypeTag } from './components/AssistantBits.jsx';
@@ -45,6 +47,7 @@ export default function AssistantsPage({ session }) {
   const [inviting, setInviting] = useState(false);
   const [toast, setToast] = useState(null);
   const [exporting, setExporting] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const timer = useRef(null);
   const isMobile = useMediaQuery('(max-width: 720px)');
   const uid = useId();
@@ -365,15 +368,18 @@ export default function AssistantsPage({ session }) {
           <h2 id="as-dir-title" className="u-directory__title">
             Assistant Directory
           </h2>
-          {load.status === 'ready' && (
-            <span className="u-directory__count">
-              {sorted.length} assistant{sorted.length === 1 ? '' : 's'}
-              {hasFilters ? ' match' : ''}
-            </span>
-          )}
+          <div className="u-directory__tools">
+            {load.status === 'ready' && (
+              <span className="u-directory__count">
+                {sorted.length} assistant{sorted.length === 1 ? '' : 's'}
+                {hasFilters ? ' match' : ''}
+              </span>
+            )}
+            <DirectoryExport label="Export assistants" exporting={exporting} disabled={!sorted.length} onExport={onExport} />
+          </div>
         </div>
-        <div className="u-toolbar a-toolbar">
-          <div className="a-toolbar__row">
+        <div className="u-toolbar">
+          <div id={`${uid}-filters`} className={`u-toolbar__filters${filtersOpen ? ' is-open' : ''}`}>
             <div className="u-field u-field--search">
               <label htmlFor={`${uid}-q`} className="visually-hidden">
                 Search assistants
@@ -381,23 +387,12 @@ export default function AssistantsPage({ session }) {
               <Icon name="search" size={18} className="u-search__icon" />
               <input id={`${uid}-q`} type="search" className="u-input u-search" placeholder="Search name, email or Assistant ID" value={filters.query} onChange={(e) => set({ query: e.target.value })} autoComplete="off" />
             </div>
-            <div className="u-toolbar__export" role="group" aria-label="Export assistants">
-              <button type="button" className="u-btn" onClick={() => onExport('pdf')} disabled={!sorted.length || Boolean(exporting)}>
-                <Icon name="download" size={16} />
-                {exporting === 'pdf' ? 'Preparing…' : 'Export PDF'}
-              </button>
-              <button type="button" className="u-btn" onClick={() => onExport('excel')} disabled={!sorted.length || Boolean(exporting)}>
-                <Icon name="download" size={16} />
-                {exporting === 'excel' ? 'Preparing…' : 'Export Excel'}
-              </button>
-            </div>
-          </div>
-          <div className="a-filters">
+            <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((v) => !v)} controls={`${uid}-filters`} active={hasFilters && !filters.query} />
             {select('status', 'Status', [['all', 'All'], ...(filters.status === 'current' ? [['current', 'All except removed']] : []), ...STATUSES.map((s) => [s, s])])}
             {select('role', 'Role', [['all', 'All'], ...ROLES.map((r) => [r, r])])}
             {select('type', 'Assistant Type', [['all', 'All'], ...TYPES.map((t) => [t, t])])}
             {select('astrologer', 'Assigned Astrologer', [['all', 'All'], ...astrologers])}
-            <button type="button" className="u-btn u-btn--ghost" onClick={() => set(EMPTY)} disabled={!hasFilters}>
+            <button type="button" className="u-btn u-btn--ghost u-toolbar__reset" onClick={() => set(EMPTY)} disabled={!hasFilters}>
               Clear filters
             </button>
           </div>

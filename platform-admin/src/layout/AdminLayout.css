@@ -181,12 +181,7 @@
 }
 .topbar__menu, .topbar__brand { display: none; }
 .topbar__collapse { flex: none; }
-.topbar__title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.topbar__crumb { font-size: 12px; color: var(--text-faint); }
-.topbar__crumb::after { content: '/'; margin-left: 8px; color: var(--line-strong); }
-.topbar__page { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; color: var(--text); }
-.topbar__page-icon { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: 8px; background: var(--gold-soft); color: var(--gold-deep); border: 1px solid color-mix(in srgb, var(--gold) 16%, transparent); }
-.topbar__clock { margin: 0 0 0 auto; font-size: 13px; font-weight: 500; color: var(--text-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.topbar__clock { flex: 1; min-width: 0; margin: 0; font-size: 13px; font-weight: 500; color: var(--text-soft); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .topbar__action { border: 1px solid var(--line); background: var(--panel-soft); }
 .topmenu { position: relative; }
@@ -373,8 +368,7 @@
   .topbar__brand .brand { gap: 6px; }
   .topbar__brand .brand__emblem { width: 26px; height: 26px; }
   .topbar__brand .brand__name { font-family: var(--font-head); font-size: 20px; font-weight: 700; }
-  .topbar__title { order: 3; flex-basis: 100%; gap: 4px 10px; }
-  .topbar__clock { margin-left: 0; }
+  .topbar__clock { order: 3; flex: 1 1 100%; font-size: 12px; color: var(--text-faint); }
   .topbar__actions { margin-left: auto; }
   .search { width: min(240px, 42vw); }
   .content { padding: 20px 20px 32px; }
@@ -383,7 +377,7 @@
 @media (max-width: 640px) {
   .topbar { gap: 6px; }
   .topbar__brand { padding-right: 8px; }
-  .topbar__brand .brand__name, .topbar__crumb { display: none; }
+  .topbar__brand .brand__name { display: none; }
   .topbar__actions { width: 100%; justify-content: flex-end; }
   .search { flex: 1; width: auto; min-width: 0; }
   .search__panel, .topmenu__panel { left: 0; right: auto; width: min(360px, calc(100vw - 24px)); }

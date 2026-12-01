@@ -75,7 +75,7 @@ work for them begins.
 |-----------------|----------|-------------|
 | Framework       | React 19 with Vite 8 (dev server port 5175, `strictPort`) | 2026-11-28 |
 | Language        | JavaScript only (no TypeScript) | 2026-11-28 |
-| Styling         | Plain CSS files; Ivory + Gold light theme (no dark mode, no theme toggle) | 2026-11-28 |
+| Styling         | Plain CSS files. Ivory + Gold Light theme (default) and a Dark theme covering **every** Platform Admin page, switched from the top-bar theme toggle and remembered in the browser. All colours come from the theme tokens in `src/styles/global.css`; page styles must not hard-code colours. (Dark theme for the shell + Dashboard: dashboard spec v0.2, 2026-11-29; full-app Dark theme: 2026-12-01.) | 2026-11-28, amended 2026-12-01 |
 | Routing         | Minimal hash routing (`src/router/`), no router dependency | 2026-11-28 |
 | Charts          | Hand-built SVG chart components (`src/components/charts/`), no chart dependency | 2026-11-28 |
 | State/data      | React component state; mock data only (`src/data/`) | 2026-11-28 |
@@ -91,6 +91,12 @@ work for them begins.
 - Readable code over clever code; consistent naming and structure.
 - Accessible, responsive UI (keyboard navigation, semantic HTML, sufficient
   contrast, works at mobile widths).
+- Shared page layout (approved 2026-12-01): the top bar holds the IST
+  date/time and the tools only (search, notifications, theme, account); each
+  page shows its breadcrumb and heading once, in the page; list filters use one
+  row (search, filters, sort, Clear filters) that collapses behind a "Filters"
+  button on phones; export buttons sit in the list's header; a wide table keeps
+  its last (action) column visible.
 - Admin actions that change data must be deliberate (confirmation for
   destructive actions) and, once a backend exists, auditable.
 - Use local data only until a real data source is approved. Do not show

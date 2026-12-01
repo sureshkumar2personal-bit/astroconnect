@@ -1,7 +1,10 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import Icon from '../../../components/icons.jsx';
+import FilterToggle from '../../../components/FilterToggle.jsx';
 
-// Search, Account Status and Registration Date filters, reset and exports.
+// Search, Account Status and Registration Date filters with reset, in one row.
+// Exports sit in the directory header (DirectoryExport). On phones the
+// filters other than search collapse behind a "Filters" button.
 export default function UsersToolbar({
   query,
   onQuery,
@@ -14,14 +17,12 @@ export default function UsersToolbar({
   dateError,
   hasFilters,
   onReset,
-  exporting,
-  canExport,
-  onExport,
 }) {
   const uid = useId();
+  const [open, setOpen] = useState(false);
   return (
     <div className="u-toolbar">
-      <div className="u-toolbar__filters">
+      <div id={`${uid}-filters`} className={`u-toolbar__filters${open || dateError ? ' is-open' : ''}`}>
         <div className="u-field u-field--search">
           <label htmlFor={`${uid}-q`} className="visually-hidden">
             Search users
@@ -47,6 +48,7 @@ export default function UsersToolbar({
             </button>
           )}
         </div>
+        <FilterToggle open={open} onToggle={() => setOpen((v) => !v)} controls={`${uid}-filters`} active={hasFilters && !query} />
 
         <div className="u-field">
           <label htmlFor={`${uid}-status`} className="u-label">
@@ -102,31 +104,8 @@ export default function UsersToolbar({
           )}
         </fieldset>
 
-        <button type="button" className="u-btn u-btn--ghost" onClick={onReset} disabled={!hasFilters}>
+        <button type="button" className="u-btn u-btn--ghost u-toolbar__reset" onClick={onReset} disabled={!hasFilters}>
           Reset filters
-        </button>
-      </div>
-
-      <div className="u-toolbar__export" role="group" aria-label="Export filtered users">
-        <button
-          type="button"
-          className="u-btn"
-          onClick={() => onExport('pdf')}
-          disabled={!canExport || Boolean(exporting)}
-          aria-busy={exporting === 'pdf'}
-        >
-          <Icon name="download" size={16} />
-          {exporting === 'pdf' ? 'Preparing PDF…' : 'Export PDF'}
-        </button>
-        <button
-          type="button"
-          className="u-btn"
-          onClick={() => onExport('excel')}
-          disabled={!canExport || Boolean(exporting)}
-          aria-busy={exporting === 'excel'}
-        >
-          <Icon name="download" size={16} />
-          {exporting === 'excel' ? 'Preparing Excel…' : 'Export Excel'}
         </button>
       </div>
     </div>
