@@ -6,7 +6,8 @@
 // Replied; one current reply (edit history kept). AD-132: the public rating
 // uses Published reviews only.
 
-import { DAY, HOUR, hashString, iso, mulberry32, snapshotTime } from './seed.js';
+import { DAY, HOUR, hashString, iso, mulberry32 } from './seed.js';
+import { presentationClock } from './presentationDemo.js';
 
 const TEXTS = {
   5: ['Very accurate and kind guidance. Thank you!', 'Clear answer with practical remedies.', 'Excellent consultation, explained everything patiently.'],
@@ -36,7 +37,7 @@ export function reviewFor(service, userLastActive, now = new Date()) {
   if (!end) return null;
   const rand = mulberry32(hashString(`${service.id}:review`));
   const at = new Date(end).getTime() + Math.floor(rand() * 20 * HOUR) + 10 * 60 * 1000;
-  if (at > new Date(userLastActive).getTime() || at > snapshotTime(now)) return null;
+  if (at > new Date(userLastActive).getTime() || at > presentationClock(now)) return null;
   const x = rand();
   const rating = x < 0.55 ? 5 : x < 0.83 ? 4 : x < 0.93 ? 3 : x < 0.97 ? 2 : 1;
   const withText = rand() < 0.6;
@@ -45,9 +46,9 @@ export function reviewFor(service, userLastActive, now = new Date()) {
   const replied = rand() < 0.45;
   const replyAt = at + Math.floor(rand() * 2 * DAY) + HOUR;
   const replyHistory = [];
-  if (replied && replyAt <= snapshotTime(now)) {
+  if (replied && replyAt <= presentationClock(now)) {
     replyHistory.push({ at: iso(replyAt), action: 'Replied', text: REPLIES[Math.floor(rand() * REPLIES.length)] });
-    if (rand() < 0.15 && replyAt + DAY <= snapshotTime(now)) {
+    if (rand() < 0.15 && replyAt + DAY <= presentationClock(now)) {
       replyHistory.push({ at: iso(replyAt + DAY), action: 'Reply edited', text: REPLIES[0] });
     }
   }

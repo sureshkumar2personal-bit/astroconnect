@@ -5,6 +5,7 @@
 
 import { getAudit, getUser } from './usersStore.js';
 import { generateProfile } from './mock/profileMock.js';
+import { presentationClock, presentationNotes } from './mock/presentationDemo.js';
 import { getUserDisputes } from './disputesStore.js';
 import { liveAstrologerRef } from './astrologerStatus.js';
 import { getAssistant } from './assistantsStore.js';
@@ -121,11 +122,11 @@ export function getProfile(userId) {
     wallet: buildWallet(b, userId),
     disputes: withLive(disputes),
     complaints,
-    notes: read(NOTES_KEY)
-      .filter((n) => n.userId === userId)
-      .sort((x, y) => y.at.localeCompare(x.at)),
+    notes: read(NOTES_KEY).filter((n) => n.userId === userId),
     statusAudit: getAudit(userId),
   };
+  // Presentation demo notes derived from this user's records (presentationDemo.js).
+  profile.notes = [...presentationNotes(profile, presentationClock()), ...profile.notes].sort((x, y) => y.at.localeCompare(x.at));
   profile.walletAudit = buildWalletAudit(profile);
   profile.activity = buildActivity(profile);
   return profile;

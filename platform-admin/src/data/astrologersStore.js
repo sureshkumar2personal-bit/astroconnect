@@ -13,12 +13,12 @@
 // Processing / Paid / Failed; a failed payout returns to Available (AD-125).
 
 import { getUser } from './usersStore.js';
-import { generateProfile } from './mock/profileMock.js';
-import { getUserDisputes } from './disputesStore.js';
+import { getBaseProfile } from './profileStore.js';
+import { presentationClock } from './mock/presentationDemo.js';
 import { usersForAstrologer } from './astrologerLinks.js';
 import { loadAstrologerIndex } from './astrologerIndex.js';
 import { reviewFor } from './mock/reviewsMock.js';
-import { DAY, HOUR, MIN, hashString, iso, rng, snapshotTime } from './mock/seed.js';
+import { DAY, HOUR, MIN, hashString, iso, rng } from './mock/seed.js';
 import { SPECIALIZATIONS } from './mock/astrologersMock.js';
 import {
   allAstrologers,
@@ -289,23 +289,10 @@ function nextRelease(ts) {
 }
 
 const cache = new Map();
-const profileCache = new Map();
-if (import.meta.hot) import.meta.hot.dispose(() => {
-  cache.clear();
-  profileCache.clear();
-});
-
-function focusedProfile(user, astrologerId, snapshot) {
-  const key = `${user.id}:${astrologerId}:${snapshot}`;
-  if (!profileCache.has(key)) {
-    const generated = generateProfile(user, new Date(snapshot), astrologerId);
-    profileCache.set(key, { ...generated, ...getUserDisputes(user, generated.services, new Date(snapshot)) });
-  }
-  return profileCache.get(key);
-}
+if (import.meta.hot) import.meta.hot.dispose(() => cache.clear());
 
 function baseFor(astrologer) {
-  const key = `${astrologer.id}:${snapshotTime()}:${JSON.stringify(astrologer)}`;
+  const key = `${astrologer.id}:${presentationClock()}:${JSON.stringify(astrologer)}`;
   if (!cache.has(key)) cache.set(key, buildBase(astrologer));
   return cache.get(key);
 }
@@ -370,17 +357,18 @@ export async function loadAstrologerProfile(id) {
 }
 
 function buildBase(a) {
-  const snapshot = snapshotTime();
+  const snapshot = presentationClock();
   const todayStart = new Date(snapshot);
   todayStart.setHours(0, 0, 0, 0);
   const monthStart = new Date(todayStart);
   monthStart.setDate(1);
 
-  // Records from the linked users (same objects the User Profile shows).
+  // Records from the linked users: the same cached records the User Profile
+  // shows (profileStore.getBaseProfile), never regenerated per astrologer.
   const linked = usersForAstrologer(a.id)
     .map((uid) => getUser(uid))
     .filter(Boolean)
-    .map((user) => ({ user, rec: focusedProfile(user, a.id, snapshot) }));
+    .map((user) => ({ user, rec: getBaseProfile(user) }));
 
   let disputes = [];
   let complaints = [];

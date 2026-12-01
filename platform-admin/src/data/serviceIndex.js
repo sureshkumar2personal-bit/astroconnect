@@ -8,7 +8,8 @@ import { generateUsers } from './mock/usersMock.js';
 import { generateProfile } from './mock/profileMock.js';
 import { getUserDisputes } from './disputesStore.js';
 import { reviewFor } from './mock/reviewsMock.js';
-import { DAY, snapshotTime } from './mock/seed.js';
+import { DAY } from './mock/seed.js';
+import { presentationClock } from './mock/presentationDemo.js';
 import { getUser } from './usersStore.js';
 import { getBaseProfile, getProfile } from './profileStore.js';
 
@@ -27,7 +28,7 @@ export function adminQuestionStatus(service, dispute, snapshot) {
  */
 export function computeServiceIndex(nowMs = Date.now()) {
   const now = new Date(nowMs);
-  const snapshot = snapshotTime(now);
+  const snapshot = presentationClock(now);
   const questions = [];
   const appointments = [];
   const sessions = [];
