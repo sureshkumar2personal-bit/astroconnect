@@ -40,7 +40,7 @@ function Wallet() {
   const [fFrom, setFFrom] = useState("");
   const [fTo, setFTo] = useState("");
   const [q, setQ] = useState("");
-  const [shown, setShown] = useState(6);
+  const [page, setPage] = useState(0);
   const [pdfOpen, setPdfOpen] = useState(false);
   const [pdfPeriod, setPdfPeriod] = useState("this");
   const [pdfFrom, setPdfFrom] = useState("");
@@ -68,7 +68,7 @@ function Wallet() {
   const addTxn = (kind, title, a, status, extra) => {
     seq.current += 1;
     const t = { ref: "AC" + (48210 + seq.current * 7) + "X", kind, title, amt: a, status, ts: Date.now(), ...extra };
-    setTxns((l) => [t].concat(l)); setShown((n) => Math.max(n, 6));
+    setTxns((l) => [t].concat(l)); setPage(0);
     return t;
   };
 
@@ -99,9 +99,12 @@ function Wallet() {
   const list = txns.slice().sort((a, b) => b.ts - a.ts).filter((t) =>
     (fType === "all" || (fType === "credit" ? t.amt > 0 : t.amt < 0)) && (fStatus === "all" || t.status === fStatus) && inRange(t.ts, r) &&
     (!ql || [t.title, t.ref, t.party, t.purpose].some((x) => (x || "").toLowerCase().includes(ql))));
-  const rows = list.slice(0, shown);
-  const resetPage = () => setShown(6);
-  const clearFilters = () => { setFType("all"); setFStatus("all"); setFRange("all"); setFFrom(""); setFTo(""); setQ(""); setShown(6); };
+  const PER_PAGE = 3;
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const pg = Math.min(page, pages - 1);
+  const rows = list.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE);
+  const resetPage = () => setPage(0);
+  const clearFilters = () => { setFType("all"); setFStatus("all"); setFRange("all"); setFFrom(""); setFTo(""); setQ(""); setPage(0); };
 
   // statement
   const pr = rangeOf(pdfPeriod, pdfFrom, pdfTo);
@@ -184,8 +187,10 @@ function Wallet() {
     <div className="wallet-page page">
       <div className="wxp">
         <main className="wx-main">
+          <h1 className="wx-title">Wallet</h1>
+          <div className="wx-cols">
+          <div className="wx-colL">
           <header className="wx-head">
-            <h1>Wallet</h1>
             <div className="wx-top">
             <section aria-label="Available balance" className="wx-bal">
               <span className="wx-lbl wx-mut">Available Balance</span>
@@ -235,6 +240,8 @@ function Wallet() {
           </section>
 
 
+          </div>
+          <div className="wx-colR">
           <section aria-labelledby="wx-th-h" className="wx-card wx-pad">
             <div className="wx-thhead">
               <h2 id="wx-th-h">Transaction History</h2>
@@ -308,8 +315,10 @@ function Wallet() {
             {rows.length === 0 ? (
               <div className="wx-hl wx-none"><p className="wx-b6">No transactions found</p><p className="wx-mut wx-s12">Try changing the filters or search.</p><button className="wx-link" onClick={clearFilters}>Clear filters</button></div>
             ) : null}
-            <div className="wx-hl wx-more"><span className="wx-mut wx-s12">{"Showing " + rows.length + " of " + list.length}</span>{list.length > shown ? <button className="wx-link" onClick={() => setShown(shown + 5)}>Load more</button> : null}</div>
+            <div className="wx-hl wx-more"><span className="wx-mut wx-s12">{list.length ? "Showing " + (pg * PER_PAGE + 1) + "–" + (pg * PER_PAGE + rows.length) + " of " + list.length : "Showing 0 of 0"}</span>{pages > 1 ? <nav className="wx-pager" aria-label="Transaction pages"><button className="wx-btn wx-sec wx-small" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button><span className="wx-mut wx-s12">{"Page " + (pg + 1) + " of " + pages}</span><button className="wx-btn wx-sec wx-small" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>Next</button></nav> : null}</div>
           </section>
+          </div>
+          </div>
         </main>
 
         {toast ? <div role="status" className="wx-toast">{toast}</div> : null}
@@ -324,7 +333,7 @@ function Wallet() {
                   {isWd ? (
                     <div className="wx-num wx-twin"><span className="wx-mut">Available <strong>{inr(balance)}</strong></span><span className="wx-mut">Withdrawable <strong className="wx-teal">{inr(wdable)}</strong></span></div>
                   ) : <p className="wx-mut wx-num wx-s13">Current balance <strong>{inr(balance)}</strong></p>}
-                  {isWd ? <p className="wx-mut wx-s12">The Wallet must keep at least ₹{MIN_BALANCE} after a withdrawal (D-32).</p> : null}
+                  {isWd ? <p className="wx-mut wx-s12">The Wallet must keep at least ₹{MIN_BALANCE} after a withdrawal.</p> : null}
                   <div className="wx-fld"><label className="wx-lbl" htmlFor="wx-amt">Amount (₹)</label>
                     <input id="wx-amt" className="wx-inp wx-num wx-amtinp" inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => { setAmt(e.target.value.replace(/[^0-9.]/g, "")); setErr(""); }} /></div>
                   {isAdd ? (

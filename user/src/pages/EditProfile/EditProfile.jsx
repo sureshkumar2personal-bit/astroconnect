@@ -156,7 +156,7 @@ function EditProfile() {
 
           <Box icon="shield" title="Privacy" sub="Control what astrologers can see.">
             <Switch on={p.hideName} label="Show only my first name to astrologers" note="Your full name stays on your own profile" onClick={() => setP({ ...p, hideName: !p.hideName })} />
-            <Switch on={p.kundliOnly} label="Share my Kundli only for the service I choose" note="Birth details are shared only with your consent for a paid service (D-37)" onClick={() => setP({ ...p, kundliOnly: !p.kundliOnly })} />
+            <Switch on={p.kundliOnly} label="Share my Kundli only for the service I choose" note="Birth details are shared only with your consent for a paid service" onClick={() => setP({ ...p, kundliOnly: !p.kundliOnly })} />
             <Row label="Download my data" hint="A copy of your profile and activity.">
               <button className="btn-g ep-small" disabled title="Coming soon">Request</button>
             </Row>

@@ -113,7 +113,9 @@ function Following() {
           <h1 className="fa-h1">My Astrologers</h1>
         </div>
         <div className="fa-summary" aria-label="Summary">
-          <span><b>{followN}</b> Following</span><span><b>{subN}</b> Subscribed</span><span><b>{savedN}</b> Saved</span>
+          {[["Following", followN], ["Subscribed", subN], ["Saved", savedN]].map(([label, n]) => (
+            <button key={label} type="button" className={"fa-sumbtn" + (f.rel === label ? " on" : "")} aria-pressed={f.rel === label} title={f.rel === label ? "Show all" : "Show only " + label} onClick={() => { setF({ ...f, rel: f.rel === label ? "All" : label }); setMore(6); }}><b>{n}</b> {label}</button>
+          ))}
         </div>
       </header>
 
