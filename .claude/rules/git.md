@@ -76,7 +76,13 @@ application being changed:
 3. If there are conflicts, follow 6.6.
 4. Rebuild and re-test after the sync, following 6.7, then report what came
    in from `main`, how any conflicts were resolved, and the build/test result.
-5. Do not start the coding task until the branch is synced, or the user
+5. Push the synced working branch to `origin` (normal push, never
+   `--force`) right after a successful sync and build, so the branch is
+   never left "ahead of origin" by the merge commit from `main`. The user's
+   approval of the sync covers this push. Check afterwards with
+   `git status -sb` that the branch matches its `origin` copy. If the build
+   fails or conflicts are unresolved, do not push; report it instead.
+6. Do not start the coding task until the branch is synced, or the user
    explicitly decides to continue without syncing.
 
 - Never modify, commit to, push to, rebase, or force-update `main` directly;
