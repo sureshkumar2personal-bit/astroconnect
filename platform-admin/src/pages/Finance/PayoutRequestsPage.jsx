@@ -3,7 +3,7 @@ import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UnavailableAction, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
@@ -62,25 +62,24 @@ export default function PayoutRequestsPage() {
 
   return (
     <div className="users services">
-      <FinanceHead title="Payout Requests" subtitle="Astrologer withdrawal requests. Minimum ₹500 · Bank Account or UPI · processing target within 3 working days · earnings released on Tuesday and Friday." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Payout Requests</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading payout requests" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="po-list"
-          title="Payout Requests"
-          description={STATUSES.map((s) => `${s} ${formatNumber(counts[s])}`).join(' · ')}
           actions={<ExportPair title="Payout Requests" columns={columns} rows={rows} fileBase="astroconnect-payout-requests" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Astrologer name or ID, Payout ID" />
             <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...STATUSES]} />
-            <SelectFilter label="Payout Method" value={f.method} onChange={(v) => set({ method: v })} options={[['all', 'All methods'], ...METHODS]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} requests match.</p>
           <DataTable
             caption="Payout requests"
             rows={paged.rows}
@@ -97,7 +96,7 @@ export default function PayoutRequestsPage() {
               { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
             ]}
           />
-          {paged.pager('requests')}
+          <div className="tq-pager">{paged.pager('requests')}</div>
         </Section>
       )}
       {open && <PayoutDetails row={open} history={all.filter((r) => r.astroId === open.astroId).sort((a, b) => b.requestedAt - a.requestedAt)} onOpen={setOpen} onClose={() => setOpen(null)} />}
@@ -136,8 +135,9 @@ function PayoutDetails({ row: r, history, onOpen, onClose }) {
       />
       <UnavailableAction label="Update Payout Status" reason={`Admin payout processing steps: ${NOT_FINALISED}.`} />
       <SubHeading>Payout History · {r.astroName}</SubHeading>
-      <DataTable
-        caption="Payout history for this astrologer"
+      <div className="ap-table">
+        <DataTable
+          caption="Payout history for this astrologer"
         rows={paged.rows}
         columns={[
           { key: 'id', header: 'Payout ID', primary: true, render: (h) => (h.id === r.id ? <strong className="p-mono">{h.id}</strong> : <button type="button" className="p-link" onClick={() => onOpen(h)}>{h.id}</button>) },
@@ -146,7 +146,8 @@ function PayoutDetails({ row: r, history, onOpen, onClose }) {
           { key: 's', header: 'Status', render: (h) => <Pill value={h.status} /> },
         ]}
       />
-      {paged.pager('requests')}
+      </div>
+      <div className="tq-pager">{paged.pager('requests')}</div>
     </DetailPanel>
   );
 }

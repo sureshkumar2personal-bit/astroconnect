@@ -9,9 +9,11 @@ export default function FollowingTab({ profile }) {
 
   return (
     <div className="p-stack">
-      <Stats label="Following overview" items={[['Total Following', following.length, 'gold']]} />
+      <div className="f-compact-stats">
+        <Stats label="Following overview" items={[['Total Following', following.length, 'gold']]} />
+      </div>
 
-      <Section id="f-current" title="Currently Following" description="Astrologers the user follows today. Following is free and is separate from paid subscriptions.">
+      <Section id="f-current" title="Currently Following">
         <DataTable
           caption="Currently followed astrologers"
           rows={following}
@@ -27,7 +29,7 @@ export default function FollowingTab({ profile }) {
         />
       </Section>
 
-      <Section id="f-history" title="Follow / Unfollow History" description="Kept for Admin reference. Unfollowed astrologers do not appear in the current list.">
+      <Section id="f-history" title="Follow / Unfollow History">
         <DataTable
           caption="Follow and unfollow history"
           rows={history.rows}

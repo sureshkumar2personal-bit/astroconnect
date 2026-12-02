@@ -19,7 +19,7 @@ import {
   money,
   usePaged,
 } from '../UserProfile/components/ui.jsx';
-import { AstroLink, DAY, ErrorState, ExportPair, LoadingState, PageHead, UnavailableAction, UserLink, startOfDay, useToast } from './components/ServiceBits.jsx';
+import { AstroLink, DAY, ErrorState, ExportPair, LoadingState, UnavailableAction, UserLink, startOfDay, useToast } from './components/ServiceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import './ServicesPage.css';
@@ -128,7 +128,13 @@ export default function TextQuestionsPage() {
 
   return (
     <div className="users services">
-      <PageHead title="Text Questions" subtitle="Questions bought from an astrologer’s campaigns or Open Questions, answered within 30 days of submission." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Text Questions</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading text questions" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
@@ -145,18 +151,16 @@ export default function TextQuestionsPage() {
             ]}
           />
           <Section id="tq-list" title="Questions" actions={<ExportPair title="Text Questions" columns={columns} rows={rows} fileBase="astroconnect-text-questions" notify={notify} />}>
-            <FilterBar canClear={Boolean(query || status !== 'all' || payment !== 'all' || astro !== 'all')} onClear={() => { setQuery(''); setStatus('all'); setPayment('all'); setAstro('all'); }}>
+            <FilterBar>
               <SearchFilter label="Search" value={query} onChange={setQuery} placeholder="Question, User or Astrologer ID / name" />
               <SelectFilter label="Question Status" value={status} onChange={setStatus} options={[['all', 'All statuses'], ...QUESTION_STATUSES]} />
               <SelectFilter label="Payment Status" value={payment} onChange={setPayment} options={[['all', 'All'], ...payments]} />
               <SelectFilter label="Astrologer" value={astro} onChange={setAstro} options={[['all', 'All astrologers'], ...astrologers]} />
             </FilterBar>
-            <p className="p-small p-muted">{formatNumber(rows.length)} questions</p>
             <div className="tq-table">
             <DataTable
               caption="Text questions"
               rows={paged.rows}
-              onRowClick={setOpen}
               empty={<Empty title="No matching questions" text="Change or clear the filters." />}
               columns={compact ? [
                 { key: 'id', header: 'Question / Status', primary: true, render: (x) => <span className="tq-stack"><span className="p-mono">{x.id}</span><Pill value={x.status} /></span> },
@@ -178,9 +182,9 @@ export default function TextQuestionsPage() {
               ]}
             />
             </div>
-            {paged.pager('questions')}
+            <div className="tq-pager">{paged.pager('questions')}</div>
           </Section>
-          <Section id="tq-astro" title="Astrologer-wise Answer Performance" description="Each astrologer has one shared monthly quota of 1,000 question slots across Campaign and Open Questions, reset on the 1st of each month at 12:00 AM IST.">
+          <Section id="tq-astro" title="Astrologer-wise Answer Performance">
             <DataTable
               caption="Astrologer answer performance"
               rows={report.astro}
@@ -218,7 +222,7 @@ function QuestionDetails({ row, onClose }) {
     </ul>
   );
   return (
-    <DetailPanel title={s.id} subtitle={`${user.name} (${user.id}) → ${s.astrologer.name} (${s.astrologer.id})`} onClose={onClose}>
+    <DetailPanel title={s.id} onClose={onClose}>
       <div className="tq-detail">
         <div className="tq-detail__summary">
           <Pill value={row.status} />

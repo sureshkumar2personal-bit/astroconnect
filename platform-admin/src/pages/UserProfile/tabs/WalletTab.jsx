@@ -54,15 +54,12 @@ export default function WalletTab({ profile, session, refresh, notify }) {
           <p className="p-balance__label">Available Balance</p>
           <p className="p-balance__value">{money(wallet.balance)}</p>
         </div>
-        <p className="p-balance__note">
-          Only completed transactions change the balance. Pending, Failed and Reversed transactions do not.
-        </p>
       </section>
 
       <Transactions wallet={wallet} />
       <Statement profile={profile} />
 
-      <div className="p-grid-2">
+      <div className="p-grid-2 w-history-grid">
         <Refunds wallet={wallet} />
         <Withdrawals wallet={wallet} />
       </div>
@@ -98,17 +95,8 @@ function Transactions({ wallet }) {
   const paged = usePaged(rows, 10, `${month}|${direction}|${type}|${status}|${q}`);
 
   return (
-    <Section id="w-tx" title="Transaction History" description="One list of all wallet credits and debits, newest first.">
-      <FilterBar
-        canClear={filtered}
-        onClear={() => {
-          setMonth('');
-          setDirection('all');
-          setType('all');
-          setStatus('all');
-          setQuery('');
-        }}
-      >
+    <Section id="w-tx" title="Transaction History">
+      <FilterBar>
         <SearchFilter label="Search" value={query} onChange={setQuery} placeholder="Transaction, reference or service ID" />
         <SelectFilter label="Month" value={month} onChange={setMonth} options={[['', 'All months'], ...months.map((m) => [m, monthLabel(m)])]} />
         <SelectFilter label="Credit / Debit" value={direction} onChange={setDirection} options={[['all', 'All'], ['credit', 'Credit'], ['debit', 'Debit']]} />
@@ -140,7 +128,7 @@ function Transactions({ wallet }) {
           { key: 'details', header: 'Failure / Refund Details', className: 'p-wrap', render: (t) => <span className="p-small">{dash(t.details)}</span> },
         ]}
       />
-      {paged.pager('transactions')}
+      <div className="w-pager">{paged.pager('transactions')}</div>
       {open && (
         <DetailPanel title={open.id} subtitle={open.description} onClose={() => setOpen(null)}>
           <Fields
@@ -239,10 +227,11 @@ function Statement({ profile }) {
           </div>
         </dl>
       </div>
-      <p className="p-small p-statement__count" aria-live="polite">
-        {statement.rows.length} transaction{statement.rows.length === 1 ? '' : 's'} in {monthLabel(month)}. The downloaded statement includes the full transaction list.
-        {feedback && <span className="p-feedback"> {feedback}</span>}
-      </p>
+      {feedback && (
+        <p className="p-small p-statement__count" aria-live="polite">
+          <span className="p-feedback">{feedback}</span>
+        </p>
+      )}
     </Section>
   );
 }
@@ -253,7 +242,6 @@ function Refunds({ wallet }) {
     <Section
       id="w-refunds"
       title="Refund History"
-      description="Refunds are approved in Refund Management. Every user refund is credited to the Wallet once."
     >
       <DataTable
         caption="Refund history"
@@ -280,7 +268,6 @@ function Withdrawals({ wallet }) {
     <Section
       id="w-withdrawals"
       title="Withdrawal History"
-      description="Withdrawals are debits. ₹500 must remain in the Wallet; only the amount above ₹500 can be withdrawn."
     >
       <DataTable
         caption="Withdrawal history"
@@ -309,7 +296,6 @@ function Adjustments({ profile, session, refresh, notify, user }) {
     <Section
       id="w-adjust"
       title="Wallet Adjustments"
-      description="Balances are never edited directly. An adjustment request needs Super Admin approval; only an approved request changes the balance."
       actions={
         <button type="button" className="u-btn" onClick={() => setCreating(true)}>
           New Adjustment Request
@@ -548,7 +534,7 @@ export function DecisionDialog({ request, approve, onClose, onSubmit }) {
 function WalletAudit({ entries }) {
   const paged = usePaged(entries, 5);
   return (
-    <Section id="w-audit" title="Wallet Audit" description="Who viewed transactions, requested adjustments, and approved or rejected them.">
+    <Section id="w-audit" title="Wallet Audit">
       <DataTable
         caption="Wallet audit"
         rows={paged.rows}
