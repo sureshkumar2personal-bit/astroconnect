@@ -5,7 +5,7 @@ import { feedDate, publicFeedPreview, publicFeedSource } from '@/data/mockPublic
 export default function AstrologyFeedCard() {
   return (
     <Card id="h-feed" icon="book" title="Astrology Feed" className="ac-feed" headClass="ac-card__head--tile"
-      extra={<a href="#/content" className="ac-viewall" title="Full posts list in Content Management">View all<Icon name="chevronRight" size={16} stroke={2.2} /></a>}
+      extra={<a href="#/feed" className="ac-viewall" title="Open the Astrology Feed">View all<Icon name="chevronRight" size={16} stroke={2.2} /></a>}
     >
       <p className="ac-feed__source">{publicFeedSource.name} · {publicFeedSource.audience} only · static sample</p>
       <div className="ac-feed__list">

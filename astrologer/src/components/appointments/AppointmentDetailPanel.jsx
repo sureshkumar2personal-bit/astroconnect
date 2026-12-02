@@ -110,7 +110,7 @@ export default function AppointmentDetailPanel({ a, apt, ui, onJoin, onCancel, o
         <span className={'badge ' + st.b}>{st.label}</span>
       </div>
       <div className="actbar">
-        {j.on ? <button type="button" className="btn btn-primary" onClick={() => onJoin(a)}><Ico n="phone" />Join call</button> : <button type="button" className="btn" disabled>{j.label}</button>}
+        {j.on ? <button type="button" className="btn btn-primary" onClick={() => onJoin(a)}><Ico n="phone" />Join call</button> : <button type="button" className="btn" disabled><Ico n="phone" />Join call</button>}
         <span className={'join-hint' + (j.live ? ' live' : '')}>{j.on && <i className="pulse" />}{j.hint}</span>
         <span className="sp" />
         {canCancel(a) && <button type="button" className="btn btn-ghost btn-dl" onClick={() => onCancel(a)}>Cancel appointment</button>}

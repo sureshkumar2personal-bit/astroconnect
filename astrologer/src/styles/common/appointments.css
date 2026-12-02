@@ -838,3 +838,173 @@
 /* Appointments overview: the four status cards (Upcoming, Cancelled, Completed, Refund) in one row. */
 .tq .aps .kpis.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @container (max-width: 760px) { .tq .aps .kpis.kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tq .aps .kpis.kpis-4 .kpi:last-child { grid-column: auto; } .tq .aps .kpis.kpis-4 .kpi:nth-child(n+3) { border-top: 1px solid var(--a-ln); } }
+
+/* ---- Manage Availability (Appointment Schedule page): reference layout. Header actions, duration cards, period bar,
+   Setup column + calendar and selected-date cards, preview dialog, My schedules drawer and the sticky save bar. ---- */
+.tq .asc .mav-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.tq .asc .mav-sub { margin: 4px 0 0; font-size: 14px; color: var(--c-mut); flex: 1 1 240px; min-width: 0; }
+.tq .asc .mav-head__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.tq .asc .mav-head__acts .msc-btn { height: 40px; }
+.tq .asc .mav-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--c-soft); }
+.tq .asc .mav-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--st-un-c); }
+.tq .asc .mav-pill--live { color: var(--st-av-fg); } .tq .asc .mav-pill--live i { background: var(--st-av-c); }
+.tq .asc .mav-pill--sch { color: var(--st-mod-fg); } .tq .asc .mav-pill--sch i { background: var(--st-mod-c); }
+.tq .asc .mav-durs { display: flex; flex-wrap: wrap; gap: 12px; }
+.tq .asc .mav-dur { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 16px; border-radius: 14px; text-align: left; color: var(--c-ink); background: var(--c-sub2); border: 2px solid transparent; }
+.tq .asc .mav-dur[aria-selected='true'] { background: var(--c-card); border-color: var(--c-pri); }
+.tq .asc .mav-dur__t { display: flex; flex-direction: column; } .tq .asc .mav-dur__t b { font-size: 16px; font-weight: 700; } .tq .asc .mav-dur__t small { font-size: 12.5px; color: var(--c-mut); }
+.tq .asc .mav-period { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-card); padding: 10px 16px; }
+.tq .asc .mav-period__l { font-size: 13px; color: var(--c-mut); }
+.tq .asc .mav-period__sel { min-width: 190px; max-width: 100%; font-weight: 600; }
+.tq .asc .mav-period__note { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--c-soft); min-width: 0; flex: 1 1 200px; }
+.tq .asc .mav-period__note i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tq .asc .mav-period__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-left: auto; }
+.tq .asc .mav-link { border: 0; background: none; color: var(--c-pri); font-weight: 600; font-size: 13.5px; min-height: 36px; padding: 0 4px; }
+:root[data-theme='dark'] .tq .asc .mav-link { color: #f08aa8; }
+.tq .asc .mav-ibtn { width: 36px; height: 36px; border: 0; background: none; border-radius: 8px; display: grid; place-items: center; color: var(--c-danger); }
+.tq .asc .mav-ibtn:hover { background: var(--c-sub); }
+.tq .asc .mav-grid { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.tq .asc .mav-setup { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tq .asc .mav-setup__h { margin: 4px 0 0; font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--c-mut); }
+.tq .asc .mav-acc { border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-card); overflow: hidden; }
+.tq .asc .mav-acc__h { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 12px 16px; text-align: left; color: var(--c-ink); }
+.tq .asc .mav-acc__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tq .asc .mav-acc__t b { font-size: 15px; font-weight: 700; } .tq .asc .mav-acc__t small { font-size: 12.5px; color: var(--c-mut); }
+.tq .asc .mav-acc__h[aria-expanded='true'] { border-bottom: 1px solid var(--c-line2); }
+.tq .asc .mav-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.tq .asc .mav-main .msc-cal, .tq .asc .mav-main .msc-day { border-radius: 14px; }
+.tq .asc .mav-main .msc-day { position: static; }
+.tq .asc .mav-datemodal .msc-day { position: static; }
+.tq .asc .mav-main .msc-day__head { cursor: default; }
+.tq .asc .mav-datemodal .msc-day__head { cursor: default; }
+.tq .asc .mav-main .msc-stats { gap: 10px; border: 0; border-radius: 0; }
+.tq .asc .mav-datemodal .msc-stats { gap: 10px; border: 0; border-radius: 0; }
+.tq .asc .mav-main .msc-stats > div { border: 0 !important; border-radius: 12px; padding: 10px 14px; background: var(--c-sub2); }
+.tq .asc .mav-datemodal .msc-stats > div { border: 0 !important; border-radius: 12px; padding: 10px 14px; background: var(--c-sub2); }
+.tq .asc .mav-main .msc-stats > div:nth-child(2) { background: var(--st-full-bg); } .tq .asc .mav-main .msc-stats > div:nth-child(2) b { color: var(--st-full-fg); }
+.tq .asc .mav-datemodal .msc-stats > div:nth-child(2) { background: var(--st-full-bg); } .tq .asc .mav-datemodal .msc-stats > div:nth-child(2) b { color: var(--st-full-fg); }
+.tq .asc .mav-main .msc-stats > div:nth-child(3) { background: var(--st-av-bg); } .tq .asc .mav-main .msc-stats > div:nth-child(3) b { color: var(--st-av-fg); }
+.tq .asc .mav-datemodal .msc-stats > div:nth-child(3) { background: var(--st-av-bg); } .tq .asc .mav-datemodal .msc-stats > div:nth-child(3) b { color: var(--st-av-fg); }
+.tq .asc .mav-main .msc-stats b { font-size: 22px; }
+.tq .asc .mav-datemodal .msc-stats b { font-size: 22px; }
+.tq .asc .mav-slots { display: flex; flex-direction: column; gap: 6px; }
+.tq .asc .mav-slots > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.tq .asc .mav-slots span:not(.lbl) { height: 32px; padding: 0 11px; display: inline-flex; align-items: center; border-radius: 9px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--c-line2); }
+.tq .asc .mav-more { min-width: 44px; padding: 0 12px; font-size: 18px; line-height: 1; }
+.tq .asc .mav-bar { padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.tq .asc .mav-bar__info { display: flex; flex-direction: column; min-width: 0; }
+.tq .asc .mav-bar__t { font-weight: 700; font-size: 14px; }
+.tq .asc .mav-bar__n { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--c-mut); }
+.tq .asc .mav-bar__n.is-dirty { color: var(--tq-warnT); font-weight: 500; } .tq .asc .mav-bar__n i { width: 7px; height: 7px; border-radius: 50%; background: var(--st-part-c); }
+.tq .asc .mav-bar__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tq .asc .mav-bar__cancel { border: 0; background: none; height: 42px; padding: 0 14px; font-weight: 600; color: var(--c-ink); }
+.tq .asc .mav-bar__btn { height: 42px; }
+.tq .asc .mav-pub { position: relative; display: flex; }
+.tq .asc .mav-pub__main { border: 0; background: var(--c-pri); color: var(--c-onpri); height: 42px; padding: 0 20px; font-weight: 700; border-radius: 10px 0 0 10px; }
+.tq .asc .mav-pub__more { border: 0; border-left: 1px solid color-mix(in srgb, var(--c-onpri) 30%, transparent); background: var(--c-pri); color: var(--c-onpri); width: 40px; height: 42px; border-radius: 0 10px 10px 0; display: grid; place-items: center; }
+.tq .asc .mav-pub__main:hover, .tq .asc .mav-pub__more:hover { filter: brightness(1.1); }
+.tq .asc .mav-pub__menu { position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 250px; background: var(--c-solid); border: 1px solid var(--c-line5); border-radius: 12px; box-shadow: var(--c-dlgsh); z-index: 10; overflow: hidden; }
+.tq .asc .mav-pub__menu button { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: none; padding: 12px 14px; text-align: left; color: var(--c-ink); }
+.tq .asc .mav-pub__menu button:hover { background: var(--c-sub); } .tq .asc .mav-pub__menu span { font-size: 12.5px; color: var(--c-mut); }
+.tq .asc .mav-scrim { position: fixed; inset: 0; z-index: 60; background: var(--c-scrim); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tq .asc .mav-scrim--r { justify-content: flex-end; align-items: stretch; padding: 0; }
+.tq .asc .mav-modal { width: min(760px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--c-solid); border: 1px solid var(--c-line5); border-radius: 16px; box-shadow: var(--c-dlgsh); overflow: hidden; }
+.tq .asc .mav-drawer { width: min(520px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--c-solid); border-left: 1px solid var(--c-line5); box-shadow: var(--c-dlgsh); overflow: hidden; }
+.tq .asc .mav-modal__h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--c-line2); }
+.tq .asc .mav-modal__h h2 { margin: 0; font-family: var(--c-serif); font-weight: 500; font-size: 20px; } .tq .asc .mav-modal__h span { font-size: 12.5px; color: var(--c-mut); }
+.tq .asc .mav-modal__b { overflow: auto; min-height: 0; flex: 1 1 auto; }
+.tq .asc .mav-x { width: 36px; height: 36px; flex: none; border: 0; background: none; border-radius: 8px; font-size: 22px; line-height: 1; color: var(--c-ink); }
+.tq .asc .mav-x:hover { background: var(--c-sub); }
+.tq .asc .mav-metrics, .tq .asc .mav-vstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px 18px 0; }
+.tq .asc .mav-vstats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 12px; border-bottom: 1px solid var(--c-line2); }
+.tq .asc .mav-metrics > div, .tq .asc .mav-vstats > div { display: flex; flex-direction: column; background: var(--c-sub2); border-radius: 12px; padding: 8px 12px; }
+.tq .asc .mav-metrics b, .tq .asc .mav-vstats b { font-size: 20px; font-weight: 700; line-height: 1.2; } .tq .asc .mav-metrics span, .tq .asc .mav-vstats span { font-size: 11.5px; color: var(--c-mut); }
+.tq .asc .mav-modal__b .msc-prev__tools { margin-top: 10px; }
+@container msc (max-width: 899px) { .tq .asc .mav-grid { grid-template-columns: minmax(0, 1fr); } .tq .asc .mav-period__acts { margin-left: 0; } }
+@container msc (max-width: 640px) { .tq .asc .mav-dur { flex: 1 1 100%; } .tq .asc .mav-head__acts { width: 100%; } .tq .asc .mav-head__acts .msc-btn { flex: 1 1 auto; justify-content: center; } .tq .asc .mav-period__sel { width: 100%; } }
+@media (max-width: 760px) {
+  .tq .asc .mav-bar__acts { width: 100%; } .tq .asc .mav-bar__acts .mav-pub { flex: 1 1 auto; } .tq .asc .mav-pub__main { flex: 1; }
+  .tq .asc .mav-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tq .asc .mav-modal__b .msc-ver__row { display: flex; flex-wrap: wrap; }
+}
+.tq .asc .mav-seg { display: flex; gap: 2px; background: var(--c-seg); padding: 3px; border-radius: 11px; margin-top: 12px; }
+.tq .asc .mav-seg button { flex: 1 1 0; min-height: 38px; border: 0; background: transparent; border-radius: 9px; font-size: 13.5px; font-weight: 500; color: var(--c-soft); padding: 0 8px; }
+.tq .asc .mav-seg button[aria-checked='true'] { background: var(--c-card); color: var(--c-ink); box-shadow: var(--c-tabsh); }
+.tq .asc .mav-same { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 2px; }
+.tq .asc .mav-same__on { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 13.5px; }
+.tq .asc .mav-acc .tin[type='time'] { min-width: 0; padding: 0 6px; font-size: 13.5px; }
+
+/* Manage Availability: month calendar as separate rounded day tiles (reference), instead of a ruled table. */
+.tq .asc .mav-main .msc-mgrid { gap: 8px; padding: 4px 16px 16px; }
+.tq .asc .mav-main .msc-mgrid > span { border-bottom: 0 !important; padding: 8px 4px 2px !important; font-size: 12px !important; }
+.tq .asc .mav-main .msc-mgrid > button { border: 1px solid var(--c-line2) !important; border-radius: 12px !important; min-height: 72px !important; padding: 8px 10px !important; box-sizing: border-box; overflow: hidden; }
+.tq .asc .mav-main .msc-mgrid > button[aria-pressed='true'] { border: 2px solid var(--c-pri) !important; box-shadow: none !important; }
+.tq .asc .mav-main .msc-mgrid > button > span:first-child { display: none; }
+.tq .asc .mav-main .msc-wk { padding: 4px 16px 12px; }
+.tq .asc .mav-main .msc-wkgrid { gap: 8px; }
+.tq .asc .mav-main .msc-wkgrid > div { border: 1px solid var(--c-line2) !important; border-radius: 12px; overflow: hidden; }
+.tq .asc .mav-main .msc-cal__bar { border-bottom: 0; padding: 14px 16px 6px; }
+.tq .asc .mav-main .msc-legend { border-bottom: 0; padding: 4px 16px 10px; }
+.tq .asc .mav-main .msc-day__head { padding: 14px 16px 10px; }
+.tq .asc .mav-datemodal .msc-day__head { padding: 14px 16px 10px; }
+.tq .asc .mav-main .msc-day__body { padding: 4px 16px 16px; }
+.tq .asc .mav-datemodal .msc-day__body { padding: 4px 16px 16px; }
+
+/* Selected-date popup: the day details live in a dialog only (nothing is shown under the calendar). */
+.tq .asc .mav-datemodal { width: min(600px, 100%); }
+.tq .asc .mav-datemodal .mav-modal__b { padding: 0; }
+.tq .asc .mav-datemodal .msc-day { border: 0; border-radius: 0; background: transparent; position: static; }
+.tq .asc .mav-datemodal .msc-day__head { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 14px 16px 10px; }
+.tq .asc .mav-datemodal .msc-day__title { flex: 1 1 auto; min-width: 0; }
+.tq .asc .mav-datemodal .msc-day__body { padding: 4px 16px 16px; }
+/* Alignment: Preview as client dialog and My Schedule header rows. */
+.tq .asc .mav-modal__h { align-items: center; }
+.tq .asc .mav-modal__h > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tq .asc .mav-modal__b .msc-prev__tools { padding: 10px 18px; }
+.tq .asc .mav-modal__b > div[style] { box-sizing: border-box; }
+.tq .asc .mav-head { align-items: center; }
+.tq .asc .mav-durs, .tq .asc .mav-period, .tq .asc .mav-grid { width: 100%; box-sizing: border-box; }
+.tq .asc .mav-dur { min-width: 210px; justify-content: space-between; }
+.tq .asc .mav-period { min-height: 56px; }
+.tq .asc .mav-period__l, .tq .asc .mav-period__note, .tq .asc .mav-period__acts { align-self: center; }
+.tq .asc .mav-setup__h { padding-left: 2px; }
+.tq .asc .mav-main .msc-cal__nav { gap: 4px; } .tq .asc .mav-main .msc-cal__t { margin-left: 8px; }
+.tq .asc .mav-main .msc-mgrid > span { text-align: left; padding-left: 10px !important; }
+.tq .asc .mav-main .msc-mgrid > button { align-items: stretch; }
+.tq .asc .mav-main .msc-legend { align-items: center; row-gap: 6px; }
+@media (max-width: 760px) { .tq .asc .mav-scrim { align-items: flex-end; padding: 0; } .tq .asc .mav-modal { width: 100%; max-height: 88dvh; border-radius: 16px 16px 0 0; } }
+/* The dialogs sit inside .msc only to inherit the schedule styles; they must not act as a container or add layout. */
+.tq .asc .msc.mav-layer { container-type: normal; contain: none; display: contents; padding: 0; gap: 0; }
+/* Schedule actions under the Setup column: same buttons as the bottom bar, one row. */
+.tq .asc .mav-setup__acts { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
+.tq .asc .mav-setup__acts .mav-bar__cancel { flex: 0 0 auto; padding: 0 10px; }
+.tq .asc .mav-setup__acts .mav-bar__btn { flex: 1 1 auto; min-width: 0; padding: 0 10px; white-space: nowrap; }
+.tq .asc .mav-setup__acts .mav-pub { flex: 1 1 auto; min-width: 0; }
+.tq .asc .mav-setup__acts .mav-pub__main { flex: 1 1 auto; min-width: 0; padding: 0 12px; }
+.tq .asc .mav-setup__acts .mav-pub__menu { right: auto; left: 0; max-width: calc(100vw - 32px); }
+.tq .asc .mav-setup__acts .mav-bar__btn { height: 42px; font-weight: 600; font-size: 14px; border-radius: 10px; }
+.tq .asc .mav-bar__btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--c-line5); background: var(--c-card); color: var(--c-ink); border-radius: 10px; font-weight: 600; font-size: 14px; padding: 0 16px; height: 42px; }
+.tq .asc .mav-setup__acts .mav-bar__btn { padding: 0 10px; }
+.tq .asc .mav-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.tq .asc .mav-top .mav-durs { flex: 0 1 auto; }
+.tq .asc .mav-top .mav-head__acts { margin-left: auto; }
+.tq .asc .mav-setup__acts .mav-bar__cancel { padding-left: 4px; }
+
+/* My schedules drawer: compact, aligned version cards (Drafts / Scheduled / Published). */
+.tq .asc .mav-drawer .msc-tabs { padding: 0 16px; }
+.tq .asc .mav-drawer .msc-ver__list { padding: 12px 16px; gap: 10px; }
+.tq .asc .mav-drawer .msc-ver__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'dur main chip' 'dur upd act'; align-items: center; gap: 6px 12px; padding: 12px 14px; border: 1px solid var(--c-line); border-radius: 12px; background: var(--c-card); box-shadow: 0 1px 2px rgba(33, 28, 24, .06); }
+.tq .asc .mav-drawer .msc-ver__dur { grid-area: dur; align-self: start; }
+.tq .asc .mav-drawer .msc-ver__main { grid-area: main; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tq .asc .mav-drawer .msc-ver__main b { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.tq .asc .mav-drawer .msc-ver__main span { font-size: 12px; color: var(--c-mut); }
+.tq .asc .mav-drawer .msc-ver__main small { font-size: 12px; color: var(--c-soft); line-height: 1.35; }
+.tq .asc .mav-drawer .msc-ver__row > .msc-chip { grid-area: chip; justify-self: end; align-self: start; }
+.tq .asc .mav-drawer .msc-ver__upd { grid-area: upd; grid-column: auto; font-size: 12px; color: var(--c-mut); white-space: normal; }
+.tq .asc .mav-drawer .msc-ver__row > .msc-btn { grid-area: act; justify-self: end; height: 34px; }
+.tq .asc .mav-drawer .msc-ver__empty { padding: 24px 16px; text-align: center; }
+.tq .asc .mav-drawer .msc-act { margin: 0 16px 16px; border-radius: 12px; }
+@media (max-width: 480px) {
+  .tq .asc .mav-drawer .msc-ver__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'dur chip' 'main main' 'upd act'; }
+}
+.tq .asc .mav-drawer .msc-ver__dur { justify-self: start; }

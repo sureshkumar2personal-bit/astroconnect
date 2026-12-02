@@ -64,8 +64,8 @@ const Overlay = ({ z = 20, top, children }) => (
   <div className="asc-ov" style={sx(`position: fixed; inset: 0; z-index: ${z}; background: var(--c-scrim); display: flex; align-items: ${top ? 'flex-start' : 'center'}; justify-content: center; padding: ${top ? '24px 14px' : '20px'}; overflow-y: auto`)}>{children}</div>
 );
 const H3 = ({ children, size = 20 }) => <h3 style={sx(`margin: 0; font-family: var(--c-serif); font-weight: 500; font-size: ${size}px`)}>{children}</h3>;
-const Dialog = ({ label, width, role = 'dialog', children, extra = '' }) => (
-  <div role={role} aria-modal="true" aria-label={label} style={sx(`width: ${width}px; max-width: 100%; background: var(--c-solid); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--c-dlgsh); box-sizing: border-box${extra}`)}>{children}</div>
+const Dialog = ({ label, width, role = 'dialog', children, extra = '', compact = false }) => (
+  <div role={role} aria-modal="true" aria-label={label} style={sx(`width: ${width}px; max-width: 100%; background: var(--c-solid); border-radius: 16px; padding: ${compact ? '16px 18px' : '22px'}; display: flex; flex-direction: column; gap: ${compact ? '10px' : '14px'}; box-shadow: var(--c-dlgsh); box-sizing: border-box${extra}`)}>{children}</div>
 );
 export const btnGhost = sx('border: 0; background: none; height: 42px; padding: 0 14px; font-weight: 500; color: var(--c-ink)');
 export const btnPri = sx('border: 0; background: var(--c-pri); color: var(--c-onpri); border-radius: 10px; height: 42px; padding: 0 18px; font-weight: 600');
@@ -91,18 +91,38 @@ export function ScheduleModal({ v }) {
   );
 }
 
-/** Review before publishing (warnings and notes). */
+/** Review before publishing (warnings and notes). Only shown when there is something to confirm; kept compact. */
 export function ConfirmModal({ v }) {
   return (
     <Overlay>
-      <Dialog label="Review before publishing" width={480}>
-        <H3>Review before publishing</H3>
-        <p style={sx('margin: 0; font-size: 13px; color: var(--c-soft)')}>{v.ctx.durText} · {v.ctx.range} will go live in the User App. {v.closeCount ? 'Only the bookings on dates you closed are cancelled, with a reschedule or refund offered; nothing else is cancelled.' : 'Nothing below will be cancelled.'}</p>
-        {v.modalIssues.map((is, i) => <Issue key={i} is={is} />)}
-        <div style={sx('display: flex; justify-content: flex-end; gap: 8px')}>
+      <Dialog label="Review before publishing" width={440} compact>
+        <H3 size={18}>Review before publishing</H3>
+        <p style={sx('margin: 0; font-size: 13px; color: var(--c-soft)')}>{v.ctx.durText} · {v.ctx.range} will go live in the User App. {v.closeCount ? 'Only bookings on dates you closed are cancelled, with a reschedule or refund offered.' : 'Nothing below will be cancelled.'}</p>
+        <div style={sx('display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto')}>{v.modalIssues.map((is, i) => <Issue key={i} is={is} />)}</div>
+        <div style={sx('display: flex; justify-content: flex-end; gap: 8px; padding-top: 2px')}>
           <button type="button" onClick={v.closeModal} style={btnGhost}>Go back</button>
           <button type="button" onClick={v.confirmPublish} style={btnPri}>Publish now</button>
         </div>
+      </Dialog>
+    </Overlay>
+  );
+}
+
+/** Confirmation shown after an action succeeded. Same size and layout for every action; only icon, colour and wording change. */
+const DONE = {
+  draft: { title: 'Schedule Saved as Draft Successfully', icon: 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6', bg: 'var(--st-mod-bg)', fg: 'var(--st-mod-c)', btn: 'var(--st-leave-c)', btnFg: '#FFFFFF', ring: 'var(--st-mod-c)' },
+  publish: { title: 'Schedule Published Successfully', icon: 'M12 16V4M7 9l5-5 5 5M5 20h14', bg: 'var(--c-pri)', fg: '#F2C35A', btn: 'var(--c-pri)', btnFg: 'var(--c-onpri)', ring: '#D9A93E' },
+  cancel: { title: 'Schedule Cancelled Successfully', icon: 'M6 6l12 12M18 6L6 18', bg: 'var(--st-hol-bg)', fg: 'var(--st-hol-c)', btn: '#7A3E9D', btnFg: '#FFFFFF', ring: 'var(--st-hol-c)' },
+};
+export function ActionModal({ v }) {
+  const d = DONE[v.kind] || DONE.draft;
+  return (
+    <Overlay z={30}>
+      <Dialog label={v.title || d.title} width={360} role="alertdialog" compact extra="; align-items: center; justify-content: center; text-align: center; min-height: 270px">
+        <span style={{ ...sx('width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box'), background: d.bg, color: d.fg, boxShadow: `0 0 0 3px var(--c-solid), 0 0 0 5px ${d.ring}` }}><Svg w={26} sw="2.4" d={d.icon} /></span>
+        <H3 size={19}>{v.title || d.title}</H3>
+        <p style={sx('margin: 0; font-size: 13px; color: var(--c-soft)')}>{v.msg}</p>
+        <button type="button" autoFocus onClick={v.close} style={{ ...btnPri, minWidth: 120, background: d.btn, color: d.btnFg }}>OK</button>
       </Dialog>
     </Overlay>
   );
@@ -117,7 +137,6 @@ export function PeriodPicker({ pk, wdShort }) {
           <div style={sx('display: flex; flex-direction: column; gap: 4px')}>
             <span style={sx('font-size: 12px; font-weight: 600; color: var(--c-gold)')}>{pk.durLabel}</span>
             <H3 size={22}>{pk.title}</H3>
-            <p style={sx('margin: 0; font-size: 14px; color: var(--c-soft)')}>Choose the dates when you want to accept appointments.</p>
           </div>
           <button type="button" onClick={pk.close} aria-label="Close" style={sx('width: 40px; height: 40px; flex: none; border: 0; background: none; border-radius: 8px')}><Svg stroke="var(--c-mut)" d={ICON.x} /></button>
         </div>

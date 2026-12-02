@@ -31,7 +31,7 @@
 .hp-fa { margin:0; padding:0 16px 14px; color:var(--muted); font-size:14px; line-height:1.5; }
 .hp-contact { flex-direction:row; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .hp-btns { display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
-.hp-btn, .hp-btn2 { min-height:44px; padding:0 20px; border-radius:999px; border:1px solid transparent; font-weight:600; font-size:15px; display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:none; }
+.hp-btn, .hp-btn2 { min-height:44px; padding:0 20px; border-radius:10px; border:1px solid transparent; font-weight:600; font-size:15px; display:inline-flex; align-items:center; justify-content:center; gap:8px; flex:none; }
 .hp-btn { background:#5a3cc0; color:#fff; } .hp-btn:hover { filter:brightness(1.1); }
 .hp-btn2 { background:var(--hp-glass); color:var(--em); border-color:rgba(var(--ln), .4); } .hp-btn2:hover { background:color-mix(in srgb, rgb(var(--gl)) 18%, var(--glass-base)); }
 .hp-form { gap:12px; }

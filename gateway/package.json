@@ -4,9 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently -k -n gateway,user,astrologer,admin -c cyan,green,magenta,yellow \"vite\" \"npm --prefix ../user run dev -- --logLevel warn\" \"npm --prefix ../astrologer run dev -- --port 5174 --strictPort --logLevel warn\" \"npm --prefix ../platform-admin run dev -- --logLevel warn\"",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:only": "vite"
   },
   "dependencies": {
     "react": "^19.2.4",
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.1",
+    "concurrently": "^10.0.7",
     "vite": "^8.0.1"
   }
 }
