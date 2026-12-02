@@ -25,8 +25,8 @@
 }
 
 .a-avail.is-busy {
-  background: #fbefdc;
-  color: #94590f;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
 }
 
 .a-avail.is-offline {
@@ -35,8 +35,8 @@
 }
 
 .a-avail.is-dnd {
-  background: #efe6f2;
-  color: #6a4a7a;
+  background: var(--plum-soft);
+  color: var(--plum-ink);
 }
 
 /* Verification */
@@ -48,24 +48,24 @@
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-  background: #fff;
+  background: var(--field);
   color: var(--text-soft);
 }
 
 .a-verify.is-approved {
-  border-color: #cfe3d3;
+  border-color: var(--tint-green-edge);
   color: var(--success);
-  background: #f4faf5;
+  background: var(--success-tint);
 }
 
 .a-verify.is-submitted {
-  border-color: #e7d3a5;
-  color: #87601a;
-  background: #fffaf0;
+  border-color: var(--amber-edge);
+  color: var(--gold-ink);
+  background: var(--amber-tint);
 }
 
 .a-verify.is-rejected {
-  border-color: #f0d2c8;
+  border-color: var(--tint-rose-edge);
   color: var(--danger);
   background: var(--danger-soft);
 }
@@ -83,14 +83,14 @@
   font-size: 11px;
   color: var(--text-faint);
   text-decoration: line-through;
-  text-decoration-color: rgba(122, 106, 87, 0.45);
+  text-decoration-color: var(--link-underline);
   white-space: nowrap;
 }
 
 .a-service.is-on {
-  border: 1px solid #e7d3a5;
-  background: #fffaf0;
-  color: #87601a;
+  border: 1px solid var(--amber-edge);
+  background: var(--amber-tint);
+  color: var(--gold-ink);
   font-weight: 600;
   text-decoration: none;
 }

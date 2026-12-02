@@ -6,7 +6,7 @@ import { decideAdjustment, getProfile } from '../../data/profileStore.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { DecisionDialog } from '../UserProfile/tabs/WalletTab.jsx';
-import { ErrorState, ExportPair, LoadingState, NOT_FINALISED, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
+import { ErrorState, ExportPair, LoadingState, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
 import { FinanceHead, inRange, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -82,7 +82,7 @@ export default function WalletAdjustmentsPage({ session }) {
         <Section
           id="wa-list"
           title="Adjustment Requests"
-          description={`${STATUSES.map((s) => `${s} ${formatNumber(counts[s])}`).join(' · ')}. Astrologer wallet adjustments: ${NOT_FINALISED}.`}
+          description={`${STATUSES.map((s) => `${s} ${formatNumber(counts[s])}`).join(' · ')}.`}
           actions={<ExportPair title="Wallet Adjustments" columns={columns} rows={rows} fileBase="astroconnect-wallet-adjustments" notify={notify} />}
         >
           <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
@@ -104,7 +104,7 @@ export default function WalletAdjustmentsPage({ session }) {
               <Empty
                 icon="finance"
                 title="No matching adjustment requests"
-                text={f.account === 'Astrologer' ? `Astrologer wallet adjustment requests are ${NOT_FINALISED.toLowerCase()}; none exist.` : 'Change or clear the filters.'}
+                text={f.account === 'Astrologer' ? 'There are no astrologer wallet adjustment requests.' : 'Change or clear the filters.'}
               />
             }
             columns={[

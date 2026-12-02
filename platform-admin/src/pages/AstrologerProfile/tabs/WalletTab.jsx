@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import Icon from '../../../components/icons.jsx';
-import { NOT_FINALISED } from '../../../data/astrologersStore.js';
+// Values whose rule is not approved yet (Text Question rate PP-09, Call / Chat
+// release PP-10, Pending Balance PP-11) are shown as a dash.
+const NOT_SET = '—';
+// Earnings whose release rule is not approved keep the internal state
+// 'Not finalised' in the data; the UI labels them by what is known.
+const statusLabel = (s) => (s === 'Not finalised' ? 'Completed' : s);
 import {
   DataTable,
   Empty,
@@ -20,8 +25,8 @@ import {
 import ExportButtons from '../components/ExportButtons.jsx';
 
 const TYPES = ['Text Question', 'Appointment', 'Instant Call', 'Instant Chat'];
-const RATE_LABEL = { 'Text Question': NOT_FINALISED, Appointment: '3%', 'Instant Call': '2%', 'Instant Chat': '2%' };
-const amount = (v) => (v === null || v === undefined ? NOT_FINALISED : money(v));
+const RATE_LABEL = { 'Text Question': NOT_SET, Appointment: '3%', 'Instant Call': '2%', 'Instant Chat': '2%' };
+const amount = (v) => (v === null || v === undefined ? NOT_SET : money(v));
 
 // Tab 3 — Wallet & Earnings (§6, AD-120 – AD-127). Only confirmed rules are
 // calculated (decision 3a). Read only.
@@ -34,7 +39,6 @@ export default function WalletTab({ profile, notify }) {
     <div className="p-stack">
       <ul className="p-stats a-wallet-stats" aria-label="Wallet overview">
         <Stat label="Available Balance" value={money(wallet.available)} tone="gold" note="Released settlements less withdrawals" />
-        <Stat label="Pending Balance" value={NOT_FINALISED} note="Definition not finalised" muted />
         <Stat label="Held Balance" value={money(wallet.held)} note={wallet.heldTextQuestions ? `Services not yet completed; ${wallet.heldTextQuestions} Text Question${wallet.heldTextQuestions === 1 ? '' : 's'} not included` : 'Services not yet completed'} />
         <Stat label="Total Earnings" value={money(wallet.totalEarnings)} note="Net, completed services; Text Questions not included" />
         <Stat label="Total Withdrawn" value={money(wallet.totalWithdrawn)} note="Paid withdrawals" />
@@ -46,7 +50,7 @@ export default function WalletTab({ profile, notify }) {
       <MonthWise wallet={wallet} astrologer={a} notify={notify} />
 
       <div className="p-grid-2">
-        <Section id="aw-settlements" title="Settlement History" description="Released on Tuesday and Friday after the eligibility period: Appointments 3 days after completion. Text Question rate and Call / Chat release are not finalised.">
+        <Section id="aw-settlements" title="Settlement History" description="Released on Tuesday and Friday after the eligibility period: Appointments 3 days after completion.">
           <DataTable
             caption="Settlement history"
             rows={settlements.rows}
@@ -123,8 +127,8 @@ function ServiceEarnings({ wallet }) {
           { key: 'rate', header: 'Commission Rate', render: (r) => RATE_LABEL[r.type] },
           { key: 'comm', header: 'Commission', className: 'is-num', render: (r) => amount(r.commission) },
           { key: 'net', header: 'Net Earnings', className: 'is-num', render: (r) => amount(r.net) },
-          { key: 'released', header: 'Released', className: 'is-num', render: (r) => (r.type === 'Appointment' ? money(r.released) : NOT_FINALISED) },
-          { key: 'awaiting', header: 'Awaiting Release', className: 'is-num', render: (r) => (r.type === 'Appointment' ? money(r.awaiting) : NOT_FINALISED) },
+          { key: 'released', header: 'Released', className: 'is-num', render: (r) => (r.type === 'Appointment' ? money(r.released) : NOT_SET) },
+          { key: 'awaiting', header: 'Awaiting Release', className: 'is-num', render: (r) => (r.type === 'Appointment' ? money(r.awaiting) : NOT_SET) },
         ]}
       />
     </Section>
@@ -136,11 +140,11 @@ const TX_COLUMNS = [
   { header: 'Date / Time', value: (t) => dt(t.at), width: 20 },
   { header: 'Service Type', value: (t) => t.serviceType, width: 14 },
   { header: 'Description', value: (t) => t.description, width: 44 },
-  { header: 'Credit', value: (t) => (t.credit ?? (t.serviceType === 'Text Question' && !t.debit && !t.refund ? NOT_FINALISED : '')), width: 12 },
+  { header: 'Credit', value: (t) => (t.credit ?? (t.serviceType === 'Text Question' && !t.debit && !t.refund ? NOT_SET : '')), width: 12 },
   { header: 'Debit', value: (t) => t.debit ?? '', width: 10 },
   { header: 'Refund Amount', value: (t) => t.refund ?? '', width: 12 },
   { header: 'Balance After', value: (t) => t.balanceAfter, width: 12 },
-  { header: 'Status', value: (t) => t.status, width: 16 },
+  { header: 'Status', value: (t) => statusLabel(t.status), width: 16 },
 ];
 
 function Transactions({ wallet, astrologer, notify }) {
@@ -166,7 +170,7 @@ function Transactions({ wallet, astrologer, notify }) {
       <FilterBar canClear={type !== 'all' || status !== 'all' || month || q} onClear={() => { setType('all'); setStatus('all'); setMonth(''); setQuery(''); }}>
         <SearchFilter label="Search" value={query} onChange={setQuery} placeholder="Transaction or service ID" />
         <SelectFilter label="Service Type" value={type} onChange={setType} options={[['all', 'All types'], ...types]} />
-        <SelectFilter label="Status" value={status} onChange={setStatus} options={[['all', 'All statuses'], ...statuses]} />
+        <SelectFilter label="Status" value={status} onChange={setStatus} options={[['all', 'All statuses'], ...statuses.map((v) => [v, statusLabel(v)])]} />
         <SelectFilter label="Month" value={month} onChange={setMonth} options={[['', 'All months'], ...months.map((m) => [m, monthLabel(m)])]} />
       </FilterBar>
       <DataTable
@@ -178,11 +182,11 @@ function Transactions({ wallet, astrologer, notify }) {
           { key: 'at', header: 'Date / Time', render: (t) => dt(t.at) },
           { key: 'type', header: 'Service Type', render: (t) => t.serviceType },
           { key: 'desc', header: 'Description', className: 'p-wrap', render: (t) => t.description },
-          { key: 'credit', header: 'Credit', className: 'is-num', render: (t) => (t.credit !== null && t.credit !== undefined ? <span className={t.affects ? 'p-credit' : 'a-soft'}>{money(t.credit)}</span> : t.serviceType === 'Text Question' && !t.refund ? <span className="a-soft">{NOT_FINALISED}</span> : '—') },
+          { key: 'credit', header: 'Credit', className: 'is-num', render: (t) => (t.credit !== null && t.credit !== undefined ? <span className={t.affects ? 'p-credit' : 'a-soft'}>{money(t.credit)}</span> : '—') },
           { key: 'debit', header: 'Debit', className: 'is-num', render: (t) => (t.debit ? <span className={t.affects ? 'p-debit' : 'p-void'}>{money(t.debit)}</span> : '—') },
           { key: 'refund', header: 'Refund Amount', className: 'is-num', render: (t) => (t.refund ? money(t.refund) : '—') },
           { key: 'bal', header: 'Balance After', className: 'is-num', render: (t) => money(t.balanceAfter) },
-          { key: 'status', header: 'Status', render: (t) => <Pill value={t.status} /> },
+          { key: 'status', header: 'Status', render: (t) => <Pill value={statusLabel(t.status)} /> },
         ]}
       />
       {paged.pager('transactions')}
@@ -237,7 +241,7 @@ function MonthWise({ wallet, astrologer, notify }) {
           { key: 'cm', header: 'Commission (excl. Text Questions)', className: 'is-num', render: (m) => money(m.commission) },
           { key: 'n', header: 'Net (excl. Text Questions)', className: 'is-num', render: (m) => money(m.net) },
           { key: 'r', header: 'Released', className: 'is-num', render: (m) => money(m.released) },
-          { key: 'tq', header: 'Text Questions (not finalised)', className: 'is-num', render: (m) => m.tq },
+          { key: 'tq', header: 'Text Questions', className: 'is-num', render: (m) => m.tq },
         ]}
       />
       {paged.pager('months')}
@@ -256,7 +260,6 @@ function StatementButton({ astrologer, month, summary, rows, notify }) {
         lines: [
           `${astrologer.name} (${astrologer.id})`,
           `Completed services ${summary?.count ?? 0} · Gross ${money(summary?.gross ?? 0)} · Commission ${money(summary?.commission ?? 0)} · Net (excl. Text Questions) ${money(summary?.net ?? 0)} · Released ${money(summary?.released ?? 0)}`,
-          'Text Question commission and net earnings, Pending Balance and Call / Chat release dates are not finalised.',
         ],
         columns: TX_COLUMNS,
         rows,

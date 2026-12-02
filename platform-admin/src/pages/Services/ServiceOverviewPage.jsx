@@ -4,7 +4,7 @@ import { loadServiceIndex } from '../../data/serviceIndex.js';
 import BarChart from '../../components/charts/BarChart.jsx';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, FilterBar, Section, SelectFilter, Stats } from '../UserProfile/components/ui.jsx';
-import { AstroLink, DAY, ErrorState, LoadingState, NOT_FINALISED, PageHead, startOfDay } from './components/ServiceBits.jsx';
+import { AstroLink, DAY, ErrorState, LoadingState, PageHead, startOfDay } from './components/ServiceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import './ServicesPage.css';
@@ -14,7 +14,7 @@ import './ServicesPage.css';
 // the user / astrologer profiles. "New / Completed Services Today" and
 // "Cancellation Requests Today" use the Dashboard definitions. Grouping of
 // approved statuses into Pending / In Progress (PP-22) and "Overdue"
-// (PP-21) are not finalised.
+// (PP-21) are not finalised, so those figures are not shown on this page.
 
 const TYPES = [
   { key: 'Text Question', label: 'Text Questions', path: '/services/text-questions', color: '#c9962e' },
@@ -112,8 +112,6 @@ export default function ServiceOverviewPage() {
               ['New Services Today', formatNumber(data.newToday.reduce((a, b) => a + b, 0)), 'gold'],
               ['Completed Services Today', formatNumber(data.completedToday.reduce((a, b) => a + b, 0)), 'green'],
               ['Cancellation Requests Today', data.cancelToday],
-              ['Pending Services', NOT_FINALISED],
-              ['Overdue Services', NOT_FINALISED],
             ]}
           />
           <Section id="sv-filter" title="Service Breakdown" description="Counts by approved status for services created in the selected period. Each service type is counted separately.">
@@ -134,9 +132,7 @@ export default function ServiceOverviewPage() {
                 { key: 'done', header: 'Completed Today', className: 'is-num', render: (r) => data.completedToday[TYPES.findIndex((t) => t.key === r.key)] },
               ]}
             />
-            <p className="p-small p-muted">
-              Pending / In Progress groupings across services: {NOT_FINALISED}. Technical complaints in this period: {formatNumber(data.techIssues)}.
-            </p>
+            <p className="p-small p-muted">Technical complaints in this period: {formatNumber(data.techIssues)}.</p>
           </Section>
           <div className="p-grid-2">
             <Section id="sv-trend" title="New Services per Day" description="Services created per day in the selected period (up to the last 30 days).">

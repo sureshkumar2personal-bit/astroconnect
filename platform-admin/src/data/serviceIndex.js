@@ -8,7 +8,8 @@ import { generateUsers } from './mock/usersMock.js';
 import { generateProfile } from './mock/profileMock.js';
 import { getUserDisputes } from './disputesStore.js';
 import { reviewFor } from './mock/reviewsMock.js';
-import { DAY, snapshotTime } from './mock/seed.js';
+import { DAY } from './mock/seed.js';
+import { presentationClock } from './mock/presentationDemo.js';
 import { getUser } from './usersStore.js';
 import { getBaseProfile, getProfile } from './profileStore.js';
 
@@ -27,7 +28,7 @@ export function adminQuestionStatus(service, dispute, snapshot) {
  */
 export function computeServiceIndex(nowMs = Date.now()) {
   const now = new Date(nowMs);
-  const snapshot = snapshotTime(now);
+  const snapshot = presentationClock(now);
   const questions = [];
   const appointments = [];
   const sessions = [];
@@ -178,10 +179,13 @@ export function computeServiceIndex(nowMs = Date.now()) {
 }
 
 let pending = null;
+let pendingClock = null; // rebuilt when the presentation clock moves
 
 /** Resolve the index once per session (worker, with a main-thread fallback). */
 export function loadServiceIndex() {
-  if (pending) return pending;
+  const clock = presentationClock();
+  if (pending && pendingClock === clock) return pending;
+  pendingClock = clock;
   pending = new Promise((resolve) => {
     try {
       const worker = new Worker(new URL('./serviceIndex.worker.js', import.meta.url), { type: 'module' });

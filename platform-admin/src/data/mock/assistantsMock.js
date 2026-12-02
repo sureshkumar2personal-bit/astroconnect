@@ -11,7 +11,8 @@
 //   are valid for 7 days.
 
 import { generateAstrologers } from './astrologersMock.js';
-import { DAY, HOUR, MIN, iso, rng, snapshotTime } from './seed.js';
+import { DAY, HOUR, MIN, iso, rng } from './seed.js';
+import { presentationClock } from './presentationDemo.js';
 
 export const KAVYA_ID = 'AST-AS-0001';
 export const INVITE_DAYS = 7;
@@ -95,7 +96,8 @@ let cache = null;
 
 /** All assistant records (oldest first) with their seeded history. */
 export function generateAssistants(now = new Date()) {
-  const snapshot = snapshotTime(now);
+  // Generated against the presentation clock, like every other record.
+  const snapshot = presentationClock(now);
   if (cache?.snapshot === snapshot) return cache.list;
   const r = rng(424242);
   const astrologers = generateAstrologers(now).filter((a) => a.status === 'Active' && snapshot - new Date(a.joinedAt).getTime() > 60 * DAY);

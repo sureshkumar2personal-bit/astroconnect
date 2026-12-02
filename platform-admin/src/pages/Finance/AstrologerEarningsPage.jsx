@@ -2,14 +2,17 @@ import { useMemo, useState } from 'react';
 import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, NOT_SET, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
 import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
 
 const TYPES = ['Text Question', 'Appointment', 'Instant Call', 'Instant Chat'];
-const STATUSES = ['Held', 'Awaiting release', 'Released', NOT_FINALISED];
+// Earnings whose release rule is not approved yet (PP-09 / PP-10) keep the
+// NOT_FINALISED state in the data; the UI labels them by what is known.
+const statusLabel = (s) => (s === NOT_FINALISED ? 'Completed' : s);
+const STATUSES = ['Held', 'Awaiting release', 'Released', NOT_FINALISED].map((s) => [s, statusLabel(s)]);
 const SORTS = [
   ['at:desc', 'Newest first'],
   ['at:asc', 'Oldest first'],
@@ -17,13 +20,13 @@ const SORTS = [
   ['gross:asc', 'Gross (lowest)'],
 ];
 const EMPTY = { query: '', type: 'all', status: 'all', from: '', to: '' };
-const rateLabel = (r) => (r.rate === null ? NOT_FINALISED : `${Math.round(r.rate * 100)}%`);
-const amt = (v) => (v === null || v === undefined ? NOT_FINALISED : money(v));
+const rateLabel = (r) => (r.rate === null ? NOT_SET : `${Math.round(r.rate * 100)}%`);
+const amt = (v) => (v === null || v === undefined ? NOT_SET : money(v));
 const STATUS_NOTE = {
-  Held: 'Service not yet completed (AD-126).',
+  Held: 'Service not yet completed.',
   'Awaiting release': 'Completed; released in the next Tuesday / Friday settlement after 3 days.',
   Released: 'Released in a Tuesday / Friday settlement to the Available Balance.',
-  [NOT_FINALISED]: 'Completed. Release date not finalised (Instant Call / Chat — PP-10); Text Question commission not finalised (PP-09).',
+  [NOT_FINALISED]: 'Service completed.',
 };
 
 // Finance → Astrologer Earnings. One record per astrologer service, read from
@@ -67,23 +70,23 @@ export default function AstrologerEarningsPage() {
     { header: 'Service ID', value: (r) => r.serviceId, width: 16 },
     { header: 'Gross Amount', value: (r) => r.gross, width: 12 },
     { header: 'Commission Rate', value: rateLabel, width: 13 },
-    { header: 'Platform Commission', value: (r) => r.commission ?? NOT_FINALISED, width: 14 },
-    { header: 'Net Earnings', value: (r) => r.net ?? NOT_FINALISED, width: 13 },
-    { header: 'Earnings Status', value: (r) => r.status, width: 16 },
+    { header: 'Platform Commission', value: (r) => r.commission ?? NOT_SET, width: 14 },
+    { header: 'Net Earnings', value: (r) => r.net ?? NOT_SET, width: 13 },
+    { header: 'Earnings Status', value: (r) => statusLabel(r.status), width: 16 },
     { header: 'Date / Time', value: (r) => dt(iso(r.at)), width: 20 },
     { header: 'Payment Transactions', value: (r) => r.payments.map((p) => p.id).join(', '), width: 30 },
   ];
 
   return (
     <div className="users services">
-      <FinanceHead title="Astrologer Earnings" subtitle="Earnings from astrologer services. Commission: Instant Call 2%, Instant Chat 2%, Appointment 3% on the amount the user paid; Text Question commission is not finalised." />
+      <FinanceHead title="Astrologer Earnings" subtitle="Earnings from astrologer services. Commission: Instant Call 2%, Instant Chat 2%, Appointment 3% on the amount the user paid." />
       {state.status === 'loading' && <LoadingState label="Calculating astrologer earnings" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="ae-list"
           title="Earnings Records"
-          description={`Gross ${money(totals.gross)} · Commission ${money(totals.commission)} · Net ${money(totals.net)} (confirmed rates only${totals.unknown ? `; ${formatNumber(totals.unknown)} Text Question records not finalised` : ''})`}
+          description={`Gross ${money(totals.gross)} · Commission ${money(totals.commission)} · Net ${money(totals.net)}`}
           actions={<ExportPair title="Astrologer Earnings" columns={columns} rows={rows} fileBase="astroconnect-astrologer-earnings" notify={notify} />}
         >
           <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
@@ -104,9 +107,9 @@ export default function AstrologerEarningsPage() {
               { key: 'svc', header: 'Service ID', primary: true, render: (r) => <span className="p-desc"><span className="p-mono">{r.serviceId}</span><span className="p-small">{r.serviceType}</span></span> },
               { key: 'a', header: 'Astrologer', render: (r) => <AstroLink id={r.astroId} name={r.astroName} tab="wallet" /> },
               { key: 'g', header: 'Gross', className: 'is-num', render: (r) => money(r.gross) },
-              { key: 'c', header: 'Commission', className: 'is-num', render: (r) => (r.rate === null ? <span className="p-muted">{NOT_FINALISED}</span> : <span className="p-desc"><span>{money(r.commission)}</span><span className="p-small">{rateLabel(r)}</span></span>) },
-              { key: 'n', header: 'Net Earnings', className: 'is-num', render: (r) => (r.net === null ? <span className="p-muted">{NOT_FINALISED}</span> : money(r.net)) },
-              { key: 's', header: 'Status', render: (r) => <Pill value={r.status} /> },
+              { key: 'c', header: 'Commission', className: 'is-num', render: (r) => (r.rate === null ? <span className="p-muted">{NOT_SET}</span> : <span className="p-desc"><span>{money(r.commission)}</span><span className="p-small">{rateLabel(r)}</span></span>) },
+              { key: 'n', header: 'Net Earnings', className: 'is-num', render: (r) => (r.net === null ? <span className="p-muted">{NOT_SET}</span> : money(r.net)) },
+              { key: 's', header: 'Status', render: (r) => <Pill value={statusLabel(r.status)} /> },
               { key: 'd', header: 'Date / Time', render: (r) => dt(iso(r.at)) },
               { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
             ]}
@@ -126,7 +129,7 @@ function EarningsDetails({ row: r, onClose }) {
       <Fields
         columns={2}
         items={[
-          ['Earnings Status', <Pill key="s" value={r.status} />],
+          ['Earnings Status', <Pill key="s" value={statusLabel(r.status)} />],
           ['Date / Time', dt(iso(r.at))],
           ['Astrologer', <AstroLink key="a" id={r.astroId} name={r.astroName} tab="wallet" />],
           ['User', <UserLink key="u" id={r.userId} name={r.userName} />],
@@ -146,7 +149,7 @@ function EarningsDetails({ row: r, onClose }) {
           ['Commission Rate', rateLabel(r)],
           ['Platform Commission', amt(r.commission)],
           ['Astrologer Net Earnings', amt(r.net)],
-          ['Settlement Release', r.releaseAt ? dt(iso(r.releaseAt)) : r.serviceType === 'Appointment' ? 'After completion + 3 days, next Tuesday / Friday' : NOT_FINALISED],
+          ['Settlement Release', r.releaseAt ? dt(iso(r.releaseAt)) : r.serviceType === 'Appointment' ? 'After completion + 3 days, next Tuesday / Friday' : NOT_SET],
           ['Settlement ID', r.settlementId ?? '—'],
         ]}
       />
@@ -161,7 +164,7 @@ function EarningsDetails({ row: r, onClose }) {
           { key: 'd', header: 'Date / Time', render: (p) => dt(iso(p.at)) },
         ]}
       />
-      <p className="p-small p-muted">The same transactions appear in Finance → Payment Transactions and in the user’s Wallet. Pending Balance is not finalised (PP-11).</p>
+      <p className="p-small p-muted">The same transactions appear in Finance → Payment Transactions and in the user’s Wallet.</p>
     </DetailPanel>
   );
 }

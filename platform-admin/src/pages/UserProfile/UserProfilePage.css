@@ -1,9 +1,8 @@
 /* People Management → Users → User Profile — Ivory + Gold, light only. */
 
 .p-page {
-  --surface: #fffdf8;
+  --surface: var(--panel);
   --card-radius: 14px;
-  --row-line: #f0e7d6;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -51,7 +50,7 @@
 .p-void {
   color: var(--text-faint);
   text-decoration: line-through;
-  text-decoration-color: rgba(122, 106, 87, 0.5);
+  text-decoration-color: var(--link-underline);
 }
 
 .p-actions {
@@ -101,11 +100,11 @@
   gap: 16px 28px;
   padding: 20px 22px;
   background:
-    linear-gradient(120deg, rgba(246, 234, 208, 0.75), rgba(255, 253, 248, 0) 55%),
+    linear-gradient(120deg, var(--header-wash), transparent 55%),
     var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  box-shadow: 0 1px 2px rgba(92, 66, 22, 0.05);
+  box-shadow: var(--shadow-card);
 }
 
 .p-summary__identity {
@@ -116,7 +115,7 @@
 }
 
 .p-summary__identity .u-avatar {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--gold);
+  box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px var(--gold);
 }
 
 .p-summary__name-block {
@@ -209,12 +208,12 @@
 
 .p-tab:hover {
   color: var(--text);
-  background: rgba(246, 234, 208, 0.5);
+  background: var(--gold-wash);
 }
 
 .p-tab:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px rgba(201, 150, 46, 0.45);
+  box-shadow: inset 0 0 0 2px var(--gold-ring);
 }
 
 .p-tab.is-active {
@@ -234,7 +233,7 @@
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--glass);
   width: fit-content;
 }
 
@@ -252,7 +251,7 @@
 
 .p-subtab:hover {
   color: var(--text);
-  background: rgba(246, 234, 208, 0.5);
+  background: var(--gold-wash);
 }
 
 .p-subtab.is-active {
@@ -263,7 +262,7 @@
 
 .p-subtab:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px rgba(201, 150, 46, 0.45);
+  box-shadow: inset 0 0 0 2px var(--gold-ring);
 }
 
 /* ---------- Sections ---------- */
@@ -276,7 +275,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  box-shadow: 0 1px 2px rgba(92, 66, 22, 0.05);
+  box-shadow: var(--shadow-card);
 }
 
 .p-section__head {
@@ -373,13 +372,13 @@
 }
 
 .p-stat--gold {
-  background: linear-gradient(135deg, #fbf3e2, var(--surface) 70%);
-  border-color: #ecdcb8;
+  background: linear-gradient(135deg, var(--tint-gold), var(--surface) 70%);
+  border-color: var(--tint-gold-edge);
 }
 
 .p-stat--green {
-  background: linear-gradient(135deg, #edf5ee, var(--surface) 70%);
-  border-color: #cfe3d3;
+  background: linear-gradient(135deg, var(--tint-green), var(--surface) 70%);
+  border-color: var(--tint-green-edge);
 }
 
 .p-stat--green .p-stat__value {
@@ -387,8 +386,8 @@
 }
 
 .p-stat--danger {
-  background: linear-gradient(135deg, #fbeee9, var(--surface) 70%);
-  border-color: #f0d2c8;
+  background: linear-gradient(135deg, var(--tint-rose), var(--surface) 70%);
+  border-color: var(--tint-rose-edge);
 }
 
 .p-stat--danger .p-stat__value {
@@ -414,7 +413,7 @@
 
 .p-pill--gold {
   background: var(--gold-soft);
-  color: #87601a;
+  color: var(--gold-ink);
 }
 
 .p-pill--danger {
@@ -423,13 +422,13 @@
 }
 
 .p-pill--amber {
-  background: #fbefdc;
-  color: #94590f;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
 }
 
 .p-pill--info {
-  background: #e8eff3;
-  color: #36586b;
+  background: var(--info-soft);
+  color: var(--info-ink);
 }
 
 /* ---------- Tables ---------- */
@@ -447,7 +446,7 @@
 
 .p-table th {
   padding: 9px 10px;
-  background: #fbf6ec;
+  background: var(--table-head);
   border-bottom: 1px solid var(--line);
   font-size: 11.5px;
   font-weight: 600;
@@ -474,6 +473,28 @@
   padding-right: 18px;
 }
 
+/* The last column (Details / Actions / Status) stays visible when a wide
+   table scrolls sideways. */
+.p-table th:last-child,
+.p-table td:last-child {
+  position: sticky;
+  right: 0;
+  background: var(--surface);
+  box-shadow: -1px 0 0 var(--line-subtle);
+}
+
+.p-table th:last-child {
+  background: var(--table-head);
+}
+
+.p-table tbody tr:hover td:last-child {
+  background: var(--row-hover);
+}
+
+.p-table th {
+  vertical-align: bottom;
+}
+
 .p-table tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -483,7 +504,7 @@
 }
 
 .p-table tbody tr:hover {
-  background: #fdf8ee;
+  background: var(--row-hover);
 }
 
 .p-table .is-num {
@@ -503,7 +524,7 @@
 }
 
 .p-debit {
-  color: #8a4b2f;
+  color: var(--tint-rust-ink);
   font-weight: 600;
 }
 
@@ -511,7 +532,7 @@
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--field);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
@@ -578,7 +599,7 @@
   padding: 12px;
   border: 1px solid var(--row-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--field);
 }
 
 .p-card__title {
@@ -630,6 +651,7 @@
 
 .p-filters__clear {
   min-height: 38px;
+  align-self: flex-end;
 }
 
 /* ---------- Empty ---------- */
@@ -669,11 +691,11 @@
   border-left: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  box-shadow: -16px 0 40px rgba(43, 33, 24, 0.18);
+  box-shadow: var(--shadow-drawer);
 }
 
 .p-panel::backdrop {
-  background: rgba(43, 33, 24, 0.35);
+  background: var(--scrim);
 }
 
 .p-panel__inner {
@@ -802,7 +824,7 @@
   place-items: center;
   border-radius: 8px;
   border: 1px solid var(--line-strong);
-  background: #fff;
+  background: var(--field);
   font-size: 12px;
   font-weight: 700;
   color: var(--gold-deep);
@@ -901,9 +923,9 @@
   align-items: center;
   gap: 16px;
   padding: 16px 20px;
-  border: 1px solid #ecdcb8;
+  border: 1px solid var(--tint-gold-edge);
   border-radius: var(--card-radius);
-  background: linear-gradient(120deg, #fbf1dc, var(--surface) 65%);
+  background: linear-gradient(120deg, var(--tint-gold), var(--surface) 65%);
 }
 
 .p-balance__icon {
@@ -913,8 +935,8 @@
   place-items: center;
   flex: none;
   border-radius: 12px;
-  background: #fff;
-  border: 1px solid #ecdcb8;
+  background: var(--field);
+  border: 1px solid var(--tint-gold-edge);
   color: var(--gold-deep);
 }
 
@@ -959,7 +981,7 @@
   padding: 8px 12px;
   border-radius: 10px;
   background: var(--ivory);
-  border: 1px solid #f1e9d9;
+  border: 1px solid var(--line-subtle);
 }
 
 .p-statement__figures dd {
@@ -1027,7 +1049,7 @@
 
 .p-dot.is-unable,
 .p-day.is-unable {
-  --tone: #9a4b26;
+  --tone: var(--tint-rust-ink);
 }
 
 .p-dot.is-missed,
@@ -1073,7 +1095,7 @@
   border: 1px solid var(--row-line);
   border-left: 3px solid var(--tone);
   border-radius: 6px;
-  background: #fff;
+  background: var(--field);
   font-size: 12px;
 }
 
@@ -1185,13 +1207,13 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid #ecdcb8;
-  background: #fffaf0;
+  border: 1px solid var(--tint-gold-edge);
+  background: var(--amber-tint);
   color: var(--gold-deep);
 }
 
 .p-act.is-failed .p-act__icon {
-  border-color: #f0d2c8;
+  border-color: var(--tint-rose-edge);
   background: var(--danger-soft);
   color: var(--danger);
 }
@@ -1275,7 +1297,7 @@
 /* ---------- Loading ---------- */
 .p-skeleton {
   border-radius: var(--card-radius);
-  background: linear-gradient(90deg, #f3ead9 25%, #faf3e6 50%, #f3ead9 75%);
+  background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
   background-size: 200% 100%;
   animation: u-shimmer 1.2s linear infinite;
 }

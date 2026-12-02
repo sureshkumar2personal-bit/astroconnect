@@ -5,6 +5,8 @@ import LineChart from '../../components/charts/LineChart.jsx';
 import PieChart from '../../components/charts/PieChart.jsx';
 import { formatNumber, formatRupees } from '../../components/charts/chartUtils.js';
 import { DASHBOARD_AUTO_REFRESH_MS, fetchDashboard } from '../../data/dashboardService.js';
+import { getSession } from '../../auth/demoAuth.js';
+import { href } from '../../router/useHashRoute.js';
 import HeaderCounts from './components/HeaderCounts.jsx';
 import KpiCard from './components/KpiCard.jsx';
 import OperationCard from './components/OperationCard.jsx';
@@ -13,7 +15,7 @@ import ChartCard from './components/ChartCard.jsx';
 import ActivityList from './components/ActivityList.jsx';
 import AnalyticsFilters from './components/AnalyticsFilters.jsx';
 import CommissionBreakdown from './components/CommissionBreakdown.jsx';
-import { SectionHeading, Tag } from './components/Common.jsx';
+import { QualityPanel, TopAstrologersPanel, useServiceSummary } from './components/QualityPanels.jsx';
 import './AdminDashboard.css';
 
 const COLORS = { new: '#d9b25c', completed: '#6b7c45', users: '#c9962e', astrologers: '#4f7c74' };
@@ -21,12 +23,28 @@ const SERVICE_SERIES = [
   { key: 'new', label: 'New', color: COLORS.new },
   { key: 'completed', label: 'Completed', color: COLORS.completed },
 ];
+// Short axis labels for the narrow performance chart (full names stay in the tooltip).
+const SHORT_LABEL = { 'Text Questions': 'Text Qs', Appointments: 'Appts', 'Instant Calls': 'Calls', 'Instant Chats': 'Chats' };
+const IST_TIME = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' };
 
-function revenueCaption(comparison) {
-  if (!comparison) return 'Platform commission only.';
-  if (comparison.tone === 'success') return <><span className="delta delta--up">{comparison.label}</span></>;
-  if (comparison.tone === 'danger') return <><span className="delta delta--down">{comparison.label}</span></>;
-  return <span className="delta">{comparison.label}</span>;
+function greeting(now = new Date()) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(now));
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function Legend({ items }) {
+  return (
+    <div className="db-legend">
+      {items.map(([label, color]) => (
+        <span key={label}>
+          <span className="db-legend__swatch" style={{ background: color }} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 export default function AdminDashboard() {
@@ -37,6 +55,7 @@ export default function AdminDashboard() {
   const [customRange, setCustomRange] = useState({ from: '', to: '' });
   const inFlight = useRef(false);
   const mounted = useRef(true);
+  const adminName = getSession()?.fullName || 'Admin';
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (inFlight.current) return;
@@ -61,29 +80,36 @@ export default function AdminDashboard() {
     mounted.current = true;
     load();
     const id = window.setInterval(() => load({ silent: true }), DASHBOARD_AUTO_REFRESH_MS);
-    return () => { mounted.current = false; window.clearInterval(id); };
+    return () => {
+      mounted.current = false;
+      window.clearInterval(id);
+    };
   }, [load]);
 
   return (
-    <div className="dashboard">
-      <div className="dashboard__intro">
-        <h1 className="visually-hidden">Dashboard</h1>
-        <div className="dashboard__meta">
-          <div className="dashboard__heading">
-            <p className="dashboard__eyebrow"><span className="dashboard__eyebrow-icon" aria-hidden="true"><Icon name="dashboard" size={16} /></span>Platform Admin</p>
-            <h2 className="dashboard__title">Dashboard</h2>
-            {state.status === 'ready' && <p className="dashboard__date"><Icon name="calendar" size={15} className="dashboard__date-icon" /><span>{state.data.dateLabel}</span></p>}
-          </div>
-          <div className="dashboard__meta-right">
-            {lastUpdated && <span className="dashboard__updated"><Icon name="clock" size={14} className="dashboard__updated-icon" />Last updated: {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' })} IST</span>}
-            <button type="button" className="btn-secondary dashboard__refresh" onClick={() => load({ silent: true })} disabled={refreshing || state.status === 'loading'}>
-              <Icon name="refresh" size={16} />
-              {refreshing ? 'Refreshing...' : 'Refresh'}
-            </button>
-          </div>
+    <div className="dashboard db">
+      <header className="db-head">
+        {/* Today's date/time is shown once, in the top bar; search and account stay there too. */}
+        <div className="db-head__text">
+          <h1 className="db-head__title">Dashboard</h1>
+          <p className="db-head__greet">
+            {greeting()}, {adminName} — here’s what needs you today.
+          </p>
         </div>
-        {state.refreshError && <p className="dashboard__inline-error" role="status">Refresh failed: {state.refreshError}</p>}
-      </div>
+        <div className="db-status" role="group" aria-label="Dashboard refresh">
+          <span className="db-status__updated">
+            Updated <strong>{lastUpdated ? `${lastUpdated.toLocaleTimeString('en-IN', IST_TIME)} IST` : '—'}</strong>
+          </span>
+          <span className="db-status__auto" title={`Refreshes automatically every ${Math.round(DASHBOARD_AUTO_REFRESH_MS / 1000)} seconds`}>
+            <span className="db-switch" aria-hidden="true" />
+            Auto-refresh
+          </span>
+          <button type="button" className="db-iconbtn" onClick={() => load({ silent: true })} disabled={refreshing || state.status === 'loading'} aria-label={refreshing ? 'Refreshing dashboard' : 'Refresh dashboard'}>
+            <Icon name="refresh" size={17} className={refreshing ? 'db-spin' : ''} />
+          </button>
+        </div>
+      </header>
+      {state.refreshError && <p className="dashboard__inline-error" role="status">Refresh failed: {state.refreshError}</p>}
 
       {state.status === 'loading' && <DashboardSkeleton />}
       {state.status === 'error' && (
@@ -93,108 +119,219 @@ export default function AdminDashboard() {
             <p className="dashboard__error-title">Dashboard unavailable</p>
             <p className="dashboard__error-text">{state.message} Please try again.</p>
           </div>
-          <button type="button" className="btn-secondary" onClick={() => load()}><Icon name="refresh" size={16} />Retry</button>
+          <button type="button" className="db-btn" onClick={() => load()}>
+            <Icon name="refresh" size={16} />
+            Retry
+          </button>
         </div>
       )}
       {state.status === 'ready' && (
-        <DashboardContent
-          data={state.data}
-          analyticsRange={analyticsRange}
-          onAnalyticsRange={setAnalyticsRange}
-          customRange={customRange}
-          onCustomRange={setCustomRange}
-        />
+        <DashboardContent data={state.data} analyticsRange={analyticsRange} onAnalyticsRange={setAnalyticsRange} customRange={customRange} onCustomRange={setCustomRange} />
       )}
+    </div>
+  );
+}
+
+function SectionTitle({ id, children, meta }) {
+  return (
+    <div className="db-section__head">
+      <h2 id={id} className="db-section__title">{children}</h2>
+      {meta}
     </div>
   );
 }
 
 function DashboardContent({ data, analyticsRange, onAnalyticsRange, customRange, onCustomRange }) {
   const { kpis, operations, attention } = data;
+  const services = useServiceSummary();
   const chartKey = analyticsRange === 'custom' ? '30d' : analyticsRange;
   const charts = data.analytics[chartKey] || data.analytics.today || { serviceDistribution: [], servicePerformance: [], growth: [] };
   const distributionTotal = charts.serviceDistribution.reduce((s, d) => s + (d.count ?? d.value ?? 0), 0);
+  const perfNew = charts.servicePerformance.reduce((s, d) => s + (d.values?.new ?? d.new ?? 0), 0);
+  const perfDone = charts.servicePerformance.reduce((s, d) => s + (d.values?.completed ?? d.completed ?? 0), 0);
   const growthUsers = charts.growth.map((d) => ({ label: d.label, fullLabel: d.fullLabel, value: d.users }));
   const growthAstro = charts.growth.map((d) => ({ label: d.label, fullLabel: d.fullLabel, value: d.astrologers }));
+  const openItems = attention.astrologer.tasks.length + attention.platform.tasks.length;
+  const comparison = kpis.revenueComparison;
 
   return (
     <>
-      <section className="dash-section" aria-labelledby="attention-title">
-        <SectionHeading id="attention-title" title="Attention Required" icon="alert" tone="attention" />
-        <div className="alerts-grid">
+      <section className="db-section" aria-labelledby="attention-title">
+        <SectionTitle id="attention-title" meta={<span className="db-badge">{openItems} open items</span>}>
+          Attention required
+        </SectionTitle>
+        <div className="db-grid db-grid--2">
           <AstrologerTasksAlert data={attention.astrologer} />
           <PlatformTasksAlert data={attention.platform} />
         </div>
       </section>
 
-      <section className="dash-section" aria-labelledby="overview-title">
-        <SectionHeading id="overview-title" title="Platform Overview" icon="people" />
+      <section className="db-section" aria-labelledby="overview-title">
+        <SectionTitle id="overview-title">Platform overview</SectionTitle>
         <HeaderCounts counts={data.counts} />
       </section>
 
-      <section className="dash-section" aria-labelledby="kpi-title">
-        <SectionHeading id="kpi-title" title="Today at a Glance" icon="dashboard" />
-        <div className="kpi-grid">
-          <KpiCard icon="people" label="New Users Today" path="/people/users" caption="Registered today">{formatNumber(kpis.newUsers)}</KpiCard>
-          <KpiCard icon="services" label="New Astrologers Today" path="/people/astrologers" caption="Registered today">{formatNumber(kpis.newAstrologers)}</KpiCard>
-          <KpiCard icon="chart" label="Today's Services" path="/services/overview" caption="New and completed today">
-            <span className="kpi__split"><span><strong>{formatNumber(kpis.servicesNew)}</strong><small>New</small></span><span><strong>{formatNumber(kpis.servicesCompleted)}</strong><small>Completed</small></span></span>
-          </KpiCard>
-          <KpiCard icon="activity" label="Active Consultations" path="/services/overview" caption="Live now">
-            <span className="kpi__split"><span><strong>{formatNumber(kpis.activeCalls)}</strong><small>Active Calls</small></span><span><strong>{formatNumber(kpis.activeChats)}</strong><small>Active Chats</small></span></span>
-          </KpiCard>
-          <KpiCard icon="finance" label="Today's Revenue" path="/finance/platform-commission" caption={revenueCaption(kpis.revenueComparison)} className="kpi--revenue">
-            <span className="kpi__revenue">{formatRupees(kpis.revenue)}</span>
-            <span className="kpi__revenue-note">Platform Commission only</span>
-          </KpiCard>
-        </div>
-      </section>
-
-      <section className="dash-section" aria-labelledby="ops-title">
-        <SectionHeading id="ops-title" title="Today's Operations" icon="operations" />
-        <div className="ops-grid">
-          <OperationCard icon="calendar" title="Appointments Today" count={operations.appointments.length} countLabel="appointments scheduled today" items={operations.appointments} emptyText="No appointments scheduled today." viewAll={{ path: '/services/appointments', label: 'View All' }} renderItem={(a) => (
-            <span className="rec"><span className="rec__time">{a.time}</span><span className="rec__main"><span className="rec__title">{a.user}</span><span className="rec__sub">with {a.astrologer} · {a.id}</span></span><Tag tone="success">Confirmed</Tag></span>
-          )} />
-          <OperationCard icon="question" title="Questions Pending" count={operations.pendingTextQuestions.count} countLabel="pending text questions" items={operations.pendingTextQuestions.items} emptyText="No pending text questions." viewAll={{ path: '/services/text-questions', label: 'View All' }} renderItem={(q) => (
-            <span className="rec"><span className="rec__main"><span className="rec__title">{q.id}</span><span className="rec__sub">{q.astrologer}</span></span><Tag tone={q.status === 'Pending' ? 'gold' : 'neutral'}>{q.status}</Tag></span>
-          )} />
-          <OperationCard icon="phone" title="Instant Calls & Chats" count={operations.live.calls + operations.live.chats} countLabel="active consultations now" viewAll={{ path: '/services/overview', label: 'View All' }}>
-            <dl className="live"><div><dt>Active Calls</dt><dd>{operations.live.calls}</dd></div><div><dt>Active Chats</dt><dd>{operations.live.chats}</dd></div></dl>
-          </OperationCard>
-          <OperationCard icon="cancel" title="Today's Cancellations" count={operations.cancellations.length} countLabel="cancellations today" items={operations.cancellations} emptyText="No cancellations today." viewAll={{ path: '/services/appointments', label: 'View All' }} renderItem={(c) => (
-            <span className="rec"><span className="rec__time">{c.receivedAt}</span><span className="rec__main"><span className="rec__title">{c.id}</span><span className="rec__sub">{c.user} · {c.astrologer}</span></span></span>
-          )} />
-        </div>
-      </section>
-
-      <section className="dash-section" aria-labelledby="analytics-title">
-        <SectionHeading id="analytics-title" title="Analytics" icon="chart" meta={<AnalyticsFilters value={analyticsRange} onChange={onAnalyticsRange} customRange={customRange} onCustomRange={onCustomRange} />} />
-        {analyticsRange === 'custom' && !(customRange.from && customRange.to) && <p className="chart-card__subtitle">Select a custom date range to filter charts. Showing last 30 days until a range is selected.</p>}
-        <div className="analytics-layout">
-          <div className="charts-grid">
-            <ChartCard id="chart-distribution" title="Service Distribution" subtitle="Distribution by service type" isEmpty={!distributionTotal} emptyText="No service distribution data available.">
-              <PieChart data={charts.serviceDistribution} formatValue={formatNumber} ariaLabel="Service distribution pie chart" />
-            </ChartCard>
-            <ChartCard id="chart-performance" title="Service Performance" subtitle="New vs completed by service" isEmpty={!charts.servicePerformance.length} emptyText="No service performance data available." legend={<div className="chart-legend"><span><span className="chart-swatch" style={{ background: COLORS.new }} />New</span><span><span className="chart-swatch" style={{ background: COLORS.completed }} />Completed</span></div>}>
-              <BarChart data={charts.servicePerformance} series={SERVICE_SERIES} integer formatValue={formatNumber} ariaLabel="Service performance bar chart" />
-            </ChartCard>
-            <ChartCard id="chart-growth" title="Growth Analytics" subtitle="User and astrologer registrations over time" isEmpty={!charts.growth.length} emptyText="No growth data available." legend={<div className="chart-legend"><span><span className="chart-swatch" style={{ background: COLORS.users }} />Users</span><span><span className="chart-swatch" style={{ background: COLORS.astrologers }} />Astrologers</span></div>}>
-              <div className="growth-chart">
-                <LineChart data={growthUsers} color={COLORS.users} seriesLabel="Users" integer formatValue={formatNumber} ariaLabel="User registrations growth" />
-                <LineChart data={growthAstro} color={COLORS.astrologers} seriesLabel="Astrologers" integer formatValue={formatNumber} ariaLabel="Astrologer registrations growth" />
-              </div>
-            </ChartCard>
+      <section className="db-glance" aria-labelledby="kpi-title">
+        <header className="db-glance__head">
+          <div>
+            <h2 id="kpi-title" className="db-glance__title">Today at a glance</h2>
+            <p className="db-glance__sub">Registrations, services, live consultations and platform commission for today (IST)</p>
           </div>
+          <a className="db-btn db-btn--inverse" href={href('/finance/platform-commission')}>Open finance</a>
+        </header>
+        <div className="db-glance__grid">
+          <KpiCard label="New users today" path="/people/users" caption="Registered since midnight">{formatNumber(kpis.newUsers)}</KpiCard>
+          <KpiCard label="New astrologers today" path="/people/astrologers" caption="Registered since midnight">{formatNumber(kpis.newAstrologers)}</KpiCard>
+          <KpiCard label="Today’s services" path="/services/overview" caption={`New · ${formatNumber(kpis.servicesCompleted)} completed`}>{formatNumber(kpis.servicesNew)}</KpiCard>
+          <KpiCard label="Active consultations" path="/services/overview" caption={`${formatNumber(kpis.activeCalls)} calls · ${formatNumber(kpis.activeChats)} chats now`}>{formatNumber(kpis.activeCalls + kpis.activeChats)}</KpiCard>
+          <KpiCard
+            label="Today’s revenue"
+            path="/finance/platform-commission"
+            caption={
+              <>
+                {comparison && <span className={`db-delta db-delta--${comparison.tone === 'success' ? 'up' : comparison.tone === 'danger' ? 'down' : 'flat'}`}>{comparison.tone === 'danger' ? '▼ ' : comparison.tone === 'success' ? '▲ ' : ''}{comparison.label}</span>}
+                <span className="db-glance__note">Platform commission only</span>
+              </>
+            }
+          >
+            {formatRupees(kpis.revenue)}
+          </KpiCard>
+        </div>
+      </section>
+
+      <section className="db-section" aria-labelledby="ops-title">
+        <SectionTitle id="ops-title">Today’s operations</SectionTitle>
+        <section className="db-card db-live" aria-label="Instant calls and chats">
+          <div className="db-live__lead">
+            <span className="db-live__pulse" aria-hidden="true" />
+            <span>
+              <span className="db-live__title">Live now</span>
+              <span className="db-live__sub">Instant calls &amp; chats</span>
+            </span>
+          </div>
+          <div className="db-live__tiles">
+            <a className="db-live__tile db-live__tile--ink" href={href('/services/overview')}>
+              <strong>{formatNumber(operations.live.calls + operations.live.chats)}</strong>
+              <span>Active consultations</span>
+            </a>
+            <a className="db-live__tile db-live__tile--green" href={href('/services/instant-call')}>
+              <strong>{formatNumber(operations.live.calls)}</strong>
+              <span>Active calls</span>
+            </a>
+            <a className="db-live__tile db-live__tile--plum" href={href('/services/instant-chat')}>
+              <strong>{formatNumber(operations.live.chats)}</strong>
+              <span>Active chats</span>
+            </a>
+          </div>
+        </section>
+        <div className="db-grid db-grid--3">
+          <OperationCard
+            title="Appointments today"
+            count={operations.appointments.length}
+            tone="gold"
+            subtitle={`Scheduled for today${attention.astrologer.overdue ? ` · ${attention.astrologer.overdue} overdue flagged above` : ''}`}
+            items={operations.appointments}
+            emptyText="No appointments scheduled today."
+            viewAll={{ path: '/services/appointments', label: 'View all appointments' }}
+            renderItem={(a) => (
+              <>
+                <span className="db-row__time">{a.time}</span>
+                <span className="db-row__main">
+                  <span className="db-row__title">{a.user}</span>
+                  <span className="db-row__sub">with {a.astrologer} · {a.id}</span>
+                </span>
+                <span className="db-pill db-pill--green">Confirmed</span>
+              </>
+            )}
+          />
+          <OperationCard
+            title="Text questions pending"
+            count={operations.pendingTextQuestions.count}
+            tone="plum"
+            subtitle="Waiting for an astrologer’s answer"
+            items={operations.pendingTextQuestions.items}
+            emptyText="No pending text questions."
+            viewAll={{ path: '/services/text-questions', label: 'View all questions' }}
+            renderItem={(q) => (
+              <>
+                <span className="db-row__time">TQ</span>
+                <span className="db-row__main">
+                  <span className="db-row__title">{q.id}</span>
+                  <span className="db-row__sub">{q.astrologer}</span>
+                </span>
+                <span className={`db-pill db-pill--${q.status === 'Pending' ? 'plum' : 'amber'}`}>{q.status === 'New / Received' ? 'New' : q.status}</span>
+              </>
+            )}
+          />
+          <OperationCard
+            title="Cancellations today"
+            count={operations.cancellations.length}
+            tone="rust"
+            subtitle="Cancellation requests received today"
+            items={operations.cancellations}
+            emptyText="No cancellations today."
+            viewAll={{ path: '/services/appointments', label: 'View cancellations' }}
+            renderItem={(c) => (
+              <>
+                <span className="db-row__time">{c.receivedAt}</span>
+                <span className="db-row__main">
+                  <span className="db-row__title">{c.user}</span>
+                  <span className="db-row__sub">{c.astrologer} · {c.id}</span>
+                </span>
+              </>
+            )}
+          />
+        </div>
+      </section>
+
+      <section className="db-section" aria-labelledby="analytics-title">
+        <SectionTitle id="analytics-title" meta={<AnalyticsFilters value={analyticsRange} onChange={onAnalyticsRange} customRange={customRange} onCustomRange={onCustomRange} />}>
+          Analytics
+        </SectionTitle>
+        {analyticsRange === 'custom' && !(customRange.from && customRange.to) && <p className="db-note">Select a custom date range to filter charts. Showing last 30 days until a range is selected.</p>}
+        <div className="db-grid db-grid--3">
+          <ChartCard id="chart-distribution" className="db-dist" title="Service distribution" subtitle={`Share of ${formatNumber(distributionTotal)} services`} isEmpty={!distributionTotal} emptyText="No service distribution data available.">
+            <PieChart data={charts.serviceDistribution} formatValue={formatNumber} ariaLabel="Service distribution pie chart" />
+          </ChartCard>
+          <ChartCard
+            id="chart-performance"
+            title="Service performance"
+            subtitle={`New vs completed${perfNew ? ` · ${Math.round((perfDone / perfNew) * 100)}% completion overall` : ''}`}
+            isEmpty={!charts.servicePerformance.length}
+            emptyText="No service performance data available."
+            legend={<Legend items={[['New', COLORS.new], ['Completed', COLORS.completed]]} />}
+          >
+            <BarChart data={charts.servicePerformance.map((d) => ({ ...d, label: SHORT_LABEL[d.label] ?? d.label, fullLabel: d.fullLabel ?? d.label }))} series={SERVICE_SERIES} integer formatValue={formatNumber} ariaLabel="Service performance bar chart" />
+          </ChartCard>
+          <ChartCard
+            id="chart-growth"
+            title="Growth analytics"
+            subtitle="User and astrologer registrations over time"
+            isEmpty={!charts.growth.length}
+            emptyText="No growth data available."
+            legend={<Legend items={[['Users', COLORS.users], ['Astrologers', COLORS.astrologers]]} />}
+          >
+            <div className="db-growth">
+              <LineChart data={growthUsers} color={COLORS.users} seriesLabel="Users" integer formatValue={formatNumber} ariaLabel="User registrations growth" />
+              <LineChart data={growthAstro} color={COLORS.astrologers} seriesLabel="Astrologers" integer formatValue={formatNumber} ariaLabel="Astrologer registrations growth" />
+            </div>
+          </ChartCard>
           <CommissionBreakdown items={data.commissionBreakdown} />
         </div>
       </section>
 
-      <section className="dash-section" aria-labelledby="activity-title">
-        <SectionHeading id="activity-title" title="Recent Activity" icon="clock" />
-        <div className="chart-card activity-card">
-          <ActivityList items={data.activity} />
+      <section className="db-section db-bottom" aria-label="Quality, top astrologers and recent activity">
+        <div className="db-bottom__left">
+          <QualityPanel state={services} />
+          <TopAstrologersPanel state={services} />
         </div>
+        <section className="db-card db-activity" aria-labelledby="activity-title">
+          <header className="db-card__head">
+            <h2 id="activity-title" className="db-card__title">Recent activity</h2>
+            <a className="db-link" href={href('/recent-activity')}>View all</a>
+          </header>
+          <ActivityList items={data.activity} />
+        </section>
       </section>
     </>
   );
@@ -203,8 +340,8 @@ function DashboardContent({ data, analyticsRange, onAnalyticsRange, customRange,
 function DashboardSkeleton() {
   return (
     <div className="skeleton" role="status" aria-label="Loading dashboard">
-      <div className="skeleton__row">{[0,1,2,3].map((i) => <div key={i} className="skeleton__bar skeleton__bar--kpi" />)}</div>
-      <div className="skeleton__row">{[0,1,2,3].map((i) => <div key={i} className="skeleton__bar skeleton__bar--op" />)}</div>
+      <div className="skeleton__row">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton__bar skeleton__bar--kpi" />)}</div>
+      <div className="skeleton__row">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton__bar skeleton__bar--op" />)}</div>
       <div className="skeleton__bar skeleton__bar--chart" />
     </div>
   );

@@ -11,6 +11,7 @@
 // refunds are attached to dispute resolutions here.
 
 import { hashString, mulberry32, profileWindow } from './mock/profileMock.js';
+import { PRESENTATION_DEMO, presentationClock } from './mock/presentationDemo.js';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -59,7 +60,8 @@ export const DISPUTE_STATUSES = [
 
 /** { disputes, complaints } for one user. `services` comes from the profile. */
 export function getUserDisputes(user, services, now = new Date()) {
-  if (cache.has(user.id)) return cache.get(user.id);
+  const cacheKey = `${user.id}:${presentationClock(now)}`;
+  if (cache.has(cacheKey)) return cache.get(cacheKey);
   const rand = mulberry32(hashString(`${user.id}:disputes`));
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const chance = (p) => rand() < p;
@@ -154,9 +156,17 @@ export function getUserDisputes(user, services, now = new Date()) {
       services.find((s) => s.type === 'Text Question');
     if (q) {
       const answerAt = q.answeredAt ? new Date(q.answeredAt).getTime() : at(0.06);
-      const raisedAt = Math.min(last, Math.max(reg, answerAt + Math.max(1000, Math.floor(activity.span * 0.06))));
-      const deadline = Math.min(last, raisedAt + Math.max(1000, Math.floor(activity.span * 0.1)));
-      const reviewAt = Math.min(last, deadline + Math.max(1000, Math.floor(activity.span * 0.08)));
+      // Presentation mode keeps the documented windows: raised within 7 days
+      // of the answer, Admin Review after the 3-day astrologer window.
+      const raisedAt = PRESENTATION_DEMO
+        ? Math.min(last, Math.max(reg, answerAt + Math.min(5 * DAY, Math.max(1000, Math.floor(activity.span * 0.06)))))
+        : Math.min(last, Math.max(reg, answerAt + Math.max(1000, Math.floor(activity.span * 0.06))));
+      const deadline = PRESENTATION_DEMO
+        ? Math.min(snapshot, raisedAt + 3 * DAY)
+        : Math.min(last, raisedAt + Math.max(1000, Math.floor(activity.span * 0.1)));
+      const reviewAt = PRESENTATION_DEMO
+        ? Math.min(snapshot, deadline + DAY)
+        : Math.min(last, deadline + Math.max(1000, Math.floor(activity.span * 0.08)));
       n += 1;
       disputes.push({
         id: `DSP-${num}${String(n).padStart(2, '0')}`,
@@ -196,7 +206,10 @@ export function getUserDisputes(user, services, now = new Date()) {
     const count = chance(0.75) ? 1 : 2;
     for (let attempt = 0; attempt < 8 && complaints.length < count; attempt++) {
       const [category, serviceType, description] = pick(COMPLAINTS);
-      const related = serviceType ? services.find((s) => s.type === serviceType) : null;
+      // A service complaint is about a service that has already taken place.
+      const related = serviceType
+        ? services.find((s) => s.type === serviceType && s.status === 'Completed' && new Date(s.serviceAt ?? s.createdAt).getTime() + HOUR <= last)
+        : null;
       if (serviceType && !related) continue;
       const raisedAt = related
         ? Math.min(new Date(related.serviceAt ?? related.createdAt).getTime() + between(HOUR, DAY), last)
@@ -258,14 +271,27 @@ export function getUserDisputes(user, services, now = new Date()) {
       COMPLAINTS.find(([, serviceType]) => serviceType && services.some((s) => s.type === (serviceTypes[serviceType] ?? serviceType))) ??
       COMPLAINTS.find(([, serviceType]) => !serviceType);
     if (template) {
-      const [category, serviceType, description] = template;
-      const mappedType = serviceType ? serviceTypes[serviceType] ?? serviceType : null;
-      const raisedAt = at(0.62);
-      const related = mappedType
-        ? services.find((s) => s.type === mappedType && new Date(s.createdAt).getTime() <= raisedAt) ?? services.find((s) => s.type === mappedType)
-        : null;
-      const replyAt = at(0.72);
-      const doneAt = at(0.82);
+      let [category, serviceType, description] = template;
+      let mappedType = serviceType ? serviceTypes[serviceType] ?? serviceType : null;
+      let raisedAt = at(0.62);
+      // A service complaint is about a completed service and is raised after it.
+      const timeOfService = (s) => new Date(s.serviceAt ?? s.createdAt).getTime();
+      const candidates = mappedType
+        ? services.filter((s) => s.type === mappedType && s.status === 'Completed' && timeOfService(s) + HOUR <= last).sort((x, y) => timeOfService(x) - timeOfService(y))
+        : [];
+      const related = candidates.filter((s) => timeOfService(s) + HOUR <= raisedAt).at(-1) ?? candidates[0] ?? null;
+      if (mappedType && !related) {
+        [category, serviceType, description] = COMPLAINTS.find(([, type]) => !type);
+        mappedType = null;
+      }
+      if (related) raisedAt = Math.max(raisedAt, Math.min(last, timeOfService(related) + HOUR));
+      const replyAt = Math.min(snapshot, Math.max(at(0.72), raisedAt + 2 * HOUR));
+      const doneAt = Math.min(snapshot, Math.max(at(0.82), replyAt + DAY));
+      // Resolved only when the resolution fits before the snapshot.
+      const acknowledged = replyAt > raisedAt;
+      const resolved = acknowledged && doneAt > replyAt;
+      const ack = 'Thank you for reporting this. Our team is looking into it and will update you here.';
+      const fix = 'The issue was identified and fixed in the latest app update.';
       n += 1;
       complaints.push({
         id: `TC-${num}${String(n).padStart(2, '0')}`,
@@ -278,25 +304,17 @@ export function getUserDisputes(user, services, now = new Date()) {
           { type: 'Screenshot', label: 'app-screen.png', value: '380 KB' },
         ],
         responses: [
-          {
-            at: iso(replyAt),
-            from: 'AstroConnect Support',
-            text: 'Thank you for reporting this. Our team is looking into it and will update you here.',
-          },
-          {
-            at: iso(doneAt),
-            from: 'AstroConnect Support',
-            text: 'The issue was identified and fixed in the latest app update.',
-          },
+          ...(acknowledged ? [{ at: iso(replyAt), from: 'AstroConnect Support', text: ack }] : []),
+          ...(resolved ? [{ at: iso(doneAt), from: 'AstroConnect Support', text: fix }] : []),
         ],
         deadline: null,
-        investigation: 'Session and device logs reviewed by the technical team.',
-        resolution: 'The issue was identified and fixed in the latest app update.',
-        status: 'Resolved',
+        investigation: acknowledged ? 'Session and device logs reviewed by the technical team.' : '',
+        resolution: resolved ? fix : '',
+        status: resolved ? 'Resolved' : acknowledged ? 'Under Investigation' : 'Open',
         timeline: [
           { at: iso(raisedAt), text: `Technical complaint raised (${category})` },
-          { at: iso(replyAt), text: 'Support acknowledged the complaint' },
-          { at: iso(doneAt), text: 'Complaint resolved' },
+          ...(acknowledged ? [{ at: iso(replyAt), text: 'Support acknowledged the complaint' }] : []),
+          ...(resolved ? [{ at: iso(doneAt), text: 'Complaint resolved' }] : []),
         ].sort((a, b) => a.at.localeCompare(b.at)),
       });
     }
@@ -306,6 +324,6 @@ export function getUserDisputes(user, services, now = new Date()) {
     disputes: disputes.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)).map(withDisputeState),
     complaints: complaints.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)).map(withDisputeState),
   };
-  cache.set(user.id, result);
+  cache.set(cacheKey, result);
   return result;
 }

@@ -15,6 +15,7 @@ import { generateUsers } from './mock/usersMock.js';
 import { generateProfile } from './mock/profileMock.js';
 import { getUser } from './usersStore.js';
 import { getProfile } from './profileStore.js';
+import { presentationClock } from './mock/presentationDemo.js';
 
 const ts = (v) => (v ? new Date(v).getTime() : null);
 export const affectsBalance = (t) => t.direct !== true && (t.status === 'Success' || t.status === 'Refunded');
@@ -147,6 +148,7 @@ export function computeWalletIndex(nowMs = Date.now()) {
 }
 
 let pending = null;
+let pendingClock = null; // rebuilt when the presentation clock moves
 
 function storedAdjustmentUsers() {
   try {
@@ -177,6 +179,9 @@ function mergeStored(index) {
 
 /** Resolve the index (worker, main-thread fallback), merged with saved changes. */
 export function loadWalletIndex() {
+  const clock = presentationClock();
+  if (pendingClock !== clock) pending = null;
+  pendingClock = clock;
   if (!pending) {
     pending = new Promise((resolve) => {
       try {

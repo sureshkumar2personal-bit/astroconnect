@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react';
 import { COMMISSION_RULES, SERVICE_TYPES, groupTotals, loadRevenueData, monthOf } from '../../data/revenueData.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, Empty, FilterBar, SearchFilter, Section, SelectFilter, monthLabel, money, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_SET, useToast } from '../Services/components/ServiceBits.jsx';
 import { FinanceHead, inRange, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
 
 const EMPTY = { type: 'all', from: '', to: '' };
-const rateText = (r) => (r.free ? 'Free — no commission' : r.rate === null ? NOT_FINALISED : `${Math.round(r.rate * 100)}%`);
+const rateText = (r) => (r.free ? 'Free — no commission' : r.rate === null ? NOT_SET : `${Math.round(r.rate * 100)}%`);
 
 // Finance → Platform Commission. Commission is taken from Astrologer Earnings
 // (confirmed rates only: Call / Chat 2%, Appointment 3%, on the amount the
@@ -56,8 +56,8 @@ export default function PlatformCommissionPage() {
     { header: 'Service', value: (g) => g.key, width: 16 },
     { header: 'Services', value: (g) => g.count, width: 10 },
     { header: 'Amount Paid (after refunds)', value: (g) => g.net, width: 18 },
-    { header: 'Platform Commission', value: (g) => (g.commissionUnknown === g.count ? NOT_FINALISED : g.commission), width: 16 },
-    { header: 'Astrologer Net', value: (g) => (g.commissionUnknown === g.count ? NOT_FINALISED : g.astroNet), width: 14 },
+    { header: 'Platform Commission', value: (g) => (g.commissionUnknown === g.count ? NOT_SET : g.commission), width: 16 },
+    { header: 'Astrologer Net', value: (g) => (g.commissionUnknown === g.count ? NOT_SET : g.astroNet), width: 14 },
   ];
   const astroCols = [
     { header: 'Astrologer', value: (g) => `${g.astroName} (${g.astroId})`, width: 30 },
@@ -81,8 +81,7 @@ export default function PlatformCommissionPage() {
               rowKey={(r) => r.service}
               columns={[
                 { key: 's', header: 'Service', primary: true, render: (r) => r.service },
-                { key: 'r', header: 'Rate', render: (r) => (r.rate === null && !r.free ? <span className="p-muted">{NOT_FINALISED}</span> : rateText(r)) },
-                { key: 'src', header: 'Source', render: (r) => <span className="p-small">{r.source}</span> },
+                { key: 'r', header: 'Rate', render: (r) => (r.rate === null && !r.free ? <span className="p-muted">{NOT_SET}</span> : rateText(r)) },
               ]}
             />
           </Section>
@@ -106,11 +105,11 @@ export default function PlatformCommissionPage() {
                 { key: 'k', header: 'Service', primary: true, render: (g) => g.key },
                 { key: 'c', header: 'Services', className: 'is-num', render: (g) => formatNumber(g.count) },
                 { key: 'n', header: 'Amount Paid (after refunds)', className: 'is-num', render: (g) => money(g.net) },
-                { key: 'cm', header: 'Platform Commission', className: 'is-num', render: (g) => (g.commissionUnknown === g.count ? <span className="p-muted">{NOT_FINALISED}</span> : money(g.commission)) },
-                { key: 'an', header: 'Astrologer Net', className: 'is-num', render: (g) => (g.commissionUnknown === g.count ? <span className="p-muted">{NOT_FINALISED}</span> : money(g.astroNet)) },
+                { key: 'cm', header: 'Platform Commission', className: 'is-num', render: (g) => (g.commissionUnknown === g.count ? <span className="p-muted">{NOT_SET}</span> : money(g.commission)) },
+                { key: 'an', header: 'Astrologer Net', className: 'is-num', render: (g) => (g.commissionUnknown === g.count ? <span className="p-muted">{NOT_SET}</span> : money(g.astroNet)) },
               ]}
             />
-            <p className="p-small p-muted">Refunded appointments (cancelled by the astrologer) earn no commission. Text Question and Subscription commission is not finalised (PP-09).</p>
+            <p className="p-small p-muted">Refunded appointments (cancelled by the astrologer) earn no commission.</p>
           </Section>
           <div className="p-grid-2">
             <Section id="pc-month" title="Commission by Month">
@@ -122,7 +121,6 @@ export default function PlatformCommissionPage() {
                 columns={[
                   { key: 'm', header: 'Month', primary: true, render: (g) => monthLabel(g.key) },
                   { key: 'cm', header: 'Commission', className: 'is-num', render: (g) => money(g.commission) },
-                  { key: 'u', header: 'Not finalised', className: 'is-num', render: (g) => formatNumber(g.commissionUnknown) },
                 ]}
               />
               {months.pager('months')}

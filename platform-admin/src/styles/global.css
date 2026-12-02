@@ -38,6 +38,60 @@
   --chart-tooltip-text: #fbf6ec;
   --scrollbar: #d6c7a8;
 
+  /* Component tokens (every page reads these, so both themes stay consistent). */
+  --field: #ffffff;
+  --table-head: #fbf6ec;
+  --row-line: #f0e7d6;
+  --row-hover: #fdf8ee;
+  --shadow-soft: 0 4px 14px rgba(92, 66, 22, 0.08);
+  --shadow-drawer: -16px 0 40px rgba(43, 33, 24, 0.18);
+  --shadow-dialog: 0 24px 60px rgba(43, 33, 24, 0.25);
+  --scrim: rgba(43, 33, 24, 0.4);
+  --hover-wash: rgba(43, 33, 24, 0.06);
+  --skeleton-a: #f3ead9;
+  --skeleton-b: #faf3e6;
+  --btn-primary-from: #d6a643;
+  --btn-primary-to: #a8781c;
+  --btn-primary-hover-from: #c9962e;
+  --btn-primary-hover-to: #94681a;
+  --btn-primary-text: #fffdf8;
+  --btn-danger: #a3341f;
+  --btn-danger-hover: #8f2c19;
+  --btn-danger-border: #7a2414;
+  --on-solid: #ffffff;
+  --tint-gold: #fbf3e2;
+  --tint-gold-edge: #ecdcb8;
+  --tint-green: #edf5ee;
+  --tint-green-ink: #3d6b47;
+  --tint-green-edge: #cfe3d3;
+  --tint-rust: #fbefe4;
+  --tint-rust-ink: #9a4b26;
+  --tint-rust-edge: #efd2bd;
+  --tint-rose: #fbeee9;
+  --tint-rose-edge: #f0d2c8;
+  --amber-soft: #fbefdc;
+  --amber-ink: #94590f;
+  --amber-ink-deep: #6d4310;
+  --amber-edge: #e7d3a5;
+  --amber-tint: #fffaf0;
+  --gold-ink: #87601a;
+  --success-tint: #f4faf5;
+  --success-ink: #24512d;
+  --danger-tint: #f9e1da;
+  --info-soft: #e8eff3;
+  --info-tint: #f2f7f9;
+  --info-ink: #36586b;
+  --info-edge: #cfdde4;
+  --plum-soft: #efe6f2;
+  --plum-tint: #f8f3fa;
+  --plum-ink: #6a4a7a;
+  --plum-edge: #e2d4e8;
+  --link-underline: rgba(122, 106, 87, 0.5);
+  --gold-wash: rgba(246, 234, 208, 0.5);
+  --header-wash: rgba(246, 234, 208, 0.75);
+  --gold-ring: rgba(201, 150, 46, 0.45);
+  --glass: rgba(255, 255, 255, 0.7);
+
   --font-head: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -86,6 +140,59 @@
   --chart-tooltip-text: #1d2418;
   --scrollbar: #556348;
 
+  --field: #262f20;
+  --table-head: #242c1e;
+  --row-line: #36402d;
+  --row-hover: #313b2a;
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-drawer: -16px 0 40px rgba(0, 0, 0, 0.45);
+  --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(12, 16, 10, 0.6);
+  --hover-wash: rgba(243, 239, 227, 0.06);
+  --skeleton-a: #2f3828;
+  --skeleton-b: #3a4532;
+  --btn-primary-from: #d2ad55;
+  --btn-primary-to: #a8822f;
+  --btn-primary-hover-from: #ddb962;
+  --btn-primary-hover-to: #b58c35;
+  --btn-primary-text: #1d2418;
+  --btn-danger: #b8442f;
+  --btn-danger-hover: #a33a27;
+  --btn-danger-border: #8a3020;
+  --on-solid: #ffffff;
+  --tint-gold: #352f1e;
+  --tint-gold-edge: #5a4a26;
+  --tint-green: #263628;
+  --tint-green-ink: #9fd1a6;
+  --tint-green-edge: #426248;
+  --tint-rust: #3a2a22;
+  --tint-rust-ink: #f0a585;
+  --tint-rust-edge: #6a4636;
+  --tint-rose: #3d2824;
+  --tint-rose-edge: #6a3e36;
+  --amber-soft: #3d3220;
+  --amber-ink: #e8bb6a;
+  --amber-ink-deep: #f0cb85;
+  --amber-edge: #6b5a2e;
+  --amber-tint: #332c1c;
+  --gold-ink: #e0c070;
+  --success-tint: #233024;
+  --success-ink: #9fd1a6;
+  --danger-tint: #4a2c26;
+  --info-soft: #24323a;
+  --info-tint: #22303a;
+  --info-ink: #9cc3d6;
+  --info-edge: #3c5360;
+  --plum-soft: #33293a;
+  --plum-tint: #30283a;
+  --plum-ink: #d2b6de;
+  --plum-edge: #54445c;
+  --link-underline: rgba(221, 213, 195, 0.45);
+  --gold-wash: rgba(201, 164, 76, 0.14);
+  --header-wash: rgba(201, 164, 76, 0.18);
+  --gold-ring: rgba(201, 164, 76, 0.5);
+  --glass: rgba(42, 51, 36, 0.7);
+
   --focus: 0 0 0 3px rgba(201, 164, 76, 0.38);
   color-scheme: dark;
 }
@@ -112,13 +219,26 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
 
 button {
   cursor: pointer;
+}
+
+/* Mobile "Filters" button (components/FilterToggle.jsx). Hidden on wider
+   screens, where every filter is always shown. On phones a filter row shows
+   only its search field until the button opens it. */
+.f-toggle { display: none; }
+.f-toggle__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+@media (max-width: 720px) {
+  .f-toggle { display: inline-flex; flex: 0 0 auto !important; align-self: flex-start; }
+  .u-toolbar__filters:not(.is-open) > :not(.u-field--search):not(.f-toggle),
+  .p-filters:not(.is-open) > :not(.p-filter--search):not(.f-toggle) { display: none !important; }
 }
 
 .visually-hidden {

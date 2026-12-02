@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { SERVICE_TYPES, groupTotals, loadRevenueData, monthOf } from '../../data/revenueData.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, ViewButton, dt, monthLabel, money, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_SET, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
 import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -15,8 +15,8 @@ const SORTS = [
   ['gross:desc', 'Amount (highest)'],
   ['gross:asc', 'Amount (lowest)'],
 ];
-const commissionCell = (g) => (g.commissionUnknown === g.count ? NOT_FINALISED : `${money(g.commission)}${g.commissionUnknown ? ` (+ ${formatNumber(g.commissionUnknown)} not finalised)` : ''}`);
-const RATE = { 'Instant Call': '2%', 'Instant Chat': '2%', Appointment: '3%', 'Text Question': NOT_FINALISED, Subscription: NOT_FINALISED };
+const commissionCell = (g) => (g.commissionUnknown === g.count ? NOT_SET : money(g.commission));
+const RATE = { 'Instant Call': '2%', 'Instant Chat': '2%', Appointment: '3%', 'Text Question': NOT_SET, Subscription: NOT_SET };
 
 // Finance → Service Revenue: what users paid for services (Payment
 // Transactions), refunds credited back to the wallet, and net revenue.
@@ -53,8 +53,8 @@ export default function ServiceRevenuePage() {
     { header: 'Refunded', value: (g) => g.refunded, width: 12 },
     { header: 'Net Revenue', value: (g) => g.net, width: 14 },
     { header: 'Commission Rate', value: (g) => RATE[g.key] ?? '', width: 14 },
-    { header: 'Platform Commission', value: (g) => (g.commissionUnknown === g.count ? NOT_FINALISED : g.commission), width: 16 },
-    { header: 'Astrologer Net', value: (g) => (g.commissionUnknown === g.count ? NOT_FINALISED : g.astroNet), width: 14 },
+    { header: 'Platform Commission', value: (g) => (g.commissionUnknown === g.count ? NOT_SET : g.commission), width: 16 },
+    { header: 'Astrologer Net', value: (g) => (g.commissionUnknown === g.count ? NOT_SET : g.astroNet), width: 14 },
   ];
   const recordCols = [
     { header: 'Service ID', value: (s) => s.serviceId, width: 16 },
@@ -65,7 +65,7 @@ export default function ServiceRevenuePage() {
     { header: 'Gross Paid', value: (s) => s.gross, width: 12 },
     { header: 'Refunded', value: (s) => s.refunded, width: 10 },
     { header: 'Net Revenue', value: (s) => s.net, width: 12 },
-    { header: 'Platform Commission', value: (s) => s.commission ?? NOT_FINALISED, width: 16 },
+    { header: 'Platform Commission', value: (s) => s.commission ?? NOT_SET, width: 16 },
     { header: 'Payment Transactions', value: (s) => s.payments.join(', '), width: 30 },
   ];
 
@@ -138,7 +138,7 @@ export default function ServiceRevenuePage() {
                 { key: 'a', header: 'Astrologer', render: (s) => (s.astroId ? <AstroLink id={s.astroId} name={s.astroName} /> : '—') },
                 { key: 'g', header: 'Gross Paid', className: 'is-num', render: (s) => money(s.gross) },
                 { key: 'r', header: 'Refunded', className: 'is-num', render: (s) => (s.refunded ? money(s.refunded) : '—') },
-                { key: 'c', header: 'Commission', className: 'is-num', render: (s) => (s.commission === null ? <span className="p-muted">{NOT_FINALISED}</span> : money(s.commission)) },
+                { key: 'c', header: 'Commission', className: 'is-num', render: (s) => (s.commission === null ? <span className="p-muted">{NOT_SET}</span> : money(s.commission)) },
                 { key: 'd', header: 'Date / Time', render: (s) => dt(iso(s.at)) },
                 { key: 'v', header: 'Details', render: (s) => <ViewButton onClick={() => setOpen(s)} /> },
               ]}
@@ -166,8 +166,8 @@ export function RevenueDetails({ s, onClose }) {
           ['Gross Paid', money(s.gross)],
           ['Refunded to Wallet', s.refunded ? money(s.refunded) : '—'],
           ['Net Revenue', money(s.net)],
-          ['Commission', s.commission === null ? NOT_FINALISED : `${money(s.commission)} · ${s.commissionNote}`],
-          ['Astrologer Net Earnings', s.astroNet === null ? NOT_FINALISED : money(s.astroNet)],
+          ['Commission', s.commission === null ? NOT_SET : `${money(s.commission)} · ${s.commissionNote}`],
+          ['Astrologer Net Earnings', s.astroNet === null ? NOT_SET : money(s.astroNet)],
           ['Earnings Status', s.earningsStatus ? <Pill key="e" value={s.earningsStatus} /> : '—'],
           ['Payment Transactions', s.payments.join(', '), { wide: true }],
           ['Refund Credit Transactions', s.refundIds.length ? s.refundIds.join(', ') : '—', { wide: true }],

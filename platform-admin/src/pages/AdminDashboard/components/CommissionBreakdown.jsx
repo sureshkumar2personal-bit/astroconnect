@@ -1,24 +1,39 @@
+import { useId } from 'react';
 import { formatRupees } from '../../../components/charts/chartUtils.js';
 
+const TONE = { appointment: 'amber', chat: 'plum', call: 'green', text: 'neutral' };
+const ORDER = ['appointment', 'chat', 'call', 'text'];
+
+// Platform Commission by service for today (compact breakdown, not a chart).
 export default function CommissionBreakdown({ items }) {
+  const titleId = useId();
   const total = items.reduce((s, i) => s + (i.amount || 0), 0);
+  const rows = [...items].sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
   return (
-    <div className="commission-breakdown">
-      <div className="commission-breakdown__head">
-        <h4 className="commission-breakdown__title">Platform Commission Breakdown</h4>
-        <p className="commission-breakdown__sub">Service-wise commission amounts for today · {formatRupees(total)}</p>
-      </div>
-      <ul className="commission-breakdown__list">
-        {items.map((item) => (
-          <li key={item.key} className="commission-breakdown__item">
-            <span className="commission-breakdown__label">
-              <span>{item.label}</span>
-              <small>{item.note}</small>
-            </span>
-            <strong className="commission-breakdown__amount">{item.key === 'text' && item.amount === 0 ? '—' : formatRupees(item.amount)}</strong>
-          </li>
-        ))}
+    <section className="db-card db-commission" aria-labelledby={titleId}>
+      <header className="db-commission__head">
+        <div>
+          <h3 id={titleId} className="db-card__title">Commission breakdown</h3>
+          <p className="db-card__sub">Platform share by service today</p>
+        </div>
+        <strong className="db-commission__total">{formatRupees(total)}</strong>
+      </header>
+      <ul className="db-commission__list">
+        {rows.map((item) => {
+          const pending = item.key === 'text' && !item.amount;
+          const share = total ? Math.round(((item.amount || 0) / total) * 100) : 0;
+          return (
+            <li key={item.key} className="db-commission__item">
+              <span className="db-commission__label">{item.label}</span>
+              <span className="db-commission__rate">{pending ? '—' : item.note.replace(' commission', '')}</span>
+              <strong className="db-commission__amount">{pending ? '—' : formatRupees(item.amount)}</strong>
+              <span className="db-bar" aria-hidden="true">
+                <span className={`db-bar__fill db-bar__fill--${TONE[item.key] || 'neutral'}`} style={{ width: `${pending ? 0 : share}%` }} />
+              </span>
+            </li>
+          );
+        })}
       </ul>
-    </div>
+    </section>
   );
 }

@@ -27,7 +27,7 @@ const TYPES = ['Text Question', 'Appointment', 'Instant Call', 'Instant Chat'];
 function earningsOf(service, wallet) {
   const e = wallet.earnings.find((x) => x.service.id === service.id);
   if (!e) return { label: 'No earnings', value: null };
-  if (e.net === null) return { label: NOT_FINALISED, value: null, state: e.state };
+  if (e.net === null) return { label: '—', value: null, state: e.state };
   return { label: money(e.net), value: e.net, state: e.state, commission: e.commission };
 }
 
@@ -159,7 +159,7 @@ function Details({ service: s, wallet, onClose }) {
               ['Slot', dt(s.serviceAt)],
               ['Duration', `${s.duration} minutes (voice only)`],
               ['Status', <Pill key="s" value={s.status} />],
-              ['Attendance', s.status === 'Completed' ? 'Attended' : s.status === 'Cancelled' ? 'Not held — cancelled by astrologer' : 'Upcoming'],
+              ['Attendance', s.status === 'Completed' ? 'Attended' : s.status === 'Cancelled' ? 'Not held — cancelled by astrologer' : s.status === 'Missed / No-show' ? 'Missed — astrologer did not join; user refunded' : 'Upcoming'],
               ['Reschedule', s.reschedules.length ? `Rescheduled once by the user (${dt(s.reschedules[0].from)} → ${dt(s.reschedules[0].to)})` : 'Not rescheduled'],
               ['Cancellation', s.cancellation ? `${s.cancellation.reason} (${dt(s.cancellation.at)})` : '—', { wide: true }],
             ]}
@@ -193,9 +193,9 @@ function Details({ service: s, wallet, onClose }) {
         columns={2}
         items={[
           ['User Paid Amount', money(s.amount)],
-          ['Commission', earn ? (earn.commission === null ? NOT_FINALISED : `${money(earn.commission)} (${Math.round(earn.rate * 100)}%)`) : 'No earnings'],
+          ['Commission', earn ? (earn.commission === null ? '—' : `${money(earn.commission)} (${Math.round(earn.rate * 100)}%)`) : 'No earnings'],
           ['Astrologer Earnings', e.label],
-          ['Earnings Status', earn ? earn.state + (earn.settlementId ? ` · ${earn.settlementId}` : '') : s.cancellation ? 'No earnings (cancelled by astrologer)' : '—'],
+          ['Earnings Status', earn ? (earn.state === NOT_FINALISED ? 'Completed' : earn.state) + (earn.settlementId ? ` · ${earn.settlementId}` : '') : s.cancellation ? 'No earnings (cancelled by astrologer)' : '—'],
           ['Payment Status', <Pill key="p" value={s.paymentStatus} />],
           ['Payment Method', s.payments?.[0]?.method ?? s.method],
           ['Payment Transaction ID', (s.payments ?? []).map((p) => p.id).join(', ') || '—', { wide: true }],

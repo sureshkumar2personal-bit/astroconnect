@@ -5,7 +5,11 @@ import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { SERVICE_TYPES, loadRevenueData, monthOf } from '../../data/revenueData.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, Empty, FilterBar, Pill, SearchFilter, Section, SelectFilter, dt, monthLabel, money, usePaged } from '../UserProfile/components/ui.jsx';
-import { ErrorState, ExportPair, LoadingState, NOT_FINALISED, useToast } from '../Services/components/ServiceBits.jsx';
+import { ErrorState, ExportPair, LoadingState, NOT_FINALISED, NOT_SET, useToast } from '../Services/components/ServiceBits.jsx';
+
+// Earnings whose release / commission rule is not approved yet keep the
+// NOT_FINALISED state in the data; reports label them by what is known.
+const statusLabel = (s) => (s === NOT_FINALISED ? 'Completed' : s);
 import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -46,7 +50,7 @@ const REPORTS = {
       { header: 'Gross Paid', value: (r) => r.gross, width: 12, money: true },
       { header: 'Refunded', value: (r) => r.refunded, width: 11, money: true },
       { header: 'Net Revenue', value: (r) => r.net, width: 12, money: true },
-      { header: 'Platform Commission', value: (r) => r.commission ?? NOT_FINALISED, width: 16, money: true },
+      { header: 'Platform Commission', value: (r) => r.commission ?? NOT_SET, width: 16, money: true },
     ],
     sorts: [['at', 'Date'], ['gross', 'Gross Paid']],
   },
@@ -60,9 +64,9 @@ const REPORTS = {
     search: (r) => [r.astroId, r.astroName, r.serviceId, r.id],
     filters: [
       { key: 'type', label: 'Service Type', options: SERVICE_TYPES.slice(0, 4), test: (r, v) => r.serviceType === v },
-      { key: 'status', label: 'Earnings Status', options: ['Held', 'Awaiting release', 'Released', NOT_FINALISED], test: (r, v) => r.status === v },
+      { key: 'status', label: 'Earnings Status', options: ['Held', 'Awaiting release', 'Released', NOT_FINALISED].map((s) => [s, statusLabel(s)]), test: (r, v) => r.status === v },
     ],
-    groups: { service: (r) => r.serviceType, astrologer: astro, month: (r) => monthOf(r.at), status: (r) => r.status },
+    groups: { service: (r) => r.serviceType, astrologer: astro, month: (r) => monthOf(r.at), status: (r) => statusLabel(r.status) },
     measures: [
       { key: 'gross', label: 'Gross', value: (r) => r.gross },
       { key: 'commission', label: 'Platform Commission', value: (r) => r.commission },
@@ -75,9 +79,9 @@ const REPORTS = {
       { header: 'Service ID', value: (r) => r.serviceId, width: 16 },
       { header: 'Date / Time', value: (r) => dt(iso(r.at)), width: 20 },
       { header: 'Gross', value: (r) => r.gross, width: 11, money: true },
-      { header: 'Commission', value: (r) => r.commission ?? NOT_FINALISED, width: 13, money: true },
-      { header: 'Net Earnings', value: (r) => r.net ?? NOT_FINALISED, width: 13, money: true },
-      { header: 'Earnings Status', value: (r) => r.status, width: 16, pill: true },
+      { header: 'Commission', value: (r) => r.commission ?? NOT_SET, width: 13, money: true },
+      { header: 'Net Earnings', value: (r) => r.net ?? NOT_SET, width: 13, money: true },
+      { header: 'Earnings Status', value: (r) => statusLabel(r.status), width: 16, pill: true },
     ],
     sorts: [['at', 'Date'], ['gross', 'Gross']],
   },
@@ -101,8 +105,8 @@ const REPORTS = {
       { header: 'Astrologer', value: astro, width: 26 },
       { header: 'Booked', value: (r) => dt(iso(r.bookedAt)), width: 20 },
       { header: 'Gross', value: (r) => r.gross, width: 11, money: true },
-      { header: 'Rate', value: (r) => (r.rate === null ? NOT_FINALISED : `${Math.round(r.rate * 100)}%`), width: 12 },
-      { header: 'Platform Commission', value: (r) => r.commission ?? NOT_FINALISED, width: 16, money: true },
+      { header: 'Rate', value: (r) => (r.rate === null ? NOT_SET : `${Math.round(r.rate * 100)}%`), width: 12 },
+      { header: 'Platform Commission', value: (r) => r.commission ?? NOT_SET, width: 16, money: true },
     ],
     sorts: [['bookedAt', 'Date'], ['gross', 'Gross']],
   },
@@ -287,12 +291,11 @@ function Report({ reportKey, def }) {
   const paged = usePaged(rows, 10, JSON.stringify(f) + sort);
 
   const groupLabel = (k) => (f.group === 'month' ? monthLabel(k) : k);
-  const fmt = (m, g) => (m.plain ? formatNumber(g[m.key]) : m.key === 'commission' && g.unknown === g.count ? NOT_FINALISED : money(g[m.key]));
+  const fmt = (m, g) => (m.plain ? formatNumber(g[m.key]) : m.key === 'commission' && g.unknown === g.count ? NOT_SET : money(g[m.key]));
   const summaryCols = [
     { header: GROUP_LABELS[f.group], value: (g) => (g.key === 'Total' ? 'Total' : groupLabel(g.key)), width: 26 },
     { header: 'Records', value: (g) => g.count, width: 10 },
-    ...def.measures.map((m) => ({ header: m.label, value: (g) => (m.key === 'commission' && g.unknown === g.count ? NOT_FINALISED : g[m.key]), width: 16 })),
-    ...(def.measures.some((m) => m.key === 'commission') ? [{ header: 'Commission not finalised (records)', value: (g) => g.unknown, width: 16 }] : []),
+    ...def.measures.map((m) => ({ header: m.label, value: (g) => (m.key === 'commission' && g.unknown === g.count ? NOT_SET : g[m.key]), width: 16 })),
   ];
   const totalRow = summary.total ? { ...summary.total, key: 'Total' } : null;
 
@@ -327,9 +330,6 @@ function Report({ reportKey, def }) {
           ]}
         />
         {groups.pager('groups')}
-        {def.measures.some((m) => m.key === 'commission') && summary.total?.unknown > 0 && (
-          <p className="p-small p-muted">{formatNumber(summary.total.unknown)} records have no commission: Text Question / Subscription rate not finalised (PP-09).</p>
-        )}
       </Section>
       <Section
         id={`fr-detail-${reportKey}`}

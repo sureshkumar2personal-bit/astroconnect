@@ -173,8 +173,6 @@ export default function AdminLayout({ session, onSignOut }) {
       )}
       <div className="shell__main" inert={isDrawer && navOpen ? true : undefined}>
         <Header
-          title={title}
-          group={route?.group}
           session={session}
           onSignOut={onSignOut}
           navOpen={navOpen}

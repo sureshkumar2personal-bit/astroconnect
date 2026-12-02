@@ -12,6 +12,7 @@
 
 import { getAstrologerOps, getAstrologerWallet } from './astrologersStore.js';
 import { allAstrologers } from './astrologerStatus.js';
+import { presentationClock } from './mock/presentationDemo.js';
 
 const ts = (v) => (v ? new Date(v).getTime() : null);
 
@@ -151,7 +152,7 @@ let cached = null; // { key, promise }
 /** Resolve the index (worker, main-thread fallback); rebuilt when saved data changes. */
 export function loadAstroFinanceIndex() {
   const storage = storageSnapshot();
-  const key = JSON.stringify(storage);
+  const key = `${presentationClock()}:${JSON.stringify(storage)}`;
   if (cached?.key === key) return cached.promise;
   const promise = new Promise((resolve) => {
     try {

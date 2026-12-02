@@ -1,20 +1,14 @@
-import Icon from '../../../components/icons.jsx';
 import { href } from '../../../router/useHashRoute.js';
 
-export default function KpiCard({ label, path, caption, children, className = '', valueClassName = '', icon }) {
+// One tile of the "Today at a glance" panel; links to its module when a path is given.
+export default function KpiCard({ label, path, caption, children, className = '' }) {
   const Tag = path ? 'a' : 'div';
   const props = path ? { href: href(path) } : {};
   return (
-    <Tag className={`kpi ${className}`} {...props}>
-      <span className="kpi__label">
-        <span className="kpi__label-main">
-          {icon && <span className="kpi__icon" aria-hidden="true"><Icon name={icon} size={15} /></span>}
-          <span>{label}</span>
-        </span>
-        {path && <Icon name="chevronRight" size={16} className="kpi__arrow" />}
-      </span>
-      <span className={`kpi__value ${valueClassName}`.trim()}>{children}</span>
-      {caption && <span className="kpi__caption">{caption}</span>}
+    <Tag className={`db-glance__tile ${className}`.trim()} {...props}>
+      <span className="db-glance__label">{label}</span>
+      <span className="db-glance__value">{children}</span>
+      {caption && <span className="db-glance__caption">{caption}</span>}
     </Tag>
   );
 }
