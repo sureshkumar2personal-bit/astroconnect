@@ -18,8 +18,14 @@ const statusOf = (r) => (r.free ? 'Free — no earnings' : r.rate === null ? nul
 export default function CommissionSettingsPage() {
   return (
     <div className="users services">
-      <FinanceHead title="Commission Settings" subtitle="Approved platform commission rates per service. Commission is calculated on the amount the user actually paid, after any offer discount." />
-      <Section id="cs-rates" title="Commission Rates" description="No single rate is applied to all services. Different services may have different rates.">
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Commission Settings</h1>
+          </div>
+        </div>
+      </header>
+      <Section id="cs-rates" title="Commission Rates">
         <DataTable
           caption="Commission rates"
           rows={COMMISSION_RULES}

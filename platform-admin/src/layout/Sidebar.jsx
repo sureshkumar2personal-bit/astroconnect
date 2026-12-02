@@ -62,7 +62,14 @@ export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClo
                   className={`nav__item nav__toggle${activeGroup === item.id ? ' has-active' : ''}`}
                   aria-expanded={collapsed ? activeGroup === item.id : openGroups.has(item.id)}
                   aria-controls={`nav-${item.id}`}
-                  onClick={() => toggle(item.id)}
+                  onClick={() => {
+                    if (collapsed && item.children?.length) {
+                      window.location.hash = `#${item.children[0].path}`;
+                      if (onClose) onClose();
+                    } else {
+                      toggle(item.id);
+                    }
+                  }}
                   title={collapsed ? item.label : undefined}
                 >
                   <Icon name={item.icon} />

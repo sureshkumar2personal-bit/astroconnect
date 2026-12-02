@@ -34,7 +34,6 @@ export default function DisputesTab({ profile }) {
       <Section
         id="d-disputes"
         title="Service Disputes"
-        description="Text Question answers only, one per question. A dispute is raised within 7 days after the answer; the astrologer answers once within 3 days, otherwise it moves to Admin Review."
       >
         <DataTable
           caption="Service disputes"
@@ -54,7 +53,7 @@ export default function DisputesTab({ profile }) {
         />
       </Section>
 
-      <Section id="d-complaints" title="Technical Complaints" description="Issues with appointments, calls, chats, subscriptions, payments, wallet, login or the app.">
+      <Section id="d-complaints" title="Technical Complaints">
         <DataTable
           caption="Technical complaints"
           rows={complaints}
@@ -120,7 +119,6 @@ function RecordDetails({ record: r, onClose }) {
       <p className={r.resolution ? '' : 'p-muted'}>{r.resolution || 'Not resolved yet.'}</p>
       <SubHeading>Timeline</SubHeading>
       <Timeline items={r.timeline} />
-      <p className="p-small p-muted p-panel__foot">Actions on this record are taken in Dispute &amp; Complaint Management.</p>
     </DetailPanel>
   );
 }

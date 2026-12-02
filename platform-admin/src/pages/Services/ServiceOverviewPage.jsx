@@ -4,7 +4,7 @@ import { loadServiceIndex } from '../../data/serviceIndex.js';
 import BarChart from '../../components/charts/BarChart.jsx';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, FilterBar, Section, SelectFilter, Stats } from '../UserProfile/components/ui.jsx';
-import { AstroLink, DAY, ErrorState, LoadingState, PageHead, startOfDay } from './components/ServiceBits.jsx';
+import { AstroLink, DAY, ErrorState, LoadingState, startOfDay } from './components/ServiceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import './ServicesPage.css';
@@ -101,7 +101,13 @@ export default function ServiceOverviewPage() {
 
   return (
     <div className="users services">
-      <PageHead title="Overview" subtitle="Service operations across Text Questions, Appointments, Instant Calls and Instant Chats." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Overview</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading service records" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {data && (
@@ -114,7 +120,7 @@ export default function ServiceOverviewPage() {
               ['Cancellation Requests Today', data.cancelToday],
             ]}
           />
-          <Section id="sv-filter" title="Service Breakdown" description="Counts by approved status for services created in the selected period. Each service type is counted separately.">
+          <Section id="sv-filter" title="Service Breakdown">
             <FilterBar>
               <SelectFilter label="Period" value={range} onChange={setRange} options={RANGES} />
               {range === 'custom' && <DateFilter label="From" value={from} onChange={setFrom} max={to || undefined} />}
@@ -132,10 +138,10 @@ export default function ServiceOverviewPage() {
                 { key: 'done', header: 'Completed Today', className: 'is-num', render: (r) => data.completedToday[TYPES.findIndex((t) => t.key === r.key)] },
               ]}
             />
-            <p className="p-small p-muted">Technical complaints in this period: {formatNumber(data.techIssues)}.</p>
+            <p className="p-small p-muted">Technical complaints in this period.</p>
           </Section>
           <div className="p-grid-2">
-            <Section id="sv-trend" title="New Services per Day" description="Services created per day in the selected period (up to the last 30 days).">
+            <Section id="sv-trend" title="New Services per Day">
               <ul className="chart-legend">
                 {TYPES.map((t) => (
                   <li key={t.key}>
@@ -150,7 +156,7 @@ export default function ServiceOverviewPage() {
                 <p className="p-muted">No services in this period.</p>
               )}
             </Section>
-            <Section id="sv-astro" title="Astrologer-wise Service Summary" description="Top astrologers by services created in the selected period.">
+            <Section id="sv-astro" title="Astrologer-wise Service Summary">
               <DataTable
                 caption="Astrologer-wise service summary"
                 rows={data.topAstro}

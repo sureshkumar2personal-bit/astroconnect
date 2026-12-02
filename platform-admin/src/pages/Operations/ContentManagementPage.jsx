@@ -4,7 +4,7 @@ import { getAstrologerProfile } from '../../data/astrologersStore.js';
 import { moderationIndex } from '../../data/moderationStore.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, Timeline, ViewButton, dt, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, PageHead, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
 import { inRange, iso, useLoaded } from '../Finance/components/FinanceBits.jsx';
 import ModerationPanel from './components/ModerationPanel.jsx';
 import '../Users/UsersPage.css';
@@ -83,7 +83,13 @@ export default function ContentManagementPage({ session }) {
 
   return (
     <div className="users services">
-      <PageHead section="Operations" title="Content Management" subtitle="Astrologer text and image posts, and subscriber Daily and Weekly Predictions. Admin may view, flag, review and hide inappropriate content." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Content Management</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading content" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
@@ -91,19 +97,14 @@ export default function ContentManagementPage({ session }) {
           <Section
             id="cm-list"
             title="Posts"
-            description={`Total Posts ${formatNumber(counts.total)} · Published ${formatNumber(counts.Published)} · Scheduled ${formatNumber(counts.Scheduled)} · Drafts ${formatNumber(counts.Draft)} · Hidden ${formatNumber(counts.hidden)}`}
             actions={<ExportPair title="Content Management — Posts" columns={columns} rows={rows} fileBase="astroconnect-content-posts" notify={notify} />}
           >
-            <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+            <FilterBar>
               <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Post ID, title or Astrologer" />
               <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All posts'], ...STATUSES, 'Hidden']} />
               <SelectFilter label="Post Type" value={f.kind} onChange={(v) => set({ kind: v })} options={[['all', 'Text and Image'], 'Text', 'Image']} />
               <SelectFilter label="Audience" value={f.audience} onChange={(v) => set({ audience: v })} options={[['all', 'All audiences'], ...audiences]} />
-              <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-              <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-              <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
             </FilterBar>
-            <p className="p-small p-muted">{formatNumber(rows.length)} posts match.</p>
             <DataTable
               caption="Astrologer posts"
               rows={paged.rows}
@@ -119,12 +120,13 @@ export default function ContentManagementPage({ session }) {
                 { key: 'v', header: 'Details', render: (p) => <ViewButton onClick={() => setOpen(p)} /> },
               ]}
             />
-            {paged.pager('posts')}
+            <div className="tq-pager">{paged.pager('posts')}</div>
           </Section>
-          <Section id="cm-pred" title="Subscriber Predictions" description={`Last 14 days · Delivered ${formatNumber(predTotals.Delivered)} · Missed ${formatNumber(predTotals.Missed)} · Pending ${formatNumber(predTotals.Pending)}`}>
-            <FilterBar>
-              <SelectFilter label="Prediction Type" value={predType} onChange={setPredType} options={[['all', 'Daily and Weekly'], 'Daily Predictions', 'Weekly Predictions']} />
-            </FilterBar>
+          <Section
+            id="cm-pred"
+            title="Subscriber Predictions"
+            actions={<SelectFilter label="Prediction Type" value={predType} onChange={setPredType} options={[['all', 'Daily and Weekly'], 'Daily Predictions', 'Weekly Predictions']} />}
+          >
             <DataTable
               caption="Subscriber predictions by astrologer"
               rows={predPaged.rows}
@@ -137,7 +139,7 @@ export default function ContentManagementPage({ session }) {
                 { key: 'p', header: 'Pending', className: 'is-num', render: (g) => g.Pending },
               ]}
             />
-            {predPaged.pager('astrologers')}
+            <div className="tq-pager">{predPaged.pager('astrologers')}</div>
           </Section>
         </>
       )}

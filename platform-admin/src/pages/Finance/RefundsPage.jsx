@@ -3,7 +3,7 @@ import { loadWalletIndex } from '../../data/walletIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UnavailableAction, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
@@ -72,24 +72,25 @@ export default function RefundsPage({ initialQuery = '' }) {
 
   return (
     <div className="users services">
-      <FinanceHead title="Refunds" subtitle="Refunds credited to user wallets. Each refund is credited once and stays linked to its original payment." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Refunds</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading refunds" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="rf-list"
           title="Refund Records"
-          description={`${formatNumber(rows.length)} refunds · ${money(total)} credited to wallets.`}
           actions={<ExportPair title="Refunds" columns={columns} rows={rows} fileBase="astroconnect-refunds" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Refund, Transaction, Service or User" />
             <SelectFilter label="Service Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All services'], ...types]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} refunds match.</p>
           <DataTable
             caption="Refund records"
             rows={paged.rows}
@@ -105,7 +106,7 @@ export default function RefundsPage({ initialQuery = '' }) {
               { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
             ]}
           />
-          {paged.pager('refunds')}
+          <div className="tq-pager">{paged.pager('refunds')}</div>
         </Section>
       )}
       {open && <RefundDetails r={open} credits={all.filter((x) => x.userId === open.userId && x.originalTx === open.originalTx).length} onClose={() => setOpen(null)} />}

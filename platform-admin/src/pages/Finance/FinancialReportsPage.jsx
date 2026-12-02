@@ -10,7 +10,7 @@ import { ErrorState, ExportPair, LoadingState, NOT_FINALISED, NOT_SET, useToast 
 // Earnings whose release / commission rule is not approved yet keep the
 // NOT_FINALISED state in the data; reports label them by what is known.
 const statusLabel = (s) => (s === NOT_FINALISED ? 'Completed' : s);
-import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
@@ -233,7 +233,13 @@ export default function FinancialReportsPage() {
   const [key, setKey] = useState('revenue');
   return (
     <div className="users services">
-      <FinanceHead title="Financial Reports" subtitle="Reports built from the same records as the Finance pages. Only completed transactions are counted as financial activity." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Financial Reports</h1>
+          </div>
+        </div>
+      </header>
       <FilterBar>
         <SelectFilter label="Report" value={key} onChange={setKey} options={Object.entries(REPORTS).map(([k, r]) => [k, r.label])} />
       </FilterBar>
@@ -304,18 +310,14 @@ function Report({ reportKey, def }) {
   return (
     <>
       <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(empty)} onClear={() => setF(empty)}>
-        <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-        <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
         {def.filters.map((x) => (
           <SelectFilter key={x.key} label={x.label} value={f[x.key]} onChange={(v) => set({ [x.key]: v })} options={[['all', 'All'], ...x.options]} />
         ))}
         <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="ID, name or service" />
-        <SelectFilter label="Group by" value={f.group} onChange={(v) => set({ group: v })} options={groupKeys.map((g) => [g, GROUP_LABELS[g]])} />
       </FilterBar>
       <Section
         id={`fr-summary-${reportKey}`}
         title={`${def.label} — Summary`}
-        description={`${formatNumber(rows.length)} records. Totals match Finance → ${def.page} for the same filters.`}
         actions={<ExportPair title={`${def.label} Report — Summary by ${GROUP_LABELS[f.group]}`} columns={summaryCols} rows={totalRow ? [...summary.list, totalRow] : []} fileBase={`astroconnect-report-${reportKey}-summary`} notify={notify} />}
       >
         <DataTable
@@ -329,7 +331,7 @@ function Report({ reportKey, def }) {
             ...def.measures.map((m) => ({ key: m.key, header: m.label, className: 'is-num', render: (g) => (g.key === 'Total' ? <strong>{fmt(m, g)}</strong> : fmt(m, g)) })),
           ]}
         />
-        {groups.pager('groups')}
+        <div className="tq-pager">{groups.pager('groups')}</div>
       </Section>
       <Section
         id={`fr-detail-${reportKey}`}
@@ -357,7 +359,7 @@ function Report({ reportKey, def }) {
             },
           }))}
         />
-        {paged.pager('records')}
+        <div className="tq-pager">{paged.pager('records')}</div>
       </Section>
       {toastNode}
     </>

@@ -21,7 +21,7 @@ import {
   money,
   usePaged,
 } from '../UserProfile/components/ui.jsx';
-import { AstroLink, DAY, ErrorState, ExportPair, LoadingState, NOT_FINALISED, PageHead, UnavailableAction, UserLink, startOfDay, useToast } from './components/ServiceBits.jsx';
+import { AstroLink, DAY, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UnavailableAction, UserLink, startOfDay, useToast } from './components/ServiceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import './ServicesPage.css';
@@ -127,7 +127,13 @@ export default function AppointmentsPage() {
 
   return (
     <div className="users services">
-      <PageHead title="Appointments" subtitle="Voice-only consultations of 15 or 30 minutes, confirmed on payment." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Appointments</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading appointments" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
@@ -159,22 +165,14 @@ export default function AppointmentsPage() {
               </div>
             }
           >
-            <FilterBar canClear={JSON.stringify(f) !== JSON.stringify({ query: '', status: 'all', payment: 'all', astro: 'all', when: 'all', flag: 'all', aFrom: '', aTo: '', bFrom: '', bTo: '' })} onClear={() => set({ query: '', status: 'all', payment: 'all', astro: 'all', when: 'all', flag: 'all', aFrom: '', aTo: '', bFrom: '', bTo: '' })}>
+            <FilterBar>
               <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Appointment, User or Astrologer ID / name" />
               <SelectFilter label="Appointment Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...APPOINTMENT_STATUSES]} />
               <SelectFilter label="Payment Status" value={f.payment} onChange={(v) => set({ payment: v })} options={[['all', 'All'], ...payments]} />
-              <SelectFilter label="Astrologer" value={f.astro} onChange={(v) => set({ astro: v })} options={[['all', 'All astrologers'], ...astrologers]} />
-              <SelectFilter label="When" value={f.when} onChange={(v) => set({ when: v })} options={[['all', 'All'], ['today', 'Today'], ['upcoming', 'Upcoming'], ['past', 'Past']]} />
-              <SelectFilter label="Cancelled / Rescheduled" value={f.flag} onChange={(v) => set({ flag: v })} options={[['all', 'All'], ['cancelled', 'Cancelled'], ['rescheduled', 'Rescheduled']]} />
-              <DateFilter label="Appointment from" value={f.aFrom} onChange={(v) => set({ aFrom: v })} />
-              <DateFilter label="Appointment to" value={f.aTo} onChange={(v) => set({ aTo: v })} />
-              <DateFilter label="Booked from" value={f.bFrom} onChange={(v) => set({ bFrom: v })} />
-              <DateFilter label="Booked to" value={f.bTo} onChange={(v) => set({ bTo: v })} />
-              <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
             </FilterBar>
-            <p className="p-small p-muted">{formatNumber(rows.length)} appointments match. No Admin rescheduling or slot blocking.</p>
             {view === 'table' ? (
               <>
+                <div className="ap-table">
                 <DataTable
                   caption="Appointments"
                   rows={paged.rows}
@@ -193,7 +191,8 @@ export default function AppointmentsPage() {
                     { key: 'v', header: 'View Details', render: (a) => <ViewButton onClick={() => setOpen(a)} /> },
                   ]}
                 />
-                {paged.pager('appointments')}
+                </div>
+                <div className="tq-pager">{paged.pager('appointments')}</div>
               </>
             ) : (
               <div className="sv-calendar">
@@ -297,7 +296,6 @@ function AppointmentDetails({ row, onClose }) {
         <UnavailableAction label="Cancel with Reason" reason={`${NOT_FINALISED}: refund handling for Admin cancellation is not yet decided.`} />
         <UnavailableAction label="Correct Attendance" reason={`${NOT_FINALISED}: effect on refunds and earnings is not yet decided.`} />
       </div>
-      <p className="p-small p-muted">Rescheduling is done only by the user; dates are closed only by the astrologer.</p>
     </DetailPanel>
   );
 }

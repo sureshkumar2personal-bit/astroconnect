@@ -30,7 +30,7 @@ export default function RemediesTab({ profile }) {
           ...STATUSES.map((s) => [s, remedies.filter((r) => r.status === s).length, s === 'Overdue' ? 'danger' : s === 'Completed' ? 'green' : undefined]),
         ]}
       />
-      <Section id="rm-list" title="Remedy Records" description="Duration starts when the user starts a remedy (Day 1). A missed day never cancels or resets a remedy.">
+      <Section id="rm-list" title="Remedy Records">
         <DataTable
           caption="Remedies"
           rows={remedies}
