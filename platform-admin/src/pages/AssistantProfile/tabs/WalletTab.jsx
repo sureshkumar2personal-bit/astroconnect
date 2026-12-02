@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { requestsByAssistant } from '../../../data/assistantsStore.js';
-import { getAstrologerProfile, NOT_FINALISED } from '../../../data/astrologersStore.js';
+import { getAstrologerProfile } from '../../../data/astrologersStore.js';
 import { DataTable, Empty, Fields, Pill, Section, dt, money } from '../../UserProfile/components/ui.jsx';
 
 // Tab 5 — Wallet Access. Read only: shows only what the assistant may view.
@@ -71,7 +71,6 @@ function AstrologerWallet({ a }) {
           columns={3}
           items={[
             ['Available Balance', money(w.available)],
-            ['Pending Balance', NOT_FINALISED],
             ['Held Balance', money(w.held)],
             ['Total Earnings', money(w.totalEarnings)],
             ['Total Withdrawn', money(w.totalWithdrawn)],

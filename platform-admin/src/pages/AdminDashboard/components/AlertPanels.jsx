@@ -1,73 +1,81 @@
 import { useId, useState } from 'react';
-import Icon from '../../../components/icons.jsx';
 import { href } from '../../../router/useHashRoute.js';
-import { EmptyNote, Tag } from './Common.jsx';
+import { EmptyNote } from './Common.jsx';
 
 const PRIORITY = { Emergency: 0, Urgent: 0, Overdue: 1, 'Due Today': 2, Completed: 3, Resolved: 3 };
-const STATUS_TONE = { Emergency: 'danger', Urgent: 'danger', Overdue: 'danger', 'Due Today': 'gold', Completed: 'success', Resolved: 'success' };
+const PILL_TONE = { Emergency: 'rose', Urgent: 'rose', Overdue: 'rust', 'Due Today': 'amber', Completed: 'green', Resolved: 'green' };
+const PREVIEW = 3;
+
+const initials = (name = '') =>
+  name
+    .replace(/^(Dr|Pt|Sri|Acharya|Pandit|Jyotish)\.?\s+/i, '')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0] ?? '')
+    .join('')
+    .toUpperCase();
+
+// Badge for a platform task: ₹ for money records, otherwise the ID prefix (TC, PO, RF…).
+const refBadge = (ref = '') => (/^TXN/.test(ref) ? '₹' : ref.replace(/[^A-Z]/g, '').slice(0, 2) || '•');
 
 function Stat({ label, value, tone }) {
   return (
-    <div className={`alert-stat${tone ? ` alert-stat--${tone}` : ''}`}>
-      <span className="alert-stat__value">{value}</span>
-      <span className="alert-stat__label">{label}</span>
+    <div className={`db-stat db-stat--${value ? tone : 'zero'}`}>
+      <span className="db-stat__value">{value}</span>
+      <span className="db-stat__label">{label}</span>
     </div>
   );
 }
 
-function TaskRow({ task, onClickPath, refId }) {
+function TaskRow({ task }) {
   const status = task.statusLabel || task.status;
+  const path = href(task.path, task.ref ?? task.id);
   return (
-    <a className={`ptask${status === 'Emergency' || task.emergency ? ' ptask--emergency' : ''}`} href={href(onClickPath || task.path, refId ?? task.ref ?? task.id)}>
-      <span className="ptask__main">
-        <span className="ptask__meta">{task.category || task.serviceLabel}{task.astrologer ? ` · ${task.astrologer}` : ''}{task.ref ? ` · ${task.ref}` : task.id ? ` · ${task.id}` : ''}</span>
-        <span className="ptask__title">{task.title || task.deadline}</span>
+    <li className="db-task">
+      <span className={`db-task__badge${task.badgeTone ? ` db-task__badge--${task.badgeTone}` : ''}`} aria-hidden="true">{task.badge}</span>
+      <span className="db-task__main">
+        <span className="db-task__title">{task.heading}</span>
+        <span className="db-task__sub">
+          <span className="db-ref">{task.ref ?? task.id}</span>
+          {task.detail ? ` · ${task.detail}` : ''}
+        </span>
       </span>
-      <Tag tone={STATUS_TONE[status] || 'neutral'}>{status}</Tag>
-    </a>
+      <span className={`db-pill db-pill--${PILL_TONE[status] || 'neutral'}`}>{status}</span>
+      <a className="db-btn db-btn--sm" href={path} aria-label={`Open ${task.ref ?? task.id}`}>
+        Open
+      </a>
+    </li>
   );
 }
 
-function AlertCard({ icon, title, summary, tasks, emptyText, viewAllPath }) {
+function AlertCard({ title, summary, tasks, emptyText }) {
   const [expanded, setExpanded] = useState(false);
   const titleId = useId();
+  const listId = useId();
   const sorted = [...tasks].sort((a, b) => (PRIORITY[a.statusLabel || a.status] ?? 9) - (PRIORITY[b.statusLabel || b.status] ?? 9));
-  const preview = sorted.slice(0, 3);
-  const remaining = sorted.slice(3);
+  const shown = expanded ? sorted : sorted.slice(0, PREVIEW);
 
   return (
-    <section className="alert" aria-labelledby={titleId}>
-      <header className="alert__head">
-        <span className="alert__icon"><Icon name={icon} size={18} /></span>
-        <h3 id={titleId} className="alert__title">{title}</h3>
+    <section className="db-card db-attn" aria-labelledby={titleId}>
+      <header className="db-card__head">
+        <h3 id={titleId} className="db-card__title">{title}</h3>
+        {sorted.length > PREVIEW && (
+          <button type="button" className="db-link" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded((v) => !v)}>
+            {expanded ? 'Show less' : `View all ${sorted.length}`}
+          </button>
+        )}
       </header>
-      <div className="alert__stats">
-        <Stat label="Urgent" value={summary.emergency || 0} tone={summary.emergency ? 'danger' : undefined} />
-        <Stat label="Overdue" value={summary.overdue || 0} tone={summary.overdue ? 'danger' : undefined} />
-        <Stat label="Due Today" value={summary.dueToday || 0} tone={summary.dueToday ? 'gold' : undefined} />
+      <div className="db-stats">
+        <Stat label="Urgent" value={summary.emergency || 0} tone="rose" />
+        <Stat label="Overdue" value={summary.overdue || 0} tone="rust" />
+        <Stat label="Due today" value={summary.dueToday || 0} tone="amber" />
       </div>
       {sorted.length ? (
-        <>
-          <ul className="ptask-list">
-            {preview.map((t) => <li key={t.id}><TaskRow task={t} /></li>)}
-          </ul>
-          {remaining.length > 0 && (
-            <>
-              <button type="button" className="alert__toggle" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-                {expanded ? 'Hide' : `View All (${sorted.length})`}
-                <Icon name="chevronDown" size={16} className="alert__toggle-icon" />
-              </button>
-              {expanded && (
-                <ul className="ptask-list ptask-list--extra">
-                  {remaining.map((t) => <li key={t.id}><TaskRow task={t} /></li>)}
-                </ul>
-              )}
-            </>
-          )}
-        </>
-      ) : <EmptyNote>{emptyText}</EmptyNote>}
-      {viewAllPath && sorted.length > 0 && (
-        <div className="alert__foot"><a className="module-link" href={href(viewAllPath)}>View All <Icon name="arrowRight" size={15} /></a></div>
+        <ul id={listId} className="db-tasks">
+          {shown.map((t) => <TaskRow key={t.id} task={t} />)}
+        </ul>
+      ) : (
+        <EmptyNote>{emptyText}</EmptyNote>
       )}
     </section>
   );
@@ -76,13 +84,21 @@ function AlertCard({ icon, title, summary, tasks, emptyText, viewAllPath }) {
 export function AstrologerTasksAlert({ data }) {
   const tasks = data.tasks.map((t) => ({
     ...t,
-    category: t.service === 'appointment' ? 'Appointment' : 'Task',
-    title: `${t.id} · ${t.deadline}`,
-    serviceLabel: t.service === 'appointment' ? 'Appointment' : 'Task',
+    heading: t.astrologer,
+    badge: initials(t.astrologer),
+    ref: t.id,
+    detail: `${t.service === 'appointment' ? 'Appointment' : 'Task'} · ${t.deadline}`,
   }));
-  return <AlertCard icon="clock" title="Astrologer Tasks & Deadlines" summary={data} tasks={tasks} emptyText="No astrologer tasks need attention." viewAllPath="/services/appointments" />;
+  return <AlertCard title="Astrologer tasks & deadlines" summary={data} tasks={tasks} emptyText="No astrologer tasks need attention." />;
 }
 
 export function PlatformTasksAlert({ data }) {
-  return <AlertCard icon="alert" title="Platform Tasks & Urgent Issues" summary={data} tasks={data.tasks} emptyText="No platform tasks need attention." viewAllPath="/services/disputes" />;
+  const tasks = data.tasks.map((t) => ({
+    ...t,
+    heading: t.title,
+    badge: refBadge(t.ref),
+    badgeTone: t.emergency || t.status === 'Urgent' ? 'rose' : t.status === 'Overdue' ? 'rust' : 'amber',
+    detail: t.category,
+  }));
+  return <AlertCard title="Platform tasks & urgent issues" summary={data} tasks={tasks} emptyText="No platform tasks need attention." />;
 }

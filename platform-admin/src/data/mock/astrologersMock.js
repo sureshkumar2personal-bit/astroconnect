@@ -14,6 +14,7 @@
 
 import { accounts, registrations, liveNow } from './dashboardMock.js';
 import { DAY, HOUR, MIN, iso, rng, snapshotTime, startOfToday } from './seed.js';
+import { presentationOffers } from './presentationDemo.js';
 
 const SEED = 3282026;
 const HISTORY_DAYS = 1460;
@@ -183,7 +184,7 @@ export function generateAstrologers(now = new Date()) {
         .map((s) => s.toLowerCase())
         .join(', ')}.`,
       introduction: `Namaste. I combine classical ${types[0]} methods with practical guidance, and consult in ${languages.join(', ')}.`,
-      offers,
+      offers: presentationOffers(offers),
       rate,
       charges: {
         text: r.pick([290, 390, 490, 590]),

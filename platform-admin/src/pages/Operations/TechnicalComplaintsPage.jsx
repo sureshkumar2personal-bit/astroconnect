@@ -155,7 +155,6 @@ function ComplaintDetails({ row, session, notify, onClose }) {
           ['User Account Status', <Pill key="us" value={user.status} />],
           ['Created', dt(c.raisedAt)],
           ['Last Updated', dt(c.timeline.at(-1)?.at ?? c.raisedAt)],
-          ['Response Deadline', `${NOT_FINALISED} (PP-02)`],
         ]}
       />
       <SubHeading>Description and Evidence</SubHeading>

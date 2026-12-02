@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, useToast } from '../Services/components/ServiceBits.jsx';
 import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -78,7 +78,7 @@ export default function SettlementsPage() {
           <Section
             id="st-list"
             title="Astrologer Settlements"
-            description={`Released ${money(summary.net)} in ${formatNumber(rows.length)} runs shown · ${formatNumber(summary.awaiting)} appointment earnings (${money(summary.awaitingNet)}) awaiting release${summary.next ? `, next on ${dt(iso(summary.next))}` : ''}. Eligibility: Appointments 3 days after completion; Text Questions 7 days (commission not finalised); Instant Call / Chat ${NOT_FINALISED.toLowerCase()}.`}
+            description={`Released ${money(summary.net)} in ${formatNumber(rows.length)} runs shown · ${formatNumber(summary.awaiting)} appointment earnings (${money(summary.awaitingNet)}) awaiting release${summary.next ? `, next on ${dt(iso(summary.next))}` : ''}. Eligibility: Appointments 3 days after completion.`}
             actions={<ExportPair title="Astrologer Settlements" columns={columns} rows={rows} fileBase="astroconnect-settlements" notify={notify} />}
           >
             <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
@@ -107,9 +107,7 @@ export default function SettlementsPage() {
             />
             {paged.pager('settlements')}
           </Section>
-          <Section id="st-user" title="User Settlement" description="Shown separately from Astrologer Settlement.">
-            <p className="p-small">What “User Settlement” contains is {NOT_FINALISED.toLowerCase()} (PP-12). No records are shown.</p>
-          </Section>
+          {/* User Settlement: contents not defined yet (PP-12), so the section is not shown. */}
         </>
       )}
       {open && <SettlementDetails row={open} earnings={earnings.filter((e) => e.settlementId === open.id && e.astroId === open.astroId)} onClose={() => setOpen(null)} />}

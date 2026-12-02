@@ -3,6 +3,8 @@ import Icon from '../../../components/icons.jsx';
 import { href } from '../../../router/useHashRoute.js';
 import { astrologerProfilePath, userProfilePath } from '../../../router/navigation.js';
 
+// Internal marker for values whose rule is not approved yet. Never shown as
+// text: pages display NOT_SET ("—") or omit the item instead.
 export const NOT_FINALISED = 'Not finalised';
 export const DAY = 24 * 60 * 60 * 1000;
 
@@ -131,14 +133,21 @@ export function useToast() {
   return [notify, node];
 }
 
-/** An action whose rule is not approved yet: shown but unavailable. */
+/**
+ * An action whose rule is not approved yet: shown but unavailable.
+ * `reason` documents the open decision for developers only; it is never
+ * rendered (presentation rule: internal decision notes stay out of the UI).
+ */
+// eslint-disable-next-line no-unused-vars
 export function UnavailableAction({ label, reason }) {
   return (
     <span className="sv-unavailable">
-      <button type="button" className="u-btn" disabled>
+      <button type="button" className="u-btn" disabled title="Not available">
         {label}
       </button>
-      <span className="p-small">{reason}</span>
     </span>
   );
 }
+
+/** Display value for an amount, rate or date whose rule is not approved yet. */
+export const NOT_SET = '—';

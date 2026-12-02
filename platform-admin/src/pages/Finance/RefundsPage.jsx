@@ -79,7 +79,7 @@ export default function RefundsPage({ initialQuery = '' }) {
         <Section
           id="rf-list"
           title="Refund Records"
-          description={`${formatNumber(rows.length)} refunds · ${money(total)} credited to wallets. Approval of automatic refunds (PC-12) and dispute / complaint refunds (PP-03): ${NOT_FINALISED}.`}
+          description={`${formatNumber(rows.length)} refunds · ${money(total)} credited to wallets.`}
           actions={<ExportPair title="Refunds" columns={columns} rows={rows} fileBase="astroconnect-refunds" notify={notify} />}
         >
           <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>

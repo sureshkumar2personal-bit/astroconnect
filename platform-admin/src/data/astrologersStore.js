@@ -14,7 +14,7 @@
 
 import { getUser } from './usersStore.js';
 import { getBaseProfile } from './profileStore.js';
-import { presentationClock } from './mock/presentationDemo.js';
+import { PRESENTATION_DEMO, astroHistoryStart, presentationClock } from './mock/presentationDemo.js';
 import { usersForAstrologer } from './astrologerLinks.js';
 import { loadAstrologerIndex } from './astrologerIndex.js';
 import { reviewFor } from './mock/reviewsMock.js';
@@ -391,7 +391,7 @@ function buildBase(a) {
     for (const f of rec.following) if (f.astrologer.id === a.id) followers.push({ user: u, followedAt: f.followedAt });
     for (const e of rec.followEvents) if (e.astrologer.id === a.id) followHistory.push({ ...e, user: u });
   }
-  const joined = new Date(a.joinedAt).getTime();
+  const joined = astroHistoryStart(a, snapshot);
   const excluded = { services: 0, subscriptions: 0, disputes: 0, remedies: 0, documents: 0, activity: 0 };
   const validService = (s) => {
     const times = [s.createdAt, s.cancellation?.at, s.answeredAt, ...(s.reschedules ?? []).map((r) => r.at), ...(s.notifications ?? []).map((n) => n.at)];
@@ -457,8 +457,15 @@ function buildBase(a) {
   const refunds = [];
   for (const s of [...services].reverse()) {
     if (s.type === 'Appointment' && s.cancellation) {
-      refunds.push({ service: s, amount: s.refundInfo?.amount ?? s.amount, at: s.refundInfo?.at ?? s.cancellation.at });
+      refunds.push({ service: s, amount: s.refundInfo?.amount ?? s.amount, at: s.refundInfo?.at ?? s.cancellation.at, reason: 'Appointment cancelled by astrologer' });
       continue; // AD-91: no earnings for astrologer-cancelled appointments
+    }
+    // Fully refunded to the user, so no earnings: astrologer no-show (AD-98,
+    // AD-99) and Text Questions expired after 30 days (AD-47).
+    if (s.status === 'Missed / No-show' || s.status === 'Expired') {
+      const reason = s.status === 'Expired' ? 'Text Question expired unanswered' : 'Astrologer did not join the appointment';
+      refunds.push({ service: s, amount: s.refundInfo?.amount ?? s.amount, at: s.refundInfo?.at ?? s.noShow?.at ?? s.createdAt, reason });
+      continue;
     }
     const rate = COMMISSION[s.type];
     const known = rate !== undefined;
@@ -517,11 +524,14 @@ function buildBase(a) {
   for (const st of settlements) {
     available = round2(available + st.net);
     ledger.push({ id: nextTx(), at: st.at, serviceType: 'Settlement', description: `Settlement released · ${st.id} (${st.count} appointment${st.count === 1 ? '' : 's'})`, credit: st.net, debit: null, refund: null, status: 'Released', affects: true, balanceAfter: available, ref: st.id });
-    if (available >= 500 && w.chance(0.45)) {
+    // Presentation: the first settlement leads to a withdrawal request.
+    if (available >= 500 && (w.chance(0.45) || (PRESENTATION_DEMO && !withdrawals.length))) {
       const requestedAt = new Date(st.at).getTime() + w.between(4 * HOUR, 4 * DAY);
       if (requestedAt > Math.min(snapshot, aLast)) continue;
-      const amount = Math.max(500, Math.floor((available * (0.5 + w.rand() * 0.5)) / 100) * 100);
-      if (amount > available) continue;
+      let amount = Math.max(500, Math.floor((available * (0.5 + w.rand() * 0.5)) / 100) * 100);
+      // Presentation: keep part of the balance available (minimum withdrawal ₹500 still applies).
+      if (PRESENTATION_DEMO) amount = Math.min(amount, Math.floor((available - 100) / 100) * 100);
+      if (amount > available || amount < 500) continue;
       const days = workingDaysBetween(requestedAt, snapshot);
       let status = days === 0 ? 'Pending' : days <= 2 ? 'Processing' : w.chance(0.9) ? 'Paid' : 'Failed';
       const method = w.chance(0.6) ? 'Bank Account' : 'UPI';
@@ -559,10 +569,11 @@ function buildBase(a) {
       commission: e.commission,
     })),
     ...refunds.map((r) => ({
-      id: `RTX-${r.service.id.replace(/\D/g, '')}`,
+      // Appointment IDs keep their original form; other types are prefixed so they stay unique.
+      id: r.service.type === 'Appointment' ? `RTX-${r.service.id.replace(/\D/g, '')}` : `RTX-${r.service.id}`,
       at: r.at,
-      serviceType: 'Appointment',
-      description: `Appointment cancelled by astrologer · user refunded · ${r.service.id}`,
+      serviceType: r.service.type,
+      description: `${r.reason} · user refunded · ${r.service.id}`,
       credit: null,
       debit: null,
       refund: r.amount,
@@ -653,7 +664,7 @@ function buildAvailability(a, services, snapshot) {
   const clashes = (from, to) => sessions.some(([x, y]) => from < y && to > x);
   const dnd = [];
   const aLast = new Date(a.lastActiveAt).getTime();
-  const joined = new Date(a.joinedAt).getTime();
+  const joined = astroHistoryStart(a, snapshot);
   for (let i = 0; i < 4; i++) {
     const to = Math.min(snapshot, aLast, snapshot - r.between(2 * DAY, 28 * DAY) + r.between(2 * HOUR, 30 * HOUR));
     const from = to - r.between(2 * HOUR, 30 * HOUR);
@@ -694,8 +705,10 @@ function buildAvailability(a, services, snapshot) {
   }
   // Past closures (no confirmed appointments on those dates).
   for (let i = 0; i < 2; i++) {
-    const day = snapshot - r.between(10 * DAY, 120 * DAY);
-    if (day < new Date(a.joinedAt).getTime() || day > aLast) continue;
+    // Presentation: astrologers no longer active have past closures before their last activity.
+    const closureAnchor = PRESENTATION_DEMO && a.status !== 'Active' ? Math.min(snapshot, aLast) : snapshot;
+    const day = closureAnchor - r.between(10 * DAY, 120 * DAY);
+    if (day < astroHistoryStart(a, snapshot) || day > aLast) continue;
     const hasAppt = services.some((s) => s.type === 'Appointment' && new Date(s.serviceAt).toDateString() === new Date(day).toDateString());
     if (hasAppt) continue;
     closures.push({ date: iso(day), reason: r.pick(['Temple festival', 'Family function', 'Travel', 'Health']), at: iso(day - r.between(DAY, 6 * DAY)), affected: 0 });
@@ -720,7 +733,7 @@ function buildAvailability(a, services, snapshot) {
 // ---------- content ----------
 function buildContent(a, snapshot) {
   const r = rng(hashString(`${a.id}:content`));
-  const joined = new Date(a.joinedAt).getTime();
+  const joined = astroHistoryStart(a, snapshot);
   const aLast = new Date(a.lastActiveAt).getTime();
   const windowEnd = Math.min(aLast, snapshot);
   const ageDays = (windowEnd - joined) / DAY;
@@ -781,12 +794,17 @@ function buildContent(a, snapshot) {
 
   // Subscriber benefit content: Daily and Weekly Predictions (AD-140).
   const predictions = [];
-  if (a.status === 'Active' && ageDays > 14) {
+  // Last 14 days, or the days since joining for a newer astrologer (whose
+  // subscribers also receive the benefit content).
+  // Presentation: astrologers no longer active keep the deliveries made before their last activity.
+  if ((a.status === 'Active' || PRESENTATION_DEMO) && ageDays >= 1) {
+    const anchor = a.status === 'Active' ? snapshot : windowEnd;
     for (let d = 0; d < 14; d++) {
-      const day = new Date(snapshot);
+      const day = new Date(anchor);
       day.setHours(6, 0, 0, 0);
       day.setDate(day.getDate() - d);
       const t = day.getTime();
+      if (t < joined) break;
       const status = t > snapshot ? 'Pending' : r.chance(0.92) ? 'Delivered' : 'Missed';
       predictions.push({ id: `PRD-${num}-D${d}`, type: 'Daily Predictions', for: iso(t), audience: 'Subscribers', status });
       if (day.getDay() === 1) predictions.push({ id: `PRD-${num}-W${d}`, type: 'Weekly Predictions', for: iso(t), audience: 'Subscribers', status: t > snapshot ? 'Pending' : 'Delivered' });
@@ -798,7 +816,7 @@ function buildContent(a, snapshot) {
 // ---------- documents ----------
 function buildDocuments(a, snapshot, excluded) {
   const r = rng(hashString(`${a.id}:documents`));
-  const joined = new Date(a.joinedAt).getTime();
+  const joined = astroHistoryStart(a, snapshot);
   const upper = Math.min(snapshot, new Date(a.lastActiveAt).getTime());
   const docs = [];
   const span = Math.max(upper - joined, 0);
@@ -903,8 +921,10 @@ function buildActivity(base, a, audit, edits, notes) {
     if (s.type === 'Text Question') {
       add(s.createdAt, 'Services', `Text Question received from ${s.user.name}`, s.id);
       if (s.answeredAt) add(s.answeredAt, 'Services', 'Answer submitted', s.id);
+      if (s.status === 'Expired') add(s.refundInfo?.at, 'Services', 'Text Question expired unanswered — user refunded', s.id);
     } else if (s.type === 'Appointment') {
       add(s.createdAt, 'Services', `Appointment booked by ${s.user.name}`, s.id);
+      if (s.noShow) add(s.noShow.at, 'Services', 'Missed appointment — astrologer did not join; user refunded', s.id);
       if (s.cancellation) add(s.cancellation.at, 'Services', 'Appointment cancelled by astrologer', s.id);
       else if (s.completed) add(s.completedAt, 'Services', 'Appointment completed', s.id);
     } else {

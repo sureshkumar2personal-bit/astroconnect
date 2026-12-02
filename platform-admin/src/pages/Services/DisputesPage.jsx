@@ -113,7 +113,7 @@ export default function DisputesPage({ session, initialQuery = '' }) {
             ]}
           />
           {paged.pager('disputes')}
-          <p className="p-small p-muted">Platform Complaints about a dispute answer (AD-42): placement {NOT_FINALISED.toLowerCase()} (PP-23). Technical Complaints are handled under Operations.</p>
+          <p className="p-small p-muted">Technical Complaints are handled under Operations.</p>
         </Section>
       )}
       {open && <DisputeDetails row={open} session={session} snapshot={state.data.snapshot} notify={notify} onClose={() => setOpen(null)} />}
@@ -172,8 +172,7 @@ function DisputeDetails({ row, session, snapshot, notify, onClose }) {
           ['Category', d.category],
           ['Created', dt(d.raisedAt)],
           ['Last Updated', dt(d.timeline.at(-1)?.at ?? d.raisedAt)],
-          ['Astrologer Answer Due', `${dt(d.deadline)} (3 days, AD-41)`],
-          ['Status Mapping', `${NOT_FINALISED} (PC-11)`],
+          ['Astrologer Answer Due', `${dt(d.deadline)} (3 days)`],
         ]}
       />
       <SubHeading>Reason and Evidence</SubHeading>

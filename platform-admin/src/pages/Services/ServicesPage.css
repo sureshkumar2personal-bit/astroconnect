@@ -178,3 +178,144 @@
   font-size: 11px;
   color: var(--text-faint);
 }
+
+/* Unavailable actions show only the disabled button (no internal notes). */
+.sv-unavailable {
+  margin: 0 8px 8px 0;
+}
+
+/* ---------- Text Questions: question list ----------
+   Compact columns so every column stays visible next to View Details
+   (dates on two lines, headers may wrap, badges never wrap). */
+.tq-table .p-table th {
+  white-space: normal;
+  line-height: 1.3;
+}
+.tq-table .p-table th,
+.tq-table .p-table td {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+.tq-table .p-table th:first-child,
+.tq-table .p-table td:first-child {
+  padding-left: 16px;
+}
+.tq-table .p-table th:last-child,
+.tq-table .p-table td:last-child {
+  padding-left: 14px;
+  padding-right: 16px;
+}
+.tq-table .p-table td {
+  white-space: normal;
+}
+.tq-table .p-table td .u-pill,
+.tq-table .p-table td [class*='pill'],
+.tq-table .p-table td.is-num,
+.tq-table .tq-date,
+.tq-table .p-mono {
+  white-space: nowrap;
+}
+.tq-table .p-desc {
+  min-width: 0;
+}
+
+/* ---------- Text Questions: View Details drawer ---------- */
+.tq-detail {
+  display: flex;
+  flex-direction: column;
+}
+.tq-detail__summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+.tq-detail__amount {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.tq-detail__section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line-subtle);
+}
+.tq-detail__section:last-child {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+.tq-detail .p-subhead {
+  margin: 0 0 10px;
+}
+.tq-detail__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tq-detail .p-fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.tq-detail .p-fields > div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+}
+.tq-detail .p-fields dt {
+  font-size: 12.5px;
+}
+.tq-detail .p-fields dd {
+  margin: 0;
+  font-size: 13.5px;
+}
+.tq-detail .p-quote {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.tq-detail__meta {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+.tq-detail__none {
+  margin: 0;
+  font-size: 13.5px;
+}
+.tq-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tq-files li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tq-detail__actions .sv-unavailable {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .tq-detail .p-fields > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+.tq-table .tq-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.tq-table .p-desc .p-small,
+.tq-table .p-pill {
+  white-space: nowrap;
+}

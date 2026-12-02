@@ -55,8 +55,10 @@ const actor = (admin) => personFor(admin.accountId, { id: admin.accountId, name:
 const identity = (by) => (by ? personFor(by.id, by) : by);
 
 function base(user) {
-  if (!baseCache.has(user.id)) baseCache.set(user.id, generateProfile(user));
-  return baseCache.get(user.id);
+  // Keyed by the presentation clock so a long-open tab follows the clock.
+  const key = `${user.id}:${presentationClock()}`;
+  if (!baseCache.has(key)) baseCache.set(key, generateProfile(user));
+  return baseCache.get(key);
 }
 
 /** Rebuild the ledger with approved adjustments and recompute balances. */
@@ -311,7 +313,9 @@ function buildActivity(p) {
         add(s.answeredAt, 'Text Questions', 'Answer received', { ref: s.id });
         add(s.answeredAt, 'Notifications', 'Notification: your answer is ready', { ref: s.id });
       }
+      if (s.status === 'Expired') add(s.refundInfo?.at, 'Text Questions', 'Question expired unanswered after 30 days — refunded to Wallet', { ref: s.id });
     } else if (s.type === 'Appointment') {
+      if (s.noShow) add(s.noShow.at, 'Appointments', 'Appointment missed — astrologer did not join; refunded to Wallet', { ref: s.id });
       add(s.createdAt, 'Appointments', `Appointment booked with ${s.astrologer.name}`, {
         ref: s.id,
         details: [['Slot', new Date(s.serviceAt).toLocaleString('en-IN')], ['Duration', `${s.duration} minutes`]],

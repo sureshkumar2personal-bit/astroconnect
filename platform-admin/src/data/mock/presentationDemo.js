@@ -48,6 +48,32 @@ export function historyStart(userId, registered, snapshot) {
   return Math.min(registered, snapshot - days * DAY);
 }
 
+/**
+ * Start of an astrologer's record history (services, content, documents,
+ * availability, seeded Admin records). Normally the directory join date; in
+ * presentation mode at least 150 days (plus a stable 0–59 day offset) before
+ * the snapshot, so newly joined astrologers also show full profiles. The
+ * directory's own Joined date is not changed.
+ */
+export function astroHistoryStart(astrologer, snapshot) {
+  const joined = new Date(astrologer.joinedAt).getTime();
+  if (!PRESENTATION_DEMO) return joined;
+  const days = 150 + (hashString(`${astrologer.id}:history`) % 60);
+  return Math.min(joined, snapshot - days * DAY);
+}
+
+/** Presentation: every astrologer offers all four services. */
+export function presentationOffers(offers) {
+  return PRESENTATION_DEMO ? { text: true, appointment: true, call: true, chat: true } : offers;
+}
+
+/** Presentation: share of recently active users given extra current records. */
+export const PRESENTATION_SHARES = {
+  upcomingAppointment: 0.35, // a confirmed appointment in the next days (Held balance)
+  activeSubscription: 0.35, // a subscription bought in the last days (Active subscribers)
+  activeSession: 0.01, // an Instant Call / Chat in progress at the snapshot
+};
+
 const NOTE_AUTHOR = { id: 'SA-1001', name: 'Platform Super Admin', role: 'Super Admin' };
 
 /**

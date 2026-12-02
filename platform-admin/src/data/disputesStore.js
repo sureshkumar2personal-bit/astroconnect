@@ -11,7 +11,7 @@
 // refunds are attached to dispute resolutions here.
 
 import { hashString, mulberry32, profileWindow } from './mock/profileMock.js';
-import { PRESENTATION_DEMO } from './mock/presentationDemo.js';
+import { PRESENTATION_DEMO, presentationClock } from './mock/presentationDemo.js';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -60,7 +60,8 @@ export const DISPUTE_STATUSES = [
 
 /** { disputes, complaints } for one user. `services` comes from the profile. */
 export function getUserDisputes(user, services, now = new Date()) {
-  if (cache.has(user.id)) return cache.get(user.id);
+  const cacheKey = `${user.id}:${presentationClock(now)}`;
+  if (cache.has(cacheKey)) return cache.get(cacheKey);
   const rand = mulberry32(hashString(`${user.id}:disputes`));
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const chance = (p) => rand() < p;
@@ -205,7 +206,10 @@ export function getUserDisputes(user, services, now = new Date()) {
     const count = chance(0.75) ? 1 : 2;
     for (let attempt = 0; attempt < 8 && complaints.length < count; attempt++) {
       const [category, serviceType, description] = pick(COMPLAINTS);
-      const related = serviceType ? services.find((s) => s.type === serviceType) : null;
+      // A service complaint is about a service that has already taken place.
+      const related = serviceType
+        ? services.find((s) => s.type === serviceType && s.status === 'Completed' && new Date(s.serviceAt ?? s.createdAt).getTime() + HOUR <= last)
+        : null;
       if (serviceType && !related) continue;
       const raisedAt = related
         ? Math.min(new Date(related.serviceAt ?? related.createdAt).getTime() + between(HOUR, DAY), last)
@@ -320,6 +324,6 @@ export function getUserDisputes(user, services, now = new Date()) {
     disputes: disputes.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)).map(withDisputeState),
     complaints: complaints.sort((a, b) => b.raisedAt.localeCompare(a.raisedAt)).map(withDisputeState),
   };
-  cache.set(user.id, result);
+  cache.set(cacheKey, result);
   return result;
 }

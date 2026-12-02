@@ -152,7 +152,7 @@ function ScheduleDetails({ row, onClose }) {
       {av.history.length > 15 && <p className="p-small p-muted">Latest 15 of {av.history.length} entries.</p>}
       <SubHeading>Schedule Change History</SubHeading>
       <Timeline items={av.changes} />
-      <p className="p-small p-muted">Admin cannot change schedules or availability (view only). DND cannot be turned on during an active Call / Chat (AD-74).</p>
+      <p className="p-small p-muted">Admin cannot change schedules or availability (view only). DND cannot be turned on during an active Call / Chat.</p>
     </DetailPanel>
   );
 }

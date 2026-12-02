@@ -18,8 +18,8 @@
 
 import { DAY, HOUR, MIN, hashString, iso, mulberry32, pad, snapshotTime } from './seed.js';
 import { favouritesFor } from '../astrologerLinks.js';
-import { KAVYA_ID } from './assistantsMock.js';
-import { PRESENTATION_DEMO, PRESENTATION_MINIMUMS, historyStart, presentationClock } from './presentationDemo.js';
+import { KAVYA_ID, generateAssistants } from './assistantsMock.js';
+import { PRESENTATION_DEMO, PRESENTATION_MINIMUMS, PRESENTATION_SHARES, astroHistoryStart, historyStart, presentationClock } from './presentationDemo.js';
 
 // Re-exported for existing importers.
 export { hashString, mulberry32, snapshotTime };
@@ -29,6 +29,18 @@ export { hashString, mulberry32, snapshotTime };
  * real registration time; `reg` is the start of the record history, which
  * presentation mode (presentationDemo.js) can place earlier.
  */
+// Assistants allowed to create wallet adjustment requests (Create on Wallet
+// Overview or User Wallet Deposits), cached per presentation clock.
+let requesterCache = null;
+function walletRequesters(now) {
+  const key = presentationClock(now);
+  if (requesterCache?.key !== key) {
+    const can = (a) => (a.permissions['Wallet Overview'] ?? []).includes('Create') || (a.permissions['User Wallet Deposits'] ?? []).includes('Create');
+    requesterCache = { key, list: generateAssistants(now).filter((a) => a.status === 'Active' && a.acceptedAt && can(a)) };
+  }
+  return requesterCache.list;
+}
+
 export function profileWindow(user, now = new Date()) {
   const snapshot = presentationClock(now);
   const registered = Math.min(new Date(user.registeredAt).getTime(), snapshot);
@@ -38,7 +50,7 @@ export function profileWindow(user, now = new Date()) {
     // Presentation only: when none of the user's assigned astrologers was
     // active during the user's own window, extend the window to the snapshot.
     const ts = (v) => new Date(v).getTime();
-    const overlaps = favouritesFor(user.id).some((a) => Math.min(last, ts(a.lastActiveAt)) > Math.max(reg, ts(a.joinedAt)) + DAY);
+    const overlaps = favouritesFor(user.id).some((a) => Math.min(last, ts(a.lastActiveAt)) > Math.max(reg, astroHistoryStart(a, snapshot)) + DAY);
     if (!overlaps) last = snapshot;
   }
   const span = Math.max(last - reg, 1000);
@@ -249,7 +261,8 @@ export function generateProfile(user, now = new Date(), focusAstrologerId = null
   const ref = (a) => ({ id: a.id, name: a.name, status: a.status });
   const astroLast = (a) => new Date(a.lastActiveAt).getTime();
   // A service can only happen while both the user and the astrologer are active.
-  const windowOf = (a) => [Math.max(reg, new Date(a.joinedAt).getTime()) + MIN, Math.min(last, astroLast(a))];
+  // The astrologer's active period starts at its history start (presentationDemo.js).
+  const windowOf = (a) => [Math.max(reg, astroHistoryStart(a, snapshot)) + MIN, Math.min(last, astroLast(a))];
   const windowedFavs = favs.filter((a) => {
     const [from, to] = windowOf(a);
     return to > from;
@@ -331,6 +344,17 @@ export function generateProfile(user, now = new Date(), focusAstrologerId = null
         deadline: iso(createdAt + 30 * DAY),
       });
       payments.push({ at: createdAt, serviceId: id, type: 'Text Question', amount: price, method });
+      // Presentation: a few questions are never answered; after the 30-day
+      // deadline they expire and are refunded automatically (AD-47, D-18).
+      if (PRESENTATION_DEMO && createdAt + 30 * DAY + HOUR <= snapshot && prand() < 0.03) {
+        const q = services.at(-1);
+        q.status = 'Expired';
+        q.answer = null;
+        q.answeredAt = null;
+        q.attachments = q.attachments.filter((f) => f.sender === 'User');
+        q.paymentStatus = 'Refunded';
+        refunds.push({ at: createdAt + 30 * DAY + 5 * MIN, amount: price, serviceId: id, serviceType: 'Text Question', reason: 'Not answered within 30 days — automatic refund' });
+      }
     } else if (kind === 'appointment') {
       // Appointment
       const duration = chance(0.5) ? 15 : 30;
@@ -384,6 +408,16 @@ export function generateProfile(user, now = new Date(), focusAstrologerId = null
       });
       payments.push({ at: createdAt, serviceId: id, type: 'Appointment', amount: price, method });
       if (refund) refunds.push({ ...refund, serviceId: id, serviceType: 'Appointment', reason: 'Appointment cancelled by astrologer' });
+      // Presentation: a few past appointments where the astrologer did not
+      // join — Missed / No-show with a full Wallet refund (AD-98, AD-99, D-41).
+      if (PRESENTATION_DEMO && status === 'Completed' && start + 2 * HOUR <= snapshot && prand() < 0.04) {
+        const apt = services.at(-1);
+        apt.status = 'Missed / No-show';
+        apt.paymentStatus = 'Refunded';
+        apt.noShow = { by: 'Astrologer', at: iso(start + 10 * MIN) };
+        apt.notifications = [...apt.notifications, { at: iso(start + 15 * MIN), text: 'Missed appointment notice sent' }].sort((x, y) => x.at.localeCompare(y.at));
+        refunds.push({ at: start + 30 * MIN, amount: price, serviceId: id, serviceType: 'Appointment', reason: 'Astrologer did not join the appointment' });
+      }
     } else {
       // Instant Call or Chat (prepaid packages)
       const isCall = kind === 'call';
@@ -399,7 +433,7 @@ export function generateProfile(user, now = new Date(), focusAstrologerId = null
       const used = termination === 'Package time completed' ? total : Math.max(2, total - between(1, minutes));
       // The user's own session must end before their Last Active time.
       const shift = Math.max(0, connectedAt + used * MIN + MIN - Math.min(last, astroLast(fav)));
-      const earliest = Math.max(reg, new Date(fav.joinedAt).getTime()) + MIN;
+      const earliest = Math.max(reg, astroHistoryStart(fav, snapshot)) + MIN;
       const boundedShift = Math.min(shift, Math.max(0, createdAt - earliest));
       const startAt = createdAt - boundedShift;
       const connectedAtFinal = connectedAt - boundedShift;
@@ -566,6 +600,73 @@ export function generateProfile(user, now = new Date(), focusAstrologerId = null
     payments.push({ at: createdAt, serviceId: id, type: kind, amount: pkg.price, method: 'Wallet' });
   }
 
+  // ---------- presentation: current records for recently active users ----------
+  const pfav = (key) => {
+    const c = favs.filter((a) => a.status === 'Active' && a.offers?.[key] && windowOf(a)[1] - windowOf(a)[0] > DAY);
+    return c.length ? c[Math.floor(prand() * c.length)] : null;
+  };
+  if (PRESENTATION_DEMO && last >= snapshot - 7 * DAY && prand() < PRESENTATION_SHARES.upcomingAppointment) {
+    // A confirmed appointment booked in the last days for the coming days.
+    const fav = pfav('appointment');
+    if (fav) {
+      const [from, to] = windowOf(fav);
+      const createdAt = Math.max(from, to - pbetween(HOUR, 3 * DAY));
+      const slot = new Date(snapshot + pbetween(DAY, 9 * DAY));
+      slot.setHours(9 + Math.floor(prand() * 11), prand() < 0.5 ? 0 : 30, 0, 0);
+      const duration = prand() < 0.5 ? 15 : 30;
+      const price = duration === 15 ? fav.charges.appointment15 : fav.charges.appointment30;
+      const id = nextId('APT');
+      services.push({
+        id,
+        type: 'Appointment',
+        astrologer: ref(fav),
+        createdAt: iso(createdAt),
+        serviceAt: iso(slot.getTime()),
+        amount: price,
+        paymentStatus: 'Success',
+        method: 'Wallet',
+        status: 'Confirmed',
+        duration,
+        reschedules: [],
+        cancellation: null,
+        refundInfo: null,
+        notifications: [{ at: iso(createdAt + MIN), text: 'Booking confirmation sent' }],
+      });
+      payments.push({ at: createdAt, serviceId: id, type: 'Appointment', amount: price, method: 'Wallet' });
+    }
+  }
+  if (PRESENTATION_DEMO && last >= snapshot - 5 * MIN && prand() < PRESENTATION_SHARES.activeSession) {
+    // An Instant Call / Chat in progress at the snapshot (prepaid package, AD-106).
+    const isCall = prand() < 0.5;
+    const fav = pfav(isCall ? 'call' : 'chat');
+    if (fav && windowOf(fav)[1] >= snapshot - MIN) {
+      const pkg = fav.charges.packages[Math.floor(prand() * fav.charges.packages.length)];
+      const connectedAt = snapshot - pbetween(MIN, Math.max(2 * MIN, (pkg.minutes - 1) * MIN));
+      const createdAt = connectedAt - pbetween(8000, 30000);
+      const kind = isCall ? 'Instant Call' : 'Instant Chat';
+      const id = nextId(isCall ? 'CL' : 'CH');
+      services.push({
+        id,
+        type: kind,
+        astrologer: ref(fav),
+        createdAt: iso(createdAt),
+        serviceAt: iso(connectedAt),
+        amount: pkg.price,
+        paymentStatus: 'Success',
+        method: 'Wallet',
+        status: 'Active',
+        requestedAt: iso(createdAt),
+        connectedAt: iso(connectedAt),
+        endedAt: null,
+        usedMinutes: Math.max(1, Math.round((snapshot - connectedAt) / MIN)),
+        termination: 'In progress',
+        package: { minutes: pkg.minutes, price: pkg.price },
+        extensions: 0,
+      });
+      payments.push({ at: createdAt, serviceId: id, type: kind, amount: pkg.price, method: 'Wallet' });
+    }
+  }
+
   services.sort((x, y) => y.createdAt.localeCompare(x.createdAt));
 
   // ---------- subscriptions ----------
@@ -673,10 +774,48 @@ export function generateProfile(user, now = new Date(), focusAstrologerId = null
     }
   }
 
+  if (PRESENTATION_DEMO && last >= snapshot - 20 * DAY && prand() < PRESENTATION_SHARES.activeSubscription) {
+    // A subscription bought in the last days, so it is Active at the snapshot.
+    const cands = favs.filter((a) => a.status === 'Active' && windowOf(a)[1] - windowOf(a)[0] > DAY && !subscriptions.some((x) => x.astrologer.id === a.id && x.status === 'Active'));
+    if (cands.length) {
+      const fav = cands[Math.floor(prand() * cands.length)];
+      const [from, to] = windowOf(fav);
+      const purchasedAt = Math.max(from, to - pbetween(HOUR, 10 * DAY));
+      const plan = ['Silver', 'Gold', 'Platinum'][Math.floor(prand() * 3)];
+      const expiry = purchasedAt + 30 * DAY;
+      const id = nextId('SUB');
+      subscriptions.push({
+        id,
+        astrologer: ref(fav),
+        plan,
+        amount: fav.plans[plan],
+        benefits: BENEFITS[plan],
+        purchasedAt: iso(purchasedAt),
+        startAt: iso(purchasedAt),
+        expiryAt: iso(expiry),
+        status: deriveSubStatus(purchasedAt, expiry, null),
+        autoRenew: false,
+        renewalOf: null,
+        cancelledAt: null,
+        method: 'Wallet',
+      });
+      payments.push({ at: purchasedAt, serviceId: id, type: 'Subscription', amount: fav.plans[plan], method: 'Wallet' });
+    }
+  }
+
   if (!subscriptionFailures.length) {
-    const failureAt = at(0.55);
+    let failureAt = at(0.55);
     const candidates = eligibleFavs(failureAt);
-    const fav = candidates.find((a) => a.status === 'Active') ?? candidates[0];
+    let fav = candidates.find((a) => a.status === 'Active') ?? candidates[0];
+    if (!fav && PRESENTATION_DEMO) {
+      // Presentation only: an assigned astrologer active at another time.
+      const alt = favs.find((a) => windowOf(a)[1] - windowOf(a)[0] > DAY);
+      if (alt) {
+        const [from, to] = windowOf(alt);
+        fav = alt;
+        failureAt = from + Math.floor((to - from) * 0.5);
+      }
+    }
     if (fav) {
       subscriptionFailures.push({
         txId: null,
@@ -933,9 +1072,15 @@ export function generateProfile(user, now = new Date(), focusAstrologerId = null
         type: 'Credit',
         amount,
         reason,
-        reference: `TC-${num.slice(-4)}`,
+        // The top-up the correction is about (a real transaction of this user).
+        reference: [...transactions].reverse().find((t) => t.serviceType === 'Wallet Top-up' && t.status === 'Success' && new Date(t.at).getTime() <= requestedAt)?.id ?? '—',
         status: rejected ? 'Rejected' : 'Approved',
-        requestedBy: { id: KAVYA_ID, name: 'Kavya R', role: 'Wallet Management Assistant' }, // Assistant AST-AS-0001
+        // Presentation: any assistant permitted to create requests at that time; otherwise Kavya R (AST-AS-0001).
+        requestedBy: (() => {
+          const eligible = PRESENTATION_DEMO ? walletRequesters(now).filter((a) => new Date(a.acceptedAt).getTime() <= requestedAt) : [];
+          const a = eligible.length ? eligible[Math.floor(prand() * eligible.length)] : null;
+          return a ? { id: a.id, name: a.name, role: a.id === KAVYA_ID ? 'Wallet Management Assistant' : a.type } : { id: KAVYA_ID, name: 'Kavya R', role: 'Wallet Management Assistant' };
+        })(),
         requestedAt: iso(requestedAt),
         decidedBy: { id: 'SA-1001', name: 'Platform Super Admin', role: 'Super Admin' },
         decidedAt: iso(Math.min(decidedAt, snapshot)),

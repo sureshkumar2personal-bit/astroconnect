@@ -90,7 +90,7 @@ export default function RecentActivityPage() {
             ]}
           />
           {paged.pager('activities')}
-          <p className="p-small p-muted">Retention periods for technical logs are not finalised (PP-14). Account, payment, service and dispute audit history is never deleted.</p>
+          <p className="p-small p-muted">Account, payment, service and dispute audit history is never deleted.</p>
         </Section>
       )}
       {open && (

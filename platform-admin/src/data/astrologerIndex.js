@@ -1,12 +1,14 @@
 // Per-astrologer Rating and Total Services Completed for the Astrologers List.
 // Built once from every user's records (the same records the profiles show)
-// in a background worker, then cached for the day in sessionStorage.
+// in a background worker, then cached in sessionStorage until the
+// presentation clock moves.
 
 import { generateUsers } from './mock/usersMock.js';
 import { generateProfile } from './mock/profileMock.js';
 import { reviewFor } from './mock/reviewsMock.js';
+import { presentationClock } from './mock/presentationDemo.js';
 
-const CACHE_PREFIX = 'astroconnect.astrologerIndex.v2.';
+const CACHE_PREFIX = 'astroconnect.astrologerIndex.v3.';
 
 /** { [astrologerId]: { completed, total, ratingSum, ratingCount } } */
 export function computeAstrologerIndex(now = new Date()) {
@@ -30,8 +32,10 @@ export function computeAstrologerIndex(now = new Date()) {
   return index;
 }
 
+// Keyed by the presentation clock: the records change when the clock moves
+// (14:30 and midnight), so the cached counts must change with them.
 function cacheKey(now = new Date()) {
-  return `${CACHE_PREFIX}${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  return `${CACHE_PREFIX}${presentationClock(now)}`;
 }
 
 let pending = null;

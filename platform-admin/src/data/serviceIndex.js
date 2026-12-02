@@ -179,10 +179,13 @@ export function computeServiceIndex(nowMs = Date.now()) {
 }
 
 let pending = null;
+let pendingClock = null; // rebuilt when the presentation clock moves
 
 /** Resolve the index once per session (worker, with a main-thread fallback). */
 export function loadServiceIndex() {
-  if (pending) return pending;
+  const clock = presentationClock();
+  if (pending && pendingClock === clock) return pending;
+  pendingClock = clock;
   pending = new Promise((resolve) => {
     try {
       const worker = new Worker(new URL('./serviceIndex.worker.js', import.meta.url), { type: 'module' });

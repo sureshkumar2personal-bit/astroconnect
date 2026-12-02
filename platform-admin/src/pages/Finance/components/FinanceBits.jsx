@@ -99,7 +99,6 @@ export function TxDetails({ row, rows, onClose, onOpen }) {
               ['Original Transaction', original ? <button key="o" type="button" className="p-link" onClick={() => onOpen(original)}>{original.id}</button> : row.originalTx ?? '—'],
               ['Original Status', original ? <Pill key="os" value={original.status} /> : '—'],
               ['Credited to Wallet', 'Once, by this transaction'],
-              ['Super Admin approval for automatic refunds', 'Not finalised'],
             ]}
           />
         </>

@@ -4,7 +4,8 @@
 // and status). Same approved transitions and mandatory reason as Users.
 
 import { generateAstrologers, astrologerById } from './mock/astrologersMock.js';
-import { DAY, hashString, iso, snapshotTime } from './mock/seed.js';
+import { DAY, hashString, iso } from './mock/seed.js';
+import { PRESENTATION_DEMO, astroHistoryStart, presentationClock } from './mock/presentationDemo.js';
 import { ACTIONS, TRANSITIONS } from './usersStore.js';
 
 const STATUS_KEY = 'astroconnect.astrologerStatus';
@@ -188,8 +189,9 @@ export function addAstrologerNote(id, text, admin) {
 function seedWindow(id) {
   const a = astrologerById(id);
   if (!a) return null;
-  const snapshot = snapshotTime();
-  const joined = new Date(a.joinedAt).getTime();
+  // Seeded Admin records fall inside the astrologer's record history (presentationDemo.js).
+  const snapshot = presentationClock();
+  const joined = astroHistoryStart(a, snapshot);
   const last = Math.max(joined, Math.min(new Date(a.lastActiveAt).getTime(), snapshot));
   const span = Math.max(last - joined, 1000);
   return { a, snapshot, joined, last, span, at: (fraction) => joined + Math.floor(span * Math.min(Math.max(fraction, 0), 1)) };
@@ -221,7 +223,7 @@ export function getSeedAudit(id) {
 
 export function getSeedEdits(id) {
   const s = seedWindow(id);
-  if (!s || s.span < 45 * DAY) return [];
+  if (!s || (s.span < 45 * DAY && !PRESENTATION_DEMO)) return [];
   return [{
     id: `SEED-EDIT-${id}-1`,
     astrologerId: id,
@@ -235,7 +237,7 @@ export function getSeedEdits(id) {
 
 export function getSeedNotes(id) {
   const s = seedWindow(id);
-  if (!s || s.span < 30 * DAY) return [];
+  if (!s || (s.span < 30 * DAY && !PRESENTATION_DEMO)) return [];
   const notes = [
     'Service quality and response times reviewed; no further action required at this time.',
     'Profile and verification documents reviewed during periodic account check.',
