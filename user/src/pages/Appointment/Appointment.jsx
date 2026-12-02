@@ -437,7 +437,7 @@ class Appointment extends Component {
         showSave: !f.profileId && !!(f.name.trim() && f.dob), canSave: canSaveDetails(f), save: !!f.save && canSaveDetails(f), onSave: (e) => setM(i, { save: e.target.checked }),
       };
     });
-    const rvPeople = forms.map((f, i) => ({ slot: 'Slot ' + (i + 1), time: selTimes[i] != null ? this.fTime(selTimes[i]) : '', person: 'Person ' + (i + 1), name: f.name.trim(), purpose: f.purpose, birth: [f.dob ? this.fLong(f.dob) : '', f.tobUnknown ? 'time not known' : f.tob, f.pob.trim()].filter(Boolean).join(' · '), saved: f.profileId ? 'Saved horoscope' : f.horo ? f.horo : '' }));
+    const rvPeople = forms.map((f, i) => ({ slot: 'Slot ' + (i + 1), time: selTimes[i] != null ? this.fTime(selTimes[i]) : '', person: 'Person ' + (i + 1), name: f.name.trim(), purpose: f.purpose, dob: f.dob ? this.fLong(f.dob) : '', tob: f.tobUnknown ? 'Time not known' : (f.tob || ''), pob: f.pob.trim(), birth: [f.dob ? this.fLong(f.dob) : '', f.tobUnknown ? 'time not known' : f.tob, f.pob.trim()].filter(Boolean).join(' · '), saved: f.profileId ? 'Saved horoscope' : f.horo ? f.horo : '' }));
     // Four-step progress: completed steps can be reopened; later steps unlock only when the earlier ones are complete.
     const s1ok = !!st.astroId && (!!st.rsId || !!st.subs[st.astroId]); const s2ok = s1ok && !!st.bDate && selTimes.length > 0; const s3ok = s2ok && allOk;
     const stepDone = [s1ok, s2ok, s3ok, false];
@@ -960,7 +960,18 @@ Appointment.prototype.render = function render() {
     </div>
     <div className="rvsec">
       <div className="rvh"><b>People</b><button type="button" className="link" onClick={v.editPeople}>Edit</button></div>
-      <ul className="rvppl">{v.rvPeople.map((p, p_i) => (<li key={p_i}><b>{p.slot} · {p.person}</b>{p.time ? " · " + p.time : ""}<br />{p.name} · {p.purpose}{p.birth ? <span className="muted sm"><br />{p.birth}{p.saved ? " · " + p.saved : ""}</span> : null}</li>))}</ul>
+      <ul className="rvppl" style={{ "--cols": Math.min(Math.max(v.rvPeople.length, 1), 4) }}>{v.rvPeople.map((p, p_i) => (<li key={p_i} className="rvslot">
+        <div className="rvs-h"><span className="rvs-n">{p.slot.toUpperCase()}</span>{p.time ? <span className="rvs-t"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{p.time}</span> : null}</div>
+        <div className="rvs-b">
+          <div className="rvs-who"><span className="rvs-av" aria-hidden="true">{(p.name || "?").charAt(0).toUpperCase()}</span><div className="rvs-id"><div className="rvs-nm">{p.name}</div><div className="muted sm">{p.person}</div></div>{p.purpose ? <span className="rvs-pur">{p.purpose}</span> : null}</div>
+          <div className="rvs-chips">
+            {p.dob ? <span className="rvs-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>{p.dob}</span> : null}
+            {p.tob ? <span className="rvs-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{p.tob}</span> : null}
+            {p.pob ? <span className="rvs-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>{p.pob}</span> : null}
+            {p.saved ? <span className="rvs-ok">✓ {p.saved}</span> : null}
+          </div>
+        </div>
+      </li>))}</ul>
     </div>
     <div className="rvsec">
       <dl className="rows">

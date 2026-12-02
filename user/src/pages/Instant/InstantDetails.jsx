@@ -53,7 +53,6 @@ function InstantDetails() {
       <div><button className="in-crumb" onClick={() => navigate("/services/" + bk.kind)}>{"‹  " + (wl ? "Waiting-list booking" : k.label)}</button></div>
       <div className="in-head">
         <h1 className="in-h1">Your Consultation Details</h1>
-        <p className="in-sub">{a.name + " will see these details when your " + k.name.toLowerCase() + " starts."}</p>
       </div>
       <div className="in-two-col">
         <section className="card in-card">
@@ -91,7 +90,7 @@ function InstantDetails() {
               </div>
             )}
             {fileErr ? <p className="in-err">{fileErr}</p> : null}
-            <p className="in-note">{"Shared only with " + a.name + " for this consultation (D-37)."}</p>
+            <p className="in-note">{"Shared only with " + a.name + " for this consultation."}</p>
         </section>
       </div>
       <div className="card in-foot">

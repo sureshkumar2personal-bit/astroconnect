@@ -399,7 +399,7 @@ function attGroup(title,list){
   return `<div class="att-group"><h5>${title}</h5>${imgs.length?`<div class="thumbs">${imgs.map(attView).join('')}</div>`:''}${rest.length?`<div class="files"${imgs.length?' style="margin-top:8px"':''}>${rest.map(attView).join('')}</div>`:''}</div>`;
 }
 function actionBannerBase(x){
-  if(x.status==='answered'){ const d=Math.max(1,winLeft(x)); return `<div class="act-banner"><div><b>Your answer has arrived</b><span>You have ${d} day${d>1?'s':''} left to rate it or raise a dispute. With no action, the question completes automatically after 7 days.</span></div></div>`; }
+  if(x.status==='answered'){ const d=Math.max(1,winLeft(x)); return `<div class="act-banner warn"><div><b>Your answer has arrived</b><span>You have ${d} day${d>1?'s':''} left to rate it or raise a dispute. With no action, the question completes automatically after 7 days.</span></div></div>`; }
   if(x.status==='disputed'){ const due=new Date(x.dispute.date.getTime()+3*DAY); return `<div class="act-banner"><div><b>Waiting for your astrologer’s answer</b><span>You raised a dispute on ${fD(x.dispute.date)}. Your astrologer answers once, within 3 days (by ${fD(due)}).</span></div></div>`; }
   if(x.status==='dispute_answered') return `<div class="act-banner ok"><div><b>Your astrologer answered your dispute</b><span>Answered on ${fD(x.dispute.answeredAt)}. A dispute is answered once, so no further dispute can be raised.</span></div></div>`;
   if(x.status==='admin_review') return `<div class="act-banner"><div><b>With Admin Review</b><span>Your astrologer did not answer the dispute within 3 days, so AstroConnect Admin is reviewing it.</span></div></div>`;
@@ -418,12 +418,12 @@ function clipped(x,kind,title,text,prefix){
 function canRate(x){ return !(x.review||x.auto||!x.answeredAt||!['answered','completed','dispute_answered'].includes(x.status)); }
 function ratingInline(x){
   if(!canRate(x)) return '';
-  return `<div class="rate-inline"><button class="btn btn-primary" data-action="rt-open" data-id="${x.id}">Give rating</button></div>`;
+  return `<div class="rate-inline"><button class="btn btn-primary" data-action="rt-open" data-id="${x.id}">Share your experience</button></div>`;
 }
 function actionBanner(x){
   const b=actionBannerBase(x), r=ratingInline(x);
   if(!r) return b;
-  if(!b) return `<div class="act-banner"><div><b>Rate this answer</b><span>Tell us how helpful the answer was.</span></div>${r}</div>`;
+  if(!b) return `<div class="act-banner warn"><div><b>Rate this answer</b><span>Tell us how helpful the answer was.</span></div>${r}</div>`;
   return b.replace(/<\/div>$/,r+'</div>');
 }
 function ratePopup(x){
@@ -442,7 +442,7 @@ function popup(x){
 function qDetail(x){
   const mine=(x.type==='personal'?(x.files||[]):[]), theirs=x.refs||[];
   const meta = (x.who||x.lang)?`<div class="qmeta">${x.who?`<span>Question for <b>${esc(x.who.name)}</b> (${esc(x.who.rel)}), ${esc(birthLine(x.who))}</span>`:''}${x.lang?`<span>Answer language: <b>${x.lang}</b></span>`:''}</div>`:'';
-  let h=`<div class="detail">${actionBanner(x)}
+  let h=`<div class="detail">
     <section class="sec"><h4>Question timeline</h4>${timeline(x)}</section>
     <section class="sec"><h4>Your question</h4><p>${esc(x.text)}</p>${meta}</section>`;
   if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}${x.status==='answered'?' has-disp':''}"><div class="ans-head"><h4>Astrologer’s answer</h4>${x.status==='answered'?`<button class="btn btn-danger btn-sm" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="answer">${esc(x.answer)}</p></section>`;
@@ -453,6 +453,7 @@ function qDetail(x){
   }
   if(x.review) h+=`<section class="sec"><h4>Your review</h4><div class="stars" aria-label="${x.review.stars} out of 5 stars">${'★'.repeat(x.review.stars)}${'☆'.repeat(5-x.review.stars)}</div><p style="margin-top:4px">${esc(x.review.text)}</p></section>`;
   h+=popup(x);
+  h+=actionBanner(x);
   if(x.status==='answered' && !x.answer) h+=`<div class="act-row"><button class="btn btn-danger" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button></div>`;
   return h+'</div>';
 }

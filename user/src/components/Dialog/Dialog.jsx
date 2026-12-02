@@ -24,7 +24,7 @@ function Dialog() {
             </div>
             <label className="u-11" htmlFor="rn">Written review (optional)</label>
             <textarea className="inp" id="rn" rows="4" placeholder="Share your experience (optional)" value={app.note ?? ""} onChange={app.onNote} />
-            <p className="u-15">A submitted review cannot be edited or deleted. Ask Platform Support for changes (D-17).</p>
+            <p className="u-15">A submitted review cannot be edited or deleted. Ask Platform Support for changes.</p>
             <div className="u-1">
               <button className="btn-p" onClick={app.submitRate}>Submit rating</button>
             </div>
@@ -32,12 +32,12 @@ function Dialog() {
         ) : null}
         {app.dCorrect ? (
           <>
-            <p className="u-30">The astrologer asked you to correct your question. You can only replace it with another General Question, using the same slot at no extra cost. A General Question allows no attachments, and upgrading to Personal is not available (D-34).</p>
+            <p className="u-30">The astrologer asked you to correct your question. You can only replace it with another General Question, using the same slot at no extra cost. A General Question allows no attachments, and upgrading to Personal is not available.</p>
             <div className="u-13">{"Current question: "}{app.corrQ.title}</div>
             <label className="u-11" htmlFor="cq">Replacement General Question</label>
             <textarea className="inp" id="cq" rows="5" maxLength="1000" placeholder="Write your replacement question" value={app.note ?? ""} onChange={app.onNote} />
             <div className="u-15">{app.corrQ.n}{" / 1,000 characters"}</div>
-            <p className="u-15">{"The original deadline ("}{app.corrQ.due}{" IST) does not restart. If you do not reply before it, the question is cancelled and refunded to your Wallet (AD-35, D-32)."}</p>
+            <p className="u-15">{"The original deadline ("}{app.corrQ.due}{" IST) does not restart. If you do not reply before it, the question is cancelled and refunded to your Wallet."}</p>
             <div className="u-1">
               <button className="btn-p" onClick={app.submitCorrection}>Resubmit question</button>
               <button className="btn-g" onClick={app.closeDlg}>Cancel</button>
@@ -47,7 +47,7 @@ function Dialog() {
         {app.dRdone ? (
           <>
             <p className="u-30">{app.rdTitle}</p>
-            <p className="u-15">Only you can mark a remedy Completed. You may attach a photo or document as proof; the astrologer who prescribed it can view it (D-29).</p>
+            <p className="u-15">Only you can mark a remedy Completed. You may attach a photo or document as proof; the astrologer who prescribed it can view it.</p>
             <label className="btn-g rd-file" htmlFor="rdf">Attach photo / document (optional)</label>
             <input id="rdf" className="tq-hidden" type="file" accept="image/*,.pdf,.doc,.docx,.txt" onChange={app.onRdFile} />
             {app.rdFile ? <div className="u-13">{"Attached: "}{app.rdFile}</div> : null}
@@ -59,7 +59,7 @@ function Dialog() {
         ) : null}
         {app.dSubscribe ? (
           <>
-            <p className="u-30">{"Subscribe to "}{app.subDlgName}{". Subscribing also follows them automatically (D-36)."}</p>
+            <p className="u-30">{"Subscribe to "}{app.subDlgName}{". Subscribing also follows them automatically."}</p>
             <div className="u-12">
               {app.subTiers.map((t, i1) => (
                 <Fragment key={i1}>
@@ -67,7 +67,7 @@ function Dialog() {
                 </Fragment>
               ))}
             </div>
-            <p className="u-15">Benefit questions are shown separately from questions you buy, and are valid for 7 days (D-31).</p>
+            <p className="u-15">Benefit questions are shown separately from questions you buy, and are valid for 7 days.</p>
             <label className="tq-check"><input type="checkbox" checked={!!app.autoRen} onChange={app.toggleAutoRen} />{" Auto-renew (optional, off by default)"}</label>
             <div className="u-12">
               {app.payChips.map((c, i1) => (
@@ -99,7 +99,7 @@ function Dialog() {
                 <input id="upi" className="inp" placeholder="name@bank" value={app.upi ?? ""} onChange={app.onUpi} />
               </>
             ) : <p className="u-15">You would be taken to your bank or card page here.</p>}
-            <p className="u-15">This payment does not use your Wallet (D-33). </p>
+            <p className="u-15">This payment does not use your Wallet. </p>
             <div className="u-1">
               <button className="btn-p" onClick={app.confirmDirect}>{"Pay ₹"}{app.payAmt}</button>
               <button className="btn-g" onClick={app.closeDlg}>Cancel</button>
@@ -108,7 +108,7 @@ function Dialog() {
         ) : null}
         {app.dScomplaint ? (
           <>
-            <p className="u-30">Use this if the astrologer ended the session early without answering. The Platform investigates; no automatic refund is issued (D-45).</p>
+            <p className="u-30">Use this if the astrologer ended the session early without answering. The Platform investigates; no automatic refund is issued.</p>
             <label className="u-11" htmlFor="cn">What happened?</label>
             <textarea className="inp" id="cn" rows="4" placeholder="Describe what happened" value={app.note ?? ""} onChange={app.onNote} />
             <div className="u-1">
@@ -127,15 +127,15 @@ function Dialog() {
                   </Fragment>
                 ))}
               </div>
-              <p className="u-15">{"Messages are visible for 24 hours after the chat ends - about "}{app.cl.hours}{" h left (D-47)."}</p>
+              <p className="u-15">{"Messages are visible for 24 hours after the chat ends - about "}{app.cl.hours}{" h left."}</p>
             </>
           ) : (
-            <p className="u-23">The 24-hour period has passed, so the chat messages are no longer available to you or the astrologer (D-47). Booking details, the date and time, astrologer details and payment records remain in Activity.</p>
+            <p className="u-23">The 24-hour period has passed, so the chat messages are no longer available to you or the astrologer. Booking details, the date and time, astrologer details and payment records remain in Activity.</p>
           )
         ) : null}
         {app.dComplaint ? (
           <>
-            <p className="u-30">Use this only for an inappropriate or improper answer, within 7 days of the dispute answer. The Platform handles complaints separately from disputes (D-27).</p>
+            <p className="u-30">Use this only for an inappropriate or improper answer, within 7 days of the dispute answer. The Platform handles complaints separately from disputes.</p>
             <label className="u-11" htmlFor="cn">What went wrong?</label>
             <textarea className="inp" id="cn" rows="4" placeholder="Describe the problem" value={app.note ?? ""} onChange={app.onNote} />
             <div className="u-1">
@@ -171,7 +171,7 @@ function Dialog() {
         {app.dDispute ? (
           <>
             <p className="dialog-5">
-              A dispute asks the astrologer for an additional answer. It must be raised within 7 days of receiving the answer (D-08).
+              A dispute asks the astrologer for an additional answer. It must be raised within 7 days of receiving the answer.
             </p>
             <label className="u-11" htmlFor="dn">Reason</label>
             <textarea
@@ -194,7 +194,7 @@ function Dialog() {
               <span className="pill u-34">{app.dn.cat}{app.dn.crit ? " · Critical" : ""}</span>
             </div>
             <p className="dialog-6">{app.dn.text}</p>
-            <div className="u-21">{app.dn.time}{" · delivered by push and in-app (D-16)"}</div>
+            <div className="u-21">{app.dn.time}{" · delivered by push and in-app"}</div>
             <div className="u-1">
               <button className="btn-p" onClick={app.dn.go}>{app.dn.cta}</button>
               <button className="btn-g" onClick={app.closeDlg}>Close</button>
@@ -206,7 +206,7 @@ function Dialog() {
             <div className="u-13">{app.rs.title}</div>
             <div className="u-32">{app.rs.when}{" · ₹"}{app.rs.price}</div>
             {app.rs.early ? (
-              <p className="u-23">{"Free cancellation applies: more than 12 hours remain ("}{app.rs.hours}{" h). The full amount is refunded to your Wallet (D-41, D-32)."}</p>
+              <p className="u-23">{"Free cancellation applies: more than 12 hours remain ("}{app.rs.hours}{" h). The full amount is refunded to your Wallet."}</p>
             ) : (
               <p className="u-23">Less than 12 hours remain, so this is a late cancellation. A percentage deduction applies, but the percentage is not decided yet, so cancelling is not available.</p>
             )}
@@ -234,7 +234,7 @@ function Dialog() {
                 </Fragment>
               ))}
             </div>
-            <p className="u-15">A subscription is required before asking a Text Question (D-04).</p>
+            <p className="u-15">A subscription is required before asking a Text Question.</p>
           </>
         ) : null}
       </div>

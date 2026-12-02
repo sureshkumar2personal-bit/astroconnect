@@ -29,7 +29,6 @@ function InstantPay() {
       <div><button className="btn-g u-16" onClick={() => navigate(wl ? "/services/instant/details" : "/services/" + bk.kind)}>{wl ? "← Your Consultation Details" : "← " + k.label}</button></div>
       <div className="in-head">
         <h1 className="in-h1">{wl ? "Join Waiting List" : "Booking & Payment"}</h1>
-        <p className="in-sub">{wl ? "Joining is free. You pay only when your turn comes and you start." : a.name + " accepted. Your " + k.name.toLowerCase() + " starts as soon as payment succeeds."}</p>
       </div>
       {payErr ? <div className="in-alert" role="alert"><b>{payErr.t}</b>{payErr.d}</div> : null}
       <div className="in-cols">
