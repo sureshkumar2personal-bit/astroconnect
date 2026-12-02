@@ -444,3 +444,49 @@ html,body{margin:0;background:var(--page)}
 :root[data-theme="light"] .app-shell.has-art .page > div > h1 + p { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.6); }
 :root[data-theme="light"] [role="tablist"],
 :root[data-theme="light"] .apx .seg { -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+
+/* ===== Global responsive layout, grids, and touch-friendly controls ===== */
+@media (max-width: 1024px) {
+  .app-content {
+    padding: 24px 20px 56px;
+  }
+  :root .sky .u-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .app-content {
+    padding: 16px 14px 48px;
+  }
+  .page {
+    gap: 22px;
+  }
+  :root .sky .u-2 {
+    font-size: 22px;
+  }
+  :root .sky .u-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .btn-p,
+  .btn-g {
+    padding: 10px 18px;
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .chip {
+    padding: 7px 14px;
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .nv {
+    padding: 8px 14px;
+    font-size: 14px;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+  .inp {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
