@@ -3,7 +3,7 @@ import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { AstroLink, ErrorState, ExportPair, LoadingState, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
@@ -70,7 +70,13 @@ export default function SettlementsPage({ initialQuery = '' }) {
 
   return (
     <div className="users services">
-      <FinanceHead title="Settlements" subtitle="Astrologer earnings released to the Available Balance in the Tuesday and Friday settlement runs, after each service’s eligibility period." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Settlements</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading settlements" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
@@ -78,17 +84,12 @@ export default function SettlementsPage({ initialQuery = '' }) {
           <Section
             id="st-list"
             title="Astrologer Settlements"
-            description={`Released ${money(summary.net)} in ${formatNumber(rows.length)} runs shown · ${formatNumber(summary.awaiting)} appointment earnings (${money(summary.awaitingNet)}) awaiting release${summary.next ? `, next on ${dt(iso(summary.next))}` : ''}. Eligibility: Appointments 3 days after completion.`}
             actions={<ExportPair title="Astrologer Settlements" columns={columns} rows={rows} fileBase="astroconnect-settlements" notify={notify} />}
           >
-            <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+            <FilterBar>
               <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Settlement ID, Astrologer or Service ID" />
               <SelectFilter label="Run Day" value={f.day} onChange={(v) => set({ day: v })} options={[['all', 'Tuesday and Friday'], 'Tuesday', 'Friday']} />
-              <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-              <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-              <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
             </FilterBar>
-            <p className="p-small p-muted">{formatNumber(rows.length)} settlements match.</p>
             <DataTable
               caption="Astrologer settlements"
               rows={paged.rows}
@@ -105,7 +106,7 @@ export default function SettlementsPage({ initialQuery = '' }) {
                 { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
               ]}
             />
-            {paged.pager('settlements')}
+            <div className="tq-pager">{paged.pager('settlements')}</div>
           </Section>
           {/* User Settlement: contents not defined yet (PP-12), so the section is not shown. */}
         </>

@@ -5,7 +5,7 @@ import { loadWalletIndex, walletSummary } from '../../data/walletIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, Empty, Fields, Pill, Section, Stats, ViewButton, dt, money } from '../UserProfile/components/ui.jsx';
 import { ErrorState, LoadingState, UserLink } from '../Services/components/ServiceBits.jsx';
-import { Amount, FinanceHead, TxDetails, iso } from './components/FinanceBits.jsx';
+import { Amount, TxDetails, iso } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
@@ -33,7 +33,13 @@ export default function WalletOverviewPage() {
 
   return (
     <div className="users services">
-      <FinanceHead title="Wallet Overview" subtitle="User wallet balances and movements, calculated from completed wallet transactions only." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Wallet Overview</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading wallet records" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {s && (
@@ -48,8 +54,8 @@ export default function WalletOverviewPage() {
               ['Total Wallet Debits', money(s.debits)],
             ]}
           />
-          <div className="p-grid-2">
-            <Section id="wo-credits" title="Credits and Debits" description="Only completed transactions change balances. Pending, Failed and Reversed transactions are excluded.">
+          <div className="p-grid-2 w-history-grid">
+            <Section id="wo-credits" title="Credits and Debits">
               <Fields
                 columns={2}
                 items={[
@@ -64,9 +70,6 @@ export default function WalletOverviewPage() {
                   ['Balance (credits − debits)', money(s.balanceFromRows), { wide: true }],
                 ]}
               />
-              <p className="p-small p-muted">
-                Reconciles with the sum of {formatNumber(Object.keys(state.index.balances).length)} user balances ({money(s.balanceFromUsers)}); {formatNumber(s.usersWithBalance)} users hold a balance. Payments later refunded remain debits and their refund is credited once.
-              </p>
             </Section>
             <Section id="wo-excluded" title="Not Affecting Balances">
               <Fields
@@ -78,13 +81,9 @@ export default function WalletOverviewPage() {
                   ['Direct (UPI / card) service payments', money(s.directPayments)],
                 ]}
               />
-              <p className="p-small p-muted">Direct payments are paid outside the wallet; any refund of them is credited to the wallet once.</p>
             </Section>
           </div>
-          <Section id="wo-adj" title="Wallet Adjustment Requests" description="Requests change a balance only after Super Admin approval; rejections keep their reason. Decisions are made in the user’s Wallet tab.">
-            <p className="p-small">
-              Pending {adj.pending} · Approved {formatNumber(adj.approved)} · Rejected {formatNumber(adj.rejected)}
-            </p>
+          <Section id="wo-adj" title="Wallet Adjustment Requests">
             <DataTable
               caption="Recent wallet adjustment requests"
               rows={adj.list.slice(0, 8)}

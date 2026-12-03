@@ -18,3 +18,4 @@ Read `CLAUDE.local.md` (your application and working branch). If missing or with
 - Any git work (commit, push, PR, merge, sync, branch, conflicts): `.claude/rules/git.md`
 - Anything under `docs/`: `.claude/rules/docs.md` (also auto-loads for `docs/**`)
 - Running or deploying the project: `.claude/rules/run-locally.md`
+- Helping a colleague on their branch (any request like "I want to help my colleague"): `.agent.md`

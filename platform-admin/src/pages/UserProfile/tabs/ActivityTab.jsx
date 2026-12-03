@@ -86,7 +86,6 @@ export default function ActivityTab({ profile, notify }) {
       <Section
         id="act"
         title="User Activity"
-        description="Everything this user did in the app, newest first. Admin actions are recorded separately in the Account tab."
         actions={
           <div className="p-actions">
             <button type="button" className="u-btn" onClick={() => exportIt('pdf')} disabled={!rows.length || Boolean(busy)}>
@@ -100,14 +99,7 @@ export default function ActivityTab({ profile, notify }) {
           </div>
         }
       >
-        <FilterBar
-          canClear={filtered}
-          onClear={() => {
-            setQuery('');
-            setCategory('');
-            setMonth('');
-          }}
-        >
+        <FilterBar>
           <SearchFilter label="Search" value={query} onChange={setQuery} placeholder="Activity or reference" />
           <SelectFilter label="Category" value={category} onChange={setCategory} options={[['', 'All categories'], ...ACTIVITY_CATEGORIES]} />
           <SelectFilter label="Month" value={month} onChange={setMonth} options={[['', 'All months'], ...months.map((m) => [m, monthLabel(m)])]} />
@@ -177,7 +169,7 @@ export default function ActivityTab({ profile, notify }) {
         ) : (
           <Empty title="No matching activity" text="Change or clear the filters." />
         )}
-        {paged.pager('activities')}
+        <div className="w-pager">{paged.pager('activities')}</div>
       </Section>
     </div>
   );

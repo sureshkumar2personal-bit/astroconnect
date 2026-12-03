@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { loadServiceIndex, reviewDetails } from '../../data/serviceIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, Timeline, ViewButton, dt, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, PageHead, UnavailableAction, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UnavailableAction, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
 import { inRange, iso, useLoaded } from '../Finance/components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -80,30 +80,28 @@ export default function RatingsReviewsPage() {
 
   return (
     <div className="users services">
-      <PageHead section="Operations" title="Ratings & Reviews" subtitle="Reviews after Text Questions, Appointments, Instant Calls and Instant Chats. The overall rating uses Published reviews only." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Ratings & Reviews</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading reviews" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="rr-list"
           title="Reviews"
-          description={`Total ${formatNumber(overview.total)} · Published ${formatNumber(overview.published)} · Pending Publication ${formatNumber(overview.pending)} · Hidden ${formatNumber(overview.hidden)} · Replied ${formatNumber(overview.replied)} · Not Replied ${formatNumber(overview.total - overview.replied)} · Average Rating ${overview.average ?? '—'} (Published)`}
           actions={<ExportPair title="Ratings & Reviews" columns={columns} rows={rows} fileBase="astroconnect-reviews" notify={notify} />}
         >
-          <p className="p-small" aria-label="Rating distribution of Published reviews">
-            Rating distribution (Published): {overview.distribution.map(([n, c]) => `${n}★ ${formatNumber(c)}`).join(' · ')}
-          </p>
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Review ID, User, Astrologer or Service ID" />
             <SelectFilter label="Rating" value={f.rating} onChange={(v) => set({ rating: v })} options={[['all', 'All ratings'], ...[5, 4, 3, 2, 1].map((n) => [String(n), `${n} star${n === 1 ? '' : 's'}`])]} />
             <SelectFilter label="Service Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All services'], ...TYPES]} />
-            <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...STATUSES]} />
+            <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All'], ['Pending Publication', 'Pending'], ['Published', 'Published']]} />
             <SelectFilter label="Reply" value={f.reply} onChange={(v) => set({ reply: v })} options={[['all', 'Replied and Not Replied'], 'Replied', 'Not Replied']} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} reviews match.</p>
           <DataTable
             caption="Reviews"
             rows={paged.rows}
@@ -116,12 +114,12 @@ export default function RatingsReviewsPage() {
               { key: 's', header: 'Service', render: (r) => <span className="p-desc"><span className="p-mono">{r.serviceId}</span><span className="p-small">{r.serviceType}</span></span> },
               { key: 'r', header: 'Rating', render: (r) => <span aria-label={`${r.rating} out of 5`}>{stars(r.rating)}</span> },
               { key: 't', header: 'Review', className: 'p-wrap', render: (r) => r.text || <span className="p-muted">No written feedback</span> },
-              { key: 'st', header: 'Status', render: (r) => <span className="p-desc"><Pill value={r.status} /><span className="p-small">{r.replied ? 'Replied' : 'Not Replied'}</span></span> },
+              { key: 'st', header: 'Status', render: (r) => <Pill value={r.status} /> },
               { key: 'd', header: 'Date', render: (r) => dt(iso(r.at)) },
               { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
             ]}
           />
-          {paged.pager('reviews')}
+          <div className="tq-pager">{paged.pager('reviews')}</div>
         </Section>
       )}
       {open && <ReviewDetails row={open} onClose={() => setOpen(null)} />}

@@ -3,7 +3,7 @@ import { loadServiceIndex, remedyDetails } from '../../data/serviceIndex.js';
 import { moderationIndex } from '../../data/moderationStore.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, Timeline, ViewButton, d, dt, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, PageHead, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
 import { inRange, iso, useLoaded } from '../Finance/components/FinanceBits.jsx';
 import ModerationPanel from './components/ModerationPanel.jsx';
 import '../Users/UsersPage.css';
@@ -73,26 +73,27 @@ export default function RemediesPage({ session }) {
 
   return (
     <div className="users services">
-      <PageHead section="Operations" title="Remedies" subtitle="Remedies suggested by astrologers. The duration starts when the user taps Start Remedy (Day 1). Admin is view-only and may flag, review and hide." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Remedies</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading remedies" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="rm-list"
           title="Remedy List"
-          description={`Total ${formatNumber(counts.total)} · ${STATUSES.map((s) => `${s} ${formatNumber(counts[s])}`).join(' · ')} · Hidden ${formatNumber(counts.hidden)}`}
           actions={<ExportPair title="Remedies" columns={columns} rows={rows} fileBase="astroconnect-remedies" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Remedy ID, User, Astrologer or Service ID" />
             <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...STATUSES]} />
             <SelectFilter label="Visibility" value={f.visibility} onChange={(v) => set({ visibility: v })} options={[['all', 'Visible and Hidden'], 'Visible', 'Hidden']} />
             <SelectFilter label="Service Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All services'], ...types]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} remedies match.</p>
           <DataTable
             caption="Remedies"
             rows={paged.rows}
@@ -110,7 +111,7 @@ export default function RemediesPage({ session }) {
               { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
             ]}
           />
-          {paged.pager('remedies')}
+          <div className="tq-pager">{paged.pager('remedies')}</div>
         </Section>
       )}
       {open && (

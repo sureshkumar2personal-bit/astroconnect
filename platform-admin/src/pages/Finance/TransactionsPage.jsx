@@ -72,23 +72,22 @@ export default function TransactionsPage({ mode = 'all', initialQuery = '' }) {
 
   return (
     <div className="users services">
-      <FinanceHead
-        title={deposits ? 'User Wallet Deposits' : 'Payment Transactions'}
-        subtitle={deposits ? 'Wallet top-ups by users. Only successful deposits increase the wallet balance; Pending, Failed and Reversed deposits do not.' : 'All wallet transactions and direct service payments across the platform.'}
-      />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">{deposits ? 'User Wallet Deposits' : 'Payment Transactions'}</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading transactions" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
-        <Section id="ft-list" title={deposits ? 'Deposits' : 'Transactions'} description={STATUSES.filter((s) => statusCounts[s]).map((s) => `${s} ${formatNumber(statusCounts[s])}`).join(' · ')} actions={<ExportPair title={deposits ? 'User Wallet Deposits' : 'Payment Transactions'} columns={columns} rows={rows} fileBase={deposits ? 'astroconnect-wallet-deposits' : 'astroconnect-payment-transactions'} notify={notify} />}>
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify({ query: '', category: 'all', status: 'all', from: '', to: '' })} onClear={() => set({ query: '', category: 'all', status: 'all', from: '', to: '' })}>
-            <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder={deposits ? 'Transaction ID, User name or ID' : 'Transaction, User or service ID / name'} />
-            {!deposits && <SelectFilter label="Transaction Type" value={f.category} onChange={(v) => set({ category: v })} options={[['all', 'All types'], ...CATEGORIES]} />}
-            <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...STATUSES.filter((s) => !deposits || s !== 'Refunded')]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
-          </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} {deposits ? 'deposits' : 'transactions'} match.</p>
+        <Section id="ft-list" title={deposits ? 'Deposits' : 'Transactions'} actions={<ExportPair title={deposits ? 'User Wallet Deposits' : 'Payment Transactions'} columns={columns} rows={rows} fileBase={deposits ? 'astroconnect-wallet-deposits' : 'astroconnect-payment-transactions'} notify={notify} />}>
+          {!deposits && (
+            <FilterBar>
+              <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Transaction, User or service ID / name" />
+            </FilterBar>
+          )}
           <DataTable
             caption={deposits ? 'Wallet deposits' : 'Payment transactions'}
             rows={paged.rows}
@@ -106,7 +105,7 @@ export default function TransactionsPage({ mode = 'all', initialQuery = '' }) {
               { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
             ]}
           />
-          {paged.pager(deposits ? 'deposits' : 'transactions')}
+          <div className="tq-pager">{paged.pager(deposits ? 'deposits' : 'transactions')}</div>
         </Section>
       )}
       {open && <TxDetails row={open} rows={state.index.rows} onClose={() => setOpen(null)} onOpen={setOpen} />}

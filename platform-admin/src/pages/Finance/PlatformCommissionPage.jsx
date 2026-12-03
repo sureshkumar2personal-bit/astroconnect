@@ -3,7 +3,7 @@ import { COMMISSION_RULES, SERVICE_TYPES, groupTotals, loadRevenueData, monthOf 
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, Empty, FilterBar, SearchFilter, Section, SelectFilter, monthLabel, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_SET, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
@@ -35,7 +35,7 @@ export default function PlatformCommissionPage() {
     return { total: sum(known), completed: sum(known.filter((e) => e.status !== 'Held')), held: sum(known.filter((e) => e.status === 'Held')), count: known.length };
   }, [earnings]);
   const byMonth = useMemo(() => [...groupTotals(services, (s) => monthOf(s.at)).values()].sort((a, b) => b.key.localeCompare(a.key)), [services]);
-  const months = usePaged(byMonth, 12, JSON.stringify(f));
+  const months = usePaged(byMonth, 16, JSON.stringify(f));
   const byAstro = useMemo(() => {
     const m = new Map();
     for (const e of earnings) {
@@ -69,12 +69,18 @@ export default function PlatformCommissionPage() {
 
   return (
     <div className="users services">
-      <FinanceHead title="Platform Commission" subtitle="Commission on paid services at the approved rates, calculated on the amount the user paid after any offer discount." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Platform Commission</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Calculating platform commission" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <>
-          <Section id="pc-rates" title="Commission Rates" description="Rates are controlled by Super Admin in Commission Settings. Old transactions keep their historical commission.">
+          <Section id="pc-rates" title="Commission Rates">
             <DataTable
               caption="Approved commission rates"
               rows={COMMISSION_RULES}
@@ -85,15 +91,12 @@ export default function PlatformCommissionPage() {
               ]}
             />
           </Section>
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SelectFilter label="Service Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All services'], ...SERVICE_TYPES]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
           </FilterBar>
           <Section
             id="pc-type"
             title="Commission by Service"
-            description={`Total ${money(split.total)} from ${formatNumber(split.count)} services · completed ${money(split.completed)} · services not yet completed (Held) ${money(split.held)}.`}
             actions={<ExportPair title="Platform Commission by Service" columns={typeCols} rows={byType} fileBase="astroconnect-platform-commission" notify={notify} />}
           >
             <DataTable
@@ -109,9 +112,8 @@ export default function PlatformCommissionPage() {
                 { key: 'an', header: 'Astrologer Net', className: 'is-num', render: (g) => (g.commissionUnknown === g.count ? <span className="p-muted">{NOT_SET}</span> : money(g.astroNet)) },
               ]}
             />
-            <p className="p-small p-muted">Refunded appointments (cancelled by the astrologer) earn no commission.</p>
           </Section>
-          <div className="p-grid-2">
+          <div className="p-grid-2 w-history-grid">
             <Section id="pc-month" title="Commission by Month">
               <DataTable
                 caption="Commission by month"
@@ -123,7 +125,7 @@ export default function PlatformCommissionPage() {
                   { key: 'cm', header: 'Commission', className: 'is-num', render: (g) => money(g.commission) },
                 ]}
               />
-              {months.pager('months')}
+              <div className="tq-pager">{months.pager('months')}</div>
             </Section>
             <Section id="pc-astro" title="Commission by Astrologer" actions={<ExportPair title="Platform Commission by Astrologer" columns={astroCols} rows={byAstro} fileBase="astroconnect-commission-by-astrologer" notify={notify} />}>
               <FilterBar>
@@ -140,7 +142,7 @@ export default function PlatformCommissionPage() {
                   { key: 'cm', header: 'Commission', className: 'is-num', render: (g) => money(g.commission) },
                 ]}
               />
-              {astros.pager('astrologers')}
+              <div className="tq-pager">{astros.pager('astrologers')}</div>
             </Section>
           </div>
         </>

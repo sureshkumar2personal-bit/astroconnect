@@ -3,7 +3,7 @@ import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, NOT_SET, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
@@ -79,25 +79,26 @@ export default function AstrologerEarningsPage() {
 
   return (
     <div className="users services">
-      <FinanceHead title="Astrologer Earnings" subtitle="Earnings from astrologer services. Commission: Instant Call 2%, Instant Chat 2%, Appointment 3% on the amount the user paid." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Astrologer Earnings</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Calculating astrologer earnings" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="ae-list"
           title="Earnings Records"
-          description={`Gross ${money(totals.gross)} · Commission ${money(totals.commission)} · Net ${money(totals.net)}`}
           actions={<ExportPair title="Astrologer Earnings" columns={columns} rows={rows} fileBase="astroconnect-astrologer-earnings" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Astrologer name or ID, Service ID" />
             <SelectFilter label="Service Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All services'], ...TYPES]} />
             <SelectFilter label="Earnings Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...STATUSES]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} records match.</p>
           <DataTable
             caption="Astrologer earnings"
             rows={paged.rows}
@@ -114,7 +115,7 @@ export default function AstrologerEarningsPage() {
               { key: 'v', header: 'Details', render: (r) => <ViewButton onClick={() => setOpen(r)} /> },
             ]}
           />
-          {paged.pager('records')}
+          <div className="tq-pager">{paged.pager('records')}</div>
         </Section>
       )}
       {open && <EarningsDetails row={open} onClose={() => setOpen(null)} />}
@@ -164,7 +165,6 @@ function EarningsDetails({ row: r, onClose }) {
           { key: 'd', header: 'Date / Time', render: (p) => dt(iso(p.at)) },
         ]}
       />
-      <p className="p-small p-muted">The same transactions appear in Finance → Payment Transactions and in the user’s Wallet.</p>
     </DetailPanel>
   );
 }

@@ -127,7 +127,13 @@ export default function InstantSessionsPage({ type, session: admin, initialQuery
 
   return (
     <div className="users services">
-      <PageHead title={type} subtitle={`Prepaid ${noun.toLowerCase()} sessions with astrologers. Packages start at 5 minutes; there is no per-minute billing.`} />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">{type}</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label={`Loading ${noun.toLowerCase()} sessions`} />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
@@ -145,25 +151,15 @@ export default function InstantSessionsPage({ type, session: admin, initialQuery
               ['Technical Failure Rate', report.failureRate],
             ]}
           />
-          <Section
-            id="is-rules"
-            title="Session Rules"
-            description={`Astrologers accept within 30 seconds; a waiting list holds up to 3 users besides the active session; there is no automatic retry with the same astrologer; ending early does not create a refund; DND cannot be turned on during an active Call or Chat.${isChat ? ` Chat conversations: users and astrologers see them for ${APP_RETENTION_HOURS} hours; Platform Admin can view them for ${ADMIN_RETENTION_MONTHS} months (from ${d(iso(adminRetentionStart(snapshot)))}; ${formatNumber(report.withinRetention)} sessions).` : ' Calls are not recorded.'}`}
-          >
-            {report.active === 0 && <p className="p-small p-muted">No {noun.toLowerCase()} sessions are active in the current records.</p>}
-          </Section>
           <Section id="is-list" title={`${noun} Sessions`} actions={<ExportPair title={type} columns={columns} rows={rows} fileBase={`astroconnect-${isChat ? 'instant-chat' : 'instant-call'}`} notify={notify} />}>
-            <FilterBar canClear={JSON.stringify(f) !== JSON.stringify({ query: '', status: 'all', astro: 'all', termination: 'all', pkg: 'all', from: '', to: '' })} onClear={() => set({ query: '', status: 'all', astro: 'all', termination: 'all', pkg: 'all', from: '', to: '' })}>
+            <FilterBar>
               <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Session, User or Astrologer ID / name" />
               <SelectFilter label={`${noun} Status`} value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...SESSION_STATES]} />
               <SelectFilter label="Astrologer" value={f.astro} onChange={(v) => set({ astro: v })} options={[['all', 'All astrologers'], ...astrologers]} />
               <SelectFilter label="Package" value={f.pkg} onChange={(v) => set({ pkg: v })} options={[['all', 'All packages'], ...packages.map((m) => [String(m), `${m} minutes`])]} />
               <SelectFilter label="Termination" value={f.termination} onChange={(v) => set({ termination: v })} options={[['all', 'All'], ...terminations]} />
-              <DateFilter label="Requested from" value={f.from} onChange={(v) => set({ from: v })} />
-              <DateFilter label="Requested to" value={f.to} onChange={(v) => set({ to: v })} />
-              <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
             </FilterBar>
-            <p className="p-small p-muted">{formatNumber(rows.length)} sessions match.</p>
+            <div className="ap-table">
             <DataTable
               caption={`${noun} sessions`}
               rows={paged.rows}
@@ -183,7 +179,8 @@ export default function InstantSessionsPage({ type, session: admin, initialQuery
                 { key: 'v', header: 'View Details', render: (s) => <ViewButton onClick={() => setOpen(s)} /> },
               ]}
             />
-            {paged.pager('sessions')}
+            </div>
+            <div className="tq-pager">{paged.pager('sessions')}</div>
           </Section>
           <Section id="is-astro" title={`Astrologer-wise ${noun} Count`}>
             <DataTable
@@ -293,7 +290,11 @@ function SessionDetails({ row, isChat, admin, snapshot, onClose }) {
       {s.status === 'Active' ? (
         <UnavailableAction label={`Terminate ${isChat ? 'Chat' : 'Call'}`} reason={`${NOT_FINALISED}: the refund effect of Admin termination is not yet decided.`} />
       ) : (
-        <p className="p-muted">No actions apply to a finished session. Admin never sends messages on behalf of the user or astrologer.</p>
+        <p className="p-muted">
+          {isChat
+            ? 'No actions apply to a finished session. Admin never sends messages on behalf of the user or astrologer.'
+            : 'No actions apply to a finished session.'}
+        </p>
       )}
     </DetailPanel>
   );

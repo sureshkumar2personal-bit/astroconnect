@@ -33,7 +33,7 @@ export default function AccountTab({ profile, session, refresh, notify, goToTab 
           />
         </Section>
 
-        <Section id="a-status" title="Account Status" description="Suspended and blocked users cannot log in or use services. History, wallet and services are preserved.">
+        <Section id="a-status" title="Account Status">
           <div className="p-status-card">
             <StatusBadge status={user.status} showRestriction />
             <div className="p-actions">
@@ -57,7 +57,7 @@ export default function AccountTab({ profile, session, refresh, notify, goToTab 
         </Section>
       </div>
 
-      <Section id="a-history" title="Account Action History" description="Immutable record of account status changes by Admin users.">
+      <Section id="a-history" title="Account Action History">
         <DataTable
           caption="Account action history"
           rows={profile.statusAudit}
@@ -79,7 +79,6 @@ export default function AccountTab({ profile, session, refresh, notify, goToTab 
         <Section
           id="a-delete"
           title="Account Deletion"
-          description="Users delete their own account from the app; no Admin review is required. Legally or financially required records are kept and de-identified where possible."
         >
           <Fields columns={2} items={[['Deletion Status', 'No deletion request'], ['Requested On', '—']]} />
           <Empty icon="document" title="No deletion history" />
