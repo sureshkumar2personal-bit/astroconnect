@@ -223,3 +223,300 @@
     width: 100%;
   }
 }
+
+/* 4-category dropdown tabs */
+.a-profile .p-tabs-wrap {
+  overflow: visible;
+  margin-bottom: 14px;
+}
+
+.a-profile .ap-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  width: 100%;
+  gap: 16px;
+  overflow: visible;
+}
+
+.a-profile .ap-cat-drop {
+  position: relative;
+}
+
+.a-profile .ap-cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.a-profile .ap-cat-caret {
+  font-size: 11px;
+  transition: transform 0.15s ease;
+}
+
+.a-profile .ap-cat-caret.is-open {
+  transform: rotate(180deg);
+}
+
+.a-profile .ap-cat-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--surf, #ffffff);
+  opacity: 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.a-profile .ap-cat-item {
+  background: transparent;
+  border: 0;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.a-profile .ap-cat-item:hover {
+  background: rgba(128, 128, 160, 0.1);
+}
+
+.a-profile .ap-cat-item.is-active {
+  background: color-mix(in srgb, var(--acc) 16%, transparent);
+  color: var(--acc);
+  font-weight: 600;
+}
+
+/* Enhanced p-summary header card */
+.a-profile .p-summary {
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--card) 0%, color-mix(in srgb, var(--acc) 6%, var(--card)) 100%);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(43, 33, 24, 0.06);
+  gap: 20px;
+}
+
+.a-profile .p-summary__identity .u-avatar {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent);
+}
+
+.a-profile .p-summary__name {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.a-profile .p-summary__facts {
+  gap: 10px;
+}
+
+.a-profile .p-summary__facts > div {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(128, 128, 160, 0.06);
+  border: 1px solid var(--line);
+}
+
+.a-profile .p-summary__facts dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.a-profile .p-summary__facts dd {
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Font weights on profile detail fields */
+.a-profile .p-fields dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.a-profile .p-fields dd {
+  font-weight: 300;
+  color: var(--muted);
+}
+
+/* Enhanced p-section cards (Personal Details, Professional Details, etc.) */
+.a-profile .p-section {
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 4px 16px rgba(43, 33, 24, 0.04);
+}
+
+.a-profile .p-fields {
+  gap: 10px;
+}
+
+.a-profile .p-fields > div {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(128, 128, 160, 0.04);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.a-profile .p-subhead {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.a-profile .a-service.is-on {
+  background: color-mix(in srgb, var(--acc) 14%, transparent);
+  border-color: color-mix(in srgb, var(--acc) 35%, transparent);
+  color: var(--acc);
+  font-weight: 600;
+}
+
+.a-profile .ap-avatar-img {
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Merged Personal / Professional tabs + top-down open animation */
+.a-profile .ap-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.a-profile .ap-subtabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(128, 128, 160, 0.1);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+
+.a-profile .ap-subtab {
+  background: transparent;
+  border: 0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.a-profile .ap-subtab.is-active {
+  background: linear-gradient(135deg, var(--btn-primary-from), var(--btn-primary-to));
+  color: var(--btn-primary-text);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--btn-primary-to) 30%, transparent);
+}
+
+@keyframes apDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.a-profile .ap-drop-in {
+  animation: apDropIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.a-profile .ap-subtabs--lg .ap-subtab {
+  font-size: 15.5px;
+  font-weight: 700;
+  padding: 7px 16px;
+}
+
+.a-profile .p-section__desc {
+  display: none;
+}
+
+.a-profile .p-summary__facts dd.p-break {
+  font-size: 12.5px;
+}
+
+/* Compact, well-aligned FilterBar & Section Header in AstrologerProfile tabs */
+.a-profile .p-section__head {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.a-profile .p-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(128, 128, 160, 0.05);
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  margin-bottom: 14px;
+}
+
+.a-profile .p-filters .p-filter--search {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.a-profile .p-filters .p-filter:not(.p-filter--search) {
+  flex: 0 1 150px;
+  min-width: 130px;
+}
+
+.a-profile .p-filters__clear:disabled {
+  display: none;
+}
+
+/* Single-row toolbar for Service History matching Astrologer Directory */
+.a-profile .ap-svc-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: nowrap;
+  margin-bottom: 14px;
+}
+
+.a-profile .ap-svc-toolbar .p-filter {
+  flex: 0 1 140px;
+  min-width: 120px;
+}
+
+.a-profile .ap-svc-toolbar .ao-dir-heading {
+  margin: 0 auto;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  align-self: center;
+}
+
+.a-profile .ap-svc-toolbar .p-actions .u-btn:nth-child(2) {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .a-profile .ap-svc-toolbar {
+    flex-wrap: wrap;
+  }
+}

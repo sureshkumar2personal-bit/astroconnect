@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { signOutToGateway } from "../auth/session.js";
-import { rateOf, minTotal } from "../data/instantRates";
+import { rateOf, minTotal, PACKAGE_MINS, pkgPrice } from "../data/instantRates";
 import { dayStart, remedyView, remedyGroup } from "../data/remedyModel";
 import { buildNotifications, makeSeeds } from "../data/notifications";
 import { GR, ASTRO, CATS, CAMPS, ACTS0, ICON, APPT_PRICE, PKGS, REQ_BEHAVIOR, REVIEWS, TIERS, TIER_DAYS, POSTS, ASTRO_META } from "../data/mockData";
@@ -47,6 +47,15 @@ function migrate(o) {
       const source = /^Instant Call/.test(src) ? "Call" : /^Instant Chat/.test(src) ? "Chat" : /^Appointment/.test(src) ? "Appointment" : "Text";
       return { ...x, ...ATONE_TPL.one, title: x.title, source, notes: "Mark each day once you have performed the ritual.", place: "Temple", time: "7:30 am", startDate: dayStart(Date.now()), completedDays: x.done ? [0] : [], proofs: x.proof ? { 0: { name: x.proof, type: "", size: 0 } } : {}, status: x.done ? "Completed" : "Pending" };
     });
+  }
+  if (!o.mockLivesSeeded) {
+    o.mockLivesSeeded = true;
+    if (!o.lives || o.lives.length === 0) {
+      o.lives = [
+        { id: "mock-live-1", astro: 0, title: "Live Q&A: Planetary Transits & Marriage Timing", audience: "Public" },
+        { id: "mock-live-2", astro: 0, title: "Subscriber Circle: Monthly Rashi & Remedies", audience: "Subscribers" },
+      ];
+    }
   }
   return o;
 }
@@ -102,7 +111,7 @@ const seedRemedies = (now) => [
 ];
 const SLOT_MINS = [...Array(17)].map((_, i) => 600 + i * 30); // 10:00 - 18:00 IST
 const slotTaken = (astro, start) => (astro * 7 + Math.floor(start / 1800000) * 13) % 5 === 0; // sample availability
-const critCats = ["Appointment", "Question", "Payment/wallet", "Subscription", "Security", "Account"]; // critical categories (D-15)
+const critCats = ["Appointment", "Question", "Payment/wallet", "Subscription", "Security", "Account"]; // critical categories
 const FREES = /^(Cancelled|Astrologer)/;
 const REMINDERS = [[3 * DAY, "3 days"], [2 * DAY, "2 days"], [DAY, "1 day"], [3600000, "1 hour"], [900000, "15 minutes"]];
 
@@ -151,9 +160,9 @@ function advance(st) {
   });
   Object.keys(grp).forEach((k) => {
     const r = grp[k];
-        nl = nl.concat([{ id: now + "-sr-" + k, cat: "Question", go: "text", cta: "Use a slot", at: now, text: "Reminder: " + r.n + " " + r.sl.type + " question slot(s) with " + ASTRO[r.sl.astro].name + (r.sl.label ? " (" + r.sl.label + ")" : "") + " expire in " + r.d + " day(s), on " + fmtIST(r.sl.expiresAt) + " (IST). Expired slots are not refunded (D-07)." }]);
+        nl = nl.concat([{ id: now + "-sr-" + k, cat: "Question", go: "text", cta: "Use a slot", at: now, text: "Reminder: " + r.n + " " + r.sl.type + " question slot(s) with " + ASTRO[r.sl.astro].name + (r.sl.label ? " (" + r.sl.label + ")" : "") + " expire in " + r.d + " day(s), on " + fmtIST(r.sl.expiresAt) + " (IST). Expired slots are not refunded." }]);
   });
-  if (live.length !== st.slots.length) msg = (st.slots.length - live.length) + " unused slot(s) expired - no refund (D-07)";
+  if (live.length !== st.slots.length) msg = (st.slots.length - live.length) + " unused slot(s) expired - no refund";
   let subs = st.subs;
   const sInfo = st.subInfo || {};
   const ended = subs.filter((id) => sInfo[id] && sInfo[id].expiresAt <= now);
@@ -178,7 +187,7 @@ function advance(st) {
             wallet += a.price || 0;
             txns = [{ label: "Refund · astrologer no-show · " + a.who, when: "Just now", amt: a.price || 0, sign: 1 }].concat(txns);
             nl = nl.concat([{ id: now + "-ns-" + a.id, text: "The astrologer did not join. Full refund credited to your Wallet.", at: now }]);
-            msg = "Astrologer no-show - full refund to your Wallet (D-41)";
+            msg = "Astrologer no-show - full refund to your Wallet";
           } else {
             a = { ...a, status: "No-show" };
             msg = "Marked as no-show.";
@@ -208,7 +217,7 @@ function advance(st) {
         n = { ...n, cancelled: true };
         wallet += n.paid || 0;
         txns = [{ label: "Refund · correction not answered · " + q.who, when: "Just now", amt: n.paid || 0, sign: 1 }].concat(txns);
-        msg = "No reply to the correction request before the original deadline - question cancelled and refunded to your Wallet (AD-35, D-32)";
+        msg = "No reply to the correction request before the original deadline - question cancelled and refunded to your Wallet";
       }
       return n;
     }
@@ -224,12 +233,12 @@ function advance(st) {
         n = { ...n, cancelled: true };
         wallet += n.paid || 0;
         txns = [{ label: "Refund · unanswered question · " + q.who, when: "Just now", amt: n.paid || 0, sign: 1 }].concat(txns);
-        msg = "Not answered in 30 days - question cancelled and refunded to your Wallet (D-18)";
+        msg = "Not answered in 30 days - question cancelled and refunded to your Wallet";
       }
     }
     const dp = n.dispute;
     if (dp && !dp.answeredAt && !dp.admin) {
-      if (now - dp.raisedAt >= 3 * DAY) { n = { ...n, dispute: { ...dp, admin: true } }; msg = "Dispute not answered in 3 days - moved to Admin Review (D-19)"; }
+      if (now - dp.raisedAt >= 3 * DAY) { n = { ...n, dispute: { ...dp, admin: true } }; msg = "Dispute not answered in 3 days - moved to Admin Review"; }
       else if (online && real - dp.simStart >= 20000) {
         n = { ...n, dispute: { ...dp, answeredAt: now, answer: SAMPLE_DISPUTE } };
         remedies = [mkAtone("one", "Text", { id: "r-" + q.id + "-d", actId: q.id, astro: q.astro, src: "Dispute answer · " + q.who, now })].concat(remedies);
@@ -340,10 +349,10 @@ const actList=s.acts.filter(x=>s.actTab==='All'||x.type===tabType[s.actTab]).map
 const isA=x.type==='Appointment'&&!!x.start,leftMs=isA?x.start-nowT:0;
 const patchAct=u=>setState({acts:s.acts.map(a=>a.id===x.id?{...a,...u}:a)});
 const startResched=(free)=>()=>{setState({reschedId:x.id,reschedFree:!!free,astro:x.astro,apptSlot:null,apptDay:Math.max(0,Math.floor((x.start-dayStart(nowT))/DAY)),apptWeek:0,dlg:null});navigate('/appt');};
-return{...x,focus:s.focusId===x.id,corrActive:isQ&&!x.answeredAt&&!x.cancelled&&!!(x.corr&&x.corr.active),corrDue:fmtIST((x.submittedAt||nowT)+30*DAY),corrReplace:openDlg('correct',{id:x.id}),when:isA?fmtDT(x.start)+' IST · '+x.dur+' min':x.when,apptInfo:isA?'Voice consultation · '+x.dur+' min · booked price ₹'+x.price+' · you can join from 5 minutes before the start, with a 5-minute grace period after it (D-42)':'',
+return{...x,focus:s.focusId===x.id,corrActive:isQ&&!x.answeredAt&&!x.cancelled&&!!(x.corr&&x.corr.active),corrDue:fmtIST((x.submittedAt||nowT)+30*DAY),corrReplace:openDlg('correct',{id:x.id}),when:isA?fmtDT(x.start)+' IST · '+x.dur+' min':x.when,apptInfo:isA?'Voice consultation · '+x.dur+' min · booked price ₹'+x.price+' · you can join from 5 minutes before the start, with a 5-minute grace period after it':'',
 canJoin:isA&&x.status==='Upcoming'&&leftMs<=5*60000&&leftMs>-5*60000,join:()=>{patchAct({status:'In progress',joinedAt:nowT});showToast('Joined the consultation');},
 inProg:isA&&x.status==='In progress',discNow:!!x.discAt,disc:()=>patchAct({discAt:Date.now()}),
-astroCx:isA&&x.status==='Astrologer cancelled',cxRefund:()=>{patchAct({status:'Cancelled by astrologer · refunded'});setState({wallet:s.wallet+(x.price||0),txns:[{label:'Refund · astrologer cancelled · '+x.who,when:'Just now',amt:x.price||0,sign:1}].concat(s.txns),acts:s.acts.map(a=>a.id===x.id?{...a,status:'Cancelled by astrologer · refunded'}:a)});showToast('Full refund credited to your Wallet (D-41)');},cxResched:startResched(true),
+astroCx:isA&&x.status==='Astrologer cancelled',cxRefund:()=>{patchAct({status:'Cancelled by astrologer · refunded'});setState({wallet:s.wallet+(x.price||0),txns:[{label:'Refund · astrologer cancelled · '+x.who,when:'Just now',amt:x.price||0,sign:1}].concat(s.txns),acts:s.acts.map(a=>a.id===x.id?{...a,status:'Cancelled by astrologer · refunded'}:a)});showToast('Full refund credited to your Wallet');},cxResched:startResched(true),
 canResched:isA&&x.status==='Upcoming',canDispute:isQ&&!!x.answeredAt&&!x.dispute&&dayLeft(x)>0,dispute:openDlg('dispute',{id:x.id}),canView:isQ,viewLabel:isQ&&x.answeredAt?'View answer':'View question',view:()=>navTo('answer',{ansId:x.id}),dLeft:dayLeft(x),needRate:((isQ&&!!x.answeredAt)||(!isQ&&['Call','Chat','Appointment'].includes(x.type)&&x.status==='Completed'))&&!x.rating,rateLabel:isQ?'Rate this answer (required)':'Rate this consultation (required)',canChatLog:x.type==='Chat',chatLog:openDlg('chatlog',{id:x.id}),rate:openDlg('qrate',{id:x.id}),resched:openDlg('resched',{id:x.id}),canReview:false,reviewed:rv,review:openDlg('review',{id:x.id})};});
 
 const DAYS=['Thu 19 Nov','Fri 20 Nov','Sat 21 Nov','Sun 22 Nov','Mon 23 Nov'],TIMES=['10:00 AM','11:30 AM','2:00 PM','4:30 PM','6:00 PM','7:30 PM'];
@@ -352,7 +361,7 @@ const sess=(patch)=>setState(patch);
 const addAct=(type,title,status,when)=>{const id=Date.now();setState({acts:[{id,type,who:cur.name,when,title,status}].concat(ref.current.acts),lastId:id});return id;};
 const bp=s.bps[s.bp];
 const setBp=k=>e=>{const b=s.bps.slice();b[s.bp]={...b[s.bp],[k]:e.target.value};setState({bps:b});};
-const faqs=[['Can I dispute an answer?','Only Text Questions can be disputed, within 7 days after you receive the answer, to request an additional answer (D-08). Appointments, Instant Calls and Instant Chats have no dispute option (D-09).'],['When do question slots expire?','A purchased slot must be used within 7 days of purchase. Holding it does not extend this, and expired slots are not refunded (D-06, D-07).'],['Which notifications can I turn off?','Critical alerts — appointment, question, payment/wallet, subscription, security and account — are always on (D-15). Push and in-app are the confirmed channels (D-16).'],['Can I review a consultation?','Yes. You can submit a review after an Appointment, Instant Call or Instant Chat (D-10).']];
+const faqs=[['Can I dispute an answer?','Only Text Questions can be disputed, within 7 days after you receive the answer, to request an additional answer. Appointments, Instant Calls and Instant Chats have no dispute option.'],['When do question slots expire?','A purchased slot must be used within 7 days of purchase. Holding it does not extend this, and expired slots are not refunded.'],['Which notifications can I turn off?','Critical alerts — appointment, question, payment/wallet, subscription, security and account — are always on. Push and in-app are the confirmed channels.'],['Can I review a consultation?','Yes. You can submit a review after an Appointment, Instant Call or Instant Chat.']];
 // Notifications: one list (data/notifications.js) feeds the header bell and Activity > Notifications. Read state is kept by id.
 const ntCards=s.remedies.filter(r=>(r.type||'Remedy')==='Remedy'&&r.days).map(r=>({id:r.id,who:(ASTRO[r.astro]||{}).name||'Astrologer',title:r.title,v:remedyView(r,nowT)}));
 const ntR=s.ntRead||{};
@@ -387,7 +396,7 @@ const heldKeys=Object.keys(heldMap);
 const campsAll=CAMPS.map(c=>({...c,...(s.campOv[c.id]||{})}));
 const campExp=c=>c.daysLeft==null?null:s.campBase+(c.daysLeft+(c.extra||0))*DAY;
 const campActive=c=>(c.status||'active')==='active';
-const buy=(c,k)=>()=>{if(dndBlock())return;if(s.tqSusp[cur.id]){showToast('Text Questions are suspended for '+cur.name+': new slots cannot be bought (D-39)');return;}if(!campActive(c)){showToast('This campaign is no longer available');return;}const p=c[k],fin=Math.round(p.price*(100-p.disc)/100),tot=fin*s.qty,ce=campExp(c);
+const buy=(c,k)=>()=>{if(dndBlock())return;if(s.tqSusp[cur.id]){showToast('Text Questions are suspended for '+cur.name+': new slots cannot be bought');return;}if(!campActive(c)){showToast('This campaign is no longer available');return;}const p=c[k],fin=Math.round(p.price*(100-p.disc)/100),tot=fin*s.qty,ce=campExp(c);
 if(ce!=null&&ce<=nowT){showToast('This campaign has expired');return;}
 const type=k==='general'?'General':'Personal',exp=Math.min(nowT+7*DAY,ce==null?Infinity:ce),qn=s.qty,ast=s.astro;
 const mk=c0=>{const add=[];for(let n=0;n<qn;n++)add.push({id:nowT+'-'+n,astro:ast,type,campId:c.id,label:c.name,boughtAt:nowT,expiresAt:exp,price:fin});return{slots:c0.slots.concat(add),askType:type};};
@@ -423,12 +432,12 @@ sess:{kind:r0.kind,astro:r0.astro,mins:r0.mins,paid:r0.price,startedAt:nowT,ends
 sesInfo:sx?{kind:sx.kind,astro:sx.astro,name:ASTRO[sx.astro]?ASTRO[sx.astro].name:'',mins:sx.mins,paid:sx.paid,startedAt:sx.startedAt,remSec:Math.floor(remMs/1000),msgs:sx.msgs||[],endsAt:sx.endsAt,skew:s.skew||0,discAt:sx.discAt||0,status:sx.status,info:sx.info||null,disc:!!sx.discAt}:null,remText:rm+':'+String(rsec).padStart(2,'0'),discNow:live&&!!sx.discAt,reconn:live&&!!sx.reconnected,
 extOffer:live&&!sx.discAt&&remMs>0&&remMs<=60000,
 extend:()=>{const pk=pkg,k0=kk;charge(pk.price,'Extension · Instant '+k0+' · '+pk.mins+' min',c=>(c.sess&&c.sess.status==='live')?{sess:{...c.sess,endsAt:c.sess.endsAt+pk.mins*60000,mins:c.sess.mins+pk.mins,paid:c.sess.paid+pk.price}}:null,'Session extended by '+pk.mins+' minutes','Add money to extend');},
-endNow:how=>()=>{const f=finishSess(s,sx,nowT,how);setState({sess:f.sess,lastId:f.act.id,acts:[f.act].concat(s.acts),remedies:[f.remedy].concat(s.remedies)});showToast(how==='astro'?'Simulated: the astrologer ended the session early':'Session ended early - no refund for early termination (D-45)');},
+endNow:how=>()=>{const f=finishSess(s,sx,nowT,how);setState({sess:f.sess,lastId:f.act.id,acts:[f.act].concat(s.acts),remedies:[f.remedy].concat(s.remedies)});showToast(how==='astro'?'Simulated: the astrologer ended the session early':'Session ended early - no refund for early termination');},
 disc:()=>setState({sess:{...sx,discAt:Date.now(),discNow:nowT}}),addMin:()=>setState({skew:(s.skew||0)+60000}),
 msgs:msgsView,chatDraft:s.chatDraft,onChat:e=>setState({chatDraft:e.target.value}),
 sendChat:()=>{const t=(s.chatDraft||'').trim();if(!t||!live)return;setState({sess:{...sx,msgs:sx.msgs.concat([{me:true,t,at:nowT}])},chatDraft:''});
 setTimeout(()=>{const c=ref.current.sess;if(c&&c.status==='live')setState({sess:{...c,msgs:c.msgs.concat([{me:false,t:'Thank you. I will be glad to help further.',at:Date.now()+(ref.current.skew||0)}])}});},1000);},
-endSummary:ended?(sx.how==='time'?'The package time ended.':sx.how==='astro'?'The astrologer ended the session early.':'You ended the session early. There is no refund for early termination (D-45).'):'',
+endSummary:ended?(sx.how==='time'?'The package time ended.':sx.how==='astro'?'The astrologer ended the session early.':'You ended the session early. There is no refund for early termination.'):'',
 endPaid:ended?'Paid ₹'+sx.paid+' · '+sx.mins+' min':'',astroEarly:ended&&sx.how==='astro',complained:!!(act&&act.complaint),
 sesNeedRate:!!act&&!act.rating,rateSes:openDlg('qrate',{id:ended?sx.actId:0}),complainSes:openDlg('scomplaint',{id:ended?sx.actId:0}),
 startAnother:()=>{const k=sx&&sx.kind?sx.kind.toLowerCase():'';setState({sess:null,req:null});if(k==='call'||k==='chat')navigate('/services/'+k);}};})();
@@ -440,14 +449,14 @@ if(kind==='cancel'){const amt=mine.reduce((a,x)=>a+(x.price||0),0);
 setState({campOv:{...ov,[c.id]:{...cur0,status:'cancelled'}},slots:s.slots.filter(x=>!mine.includes(x)),slotLog:(s.slotLog||[]).concat(mine.map(x=>({...x,status:'Refunded',at:nowT}))),wallet:s.wallet+amt,
 txns:amt>0?[{label:'Refund · campaign cancelled · '+c.name+' ('+mine.length+' slot(s))',when:'Just now',amt,sign:1}].concat(s.txns):s.txns,
 notifLog:(s.notifLog||[]).concat([campNote('cx','Payment/wallet','wallet','Open wallet','The campaign "'+c.name+'" was cancelled. '+(amt>0?'₹'+amt+' was refunded to your Wallet for '+mine.length+' unused slot(s). ':'You had no unused slots. ')+'Questions you already submitted will still be answered.')])});
-showToast(amt>0?'Campaign cancelled - ₹'+amt+' refunded to your Wallet (D-21)':'Campaign cancelled');return;}
+showToast(amt>0?'Campaign cancelled - ₹'+amt+' refunded to your Wallet':'Campaign cancelled');return;}
 if(kind==='delete'){const first=mine.length?Math.min(...mine.map(x=>x.expiresAt)):null;
 setState({campOv:{...ov,[c.id]:{...cur0,status:'deleted'}},notifLog:(s.notifLog||[]).concat([campNote('del','Question','text','Use a slot','The campaign "'+c.name+'" was deleted. No refund is issued for the deletion. '+(mine.length?'Your '+mine.length+' unused slot(s) stay usable until their original deadline'+(first?' ('+fmtIST(first)+' IST at the earliest)':'')+'. ':'')+'Submitted questions are unaffected.')])});
-showToast('Campaign deleted - your unused slots keep their original deadline (D-21)');return;}
-if(kind==='reduce'){setState({campOv:{...ov,[c.id]:{...cur0,reduced:true}},notifLog:(s.notifLog||[]).concat([campNote('red','Question','text','Open Text Question','The astrologer reduced the number of slots offered in "'+c.name+'". Slots you already bought and questions you submitted are not affected.')])});showToast('Slot reduction does not cancel purchased slots or submitted questions (D-21)');return;}
+showToast('Campaign deleted - your unused slots keep their original deadline');return;}
+if(kind==='reduce'){setState({campOv:{...ov,[c.id]:{...cur0,reduced:true}},notifLog:(s.notifLog||[]).concat([campNote('red','Question','text','Open Text Question','The astrologer reduced the number of slots offered in "'+c.name+'". Slots you already bought and questions you submitted are not affected.')])});showToast('Slot reduction does not cancel purchased slots or submitted questions');return;}
 if(kind==='extend'){const nc={...c,extra:(c.extra||0)+7},ne=campExp(nc);
-setState({campOv:{...ov,[c.id]:{...cur0,extra:nc.extra}},slots:s.slots.map(x=>x.campId===c.id&&x.expiresAt>nowT&&ne!=null?{...x,expiresAt:Math.max(x.expiresAt,Math.min(x.boughtAt+7*DAY,ne))}:x),notifLog:(s.notifLog||[]).concat([campNote('ext','Question','text','Use a slot','The campaign "'+c.name+'" was extended by 7 days. The extension also applies to your unused slots, up to 7 days from purchase.')])});showToast('Campaign extended - unused slots can last longer, up to 7 days from purchase (D-21)');return;}
-if(kind==='reactivate'){if(st0==='active'){showToast('Already active');return;}setState({campOv:{...ov,[c.id]:{...cur0,status:'active'}}});showToast('Campaign active again. Slots that already expired are not restored (D-21)');}};
+setState({campOv:{...ov,[c.id]:{...cur0,extra:nc.extra}},slots:s.slots.map(x=>x.campId===c.id&&x.expiresAt>nowT&&ne!=null?{...x,expiresAt:Math.max(x.expiresAt,Math.min(x.boughtAt+7*DAY,ne))}:x),notifLog:(s.notifLog||[]).concat([campNote('ext','Question','text','Use a slot','The campaign "'+c.name+'" was extended by 7 days. The extension also applies to your unused slots, up to 7 days from purchase.')])});showToast('Campaign extended - unused slots can last longer, up to 7 days from purchase');return;}
+if(kind==='reactivate'){if(st0==='active'){showToast('Already active');return;}setState({campOv:{...ov,[c.id]:{...cur0,status:'active'}}});showToast('Campaign active again. Slots that already expired are not restored');}};
 const campCtl=campsAll.filter(c=>c.id!=='open').map(c=>({name:c.name,statusText:({active:'Active',cancelled:'Cancelled',deleted:'Deleted'})[c.status||'active']+(c.reduced?' · fewer slots offered':'')+(c.extra?' · +'+c.extra+' days':''),isActive:campActive(c),cancel:campChange(c,'cancel'),del:campChange(c,'delete'),reduce:campChange(c,'reduce'),extend:campChange(c,'extend'),reactivate:campChange(c,'reactivate')}));
 const mySlots=s.slots.filter(x=>x.expiresAt>nowT).slice().sort((a,b)=>a.expiresAt-b.expiresAt).map(x=>({benefit:!!x.benefit,text:x.type+' · '+(ASTRO[x.astro]?ASTRO[x.astro].name:'')+(x.label?' · '+x.label:''),exp:'expires '+fmtIST(x.expiresAt)+' (IST) · '+Math.max(0,Math.ceil((x.expiresAt-nowT)/DAY))+' day(s) left'}));
 const tierOf=id=>(isSub(id)&&s.subInfo[id])?s.subInfo[id].tier:null;
@@ -461,10 +470,15 @@ return{dlg:null,subs:c.subs.includes(id)?c.subs:c.subs.concat(id),follows:c.foll
 notifLog:(c.notifLog||[]).concat([{id:nowT+'-sub',cat:'Subscription',go:'follow',cta:'Manage subscriptions',at:nowT,text:'You subscribed to '+nm+' ('+t.name+'). You now follow them too, and you received '+t.benefit+' benefit question(s) valid for 7 days.'}])};},
 'Subscribed to '+nm+' - you now follow them too and got '+t.benefit+' benefit question(s)');};
 const eligAud=aud=>aud==='Public'||(aud==='Followers'&&isFol(cur.id))||(aud==='Subscribers'&&isSub(cur.id))||(aud==='Gold & Platinum'&&['Gold','Platinum'].indexOf(tierOf(cur.id))>=0);
-const lockWhy=p=>{const tr=tierOf(p.astro);if(p.kind==='General'||(tr&&p.tiers.includes(tr)))return '';return expiredSub(p.astro)?'Your subscription has ended, so subscriber-only content is locked (D-50).':!tr?'Subscribers only ('+p.tiers.join(', ')+'). Subscribe to read.':'Available to '+p.tiers.join(' and ')+' subscribers.';};
+const lockWhy=p=>{const tr=tierOf(p.astro);if(p.kind==='General'||(tr&&p.tiers.includes(tr)))return '';return expiredSub(p.astro)?'Your subscription has ended, so subscriber-only content is locked.':!tr?'Subscribers only ('+p.tiers.join(', ')+'). Subscribe to read.':'Available to '+p.tiers.join(' and ')+' subscribers.';};
 const fp=(()=>{
 const tr=tierOf(cur.id),inf=s.subInfo[cur.id];
-const lives=s.lives.filter(l=>l.astro===cur.id).map(l=>{const el=eligAud(l.audience),jn=!!s.liveIn[l.id];return{title:l.title,aud:'Audience: '+l.audience,eligible:el,joined:jn&&el,comments:(s.liveCm[l.id]||[]),
+const rawLives=s.lives.filter(l=>l.astro===cur.id);
+const effectiveLives=rawLives.length?rawLives:[
+{id:'mock-live-1-'+cur.id,astro:cur.id,title:'Live Q&A with '+cur.name,audience:'Public'},
+{id:'mock-live-2-'+cur.id,astro:cur.id,title:'Subscriber Circle: Monthly Rashi & Remedies',audience:'Subscribers'}
+];
+const lives=effectiveLives.map(l=>{const el=eligAud(l.audience),jn=!!s.liveIn[l.id];return{id:l.id,title:l.title,audience:l.audience,aud:'Audience: '+l.audience,eligible:el,joined:jn&&el,comments:(s.liveCm[l.id]||[]),
 join:()=>setState({liveIn:{...s.liveIn,[l.id]:true}}),leave:()=>setState({liveIn:{...s.liveIn,[l.id]:false}}),
 send:()=>{const t=(s.liveDraft||'').trim();if(!t)return;setState({liveCm:{...s.liveCm,[l.id]:(s.liveCm[l.id]||[]).concat([t])},liveDraft:''});},end:()=>setState({lives:s.lives.filter(x=>x.id!==l.id)})};});
 const posts=POSTS.filter(p=>p.astro===cur.id).map(p=>{const why=lockWhy(p),locked=!!why;return{title:p.title,kind:p.kind==='General'?'General post':'Subscriber post',locked,why,text:locked?'':p.text,general:p.kind==='General',
@@ -474,9 +488,9 @@ comment:()=>{const t=(s.cmDraft[p.id]||'').trim();if(!t)return;setState({postCm:
 const goLive=aud=>()=>{if(dndBlock())return;const id=nowT;const el=eligAud(aud);
 setState({lives:s.lives.filter(l=>l.astro!==cur.id).concat([{id,astro:cur.id,title:'Live Q&A with '+cur.name,audience:aud}]),
 notifLog:el?(s.notifLog||[]).concat([{id:id+'-lv',cat:'Live',go:'astro',cta:'Open profile',at:nowT,text:cur.name+' is live now (free). Open the profile to join.'}]):(s.notifLog||[])});
-showToast(el?'Live started: you are in the audience, so you got a Live notification (D-50)':'Live started for '+aud+'. You are not in that audience, so you got no notification and cannot comment (D-50)');};
+showToast(el?'Live started: you are in the audience, so you got a Live notification':'Live started for '+aud+'. You are not in that audience, so you got no notification and cannot comment');};
 return{fp:{followLabel:isFol(cur.id)?'Following ✓':'Follow',followCls:isFol(cur.id)?'btn-g':'btn-p',
-toggleFollow:()=>{if(isFol(cur.id)){setState({follows:s.follows.filter(x=>x!==cur.id)});showToast('Unfollowed');}else{setState({follows:s.follows.concat(cur.id)});showToast('Following '+cur.name+' (free). Following never subscribes you automatically (D-36)');}},
+toggleFollow:()=>{if(isFol(cur.id)){setState({follows:s.follows.filter(x=>x!==cur.id)});showToast('Unfollowed');}else{setState({follows:s.follows.concat(cur.id)});showToast('Following '+cur.name+' (free). Following never subscribes you automatically');}},
 subStatus:tr?'Subscribed · '+tr+' · until '+fmtIST(inf.expiresAt)+' (IST)':expiredSub(cur.id)?'Subscription ended':'Not subscribed',isSubd:isSub(cur.id),
 openSub:openSub(cur.id),lives,hasLive:lives.length>0,posts,liveDraft:s.liveDraft,onLiveDraft:e=>setState({liveDraft:e.target.value}),
 goLiveBtns:['Public','Followers','Subscribers','Gold & Platinum'].map(a=>({label:'Go live: '+a,go:goLive(a)}))}};})();
@@ -508,11 +522,11 @@ return{pf:{
 bio:s.apprBio[cur.id]||cur.bio,rating:ratingText(cur.id),
 reviews:pub.map(r=>({stars:stars(r.n),text:r.text,src:r.src+(r.mine?' · your review':''),})),noReviews:pub.length===0,
 allReviews:all.map(r=>({stars:stars(r.n),text:r.text.slice(0,48),status:r.status,hidden:r.status!=='Published',toggle:toggle(r)})),
-pkgs:['Call','Chat'].map(k=>({kind:'Instant '+k,items:PKGS[k].map(p=>p.mins+' min · ₹'+p.price).join('   ·   ')})),
+pkgs:['Call','Chat'].map(k=>{const kind=k.toLowerCase();return{kind:'Instant '+k,items:PACKAGE_MINS.map(m=>m+' min · ₹'+pkgPrice(cur.id,kind,m)).join('   ·   '),go:go('session',{kind:k,phase:'idle'}),rows:PACKAGE_MINS.map(m=>({mins:m,price:pkgPrice(cur.id,kind,m),go:go('session',{kind:k,phase:'idle',pkgMins:m})}))};}),
 dnd:!!s.dnd[cur.id],tqSusp:!!s.tqSusp[cur.id],pend:s.pendBio[cur.id]||'',hasPend:!!s.pendBio[cur.id],
-toggleDnd:()=>{setState({dnd:{...s.dnd,[cur.id]:!s.dnd[cur.id]}});showToast(s.dnd[cur.id]?'Do Not Disturb cleared':cur.name+' is in Do Not Disturb: the profile is hidden from users (D-38)');},
-toggleSusp:()=>{setState({tqSusp:{...s.tqSusp,[cur.id]:!s.tqSusp[cur.id]}});showToast(s.tqSusp[cur.id]?'Text Questions available again':'Text Questions suspended: no new slots can be bought (D-39)');},
-submitChange:()=>{setState({pendBio:{...s.pendBio,[cur.id]:'Updated profile text for '+cur.name+': now also offering extended remedy guidance.'}});showToast('Profile change submitted: users keep seeing the previously verified details (D-48)');},
+toggleDnd:()=>{setState({dnd:{...s.dnd,[cur.id]:!s.dnd[cur.id]}});showToast(s.dnd[cur.id]?'Do Not Disturb cleared':cur.name+' is in Do Not Disturb: the profile is hidden from users');},
+toggleSusp:()=>{setState({tqSusp:{...s.tqSusp,[cur.id]:!s.tqSusp[cur.id]}});showToast(s.tqSusp[cur.id]?'Text Questions available again':'Text Questions suspended: no new slots can be bought');},
+submitChange:()=>{setState({pendBio:{...s.pendBio,[cur.id]:'Updated profile text for '+cur.name+': now also offering extended remedy guidance.'}});showToast('Profile change submitted: users keep seeing the previously verified details');},
 approve:()=>{const n={...s.pendBio},t=n[cur.id];delete n[cur.id];setState({pendBio:n,apprBio:{...s.apprBio,[cur.id]:t}});showToast('Platform Admin approved the change: users now see the new details');}}};})();
 const ap=(()=>{
 const item=s.reschedId?s.acts.find(x=>x.id===s.reschedId):null;
@@ -552,7 +566,7 @@ if(!s.reschedFree&&(item.reschedCount||0)>=1){showToast('You can reschedule only
 setState({reschedId:null,reschedFree:false,apptSlot:null,acts:s.acts.map(a=>a.id===item.id?{...a,start:selStart,status:'Upcoming',bookedAt:nowT,sent:[],reschedCount:s.reschedFree?(a.reschedCount||0):(a.reschedCount||0)+1}:a),
 notifLog:(s.notifLog||[]).concat([{id:nowT+'-rs',text:'Appointment with '+item.who+' rescheduled to '+fmtDT(selStart)+' IST.',at:nowT}])});navigate('/activity');showToast('Appointment rescheduled');},
 dndOn:Object.keys(s.dnd).filter(k=>s.dnd[k]).map(k=>ASTRO[k].name).join(', '),hasDnd:Object.keys(s.dnd).some(k=>s.dnd[k]),
-toggleDnd:()=>{const nxt=ASTRO.find(a=>a.id!==cur.id&&vis(a));setState({dnd:{...s.dnd,[cur.id]:true},astro:nxt?nxt.id:s.astro,apptSlot:null});showToast(cur.name+' is now in Do Not Disturb: profile hidden, nothing can be bought, booked or started (D-38). Confirmed appointments stay valid (D-30)');},
+toggleDnd:()=>{const nxt=ASTRO.find(a=>a.id!==cur.id&&vis(a));setState({dnd:{...s.dnd,[cur.id]:true},astro:nxt?nxt.id:s.astro,apptSlot:null});showToast(cur.name+' is now in Do Not Disturb: profile hidden, nothing can be bought, booked or started. Confirmed appointments stay valid');},
 clearDnd:()=>setState({dnd:{}}),protoCancel:proto('cancel'),protoDate:proto('date')};})();
 const slotAll=s.slots.map(x=>({...x,st:x.expiresAt>nowT?'Available':'Expired'})).concat((s.slotLog||[]).map(x=>({...x,st:x.status})));
 const cnt=f=>slotAll.filter(x=>f==='Total'||x.st===f).length;
@@ -586,7 +600,7 @@ const rel=s.remedies.filter(r=>r.actId===x.id),at=rel.find(r=>(r.type||'Remedy')
 return{id:x.id,bookingId:'AC-APT-'+(2000+Number(x.id)),who:x.who,spec:ASTRO[x.astro]?ASTRO[x.astro].spec:'',status:stt==='Upcoming'?'Booked':stt,statusKey:key,rescheduled:(x.reschedCount||0)>0,
 paid:'₹'+x.price+' paid',start:x.start,dayText:fmtD(x.start),timeText:fmtT(x.start)+' – '+fmtT(x.start+x.dur*60000),durText:x.dur+' Minutes',
 bookedOn:x.bookedAt?fmtDT(x.bookedAt)+' IST':'—',payVia:x.payVia||'Wallet',ref:x.txn||'TXN-'+Number(x.id).toString(36).toUpperCase().slice(-6),
-refund:/refunded/.test(stt)?'₹'+x.price+' refunded to your Wallet (D-32)':'',
+refund:/refunded/.test(stt)?'₹'+x.price+' refunded to your Wallet':'',
 notes:rel.filter(r=>(r.type||'Remedy')!=='Remedy').map(r=>({kind:r.type,title:r.title})),atoneId:at?at.id:null,atoneTitle:at?at.title:'',openAtone:()=>at&&navigate('/remedy/'+at.id),
 manage:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})};});
 const homeTicker=(()=>{const out=[],cut=t=>t.length>44?t.slice(0,43)+'…':t,td=dayStart(nowT),rd=s.ntRead||{};
@@ -656,19 +670,19 @@ q:s.q,onQ:e=>setState({q:e.target.value}),onlineCls:'chip'+(s.online?' on':''),t
 cats:CATS.map(c=>({label:c,cls:'chip'+(s.cat===c?' on':''),go:()=>setState({cat:c})})),exploreList:list,noResults:list.length===0,
 cur:{...cur,ini:ini(cur),avL:av(cur.id,96)},subCls:isSub(cur.id)?'btn-g':'btn-p',subLabel:isSub(cur.id)?'Subscribed ✓':'Subscribe',
 toggleSub:openSub(cur.id),
-astroSvc:[{name:'Text Question',go:go('text',{txStep:'buy'}),note:s.tqSusp[cur.id]?'Suspended: new slots cannot be bought. Your valid slots stay usable (D-39)':isSub(cur.id)?'Subscribed — ready to ask':'Subscribe first (D-04)'},{name:'Appointment',note:'Scheduled consultation',go:go('appt')},{name:'Instant Call',note:'Talk now',go:go('session',{kind:'Call',phase:'idle'})},{name:'Instant Chat',note:'Chat now',go:go('session',{kind:'Chat',phase:'idle'})}],
+astroSvc:[{name:'Text Question',go:go('text',{txStep:'buy'}),note:s.tqSusp[cur.id]?'Suspended: new slots cannot be bought. Your valid slots stay usable':isSub(cur.id)?'Subscribed — ready to ask':'Subscribe first'},{name:'Appointment',note:'Scheduled consultation',go:go('appt')},{name:'Instant Call',note:'Talk now',go:go('session',{kind:'Call',phase:'idle'})},{name:'Instant Chat',note:'Chat now',go:go('session',{kind:'Chat',phase:'idle'})}],
 pickList:ASTRO.filter(vis).map(a=>({name:a.name,cls:'chip'+(s.astro===a.id?' on':''),go:()=>setState({astro:a.id})})),
 notSub:!isSub(cur.id),isSub:isSub(cur.id),subscribeNow:openSub(cur.id),
 camps:campsAll.filter(campActive).map(c=>{const ce=campExp(c),left=ce==null?null:Math.ceil((ce-nowT)/DAY);
 const types=['general','personal'].filter(k=>c[k]).map(k=>{const p=c[k],fin=Math.round(p.price*(100-p.disc)/100);return{label:k==='general'?'General':'Personal',price:p.price,disc:p.disc,hasDisc:p.disc>0,final:fin,total:fin*s.qty,saves:(p.price-fin)*s.qty,buy:buy(c,k)};});
-return{...c,types,special:c.special||'',expired:left!=null&&left<=0,hasWarn:left!=null&&left>0&&left<=3,warn:'Expires in '+left+' day(s) on '+(ce?fmtIST(ce):'')+' (IST). Slots bought now expire with the campaign (D-07, D-26).',expText:ce==null?'No campaign expiry':'Campaign ends '+fmtIST(ce)+' (IST)'};}).filter(c=>!c.expired),qty:s.qty,qtyUp:()=>setState({qty:Math.min(5,s.qty+1)}),qtyDown:()=>setState({qty:Math.max(1,s.qty-1)}),
+return{...c,types,special:c.special||'',expired:left!=null&&left<=0,hasWarn:left!=null&&left>0&&left<=3,warn:'Expires in '+left+' day(s) on '+(ce?fmtIST(ce):'')+' (IST). Slots bought now expire with the campaign.',expText:ce==null?'No campaign expiry':'Campaign ends '+fmtIST(ce)+' (IST)'};}).filter(c=>!c.expired),qty:s.qty,qtyUp:()=>setState({qty:Math.min(5,s.qty+1)}),qtyDown:()=>setState({qty:Math.max(1,s.qty-1)}),
 slotsN,slotStyle:slotsN?'background:color-mix(in srgb, rgb(var(--gn)) 15%, var(--glass-base));color:var(--green)':'background:color-mix(in srgb, rgb(var(--gd)) 16%, var(--glass-base));color:var(--gold)',
 draft:s.draft,onDraft:e=>setState({draft:e.target.value}),
 askType:s.askType,isGen:s.askType==='General',isPers:s.askType==='Personal',
 typeOpts:['General','Personal'].map(t=>({label:t+' ('+slotsOf(s.astro,t)+')',cls:'chip'+(s.askType===t?' on':''),go:()=>setState({askType:t,qFiles:[]})})),
 qLen:(s.draft||'').length,qFiles:s.qFiles.map(n=>({name:n})),hasFiles:s.qFiles.length>0,useSaved:s.useSaved,toggleSaved:()=>setState({useSaved:!s.useSaved}),
 onQFile:e=>{const fl=[...(e.target.files||[])];e.target.value='';const ok=[...s.qFiles];
-for(const f of fl){if(!/\.(jpe?g|pdf)$/i.test(f.name)){showToast('Only PDF or JPEG files (D-35)');continue;}if(f.size>10*1024*1024){showToast(f.name+' is over 10 MB');continue;}if(ok.length>=2){showToast('At most 2 files per question (D-22)');break;}ok.push(f.name);}
+for(const f of fl){if(!/\.(jpe?g|pdf)$/i.test(f.name)){showToast('Only PDF or JPEG files');continue;}if(f.size>10*1024*1024){showToast(f.name+' is over 10 MB');continue;}if(ok.length>=2){showToast('At most 2 files per question');break;}ok.push(f.name);}
 setState({qFiles:ok});},
 rmQFile:n=>()=>setState({qFiles:s.qFiles.filter(x=>x!==n)}),
 previewOn:s.preview,
@@ -676,8 +690,8 @@ goPreview:()=>{if(dndBlock())return;const t=(s.draft||'').trim();if(!isSub(cur.i
 if(s.askType==='Personal'&&!s.qFiles.length&&!s.useSaved){showToast('Attach a horoscope file or use your saved birth details');return;}setState({preview:true,consentChk:false});},
 backEdit:()=>setState({preview:false}),
 pvText:(s.draft||'').trim(),pvAtt:s.askType==='Personal'?(s.qFiles.length?s.qFiles.join(', '):'Saved birth details from your profile'):'None (General Questions have no attachments)',
-submitFinal:()=>{const t=(s.draft||'').trim();if(s.askType==='Personal'&&!s.consentChk){showToast('Please consent to share your birth details with '+cur.name+' for this paid Personal Question (D-37)');return;}const cand=liveSlots.filter(x=>x.astro===s.astro&&(x.type===s.askType||x.benefit)).sort((a,b)=>a.expiresAt-b.expiresAt)[0];if(!cand){showToast('No valid slot left');setState({preview:false});return;}
-setState({slots:s.slots.filter(x=>x.id!==cand.id),slotLog:(s.slotLog||[]).concat([{...cand,status:'Used',at:nowT}]),draft:'',qFiles:[],useSaved:false,preview:false,acts:[{id:Date.now(),type:'Question',kind:s.askType,camp:cand.label||'Question',benefit:!!cand.benefit,astro:s.astro,who:cur.name,when:'Just now',title:t,submittedAt:nowT,simStart:Date.now(),paid:cand.price||0,consentAt:s.askType==='Personal'?nowT:null}].concat(s.acts)});showToast('Question sent - it cannot be edited now (D-34). See it in Activity');},
+submitFinal:()=>{const t=(s.draft||'').trim();if(s.askType==='Personal'&&!s.consentChk){showToast('Please consent to share your birth details with '+cur.name+' for this paid Personal Question');return;}const cand=liveSlots.filter(x=>x.astro===s.astro&&(x.type===s.askType||x.benefit)).sort((a,b)=>a.expiresAt-b.expiresAt)[0];if(!cand){showToast('No valid slot left');setState({preview:false});return;}
+setState({slots:s.slots.filter(x=>x.id!==cand.id),slotLog:(s.slotLog||[]).concat([{...cand,status:'Used',at:nowT}]),draft:'',qFiles:[],useSaved:false,preview:false,acts:[{id:Date.now(),type:'Question',kind:s.askType,camp:cand.label||'Question',benefit:!!cand.benefit,astro:s.astro,who:cur.name,when:'Just now',title:t,submittedAt:nowT,simStart:Date.now(),paid:cand.price||0,consentAt:s.askType==='Personal'?nowT:null}].concat(s.acts)});showToast('Question sent - it cannot be edited now. See it in Activity');},
 actTabs:['All','Questions','Appointments','Calls','Chats'].map(t=>({label:t,cls:'chip'+(s.actTab===t?' on':''),go:()=>setState({actTab:t})})),actList,noActs:actList.length===0,
 hasHeld:heldKeys.length>0,heldText:heldKeys.map(k=>heldMap[k]+' slot(s) with '+ASTRO[k].name+' (next expiry '+fmtIST(Math.min(...liveSlots.filter(x=>x.astro==k).map(x=>x.expiresAt)))+' IST)').join(' · '),
 txns:s.txns.map(t=>({label:t.label,when:t.when,amt:(t.sign>0?'+ ₹':t.sign<0?'− ₹':'₹')+t.amt,isRefund:/^Refund/.test(t.label),st:'font-size:19px;font-weight:600;color:'+(t.sign>0?'var(--green)':'var(--ink)')})),
@@ -685,11 +699,11 @@ openTop:()=>setState({modal:true}),closeTop:()=>setState({modal:false}),modal:s.
 payChips:[['wallet','Wallet (₹'+s.wallet+')'],['direct','UPI / bank (direct)']].map(m=>({label:m[1],cls:'chip'+(s.payMode===m[0]?' on':''),go:()=>setState({payMode:m[0]})})),payModeText:s.payMode==='direct'?'Direct payment: UPI or bank, your Wallet is not used':'Paying from your Wallet',
 wdMax:Math.max(0,s.wallet-500),wdAmt:s.wdAmt,onWd:e=>setState({wdAmt:e.target.value.replace(/[^0-9]/g,'')}),wdAll:()=>setState({wdAmt:String(Math.max(0,s.wallet-500))}),
 withdraw:()=>{const a=parseInt(s.wdAmt||'0',10);const mx=Math.max(0,s.wallet-500);if(!a||a<=0){showToast('Enter an amount to withdraw');return;}
-if(a>mx){showToast('A withdrawal must leave at least ₹500 in your Wallet (D-32). You can withdraw up to ₹'+mx);return;}
+if(a>mx){showToast('A withdrawal must leave at least ₹500 in your Wallet. You can withdraw up to ₹'+mx);return;}
 setState({wallet:s.wallet-a,wdAmt:'',txns:[{label:'Withdrawal to bank account',when:'Just now',amt:a,sign:-1}].concat(s.txns)});showToast('₹'+a+' withdrawn to your bank account');},
 payNow:()=>{setState({wallet:s.wallet+s.amt,modal:false,txns:[{label:'Money added',when:'Just now',amt:s.amt,sign:1}].concat(s.txns)});showToast('₹'+s.amt+' added to wallet');},
 menu:[{label:'Wallet',go:go('wallet')},{label:'Birth profiles & Kundli',go:go('kundli')},{label:'My Astrologers',go:go('follow')},{label:'Remedy Tracker',go:go('remedy')},{label:'Notifications',go:go('notifs')},{label:'Help & support',go:go('help')},{label:'Log out',go:signOutToGateway}],
-toggles:[tgl('push','Push notifications','Channel confirmed (D-16)'),tgl('inapp','In-app notifications','Channel confirmed (D-16)'),{label:'Critical alerts',note:'Always on (D-15)',on:'true',just:'justify-content:flex-end;opacity:.6',go:()=>showToast('Critical alerts cannot be turned off')}],
+toggles:[tgl('push','Push notifications','Channel confirmed'),tgl('inapp','In-app notifications','Channel confirmed'),{label:'Critical alerts',note:'Always on',on:'true',just:'justify-content:flex-end;opacity:.6',go:()=>showToast('Critical alerts cannot be turned off')}],
 soon,
 isDark:s.theme==='dark',isLight:s.theme==='light',themeLabel:s.theme==='dark'?'Switch to light mode':'Switch to dark mode',toggleTheme:()=>{const n=s.theme==='dark'?'light':'dark';try{localStorage.setItem('ac-theme',n);}catch(e){}setState({theme:n});},
 sAnswer:st==='answer',sEdit:st==='edit',goEdit:go('edit'),
@@ -705,11 +719,11 @@ submitRate:()=>{if(!s.rate){showToast('A rating is required');return;}setState({
 submitComplaint:()=>{const t=(s.note||'').trim();if(!t){showToast('Describe the problem first');return;}setState({acts:s.acts.map(x=>x.id===s.dlg.id?{...x,complaint:{at:nowT,text:t}}:x),dlg:null});showToast('Platform Complaint submitted');},
 profile:s.prof||{},saveProfile:(name,p)=>{setState({pname:(name||'').trim()||s.pname,prof:p});showToast('Profile saved');},pname:s.pname,pini:(s.pname||'G')[0].toUpperCase(),onName:e=>setState({pname:e.target.value}),saveName:()=>showToast('Profile saved'),
 dlgOn:!!s.dlg,dlgTitle:{correct:'Replace your question',rdone:'Mark remedy Completed',subscribe:'Subscribe',pay:'Pay directly',qrate:(rateIsQ?'Rate this answer':'Rate this consultation'),scomplaint:'Platform complaint',chatlog:'Chat messages',complaint:'Platform Complaint',review:'Write a review',dispute:'Raise a dispute',notif:'Notification',resched:'Reschedule or cancel',report:'Share or report',terms:'Subscription terms'}[dk]||'',
-rs,rateNote:rateIsQ?'A rating is required after every answer. It does not stop you from raising a dispute (D-17).':'A rating of 1–5 stars is required after every consultation; written feedback is optional (D-10).',dScomplaint:dk==='scomplaint',dChatlog:dk==='chatlog',cl,dPay:dk==='pay',payAmt:s.dlg&&s.dlg.k==='pay'?s.dlg.amt:0,payLabel:s.dlg&&s.dlg.k==='pay'?s.dlg.label:'',upi:s.upi,onUpi:e=>setState({upi:e.target.value}),payMs:['UPI','Bank / card'].map(m=>({label:m,cls:'chip'+(s.payM===m?' on':''),go:()=>setState({payM:m})})),payIsUpi:s.payM==='UPI',confirmDirect,dReview:dk==='review',dQrate:dk==='qrate',dComplaint:dk==='complaint',noClose:dk==='qrate',dDispute:dk==='dispute',dNotif:dk==='notif',dResched:dk==='resched',dReport:dk==='report',dTerms:dk==='terms',closeDlg:()=>setState({dlg:null}),
+rs,rateNote:rateIsQ?'A rating is required after every answer. It does not stop you from raising a dispute.':'A rating of 1–5 stars is required after every consultation; written feedback is optional.',dScomplaint:dk==='scomplaint',dChatlog:dk==='chatlog',cl,dPay:dk==='pay',payAmt:s.dlg&&s.dlg.k==='pay'?s.dlg.amt:0,payLabel:s.dlg&&s.dlg.k==='pay'?s.dlg.label:'',upi:s.upi,onUpi:e=>setState({upi:e.target.value}),payMs:['UPI','Bank / card'].map(m=>({label:m,cls:'chip'+(s.payM===m?' on':''),go:()=>setState({payM:m})})),payIsUpi:s.payM==='UPI',confirmDirect,dReview:dk==='review',dQrate:dk==='qrate',dComplaint:dk==='complaint',noClose:dk==='qrate',dDispute:dk==='dispute',dNotif:dk==='notif',dResched:dk==='resched',dReport:dk==='report',dTerms:dk==='terms',closeDlg:()=>setState({dlg:null}),
 stars:[1,2,3,4,5].map(n=>({label:n+' star'+(n>1?'s':''),cls:'chip'+(s.rate>=n?' on':''),go:()=>setState({rate:n})})),note:s.note,onNote:e=>setState({note:e.target.value}),
 submitReview:()=>{if(!s.rate){showToast('Select a rating first');return;}setState({reviewed:{...s.reviewed,[s.dlg.id]:1},dlg:null});showToast('Review submitted. Thank you!');},
 submitDispute:()=>{const q=s.acts.find(x=>x.id===s.dlg.id);if(!q||q.dispute||!q.answeredAt||dayLeft(q)<=0){showToast('A dispute is no longer available for this question');setState({dlg:null});return;}
-setState({acts:s.acts.map(x=>x.id===q.id?{...x,dispute:{raisedAt:nowT,simStart:Date.now(),reason:(s.note||'').trim()}}:x),dlg:null});showToast('Dispute raised - the astrologer answers once within 3 days (D-19)');},
+setState({acts:s.acts.map(x=>x.id===q.id?{...x,dispute:{raisedAt:nowT,simStart:Date.now(),reason:(s.note||'').trim()}}:x),dlg:null});showToast('Dispute raised - the astrologer answers once within 3 days');},
 dn:{crit:dn0.pri==='Critical',cat:dn0.cat,text:dn0.text,time:dn0.when,cta:'Open',go:openNf(dn0)},openTerms:openDlg('terms'),openReport:openDlg('report'),
 terms:[['Price','P-14-02'],['Duration','P-14-03'],['Renewal','P-14-04'],['Cancellation & refund','P-14-05']].map(x=>({l:x[0],p:x[1]})),
 noTxns:s.txns.length===0,noRem:s.remedies.length===0,
@@ -726,13 +740,13 @@ return{id,astro:r.astro,who:astroName(r.astro),title:r.title,source:r.source,sou
 
 rdTitle:(()=>{const r=s.dlg&&s.dlg.k==='rdone'?s.remedies.find(x=>x.id===s.dlg.id):null;return r?r.title:'';})(),rdFile:s.rdFile,
 onRdFile:e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/\.(jpe?g|png|pdf|docx?|txt)$/i.test(f.name)){showToast('Attach a photo or document (JPG, PNG, PDF, DOC or TXT)');return;}if(f.size>10*1024*1024){showToast('Files can be up to 10 MB');return;}setState({rdFile:f.name});},
-confirmDone:()=>{const id=s.dlg&&s.dlg.id;setState({remedies:s.remedies.map(r=>r.id===id?{...r,done:true,doneAt:nowT,proof:s.rdFile||null}:r),dlg:null,rdFile:''});showToast('Marked Completed. Only you can do this (D-29)');},
+confirmDone:()=>{const id=s.dlg&&s.dlg.id;setState({remedies:s.remedies.map(r=>r.id===id?{...r,done:true,doneAt:nowT,proof:s.rdFile||null}:r),dlg:null,rdFile:''});showToast('Marked Completed. Only you can do this');},
 dRdone:dk==='rdone',dCorrect:dk==='correct',
 corrQ:(()=>{const q=dk==='correct'?s.acts.find(x=>x.id===s.dlg.id):null;return q?{title:q.title,due:fmtIST((q.submittedAt||nowT)+30*DAY),n:(s.note||'').length}:{title:'',due:'',n:0};})(),
 submitCorrection:()=>{const id=s.dlg&&s.dlg.id,t=(s.note||'').trim();const q=s.acts.find(x=>x.id===id);if(!q||!q.corr||!q.corr.active){setState({dlg:null});showToast('There is no correction request to answer');return;}
 if(!t){showToast('Write the replacement General Question first');return;}if(t.length>1000){showToast('Questions are limited to 1,000 characters');return;}
 setState({dlg:null,acts:s.acts.map(x=>x.id===id?{...x,title:t,kind:'General',consentAt:null,openedAt:null,simStart:Date.now(),corr:{active:false,cycles:((x.corr&&x.corr.cycles)||0)+1,lastAt:nowT}}:x),
-notifLog:(s.notifLog||[]).concat([{id:nowT+'-rs',cat:'Question',go:'activity',cta:'Open Activity',at:nowT,text:'Your corrected General Question went back to '+q.who+'. The original deadline continues.'}])});showToast('Replaced with a General Question - it returned to the astrologer (AD-35)');},
+notifLog:(s.notifLog||[]).concat([{id:nowT+'-rs',cat:'Question',go:'activity',cta:'Open Activity',at:nowT,text:'Your corrected General Question went back to '+q.who+'. The original deadline continues.'}])});showToast('Replaced with a General Question - it returned to the astrologer');},
 
 consentChk:s.consentChk,toggleConsent:()=>setState({consentChk:!s.consentChk}),consents:s.acts.filter(x=>x.consentAt).map(x=>({text:x.kind+' Question to '+x.who,when:fmtDT(x.consentAt)+' IST'})),hasConsents:s.acts.some(x=>x.consentAt),
 faqs:faqs.map((f,i)=>({q:f[0],a:f[1],open:s.faq===i,sign:s.faq===i?'−':'+',go:()=>setState({faq:s.faq===i?-1:i})})),contact:()=>showToast('Support channels are not decided yet'),

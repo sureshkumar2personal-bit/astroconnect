@@ -20,6 +20,7 @@ import { href } from '../../router/useHashRoute.js';
 import StatusActionDialog from '../Users/components/StatusActionDialog.jsx';
 import AstroTable from './components/AstroTable.jsx';
 import AstroCardList from './components/AstroCardList.jsx';
+import AstroOverview from './components/AstroOverview.jsx';
 import '../Users/UsersPage.css';
 import './AstrologersPage.css';
 
@@ -65,6 +66,11 @@ export default function AstrologersPage({ session }) {
   const [toast, setToast] = useState(null);
   const [exporting, setExporting] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [view, setView] = useState(() =>
+    typeof window !== 'undefined' && window.location.hash.includes('view=directory') ? 'directory' : 'overview'
+  );
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef(null);
   const toastTimer = useRef(null);
   const isMobile = useMediaQuery('(max-width: 720px)');
   const uid = useId();
@@ -219,78 +225,18 @@ export default function AstrologersPage({ session }) {
 
   return (
     <div className="users astrologers">
-      <header className="u-head">
-        <nav aria-label="Breadcrumb" className="u-crumbs">
-          <ol>
-            <li>
-              <a href={href('/dashboard')}>Dashboard</a>
-            </li>
-            <li>People Management</li>
-            <li aria-current="page">Astrologers</li>
-          </ol>
-        </nav>
-        <div className="u-head__row">
-          <div>
-            <h1 className="u-head__title">Astrologers</h1>
+      {view === 'overview' ? (
+        <AstroOverview counts={counts} list={load.list} onOpenDirectory={() => setView('directory')} />
+      ) : (
+        <>
+          <div className="ao-back-row">
+            <button type="button" className="btn-g ao-back-btn" onClick={() => setView('overview')}>
+              ← Back to Overview
+            </button>
           </div>
-        </div>
-      </header>
-
-      {load.status === 'ready' && load.list.length > 0 && (
-        <div className="u-cards a-cards" role="group" aria-label="Filter astrologers">
-          {CARDS.map((c) => {
-            const selected = activeCard === c.key;
-            return (
-              <button key={c.key} type="button" className={`u-card u-card--${c.tone}${selected ? ' is-selected' : ''}`} aria-pressed={selected} onClick={() => set(c.apply)}>
-                <span className="u-card__icon">
-                  <Icon name={c.icon} size={20} />
-                </span>
-                <span className="u-card__body">
-                  <span className="u-card__label">{c.label}</span>
-                  <span className="u-card__count">{formatNumber(c.count(counts))}</span>
-                  <span className="u-card__hint">{c.hint(counts)}</span>
-                </span>
-                {selected && (
-                  <span className="u-card__check" aria-hidden="true">
-                    <Icon name="check" size={14} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       <section id="astro-directory" className="u-directory" aria-labelledby="astro-dir-title">
-        <div className="u-directory__head">
-          <h2 id="astro-dir-title" className="u-directory__title">
-            Astrologer Directory
-          </h2>
-          <div className="u-directory__tools">
-            {load.status === 'ready' && load.list.length > 0 && (
-              <span className="u-directory__count">
-                {formatNumber(sorted.length)} astrologer{sorted.length === 1 ? '' : 's'}
-                {hasFilters ? ' match' : ''}
-              </span>
-            )}
-            <DirectoryExport label="Export filtered astrologers" exporting={exporting} disabled={!sorted.length || load.status !== 'ready'} onExport={onExport} />
-          </div>
-        </div>
-
         <div className="u-toolbar">
           <div id={`${uid}-filters`} className={`u-toolbar__filters${filtersOpen ? ' is-open' : ''}`}>
-            <div className="u-field u-field--search">
-              <label htmlFor={`${uid}-q`} className="visually-hidden">
-                Search astrologers
-              </label>
-              <Icon name="search" size={18} className="u-search__icon" />
-              <input id={`${uid}-q`} type="search" className="u-input u-search" placeholder="Search name, ID, mobile, email" value={filters.query} onChange={(e) => set({ query: e.target.value })} autoComplete="off" />
-              {filters.query && (
-                <button type="button" className="u-search__clear" aria-label="Clear search" onClick={() => set({ query: '' })}>
-                  <Icon name="close" size={16} />
-                </button>
-              )}
-            </div>
             <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((v) => !v)} controls={`${uid}-filters`} active={hasFilters && !filters.query} />
             <div className="u-field">
               <label htmlFor={`${uid}-sort`} className="u-label">
@@ -315,13 +261,67 @@ export default function AstrologersPage({ session }) {
               </select>
             </div>
             {select('status', 'Account Status', [['all', 'All'], ['Active', 'Active'], ['Suspended', 'Suspended'], ['Blocked', 'Blocked'], ...(filters.status === 'restricted' ? [['restricted', 'Suspended + Blocked']] : [])])}
-            <button type="button" className="u-btn u-btn--ghost u-toolbar__reset" onClick={() => set(EMPTY_FILTERS)} disabled={!hasFilters}>
-              Clear filters
+            <h2 id="astro-dir-title" className="ao-dir-heading">
+              Astrologer Directory
+            </h2>
+            <div className={`ao-search-wrap${searchOpen || filters.query ? ' is-open' : ''}`}>
+              <button
+                type="button"
+                className="u-btn ao-search-btn"
+                aria-label="Search astrologers"
+                onClick={() => {
+                  setSearchOpen(true);
+                  setTimeout(() => searchRef.current?.focus(), 60);
+                }}
+              >
+                <Icon name="search" size={18} />
+              </button>
+              <label htmlFor={`${uid}-q`} className="visually-hidden">
+                Search astrologers
+              </label>
+              <input
+                ref={searchRef}
+                id={`${uid}-q`}
+                type="search"
+                className="u-input ao-search-input"
+                placeholder="Search name, ID..."
+                value={filters.query}
+                onChange={(e) => set({ query: e.target.value })}
+                onBlur={() => {
+                  if (!filters.query) setSearchOpen(false);
+                }}
+                autoComplete="off"
+              />
+              {filters.query && (
+                <button
+                  type="button"
+                  className="u-search__clear"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    set({ query: '' });
+                    setSearchOpen(false);
+                  }}
+                >
+                  <Icon name="close" size={16} />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className="u-btn ao-export-btn"
+              aria-busy={exporting === 'pdf'}
+              disabled={!sorted.length || load.status !== 'ready' || exporting === 'pdf'}
+              onClick={() => onExport('pdf')}
+            >
+              <Icon name="download" size={16} />
+              Export PDF
             </button>
           </div>
         </div>
         {body}
       </section>
+        </>
+      )}
 
       <div className="u-toast-region" aria-live="polite" role="status">
         {toast && (

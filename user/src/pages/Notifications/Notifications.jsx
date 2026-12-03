@@ -42,7 +42,7 @@ function Notifications() {
             </Fragment>
           ))}
           <p className="u-33">
-            {"Critical: appointment, question, payment/wallet, subscription, security and account alerts are always on (D-15). Non-critical list — "}
+            {"Critical: appointment, question, payment/wallet, subscription, security and account alerts are always on. Non-critical list — "}
           </p>
         </section>
       </div>

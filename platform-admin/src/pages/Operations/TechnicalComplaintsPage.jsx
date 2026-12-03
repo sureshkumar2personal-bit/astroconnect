@@ -30,9 +30,9 @@ const PENDING_ACTIONS = [
 // Appointment, Call, Chat, Subscription, Payment, Wallet, Login and technical
 // problems — separate from Service Disputes (Text Question answers). The
 // same records the User Profile Disputes tab shows (disputesStore.js).
-export default function TechnicalComplaintsPage({ session }) {
+export default function TechnicalComplaintsPage({ session, initialQuery = '' }) {
   const state = useLoaded(loadServiceIndex);
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState({ ...EMPTY, query: initialQuery });
   const [sort, setSort] = useState('raisedAt:desc');
   const [open, setOpen] = useState(null);
   const [notify, toastNode] = useToast();

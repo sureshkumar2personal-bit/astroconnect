@@ -19,6 +19,7 @@
 .kd-card { padding:16px 18px; display:flex; flex-direction:column; gap:10px; min-width:0; }
 .kd-panel { padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
 .kd-panel.kd-list { padding:0; gap:0; overflow:hidden; }
+.kd-panel.kd-list.kd-rows { overflow:visible; }
 .kd-panel.kd-list > * + * { border-top:1px solid rgba(var(--ln), .18); }
 .kd-chead { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
 .kd-rt { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }

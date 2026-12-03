@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import Icon from '../../../components/icons.jsx';
 import { href } from '../../../router/useHashRoute.js';
 import { userProfilePath } from '../../../router/navigation.js';
 import { NOT_FINALISED } from '../../../data/astrologersStore.js';
@@ -55,6 +56,8 @@ export default function ServicesTab({ profile, notify }) {
   const [to, setTo] = useState('');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef(null);
 
   const statuses = useMemo(() => [...new Set(services.map((s) => s.status))].sort(), [services]);
   const payments = useMemo(() => [...new Set(services.map((s) => s.paymentStatus))].sort(), [services]);
@@ -90,15 +93,54 @@ export default function ServicesTab({ profile, notify }) {
         />
       </Section>
 
-      <Section id="as-list" title="Service History" description="View only. Changes to services are made in Service Management." actions={<ExportButtons title="Services" astrologer={astrologer} columns={COLUMNS(wallet)} rows={rows} fileBase="astrologer-services" notify={notify} label="services" />}>
-        <FilterBar canClear={type !== 'all' || status !== 'all' || payment !== 'all' || from || to || q} onClear={() => { setType('all'); setStatus('all'); setPayment('all'); setFrom(''); setTo(''); setQuery(''); }}>
-          <SearchFilter label="Search" value={query} onChange={setQuery} placeholder="Service ID, user name or ID" />
+      <section id="as-list" className="p-section" aria-labelledby="as-list-title">
+        <div className="ap-svc-toolbar">
           <SelectFilter label="Service Type" value={type} onChange={setType} options={[['all', 'All types'], ...TYPES]} />
           <SelectFilter label="Service Status" value={status} onChange={setStatus} options={[['all', 'All statuses'], ...statuses]} />
           <SelectFilter label="Payment Status" value={payment} onChange={setPayment} options={[['all', 'All'], ...payments]} />
-          <DateFilter label="Created from" value={from} onChange={setFrom} max={to || undefined} />
-          <DateFilter label="Created to" value={to} onChange={setTo} min={from || undefined} />
-        </FilterBar>
+          <h3 id="as-list-title" className="ao-dir-heading">
+            Service History
+          </h3>
+          <div className={`ao-search-wrap${searchOpen || query ? ' is-open' : ''}`}>
+            <button
+              type="button"
+              className="u-btn ao-search-btn"
+              aria-label="Search services"
+              onClick={() => {
+                setSearchOpen(true);
+                setTimeout(() => searchRef.current?.focus(), 60);
+              }}
+            >
+              <Icon name="search" size={18} />
+            </button>
+            <input
+              ref={searchRef}
+              type="search"
+              className="u-input ao-search-input"
+              placeholder="Service ID, user..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onBlur={() => {
+                if (!query) setSearchOpen(false);
+              }}
+              autoComplete="off"
+            />
+            {query && (
+              <button
+                type="button"
+                className="u-search__clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setQuery('');
+                  setSearchOpen(false);
+                }}
+              >
+                <Icon name="close" size={16} />
+              </button>
+            )}
+          </div>
+          <ExportButtons title="Services" astrologer={astrologer} columns={COLUMNS(wallet)} rows={rows} fileBase="astrologer-services" notify={notify} label="services" />
+        </div>
         <DataTable
           caption="Service history"
           rows={paged.rows}
@@ -118,7 +160,7 @@ export default function ServicesTab({ profile, notify }) {
           ]}
         />
         {paged.pager('services')}
-      </Section>
+      </section>
       {open && <Details service={open} wallet={wallet} onClose={() => setOpen(null)} />}
     </div>
   );

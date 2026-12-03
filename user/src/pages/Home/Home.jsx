@@ -5,6 +5,7 @@ import heroImg from "../../assets/images/hero.jpg";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import HeroWheel from "../../components/HeroWheel/HeroWheel";
 import { astrologyUpdates, extraTicker, panchang } from "./homeData";
+import { useInstant } from "../Instant/InstantContext";
 import "./Home.css";
 
 const S = cssToStyle;
@@ -54,6 +55,7 @@ function AttentionItem({ item, open, onToggle }) {
 
 function Home() {
   const app = useApp();
+  const inst = useInstant();
   const navigate = useNavigate();
   const hour = new Date().getHours();
   const greeting = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
@@ -127,7 +129,7 @@ function Home() {
   const astros = app.homeAvail.map((a) => ({
     id: a.id, name: a.name, spec: a.spec, status: a.avail || "Online", busy: a.avail === "Busy",
     rating: a.ratingAvg, reviews: a.ratingN, call: a.callFrom, chat: a.chatFrom,
-    fol: a.fol, sub: a.sub, open: a.open, onCall: a.call, onChat: a.chat, follow: () => app.homeFollow(a.id),
+    fol: a.fol, sub: a.sub, open: a.open, onCall: () => inst.begin(a, "call"), onChat: () => inst.begin(a, "chat"), follow: () => app.homeFollow(a.id),
   }));
 
   // ----- Astrology Updates -----
@@ -146,11 +148,11 @@ function Home() {
         <div style={S("display: flex; gap: 10px; align-items: center; flex-wrap: wrap")}>
           <span style={S("color: #CFE3DF; font-size: 15px")}>{greeting},</span>
         </div>
-        <h1 style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 44px; font-weight: 700; line-height: 1.05")}>{app.pname}{" "}<span aria-hidden="true">🙏</span></h1>
+        <h1 style={S("margin: 0; font-family: var(--font-body); font-size: 44px; font-weight: 700; line-height: 1.05")}>{app.pname}{" "}<span aria-hidden="true">🙏</span></h1>
       </div>
       <div style={S("position: relative; display: flex; flex-direction: column; gap: 10px; max-width: 440px")}>
         <span style={S("font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: #E8C987; font-weight: 700")}>Today's insight · Leo</span>
-        <p style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.2")}>A calm Moon favours steady decisions about work and money.</p>
+        <p style={S("margin: 0; font-family: var(--font-body); font-size: 26px; font-weight: 600; line-height: 1.2")}>A calm Moon favours steady decisions about work and money.</p>
       </div>
     </section>
     <section id="home-astro" className="hm-astro" aria-label="Today's Astrology">
@@ -183,7 +185,7 @@ function Home() {
 ) : null}
   <div className="hm-split">
   <section className="hm-sec">
-    <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Needs Your Attention</h2>
+    <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Needs Your Attention</h2>
     {attention.length ? (
       <div className={"hm-att-list" + (openAtt ? " has-open" : "")} ref={attRef} style={openAtt && holdH ? { minHeight: holdH } : undefined}>
         {/* Opening a row hides the others; the opened row uses the space of the whole list. */}
@@ -195,7 +197,7 @@ function Home() {
   </section>
   <section className="hm-sec">
     <div className="hm-sec-head">
-      <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Astrology Updates</h2>
+      <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Astrology Updates</h2>
       <button onClick={() => navigate("/perks/contents")} className="hm-link">View All →</button>
     </div>
     <div className="hm-att-list">
@@ -220,7 +222,7 @@ function Home() {
   </div>
   <section style={S("display: flex; flex-direction: column; gap: 18px")}>
     <div>
-      <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Get Guidance Your Way</h2>
+      <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Get Guidance Your Way</h2>
     </div>
     <div className="d-g2">
       {guide.map((c, i_c) => (<Fragment key={i_c}>
@@ -242,7 +244,7 @@ function Home() {
   </section>
   <section className="hm-sec">
     <div className="hm-sec-head">
-      <h2 className="d-h2" style={S("margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 32px; font-weight: 700")}>Astrologers Available Now</h2>
+      <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Astrologers Available Now</h2>
       <button onClick={app.goExplore} className="hm-link see-top">See All →</button>
     </div>
     {astros.length ? (

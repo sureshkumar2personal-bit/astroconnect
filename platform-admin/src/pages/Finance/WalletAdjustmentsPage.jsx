@@ -30,9 +30,9 @@ const key = (a) => `${a.id}|${a.userId}`;
 // only Pending requests can be decided, a rejection needs a reason, and only
 // an approved request posts one wallet transaction. Astrologer wallet
 // adjustments have no documented request process (Not finalised).
-export default function WalletAdjustmentsPage({ session }) {
+export default function WalletAdjustmentsPage({ session, initialQuery = '' }) {
   const state = useLoaded(loadWalletIndex);
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState({ ...EMPTY, query: initialQuery });
   const [sort, setSort] = useState('at:desc');
   const [openId, setOpenId] = useState(null);
   const [deciding, setDeciding] = useState(null);

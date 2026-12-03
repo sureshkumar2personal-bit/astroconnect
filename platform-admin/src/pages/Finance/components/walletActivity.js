@@ -41,4 +41,3 @@ export function walletActivity(rows, monthly, include = affectsBalance) {
   }
   return [...buckets.values()];
 }
-

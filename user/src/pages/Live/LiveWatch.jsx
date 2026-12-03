@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FEATURED, findLive } from "./liveData";
 import { Ic } from "./Live";
 import "./LiveWatch.css";
@@ -7,13 +7,17 @@ import "./LiveWatch.css";
 // Join Live placeholder: confirms where Join Live leads. Streaming, comments, reactions and gifting are not designed or built.
 function LiveWatch() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [params] = useSearchParams();
-  const x = findLive(params.get("id")) || FEATURED;
-  const back = () => navigate("/services/live");
+  const x = (state && state.live) || findLive(params.get("id")) || FEATURED;
+  const back = () => navigate(state && state.fromAstro ? "/astro" : "/services/live");
   return (
     <div className="watch-page page">
       <div className="lw-top">
-        <button type="button" className="lw-back" onClick={back}><Ic name="back" size={20} />Back to Astrologer Live</button>
+        <button type="button" className="lw-back" onClick={back}>
+          <Ic name="back" size={20} />
+          {state && state.fromAstro ? `Back to ${x.name}` : "Back to Astrologer Live"}
+        </button>
       </div>
       <div className="lw-row">
         <div className="lw-stage">

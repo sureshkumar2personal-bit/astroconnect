@@ -87,7 +87,7 @@ export function AstrologerTasksAlert({ data }) {
     heading: t.astrologer,
     badge: initials(t.astrologer),
     ref: t.id,
-    detail: `${t.service === 'appointment' ? 'Appointment' : 'Task'} · ${t.deadline}`,
+    detail: `${t.service === 'appointment' ? 'Appointment' : t.service === 'dispute' ? 'Dispute reply' : 'Task'} · ${t.deadline}`,
   }));
   return <AlertCard title="Astrologer tasks & deadlines" summary={data} tasks={tasks} emptyText="No astrologer tasks need attention." />;
 }

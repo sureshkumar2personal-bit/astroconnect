@@ -7,7 +7,9 @@ function Navbar() {
   const app = useApp();
   const profRef = useRef(null);
   const moreRef = useRef(null);
+  const mobileRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
   const byLabel = (l) => app.nav.find((n) => n.label === l);
   const onWallet = pathname.startsWith("/wallet");
@@ -39,6 +41,15 @@ function Navbar() {
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [app.profMenu]);
+  // Close the mobile three-dot menu on an outside click or the Escape key.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onDown = (e) => { if (mobileRef.current && !mobileRef.current.contains(e.target)) setMobileOpen(false); };
+    const onKey = (e) => { if (e.key === "Escape") setMobileOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [mobileOpen]);
 
   return (
     <header className="navbar">
@@ -78,6 +89,7 @@ function Navbar() {
             ) : null}
           </div>
         </div>
+        <div className="navbar-desktop-actions">
         <button className="ico" onClick={app.toggleTheme} aria-label={app.themeLabel} title={app.themeLabel}>
           {app.isDark ? (
             <svg
@@ -129,6 +141,51 @@ function Navbar() {
             <div className="card navbar-menu" role="menu" aria-label="Profile menu">
               <button className="navbar-item" role="menuitem" onClick={app.viewProfile}>View profile</button>
               <button className="navbar-item" role="menuitem" onClick={app.logout}>Log out</button>
+            </div>
+          ) : null}
+        </div>
+        </div>
+        <div className="navbar-mobile-actions" ref={mobileRef}>
+          <button
+            type="button"
+            className="ico navbar-dots-btn"
+            aria-label="Quick actions"
+            aria-haspopup="menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((v) => !v)}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
+          </button>
+          {mobileOpen ? (
+            <div className="card navbar-menu" role="menu" aria-label="Quick actions">
+              <button
+                type="button"
+                className="navbar-item"
+                role="menuitem"
+                onClick={() => { app.toggleTheme(); setMobileOpen(false); }}
+              >
+                {app.isDark ? "Light theme" : "Dark theme"}
+              </button>
+              <button
+                type="button"
+                className="navbar-item"
+                role="menuitem"
+                onClick={() => { app.toggleNotif(); setMobileOpen(false); }}
+              >
+                Notifications{app.nfUnread ? ` (${app.nfUnread > 9 ? "9+" : app.nfUnread})` : ""}
+              </button>
+              <button
+                type="button"
+                className="navbar-item"
+                role="menuitem"
+                onClick={() => { app.viewProfile(); setMobileOpen(false); }}
+              >
+                Profile
+              </button>
             </div>
           ) : null}
         </div>
