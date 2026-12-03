@@ -21,10 +21,10 @@ const SORTS = [
  * (mode "deposits"). Both read the same wallet index as Wallet Overview and
  * the User Profile Wallet tab.
  */
-export default function TransactionsPage({ mode = 'all' }) {
+export default function TransactionsPage({ mode = 'all', initialQuery = '' }) {
   const deposits = mode === 'deposits';
   const [state, setState] = useState({ status: 'loading', index: null, message: '' });
-  const [f, setF] = useState({ query: '', category: 'all', status: 'all', from: '', to: '' });
+  const [f, setF] = useState({ query: initialQuery, category: 'all', status: 'all', from: '', to: '' });
   const [sort, setSort] = useState('at:desc');
   const [open, setOpen] = useState(null);
   const [notify, toastNode] = useToast();

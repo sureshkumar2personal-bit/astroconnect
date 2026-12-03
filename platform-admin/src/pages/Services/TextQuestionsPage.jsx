@@ -51,9 +51,9 @@ function DateTime({ ms }) {
   );
 }
 
-export default function TextQuestionsPage() {
+export default function TextQuestionsPage({ initialQuery = '' }) {
   const [state, setState] = useState({ status: 'loading', index: null, message: '' });
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState('all');
   const [payment, setPayment] = useState('all');
   const [astro, setAstro] = useState('all');
