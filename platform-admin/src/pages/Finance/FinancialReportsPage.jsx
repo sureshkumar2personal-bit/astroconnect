@@ -14,6 +14,7 @@ import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
 const astro = (r) => (r.astroId ? `${r.astroName} (${r.astroId})` : '—');
 const user = (r) => `${r.userName} (${r.userId})`;
@@ -232,12 +233,10 @@ const GROUP_LABELS = { service: 'Service Type', astrologer: 'Astrologer', month:
 export default function FinancialReportsPage() {
   const [key, setKey] = useState('revenue');
   return (
-    <div className="users services">
-      <header className="u-head">
-        <div className="u-head__row">
-          <div>
-            <h1 className="u-head__title">Financial Reports</h1>
-          </div>
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>Financial Reports</h1>
         </div>
       </header>
       <FilterBar>
@@ -316,6 +315,7 @@ function Report({ reportKey, def }) {
         <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="ID, name or service" />
       </FilterBar>
       <Section
+        className="card"
         id={`fr-summary-${reportKey}`}
         title={`${def.label} — Summary`}
         actions={<ExportPair title={`${def.label} Report — Summary by ${GROUP_LABELS[f.group]}`} columns={summaryCols} rows={totalRow ? [...summary.list, totalRow] : []} fileBase={`astroconnect-report-${reportKey}-summary`} notify={notify} />}
@@ -334,6 +334,7 @@ function Report({ reportKey, def }) {
         <div className="tq-pager">{groups.pager('groups')}</div>
       </Section>
       <Section
+        className="card"
         id={`fr-detail-${reportKey}`}
         title={`${def.label} — Records`}
         actions={<ExportPair title={`${def.label} Report — Records`} columns={def.columns} rows={rows} fileBase={`astroconnect-report-${reportKey}-records`} notify={notify} />}

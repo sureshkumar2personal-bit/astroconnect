@@ -7,6 +7,7 @@ import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
 const EMPTY = { query: '', type: 'all', from: '', to: '' };
 const SORTS = [
@@ -70,12 +71,10 @@ export default function ServiceRevenuePage() {
   ];
 
   return (
-    <div className="users services">
-      <header className="u-head">
-        <div className="u-head__row">
-          <div>
-            <h1 className="u-head__title">Service Revenue</h1>
-          </div>
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>Service Revenue</h1>
         </div>
       </header>
       {state.status === 'loading' && <LoadingState label="Calculating service revenue" />}
@@ -87,6 +86,7 @@ export default function ServiceRevenuePage() {
           </FilterBar>
           <Section
             id="sr-type"
+            className="card"
             title="Revenue by Service"
             actions={<ExportPair title="Service Revenue by Service" columns={typeCols} rows={total ? [...byType, total] : byType} fileBase="astroconnect-service-revenue" notify={notify} />}
           >
@@ -106,7 +106,7 @@ export default function ServiceRevenuePage() {
               ]}
             />
           </Section>
-          <Section id="sr-month" title="Monthly Revenue" actions={<ExportPair title="Monthly Service Revenue" columns={[{ header: 'Month', value: (g) => monthLabel(g.key), width: 18 }, ...typeCols.slice(1, 5), typeCols[6]]} rows={byMonth} fileBase="astroconnect-monthly-revenue" notify={notify} />}>
+          <Section className="card" id="sr-month" title="Monthly Revenue" actions={<ExportPair title="Monthly Service Revenue" columns={[{ header: 'Month', value: (g) => monthLabel(g.key), width: 18 }, ...typeCols.slice(1, 5), typeCols[6]]} rows={byMonth} fileBase="astroconnect-monthly-revenue" notify={notify} />}>
             <DataTable
               caption="Monthly revenue"
               rows={months.rows}
@@ -123,7 +123,7 @@ export default function ServiceRevenuePage() {
             />
             <div className="tq-pager">{months.pager('months')}</div>
           </Section>
-          <Section id="sr-records" title="Service Revenue Records" actions={<ExportPair title="Service Revenue Records" columns={recordCols} rows={records} fileBase="astroconnect-service-revenue-records" notify={notify} />}>
+          <Section className="card" id="sr-records" title="Service Revenue Records" actions={<ExportPair title="Service Revenue Records" columns={recordCols} rows={records} fileBase="astroconnect-service-revenue-records" notify={notify} />}>
             <FilterBar>
               <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Service ID, User or Astrologer" />
               <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />

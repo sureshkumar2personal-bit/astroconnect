@@ -1,31 +1,28 @@
+import { isServicePayment, PaymentsAnalytics } from './components/FinancePageAnalytics.jsx';
 import { useEffect, useMemo, useState } from 'react';
-import { CATEGORIES, loadWalletIndex } from '../../data/walletIndex.js';
-import { formatNumber } from '../../components/charts/chartUtils.js';
-import { DataTable, DateFilter, Empty, FilterBar, Pill, SearchFilter, Section, SelectFilter, ViewButton, dt, usePaged } from '../UserProfile/components/ui.jsx';
+import { loadWalletIndex } from '../../data/walletIndex.js';
+import { DataTable, DateFilter, Empty, FilterBar, Pill, SearchFilter, Section, SelectFilter, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { AstroLink, ErrorState, ExportPair, LoadingState, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
-import { Amount, FinanceHead, TxDetails, iso } from './components/FinanceBits.jsx';
+import { Amount, TxDetails, iso } from './components/FinanceBits.jsx';
+import PaymentDetails from './components/PaymentDetails.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
 const STATUSES = ['Success', 'Pending', 'Failed', 'Reversed', 'Refunded'];
-const SORTS = [
-  ['at:desc', 'Newest first'],
-  ['at:asc', 'Oldest first'],
-  ['amount:desc', 'Amount (highest)'],
-  ['amount:asc', 'Amount (lowest)'],
-];
+const EMPTY_FILTERS = { query: '', category: 'all', status: 'all', service: 'all', user: 'all', astrologer: 'all', from: '', to: '', min: '', max: '' };
 
 /**
  * Finance → Payment Transactions (mode "all") and User Wallet Deposits
  * (mode "deposits"). Both read the same wallet index as Wallet Overview and
  * the User Profile Wallet tab.
  */
-export default function TransactionsPage({ mode = 'all' }) {
+export default function TransactionsPage({ mode = 'all', initialQuery = '' }) {
+  const payments = mode === 'payments';
   const deposits = mode === 'deposits';
   const [state, setState] = useState({ status: 'loading', index: null, message: '' });
-  const [f, setF] = useState({ query: '', category: 'all', status: 'all', from: '', to: '' });
-  const [sort, setSort] = useState('at:desc');
+  const [f, setF] = useState({ ...EMPTY_FILTERS, query: initialQuery });
   const [open, setOpen] = useState(null);
   const [notify, toastNode] = useToast();
   useEffect(() => {
@@ -36,7 +33,21 @@ export default function TransactionsPage({ mode = 'all' }) {
     };
   }, []);
   const set = (p) => setF((s) => ({ ...s, ...p }));
-  const base = useMemo(() => (state.index?.rows ?? []).filter((r) => !deposits || r.category === 'Wallet Deposit'), [state.index, deposits]);
+  const base = useMemo(() => (state.index?.rows ?? []).filter((r) => payments ? isServicePayment(r) : !deposits || r.category === 'Wallet Deposit'), [state.index, deposits, payments]);
+  const paymentOptions = useMemo(() => {
+    const users = new Map();
+    const astrologers = new Map();
+    const services = new Set();
+    if (payments) {
+      for (const row of base) {
+        users.set(row.userId, row.userName);
+        if (row.astroId && row.astroName) astrologers.set(row.astroId, row.astroName);
+        if (row.serviceType) services.add(row.serviceType);
+      }
+    }
+    const sortNames = (entries) => [...entries].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]));
+    return { users: sortNames(users), astrologers: sortNames(astrologers), services: [...services].sort() };
+  }, [base, payments]);
   const rows = useMemo(() => {
     const q = f.query.trim().toLowerCase();
     const from = f.from ? new Date(`${f.from}T00:00:00`).getTime() : null;
@@ -45,15 +56,18 @@ export default function TransactionsPage({ mode = 'all' }) {
       (r) =>
         (f.category === 'all' || r.category === f.category) &&
         (f.status === 'all' || r.status === f.status) &&
+        (f.service === 'all' || r.serviceType === f.service) &&
+        (f.user === 'all' || r.userId === f.user) &&
+        (f.astrologer === 'all' || r.astroId === f.astrologer) &&
+        (f.min === '' || (r.debit ?? 0) >= Number(f.min)) &&
+        (f.max === '' || (r.debit ?? 0) <= Number(f.max)) &&
         (from === null || r.at >= from) &&
         (to === null || r.at <= to) &&
         (!q || r.id.toLowerCase().includes(q) || r.userId.toLowerCase().includes(q) || r.userName.toLowerCase().includes(q) || (r.serviceId ?? '').toLowerCase().includes(q))
     );
-    const [k, dir] = sort.split(':');
-    const val = k === 'at' ? (r) => r.at : (r) => r.credit ?? r.debit ?? 0;
-    return list.sort((a, b) => (dir === 'asc' ? val(a) - val(b) : val(b) - val(a)) || a.id.localeCompare(b.id));
-  }, [base, f, sort]);
-  const paged = usePaged(rows, 10, JSON.stringify(f) + sort);
+    return list.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
+  }, [base, f]);
+  const paged = usePaged(rows, 10, JSON.stringify(f));
 
   const columns = [
     { header: 'Transaction ID', value: (r) => r.id, width: 18 },
@@ -68,24 +82,56 @@ export default function TransactionsPage({ mode = 'all' }) {
     { header: 'Gateway / Reference', value: (r) => r.gatewayRef ?? '', width: 18 },
   ];
 
-  const statusCounts = useMemo(() => Object.fromEntries(STATUSES.map((s) => [s, base.filter((r) => r.status === s).length])), [base]);
+  const paymentColumns = [
+    { key: 'id', header: 'Payment ID', primary: true, render: (row) => <span className="p-mono">{row.id}</span> },
+    { key: 'user', header: 'User', render: (row) => <UserLink id={row.userId} name={row.userName} /> },
+    { key: 'service', header: 'Service type', render: (row) => <span className="p-desc"><span>{row.serviceType}</span><small className="p-mono">{row.serviceId}</small></span> },
+    { key: 'astro', header: 'Astrologer', render: (row) => row.astroId ? <AstroLink id={row.astroId} name={row.astroName} /> : '—' },
+    { key: 'amount', header: 'Gross amount', className: 'is-num', render: (row) => <strong>{money(row.debit)}</strong> },
+    { key: 'method', header: 'Payment method', render: (row) => row.method ?? '—' },
+    { key: 'date', header: 'Payment date', render: (row) => dt(iso(row.at)) },
+    { key: 'status', header: 'Payment status', render: (row) => <Pill value={row.status} /> },
+    { key: 'details', header: 'Details', render: (row) => <ViewButton label="View" onClick={() => setOpen(row)} /> },
+  ];
 
   return (
-    <div className="users services">
-      <header className="u-head">
-        <div className="u-head__row">
-          <div>
-            <h1 className="u-head__title">{deposits ? 'User Wallet Deposits' : 'Payment Transactions'}</h1>
-          </div>
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>{deposits ? 'User Wallet Deposits' : payments ? 'Payments' : 'Payment Transactions'}</h1>
         </div>
       </header>
       {state.status === 'loading' && <LoadingState label="Loading transactions" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
-      {state.status === 'ready' && (
-        <Section id="ft-list" title={deposits ? 'Deposits' : 'Transactions'} actions={<ExportPair title={deposits ? 'User Wallet Deposits' : 'Payment Transactions'} columns={columns} rows={rows} fileBase={deposits ? 'astroconnect-wallet-deposits' : 'astroconnect-payment-transactions'} notify={notify} />}>
+      {state.status === 'ready' && payments && <PaymentsAnalytics rows={base} />}
+      {state.status === 'ready' && payments && (
+        <Section className="card payments-directory" id="payment-directory" title="Payment directory">
+          <div className="finance-directory-filters" role="group" aria-label="Payment directory filters">
+            <SelectFilter label="Payment status" value={f.status} onChange={(status) => set({ status })} options={[['all', 'All statuses'], ...STATUSES]} />
+            <SelectFilter label="Service type" value={f.service} onChange={(service) => set({ service })} options={[['all', 'All services'], ...paymentOptions.services]} />
+            <SelectFilter label="User" value={f.user} onChange={(user) => set({ user })} options={[['all', 'All users'], ...paymentOptions.users]} />
+            <SelectFilter label="Astrologer" value={f.astrologer} onChange={(astrologer) => set({ astrologer })} options={[['all', 'All astrologers'], ...paymentOptions.astrologers]} />
+            <div className="u-field p-filter">
+              <label className="u-label" htmlFor="payment-min">Min ₹</label>
+              <input id="payment-min" className="u-input" type="number" min="0" max={f.max || undefined} step="any" placeholder="0" value={f.min} onChange={(event) => set({ min: event.target.value })} />
+            </div>
+            <div className="u-field p-filter">
+              <label className="u-label" htmlFor="payment-max">Max ₹</label>
+              <input id="payment-max" className="u-input" type="number" min={f.min || '0'} step="any" placeholder="Any" value={f.max} onChange={(event) => set({ max: event.target.value })} />
+            </div>
+          </div>
+          <DataTable caption="Service payments" rows={paged.rows} columns={paymentColumns} onRowClick={setOpen}
+            empty={<Empty title="No matching payments" text="Change or clear the filters." />} />
+          <div className="tq-pager">{paged.pager('payments', { compact: true })}</div>
+        </Section>
+      )}
+      {state.status === 'ready' && !payments && (
+        <Section className="card" id="ft-list" title={deposits ? 'Deposits' : 'Transactions'} actions={<ExportPair title={deposits ? 'User Wallet Deposits' : 'Payment Transactions'} columns={columns} rows={rows} fileBase={deposits ? 'astroconnect-wallet-deposits' : 'astroconnect-payment-transactions'} notify={notify} />}>
           {!deposits && (
             <FilterBar>
               <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Transaction, User or service ID / name" />
+              <DateFilter label="From" value={f.from} max={f.to || undefined} onChange={(from) => set({ from })} />
+              <DateFilter label="To" value={f.to} min={f.from || undefined} onChange={(to) => set({ to })} />
             </FilterBar>
           )}
           <DataTable
@@ -108,7 +154,9 @@ export default function TransactionsPage({ mode = 'all' }) {
           <div className="tq-pager">{paged.pager(deposits ? 'deposits' : 'transactions')}</div>
         </Section>
       )}
-      {open && <TxDetails row={open} rows={state.index.rows} onClose={() => setOpen(null)} onOpen={setOpen} />}
+      {open && (payments && isServicePayment(open)
+        ? <PaymentDetails row={open} rows={state.index.rows} onClose={() => setOpen(null)} />
+        : <TxDetails row={open} rows={state.index.rows} onClose={() => setOpen(null)} onOpen={setOpen} />)}
       {toastNode}
     </div>
   );

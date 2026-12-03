@@ -232,7 +232,6 @@ export default function AstrologersPage({ session }) {
         <div className="u-head__row">
           <div>
             <h1 className="u-head__title">Astrologers</h1>
-            <p className="u-head__subtitle">Manage astrologer accounts, availability, verification and account status.</p>
           </div>
         </div>
       </header>

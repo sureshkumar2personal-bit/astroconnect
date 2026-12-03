@@ -16,6 +16,9 @@ export default function LineChart({
   height = 150,
   integer = false,
   formatValue = String,
+  formatTick = String,
+  lastLabel = 'Today',
+  minLabelSpacing = 0,
   ariaLabel,
 }) {
   const [ref, width] = useElementWidth();
@@ -34,7 +37,7 @@ export default function LineChart({
     ? `M0,${innerH} L${points.replaceAll(' ', ' L')} L${x(data.length - 1)},${innerH} Z`
     : '';
   // Thin out x labels when the chart is narrow.
-  const labelEvery = step >= 26 ? 1 : step >= 13 ? 2 : 3;
+  const labelEvery = minLabelSpacing && step ? Math.ceil(minLabelSpacing / step) : step >= 26 ? 1 : step >= 13 ? 2 : 3;
   const lastIndex = data.length - 1;
 
   const activeItem = active === null ? null : data[active];
@@ -48,7 +51,7 @@ export default function LineChart({
               <g key={t}>
                 <line className="chart__grid" x1={0} x2={innerW} y1={y(t)} y2={y(t)} />
                 <text className="chart__tick" x={-8} y={y(t)} dy="0.32em" textAnchor="end">
-                  {t}
+                  {formatTick(t)}
                 </text>
               </g>
             ))}
@@ -82,9 +85,9 @@ export default function LineChart({
                   className={`chart__tick${i === lastIndex ? ' is-strong' : ''}`}
                   x={x(i)}
                   y={innerH + 18}
-                  textAnchor="middle"
+                  textAnchor={minLabelSpacing && i === lastIndex ? 'end' : 'middle'}
                 >
-                  {i === lastIndex ? 'Today' : d.label}
+                  {i === lastIndex && lastLabel ? lastLabel : d.label}
                 </text>
               ) : null
             )}

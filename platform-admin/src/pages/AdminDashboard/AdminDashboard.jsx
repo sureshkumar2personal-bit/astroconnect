@@ -5,7 +5,6 @@ import LineChart from '../../components/charts/LineChart.jsx';
 import PieChart from '../../components/charts/PieChart.jsx';
 import { formatNumber, formatRupees } from '../../components/charts/chartUtils.js';
 import { DASHBOARD_AUTO_REFRESH_MS, fetchDashboard } from '../../data/dashboardService.js';
-import { getSession } from '../../auth/demoAuth.js';
 import { href } from '../../router/useHashRoute.js';
 import HeaderCounts from './components/HeaderCounts.jsx';
 import KpiCard from './components/KpiCard.jsx';
@@ -26,13 +25,6 @@ const SERVICE_SERIES = [
 // Short axis labels for the narrow performance chart (full names stay in the tooltip).
 const SHORT_LABEL = { 'Text Questions': 'Text Qs', Appointments: 'Appts', 'Instant Calls': 'Calls', 'Instant Chats': 'Chats' };
 const IST_TIME = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' };
-
-function greeting(now = new Date()) {
-  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(now));
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
 
 function Legend({ items }) {
   return (
@@ -55,7 +47,6 @@ export default function AdminDashboard() {
   const [customRange, setCustomRange] = useState({ from: '', to: '' });
   const inFlight = useRef(false);
   const mounted = useRef(true);
-  const adminName = getSession()?.fullName || 'Admin';
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (inFlight.current) return;
@@ -92,9 +83,6 @@ export default function AdminDashboard() {
         {/* Today's date/time is shown once, in the top bar; search and account stay there too. */}
         <div className="db-head__text">
           <h1 className="db-head__title">Dashboard</h1>
-          <p className="db-head__greet">
-            {greeting()}, {adminName} — here’s what needs you today.
-          </p>
         </div>
         <div className="db-status" role="group" aria-label="Dashboard refresh">
           <span className="db-status__updated">

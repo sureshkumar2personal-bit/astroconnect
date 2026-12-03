@@ -19,11 +19,26 @@ function pageList(page, total) {
   return out;
 }
 
-export default function Pagination({ page, pageSize, total, onPage, onPageSize, itemLabel = 'users', sizes = PAGE_SIZES }) {
+export default function Pagination({ page, pageSize, total, onPage, onPageSize, itemLabel = 'users', sizes = PAGE_SIZES, compact = false }) {
   const uid = useId();
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const first = total ? (page - 1) * pageSize + 1 : 0;
   const last = Math.min(total, page * pageSize);
+
+  if (compact) {
+    return (
+      <nav className="u-pager u-pager--compact" aria-label={`${itemLabel} pages`}>
+        <p className="u-pager__info" aria-live="polite">
+          {total ? `Showing ${formatNumber(first)}–${formatNumber(last)} of ${formatNumber(total)}` : '0 records'}
+        </p>
+        <div className="u-pager__pages">
+          <button type="button" className="u-page u-page--nav" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
+          <span aria-live="polite">Page {formatNumber(page)} of {formatNumber(pages)}</span>
+          <button type="button" className="u-page u-page--nav" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
+        </div>
+      </nav>
+    );
+  }
 
   return (
     <nav className="u-pager" aria-label={`${itemLabel[0].toUpperCase()}${itemLabel.slice(1)} pages`}>
