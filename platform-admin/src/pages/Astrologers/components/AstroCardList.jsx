@@ -2,7 +2,8 @@ import { href } from '../../../router/useHashRoute.js';
 import { astrologerProfilePath } from '../../../router/navigation.js';
 import { formatDate } from '../../../data/usersStore.js';
 import ActionsMenu from '../../Users/components/ActionsMenu.jsx';
-import { Avatar, StatusBadge, TypeBadge } from '../../Users/components/UserBits.jsx';
+import { StatusBadge, TypeBadge } from '../../Users/components/UserBits.jsx';
+import { photoForAstro } from '../astroPhotos.js';
 
 export default function AstroCardList({ rows, onAction }) {
   function onCardClick(event, a) {
@@ -17,7 +18,12 @@ export default function AstroCardList({ rows, onAction }) {
         return (
           <li key={a.id} className={`u-record${a.status !== 'Active' ? ' is-restricted' : ''}`} onClick={(e) => onCardClick(e, a)}>
             <div className="u-record__head">
-              <Avatar user={a} size={40} />
+              <img
+                src={photoForAstro(a.id)}
+                alt={`Profile photo of ${a.name}`}
+                className="u-avatar ap-avatar-img"
+                style={{ width: 40, height: 40 }}
+              />
               <div className="u-record__id">
                 <a className="u-name" href={profile}>
                   {a.name}

@@ -42,10 +42,10 @@ const SORTS = [
 const iso = (t) => new Date(t).toISOString();
 const time = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
 
-export default function AppointmentsPage() {
+export default function AppointmentsPage({ initialQuery = '' }) {
   const [state, setState] = useState({ status: 'loading', index: null, message: '' });
   const [view, setView] = useState('table');
-  const [f, setF] = useState({ query: '', status: 'all', payment: 'all', astro: 'all', when: 'all', flag: 'all', aFrom: '', aTo: '', bFrom: '', bTo: '' });
+  const [f, setF] = useState({ query: initialQuery, status: 'all', payment: 'all', astro: 'all', when: 'all', flag: 'all', aFrom: '', aTo: '', bFrom: '', bTo: '' });
   const [sort, setSort] = useState('slot:desc');
   const [week, setWeek] = useState(0);
   const [open, setOpen] = useState(null);
