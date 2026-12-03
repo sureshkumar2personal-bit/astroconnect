@@ -80,11 +80,6 @@
   line-height: 1.1;
 }
 
-.u-head__subtitle {
-  margin: 4px 0 0;
-  font-size: 14px;
-  color: var(--text-soft);
-}
 
 .u-demo-tag {
   flex: none;

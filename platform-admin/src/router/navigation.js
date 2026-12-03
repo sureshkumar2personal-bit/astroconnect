@@ -31,19 +31,21 @@ export const NAV = [
   },
   {
     id: 'finance',
-    label: 'Finance',
+    label: 'Finance Management',
     icon: 'finance',
     children: [
-      { label: 'Wallet Overview', path: '/finance/wallet-overview' },
-      { label: 'Service Revenue', path: '/finance/service-revenue' },
-      { label: 'Platform Commission', path: '/finance/platform-commission' },
+      { label: 'Overview', path: '/finance/overview' },
+      { label: 'Wallets', path: '/finance/wallets' },
+      { label: 'Payments', path: '/finance/payments' },
+      { label: 'Refunds', path: '/finance/refunds' },
+      { label: 'Commission', path: '/finance/commission' },
       { label: 'Astrologer Earnings', path: '/finance/astrologer-earnings' },
+      { label: 'Payouts', path: '/finance/payouts' },
+      { label: 'Settlements', path: '/finance/settlements' },
+      { label: 'Service Revenue', path: '/finance/service-revenue' },
       { label: 'User Wallet Deposits', path: '/finance/user-wallet-deposits' },
       { label: 'Payment Transactions', path: '/finance/payment-transactions' },
       { label: 'Wallet Adjustments', path: '/finance/wallet-adjustments' },
-      { label: 'Refunds', path: '/finance/refunds' },
-      { label: 'Settlements', path: '/finance/settlements' },
-      { label: 'Payouts', path: '/finance/payouts' },
       { label: 'Commission Settings', path: '/finance/commission-settings' },
       { label: 'Financial Reports', path: '/finance/financial-reports' },
     ],
@@ -62,6 +64,18 @@ export const NAV = [
   },
   { id: 'activity', label: 'Recent Activity', path: '/recent-activity', icon: 'activity' },
   { id: 'documents', label: 'Document Management', path: '/documents', icon: 'document' },
+  {
+    id: 'support',
+    label: 'Support Center',
+    icon: 'support',
+    children: [
+      { label: 'Overview', path: '/support/overview' },
+      { label: 'All tickets', path: '/support/all' },
+      { label: 'User tickets', path: '/support/users' },
+      { label: 'Astrologer tickets', path: '/support/astrologers' },
+      { label: 'Analytics', path: '/support/analytics' },
+    ],
+  },
 ];
 
 const ROUTES = new Map();
@@ -73,7 +87,7 @@ for (const item of NAV) {
 }
 
 // Earlier paths kept working after a page moved (e.g. Dashboard links).
-export const ALIASES = { '/operations/disputes': '/services/disputes' };
+export const ALIASES = { '/operations/disputes': '/services/disputes', '/finance/platform-commission': '/finance/commission' };
 
 const USER_PROFILE = /^\/people\/users\/([A-Za-z0-9-]+)$/;
 const ASTROLOGER_PROFILE = /^\/people\/astrologers\/([A-Za-z0-9-]+)$/;

@@ -8,7 +8,7 @@ function parse() {
   const raw = window.location.hash.replace(/^#/, '');
   const [path, query = ''] = raw.split('?');
   return {
-    path: path && path.startsWith('/') ? path : DEFAULT_PATH,
+    path: path === '/finance/wallet-overview' ? '/finance/overview' : (path && path.startsWith('/') ? path : DEFAULT_PATH),
     params: new URLSearchParams(query),
   };
 }

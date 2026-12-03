@@ -1199,7 +1199,6 @@
 /* ---------- header ---------- */
 .dashboard .db-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .dashboard .db-head__title { margin: 0; font-family: var(--db-head); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--text); }
-.dashboard .db-head__greet { margin: 6px 0 0; font-size: 15px; color: var(--text-soft); }
 .dashboard .db-status { display: inline-flex; align-items: center; gap: 16px; height: 44px; padding: 0 4px 0 16px; border: 1px solid var(--line); border-radius: var(--db-radius-sm); background: var(--panel); font-size: 13px; color: var(--text-soft); }
 .dashboard .db-status__updated strong { color: var(--text); font-weight: 600; }
 .dashboard .db-status__auto { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-weight: 500; }
