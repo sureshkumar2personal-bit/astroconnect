@@ -22,9 +22,9 @@ const DAY_NAME = (ms) => new Date(ms).toLocaleDateString('en-IN', { weekday: 'lo
 // Appointment earnings, 3 days after completion. Text Question and Instant
 // Call / Chat release are not finalised (PP-09, PP-10). User Settlement is
 // shown separately and is not defined yet (PP-12).
-export default function SettlementsPage() {
+export default function SettlementsPage({ initialQuery = '' }) {
   const state = useLoaded(loadAstroFinanceIndex);
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState({ ...EMPTY, query: initialQuery });
   const [sort, setSort] = useState('at:desc');
   const [open, setOpen] = useState(null);
   const [notify, toastNode] = useToast();

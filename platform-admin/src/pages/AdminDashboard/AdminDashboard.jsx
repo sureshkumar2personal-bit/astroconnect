@@ -63,7 +63,12 @@ export default function AdminDashboard() {
     if (silent) setRefreshing(true);
     else setState({ status: 'loading' });
     try {
-      const data = await fetchDashboard();
+      const data = await fetchDashboard({
+        onPartial: (partial) => {
+          if (!mounted.current) return;
+          setState((prev) => (prev.status === 'ready' ? prev : { status: 'ready', data: partial }));
+        },
+      });
       if (!mounted.current) return;
       setState({ status: 'ready', data });
       setLastUpdated(new Date());
@@ -194,7 +199,7 @@ function DashboardContent({ data, analyticsRange, onAnalyticsRange, customRange,
               </>
             }
           >
-            {formatRupees(kpis.revenue)}
+            {kpis.revenue === null ? <span className="db-loading-text" aria-label="Loading revenue">…</span> : formatRupees(kpis.revenue)}
           </KpiCard>
         </div>
       </section>
@@ -330,7 +335,7 @@ function DashboardContent({ data, analyticsRange, onAnalyticsRange, customRange,
             <h2 id="activity-title" className="db-card__title">Recent activity</h2>
             <a className="db-link" href={href('/recent-activity')}>View all</a>
           </header>
-          <ActivityList items={data.activity} />
+          {data.activity ? <ActivityList items={data.activity} /> : <p className="db-note" role="status">Loading recent activity…</p>}
         </section>
       </section>
     </>

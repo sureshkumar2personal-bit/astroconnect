@@ -43,11 +43,11 @@ const SORTS = [
   ['amount:desc', 'Amount (highest)'],
 ];
 
-export default function InstantSessionsPage({ type, session: admin }) {
+export default function InstantSessionsPage({ type, session: admin, initialQuery = '' }) {
   const isChat = type === 'Instant Chat';
   const noun = isChat ? 'Chat' : 'Call';
   const [state, setState] = useState({ status: 'loading', index: null, message: '' });
-  const [f, setF] = useState({ query: '', status: 'all', astro: 'all', termination: 'all', pkg: 'all', from: '', to: '' });
+  const [f, setF] = useState({ query: initialQuery, status: 'all', astro: 'all', termination: 'all', pkg: 'all', from: '', to: '' });
   const [sort, setSort] = useState('requested:desc');
   const [open, setOpen] = useState(null);
   const [notify, toastNode] = useToast();

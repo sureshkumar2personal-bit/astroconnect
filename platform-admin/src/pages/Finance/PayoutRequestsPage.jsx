@@ -23,9 +23,9 @@ const EMPTY = { query: '', status: 'all', method: 'all', from: '', to: '' };
 // Finance → Payouts (Payout Requests): astrologer withdrawal requests, read
 // from the same wallet records as the Astrologer Profile. View only — the
 // Admin steps for moving a payout through its statuses are not documented.
-export default function PayoutRequestsPage() {
+export default function PayoutRequestsPage({ initialQuery = '' }) {
   const state = useLoaded(loadAstroFinanceIndex);
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState({ ...EMPTY, query: initialQuery });
   const [sort, setSort] = useState('requestedAt:desc');
   const [open, setOpen] = useState(null);
   const [notify, toastNode] = useToast();

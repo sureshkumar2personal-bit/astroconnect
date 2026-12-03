@@ -7,6 +7,7 @@ const ORDER = ['appointment', 'chat', 'call', 'text'];
 // Platform Commission by service for today (compact breakdown, not a chart).
 export default function CommissionBreakdown({ items }) {
   const titleId = useId();
+  const loading = items.some((i) => i.amount === null);
   const total = items.reduce((s, i) => s + (i.amount || 0), 0);
   const rows = [...items].sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
   return (
@@ -16,7 +17,7 @@ export default function CommissionBreakdown({ items }) {
           <h3 id={titleId} className="db-card__title">Commission breakdown</h3>
           <p className="db-card__sub">Platform share by service today</p>
         </div>
-        <strong className="db-commission__total">{formatRupees(total)}</strong>
+        <strong className="db-commission__total">{loading ? '…' : formatRupees(total)}</strong>
       </header>
       <ul className="db-commission__list">
         {rows.map((item) => {
@@ -26,7 +27,7 @@ export default function CommissionBreakdown({ items }) {
             <li key={item.key} className="db-commission__item">
               <span className="db-commission__label">{item.label}</span>
               <span className="db-commission__rate">{pending ? '—' : item.note.replace(' commission', '')}</span>
-              <strong className="db-commission__amount">{pending ? '—' : formatRupees(item.amount)}</strong>
+              <strong className="db-commission__amount">{pending ? '—' : item.amount === null ? '…' : formatRupees(item.amount)}</strong>
               <span className="db-bar" aria-hidden="true">
                 <span className={`db-bar__fill db-bar__fill--${TONE[item.key] || 'neutral'}`} style={{ width: `${pending ? 0 : share}%` }} />
               </span>
