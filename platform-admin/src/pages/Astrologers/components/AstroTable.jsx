@@ -3,7 +3,8 @@ import { href } from '../../../router/useHashRoute.js';
 import { astrologerProfilePath } from '../../../router/navigation.js';
 import { formatDate } from '../../../data/usersStore.js';
 import ActionsMenu from '../../Users/components/ActionsMenu.jsx';
-import { Avatar, StatusBadge, TypeBadge } from '../../Users/components/UserBits.jsx';
+import { StatusBadge, TypeBadge } from '../../Users/components/UserBits.jsx';
+import { photoForAstro } from '../astroPhotos.js';
 
 const COLUMNS = [
   { key: 'serial', label: 'S.No', className: 'c-sno' },
@@ -72,7 +73,12 @@ export default function AstroTable({ rows, sort, onSort, onAction, page = 1, pag
                 </td>
                 <td className="c-name">
                   <a className="u-name-cell" href={profile} aria-label={`Open profile of ${a.name}`}>
-                    <Avatar user={a} size={34} />
+                    <img
+                      src={photoForAstro(a.id)}
+                      alt={`Profile photo of ${a.name}`}
+                      className="u-avatar ap-avatar-img"
+                      style={{ width: 34, height: 34 }}
+                    />
                     <span className="u-name">{a.name}</span>
                   </a>
                 </td>
