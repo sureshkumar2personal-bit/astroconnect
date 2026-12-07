@@ -11,6 +11,7 @@ import { inRange, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
 const STATUSES = ['Pending', 'Approved', 'Rejected'];
 const SORTS = [
@@ -29,9 +30,9 @@ const key = (a) => `${a.id}|${a.userId}`;
 // only Pending requests can be decided, a rejection needs a reason, and only
 // an approved request posts one wallet transaction. Astrologer wallet
 // adjustments have no documented request process (Not finalised).
-export default function WalletAdjustmentsPage({ session }) {
+export default function WalletAdjustmentsPage({ session, initialQuery = '' }) {
   const state = useLoaded(loadWalletIndex);
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState({ ...EMPTY, query: initialQuery });
   const [sort, setSort] = useState('at:desc');
   const [openId, setOpenId] = useState(null);
   const [deciding, setDeciding] = useState(null);
@@ -74,12 +75,10 @@ export default function WalletAdjustmentsPage({ session }) {
   ];
 
   return (
-    <div className="users services">
-      <header className="u-head">
-        <div className="u-head__row">
-          <div>
-            <h1 className="u-head__title">Wallet Adjustments</h1>
-          </div>
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>Wallet Adjustments</h1>
         </div>
       </header>
       {state.status === 'loading' && <LoadingState label="Loading adjustment requests" />}
@@ -87,6 +86,7 @@ export default function WalletAdjustmentsPage({ session }) {
       {state.status === 'ready' && (
         <Section
           id="wa-list"
+          className="card"
           title="Adjustment Requests"
           actions={<ExportPair title="Wallet Adjustments" columns={columns} rows={rows} fileBase="astroconnect-wallet-adjustments" notify={notify} />}
         >

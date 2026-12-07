@@ -102,8 +102,8 @@ export function usePaged(rows, initialSize = 10, resetKey = '') {
   const current = Math.min(page, pages);
   return {
     rows: rows.slice((current - 1) * size, current * size),
-    pager: (label) =>
-      rows.length > size || size !== initialSize ? (
+    pager: (label, { compact = false } = {}) =>
+      compact || rows.length > size || size !== initialSize ? (
         <Pagination
           page={current}
           pageSize={size}
@@ -111,6 +111,7 @@ export function usePaged(rows, initialSize = 10, resetKey = '') {
           onPage={(p) => setPage(Math.min(Math.max(1, p), pages))}
           onPageSize={setSize}
           itemLabel={label}
+          compact={compact}
           sizes={PAGE_SIZES.includes(initialSize) ? PAGE_SIZES : [initialSize, ...PAGE_SIZES]}
         />
       ) : null,
@@ -186,7 +187,7 @@ export function DataTable({ columns, rows, rowKey = (r) => r.id, caption, onRowC
 }
 
 // ---------- details side panel ----------
-export function DetailPanel({ title, subtitle, onClose, children }) {
+export function DetailPanel({ title, subtitle, onClose, children, className = '' }) {
   const ref = useRef(null);
   const uid = useId();
   useEffect(() => {
@@ -197,7 +198,7 @@ export function DetailPanel({ title, subtitle, onClose, children }) {
   return (
     <dialog
       ref={ref}
-      className="p-panel"
+      className={className ? `p-panel ${className}` : 'p-panel'}
       aria-labelledby={`${uid}-t`}
       onCancel={(e) => {
         e.preventDefault();

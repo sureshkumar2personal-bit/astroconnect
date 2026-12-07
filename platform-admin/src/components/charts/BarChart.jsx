@@ -20,6 +20,7 @@ export default function BarChart({
   formatValue = String,
   formatTick = formatValue,
   totalLabel = 'Total',
+  labelInterval = 1,
   ariaLabel,
 }) {
   const [ref, width] = useElementWidth();
@@ -61,7 +62,7 @@ export default function BarChart({
               const x0 = i * band;
               let acc = 0;
               return (
-                <g key={d.label}>
+                <g key={d.id ?? d.label}>
                   {active === i && (
                     <rect className="chart__hover" x={x0} y={0} width={band} height={innerH} rx={6} />
                   )}
@@ -92,14 +93,16 @@ export default function BarChart({
                       />
                     );
                   })}
-                  <text
-                    className="chart__tick"
-                    x={x0 + band / 2}
-                    y={innerH + 18}
-                    textAnchor="middle"
-                  >
-                    {band < 84 && d.shortLabel ? d.shortLabel : d.label}
-                  </text>
+                  {i % labelInterval === 0 && (
+                    <text
+                      className="chart__tick"
+                      x={x0 + band / 2}
+                      y={innerH + 18}
+                      textAnchor="middle"
+                    >
+                      {band < 84 && d.shortLabel ? d.shortLabel : d.label}
+                    </text>
+                  )}
                   <rect
                     className="chart__hit"
                     x={x0}

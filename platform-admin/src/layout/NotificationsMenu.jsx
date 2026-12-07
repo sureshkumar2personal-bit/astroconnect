@@ -1,11 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from '../components/icons.jsx';
 import { href } from '../router/useHashRoute.js';
-import { NOTIFICATIONS } from '../data/mock/notificationsMock.js';
+import { loadDashboardRaw, notificationsFrom } from '../data/dashboardLive.js';
 
 export default function NotificationsMenu() {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState(NOTIFICATIONS);
+  const [items, setItems] = useState([]);
+  // Built from the same open items as the Dashboard, so each one opens a real record.
+  useEffect(() => {
+    let live = true;
+    loadDashboardRaw().then((raw) => live && setItems(notificationsFrom(raw)), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
   const menuId = useId();

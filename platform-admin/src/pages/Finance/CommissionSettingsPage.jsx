@@ -5,6 +5,7 @@ import { FinanceHead } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
 const rateText = (r) => (r.free ? 'Free' : r.rate === null ? NOT_SET : `${Math.round(r.rate * 100)}%`);
 // Rates still awaiting approval (PP-09) show no rate and no status.
@@ -17,15 +18,13 @@ const statusOf = (r) => (r.free ? 'Free — no earnings' : r.rate === null ? nul
 // documented, so rates cannot be changed here.
 export default function CommissionSettingsPage() {
   return (
-    <div className="users services">
-      <header className="u-head">
-        <div className="u-head__row">
-          <div>
-            <h1 className="u-head__title">Commission Settings</h1>
-          </div>
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>Commission Settings</h1>
         </div>
       </header>
-      <Section id="cs-rates" title="Commission Rates">
+      <Section className="card" id="cs-rates" title="Commission Rates">
         <DataTable
           caption="Commission rates"
           rows={COMMISSION_RULES}
@@ -38,7 +37,7 @@ export default function CommissionSettingsPage() {
           ]}
         />
       </Section>
-      <Section id="cs-rules" title="Rules">
+      <Section className="card" id="cs-rules" title="Rules">
         <ul className="p-small">
           <li>Commission is calculated on the amount the user paid after any offer discount; the astrologer bears the discount.</li>
           <li>Old transactions keep their historical commission. A change applies to future eligible transactions from its approved effective date.</li>

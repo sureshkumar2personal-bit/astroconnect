@@ -32,7 +32,7 @@ export function AstroLink({ id, name, tab }) {
   );
 }
 
-export function PageHead({ title, subtitle, section = 'Service Management' }) {
+export function PageHead({ title, section = 'Service Management' }) {
   return (
     <header className="u-head">
       <nav aria-label="Breadcrumb" className="u-crumbs">
@@ -47,7 +47,6 @@ export function PageHead({ title, subtitle, section = 'Service Management' }) {
       <div className="u-head__row">
         <div>
           <h1 className="u-head__title">{title}</h1>
-          <p className="u-head__subtitle">{subtitle}</p>
         </div>
       </div>
     </header>

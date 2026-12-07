@@ -7,6 +7,19 @@ import { affectsBalance } from '../../../data/walletIndex.js';
 
 export const iso = (t) => (t ? new Date(t).toISOString() : null);
 
+const relativeTime = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto', style: 'short' });
+
+export function transactionTime(at, now) {
+  const minutes = Math.floor((now - at) / 60000);
+  if (minutes < 60) return relativeTime.format(-minutes, 'minute');
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? relativeTime.format(-hours, 'hour') : dt(at);
+}
+
+export function firstEarningPaymentDate(row) {
+  return row.payments.reduce((first, payment) => payment.at ? Math.min(first ?? Infinity, payment.at) : first, null);
+}
+
 /** { status: 'loading' | 'ready' | 'error', data, message, reload } for an async loader. */
 export function useLoaded(loader) {
   const [state, setState] = useState({ status: 'loading', data: null, message: '' });
@@ -32,7 +45,7 @@ export function inRange(ms, from, to) {
   return true;
 }
 
-export function FinanceHead({ title, subtitle }) {
+export function FinanceHead({ title }) {
   return (
     <header className="u-head">
       <nav aria-label="Breadcrumb" className="u-crumbs">
@@ -47,7 +60,6 @@ export function FinanceHead({ title, subtitle }) {
       <div className="u-head__row">
         <div>
           <h1 className="u-head__title">{title}</h1>
-          <p className="u-head__subtitle">{subtitle}</p>
         </div>
       </div>
     </header>
