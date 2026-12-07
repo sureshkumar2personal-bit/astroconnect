@@ -1,0 +1,23 @@
+// AstroConnect — User App schema 4: Horoscope Document
+// Files attached to a horoscope profile
+// Grey tables are links to schemas defined in other files.
+
+Project user_horoscope_document {
+  database_type: 'PostgreSQL'
+  Note: '4. Horoscope Document: Files attached to a horoscope profile'
+}
+
+Table horoscope_profiles [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 03-horoscope-profile.dbml'
+}
+
+Table horoscope_documents {
+  id varchar [pk]
+  profile_id varchar [not null, ref: > horoscope_profiles.id]
+  file_name varchar [note: 'e.g. birth_certificate.pdf']
+  file_url varchar
+  mime_type varchar
+  size_bytes int
+  uploaded_at timestamp
+}

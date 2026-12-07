@@ -1,0 +1,28 @@
+// AstroConnect — User App schema 14: Question Review
+// 1–5 star rating that completes an answered question
+// Grey tables are links to schemas defined in other files.
+
+Project user_question_review {
+  database_type: 'PostgreSQL'
+  Note: '14. Question Review: 1–5 star rating that completes an answered question'
+}
+
+Table text_questions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 13-text-question.dbml'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table question_reviews {
+  id varchar [pk]
+  question_id varchar [unique, ref: - text_questions.id]
+  user_id varchar [ref: > users.id]
+  stars int [note: '1 to 5']
+  text text [null]
+  created_at timestamp
+  Note: 'Allowed only while answered and within 7 days'
+}

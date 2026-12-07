@@ -1,0 +1,76 @@
+// AstroConnect — User App schema 23: Remedy
+// Remedies from astrologers with daily progress
+// Grey tables are links to schemas defined in other files.
+
+Project user_remedy {
+  database_type: 'PostgreSQL'
+  Note: '23. Remedy: Remedies from astrologers with daily progress'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table appointments [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 16-appointment.dbml'
+}
+
+Table instant_sessions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 17-instant-session.dbml'
+}
+
+Table text_questions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 13-text-question.dbml'
+}
+
+Enum remedy_status {
+  active
+  pending
+  successfully_completed
+}
+
+Enum remedy_day_state {
+  upcoming
+  due_today
+  completed
+  skipped
+}
+
+Table remedies {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  source varchar [note: 'Appointment | Instant session | Text question']
+  appointment_id varchar [null, ref: > appointments.id]
+  instant_session_id varchar [null, ref: > instant_sessions.id]
+  question_id varchar [null, ref: > text_questions.id]
+  title varchar
+  instructions text
+  days int
+  start_date date
+  needs_photo_proof boolean [default: false]
+  status remedy_status
+  created_at timestamp
+}
+
+Table remedy_days {
+  remedy_id varchar [ref: > remedies.id]
+  day_no int
+  date date
+  state remedy_day_state
+  done_at timestamp [null]
+  proof_url varchar [null]
+
+  indexes {
+    (remedy_id, day_no) [pk]
+  }
+}

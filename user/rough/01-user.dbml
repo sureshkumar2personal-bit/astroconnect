@@ -1,0 +1,66 @@
+// AstroConnect — User App: database schemas (rough)
+// Built from the User App screens (user/src). One schema at a time, after review.
+//
+// #  | Schema | What it is used for
+// 1  | User   | Identity, mobile/email, login, password, account status
+
+Project astroconnect_user_side {
+  database_type: 'PostgreSQL'
+  Note: 'User App schemas: from Home dashboard to Perks & Benefits'
+}
+
+// ---------- 1. User ----------
+
+Enum account_status {
+  active
+  deactivated [note: 'Hidden from astrologers until the user logs in again. Nothing deleted.']
+  delete_requested
+  deleted
+}
+
+Enum login_method {
+  password
+  otp_mobile
+  otp_email
+}
+
+Table users {
+  id varchar [pk]
+  full_name varchar [not null, note: 'Required on Edit Profile']
+  mobile varchar [unique, null, note: 'Verified; shown masked +91 ••••• 1234']
+  mobile_verified boolean [default: false]
+  email varchar [unique, null, note: 'Verified; shown masked p•••@mail.com']
+  email_verified boolean [default: false]
+  password_hash varchar [note: 'Min 8 chars incl. a number']
+  password_salt varchar
+  password_changed_at timestamp
+  photo_url varchar [null]
+  status account_status [default: 'active']
+  deactivated_at timestamp [null]
+  delete_requested_at timestamp [null]
+  created_at timestamp [default: `now()`]
+  updated_at timestamp
+}
+
+Table user_login_methods {
+  id varchar [pk]
+  user_id varchar [not null, ref: > users.id]
+  method login_method
+  enabled boolean [default: true]
+
+  indexes {
+    (user_id, method) [unique]
+  }
+}
+
+Table user_sessions {
+  id varchar [pk]
+  user_id varchar [not null, ref: > users.id]
+  device varchar [note: 'e.g. Chrome on Windows']
+  location varchar
+  ip varchar
+  is_current boolean [default: false]
+  last_active_at timestamp
+  created_at timestamp
+  revoked_at timestamp [null, note: 'Set by "Log out of other devices"']
+}

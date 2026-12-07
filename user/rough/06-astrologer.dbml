@@ -1,0 +1,42 @@
+// AstroConnect — User App schema 6: Astrologer (user view)
+// What the user sees about an astrologer: profile, online status, prices
+// Grey tables are links to schemas defined in other files.
+
+Project user_astrologer {
+  database_type: 'PostgreSQL'
+  Note: '6. Astrologer (user view): What the user sees about an astrologer: profile, online status, prices'
+}
+
+Table astrologers {
+  id varchar [pk]
+  name varchar
+  photo_url varchar
+  speciality varchar [note: 'e.g. Vedic · Marriage & Family']
+  bio text
+  languages varchar [note: 'Tamil, English']
+  experience_years int
+  rating decimal
+  reviews_count int
+  is_online boolean
+  is_verified boolean
+  call_rate_per_min int
+  chat_rate_per_min int
+  appt_price_15 int
+  appt_price_30 int
+  question_price_general int
+  question_price_personal int
+}
+
+Table categories {
+  id varchar [pk]
+  name varchar [note: 'Vedic, KP, Tarot, Numerology, Vastu, Palmistry']
+}
+
+Table astrologer_categories {
+  astrologer_id varchar [ref: > astrologers.id]
+  category_id varchar [ref: > categories.id]
+
+  indexes {
+    (astrologer_id, category_id) [pk]
+  }
+}

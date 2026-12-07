@@ -1,0 +1,79 @@
+// AstroConnect — User App schema 13: Text Question
+// Question, answer, status and attachments
+// Grey tables are links to schemas defined in other files.
+
+Project user_text_question {
+  database_type: 'PostgreSQL'
+  Note: '13. Text Question: Question, answer, status and attachments'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table campaigns [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 11-campaign.dbml'
+}
+
+Table slot_purchases [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 12-question-slot-purchase.dbml'
+}
+
+Table horoscope_profiles [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 03-horoscope-profile.dbml'
+}
+
+Enum question_type {
+  general
+  personal
+}
+
+Enum question_status {
+  waiting
+  answered
+  completed [note: 'After rating, or automatically 7 days after answer']
+  disputed
+  dispute_answered
+  admin_review
+  refund_processing
+  refunded
+  cancelled
+}
+
+Table text_questions {
+  id varchar [pk, note: 'Q-xxxxx']
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  campaign_id varchar [null, ref: > campaigns.id]
+  slot_purchase_id varchar [null, ref: > slot_purchases.id]
+  perk_source varchar [null, note: 'Set when sent from Perks & Benefits (amount 0)']
+  profile_id varchar [ref: > horoscope_profiles.id]
+  person_snapshot json [note: 'Birth details at submit time']
+  category varchar
+  type question_type
+  language varchar [note: 'English, Tamil, Tanglish']
+  text text
+  amount int
+  status question_status [default: 'waiting']
+  submitted_at timestamp
+  answer text [null]
+  answered_at timestamp [null]
+  auto_completed_at timestamp [null]
+}
+
+Table question_attachments {
+  id varchar [pk]
+  question_id varchar [ref: > text_questions.id]
+  file_name varchar
+  file_url varchar [null]
+  linked_profile_id varchar [null, ref: > horoscope_profiles.id]
+}

@@ -1,0 +1,44 @@
+// AstroConnect — User App schema 25: Notification
+// In-app notifications with category, priority and link
+// Grey tables are links to schemas defined in other files.
+
+Project user_notification {
+  database_type: 'PostgreSQL'
+  Note: '25. Notification: In-app notifications with category, priority and link'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum notif_category {
+  appointments
+  questions
+  calls
+  chats
+  wallet_payments
+  subscriptions
+  remedies
+  security
+  general
+}
+
+Enum notif_priority {
+  critical [note: 'Security']
+  important
+  normal
+}
+
+Table notifications {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  category notif_category
+  priority notif_priority
+  title varchar
+  text text
+  summary json [note: 'Key/value rows shown when expanded']
+  link varchar [null, note: 'e.g. /wallet, /perks/plans']
+  is_read boolean [default: false]
+  created_at timestamp
+}

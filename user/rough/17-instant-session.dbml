@@ -1,0 +1,74 @@
+// AstroConnect — User App schema 17: Instant Session (Call/Chat)
+// Paid-per-minute call or chat with 24-hour transcript
+// Grey tables are links to schemas defined in other files.
+
+Project user_instant_session {
+  database_type: 'PostgreSQL'
+  Note: '17. Instant Session (Call/Chat): Paid-per-minute call or chat with 24-hour transcript'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table wallet_transactions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 24-wallet-transaction.dbml'
+}
+
+Enum session_kind {
+  call
+  chat
+}
+
+Enum session_status {
+  requested
+  waiting
+  ongoing
+  completed
+  cancelled [note: 'By user before start, no charge']
+  missed [note: 'Astrologer did not accept in 30s']
+  declined
+  refunded
+}
+
+Table instant_sessions {
+  id varchar [pk, note: 'CL-xxxxx / CH-xxxxx']
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  kind session_kind
+  package_min int [note: '5 | 10 | 15']
+  rate_per_min int
+  prepaid_amount int
+  used_min int
+  refund_amount int [default: 0]
+  status session_status
+  booked_at timestamp
+  start_at timestamp [null]
+  end_at timestamp [null]
+  pay_via varchar
+  transaction_id varchar [ref: > wallet_transactions.id]
+  note text [null]
+}
+
+Table chat_messages {
+  id varchar [pk]
+  session_id varchar [ref: > instant_sessions.id]
+  sender varchar [note: 'user | astrologer']
+  text text
+  sent_at timestamp
+  Note: 'Transcript visible for 24 hours after end_at'
+}
+
+Table session_attachments {
+  id varchar [pk]
+  session_id varchar [ref: > instant_sessions.id]
+  file_name varchar
+  file_url varchar
+}

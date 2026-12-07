@@ -1,0 +1,36 @@
+// AstroConnect — User App schema 5: Horoscope Share
+// Which astrologer can see a profile, for which service
+// Grey tables are links to schemas defined in other files.
+
+Project user_horoscope_share {
+  database_type: 'PostgreSQL'
+  Note: '5. Horoscope Share: Which astrologer can see a profile, for which service'
+}
+
+Table horoscope_profiles [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 03-horoscope-profile.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Enum share_status {
+  active
+  revoked
+  expired
+}
+
+Table horoscope_shares {
+  id varchar [pk]
+  profile_id varchar [not null, ref: > horoscope_profiles.id]
+  astrologer_id varchar [not null, ref: > astrologers.id]
+  service_type varchar [note: 'Appointment, Instant Call, Instant Chat, Text Question']
+  service_ref_id varchar [note: 'Booking / session / question ID']
+  shared_at timestamp
+  status share_status [default: 'active']
+  revoked_at timestamp [null]
+  expires_at timestamp [null]
+}

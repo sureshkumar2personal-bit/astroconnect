@@ -6,6 +6,10 @@ import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import HeroWheel from "../../components/HeroWheel/HeroWheel";
 import { astrologyUpdates, extraTicker, panchang } from "./homeData";
 import { useInstant } from "../Instant/InstantContext";
+import { usePerkStore } from "../../data/perkStore";
+import { useTickets } from "../../data/supportStore";
+
+const PERK_NAMES = { 0: "Meenakshi Iyer", 1: "Arvind Nair", 3: "Karthik Subramanian" };
 import "./Home.css";
 
 const S = cssToStyle;
@@ -77,6 +81,8 @@ function Home() {
 
   // ----- Needs Your Attention: only items that need the user now, at most 3 -----
   const [openKey, setOpenKey] = useState(null);
+  const perks = usePerkStore();
+  const tickets = useTickets();
   const attRef = useRef(null);
   const [holdH, setHoldH] = useState(0); // the list keeps its height while one row is opened
   const act = (k) => app.homeActions.find((x) => x.key === k);
@@ -113,6 +119,26 @@ function Home() {
       cta: "Read answer and rate", go: ans.go,
     }] : [],
     laterAppts.map(apptItem),
+    // Fill-ins, so the list shows 3 items whenever there is something else to act on.
+    app.homeRemedies.slice(2).map(remItem),
+    perks.subs.filter((s) => s.st === "Active" && s.e > now && s.e - now <= 7 * DAY_MS).map((s) => ({
+      key: "sub" + s.id, icon: "cal", label: "Renew subscription", badge: Math.max(1, Math.ceil((s.e - now) / DAY_MS)) + " days left",
+      summary: s.tier + " · " + (PERK_NAMES[s.a] || "Astrologer"),
+      rows: [["Plan", s.tier], ["Astrologer", PERK_NAMES[s.a] || "Astrologer"], ["Ends on", new Date(s.e).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })]],
+      cta: "View my plans", go: () => navigate("/perks/plans"),
+    })),
+    perks.bought.filter((b) => b.kind === "q" && b.exp > now && b.tot - b.used > 0).map((b) => ({
+      key: "bn" + b.id, icon: "q", label: "Use your benefit", badge: (b.tot - b.used) + " left",
+      summary: b.n + " · " + b.link,
+      rows: [["Benefit", b.n], ["Astrologer", b.link], ["Questions left", (b.tot - b.used) + " of " + b.tot], ["Expires", new Date(b.exp).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })]],
+      cta: "Ask your question", go: () => navigate("/perks/benefits"),
+    })),
+    tickets.filter((t) => t.status === "Waiting for User").map((t) => ({
+      key: "tk" + t.id, icon: "q", label: "Reply to support", badge: "Waiting for you",
+      summary: t.id + " · " + t.subject,
+      rows: [["Ticket", t.id], ["Subject", t.subject], ["Status", t.status]],
+      cta: "Open ticket", go: () => navigate("/help/" + t.id),
+    })),
   ).slice(0, 3);
   const openAtt = attention.some((x) => x.key === openKey) ? openKey : null;
 
