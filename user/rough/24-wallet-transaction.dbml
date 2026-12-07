@@ -1,0 +1,62 @@
+// AstroConnect — User App schema 24: Wallet & Transaction
+// Balance, top-ups, payments, refunds, withdrawals
+// Grey tables are links to schemas defined in other files.
+
+Project user_wallet_transaction {
+  database_type: 'PostgreSQL'
+  Note: '24. Wallet & Transaction: Balance, top-ups, payments, refunds, withdrawals'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum txn_type {
+  top_up
+  payment
+  refund
+  withdrawal
+}
+
+Enum pay_method {
+  wallet
+  upi
+  bank_card
+}
+
+Enum txn_status {
+  pending
+  success
+  failed
+}
+
+Table wallets {
+  user_id varchar [pk, ref: - users.id]
+  balance int [default: 0]
+  on_hold int [default: 0, note: 'Held for live instant sessions']
+  updated_at timestamp
+}
+
+Table wallet_transactions {
+  id varchar [pk, note: 'TXN-xxxxxx']
+  user_id varchar [ref: > users.id]
+  type txn_type
+  method pay_method
+  amount int
+  direction int [note: '+1 credit, -1 debit, 0 paid directly']
+  label varchar [note: 'e.g. Refund · appointment cancelled · Arvind Nair']
+  ref_type varchar [note: 'appointment, instant_session, slot_purchase, subscription, perk, plus, withdrawal']
+  ref_id varchar
+  status txn_status
+  created_at timestamp
+}
+
+Table bank_accounts {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  holder_name varchar
+  account_masked varchar
+  ifsc varchar
+  is_default boolean
+}

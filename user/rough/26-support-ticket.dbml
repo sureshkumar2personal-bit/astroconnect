@@ -1,0 +1,65 @@
+// AstroConnect — User App schema 26: Support Ticket
+// Help tickets with messages and status history
+// Grey tables are links to schemas defined in other files.
+
+Project user_support_ticket {
+  database_type: 'PostgreSQL'
+  Note: '26. Support Ticket: Help tickets with messages and status history'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum ticket_category {
+  payment_wallet
+  account_profile
+  astrologer_social
+  service_issues
+  technical_issues
+}
+
+Enum ticket_status {
+  open
+  in_progress
+  waiting_for_user
+  resolved
+  closed
+}
+
+Table support_tickets {
+  id varchar [pk, note: 'TCK-xxxx']
+  user_id varchar [ref: > users.id]
+  category ticket_category
+  subject varchar
+  description text
+  related_id varchar [null, note: 'TXN / booking / session ID']
+  status ticket_status [default: 'open']
+  reopened boolean [default: false]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table ticket_messages {
+  id varchar [pk]
+  ticket_id varchar [ref: > support_tickets.id]
+  sender varchar [note: 'user | support']
+  text text
+  sent_at timestamp
+}
+
+Table ticket_attachments {
+  id varchar [pk]
+  ticket_id varchar [ref: > support_tickets.id]
+  message_id varchar [null, ref: > ticket_messages.id]
+  file_name varchar
+  file_url varchar
+}
+
+Table ticket_status_history {
+  id varchar [pk]
+  ticket_id varchar [ref: > support_tickets.id]
+  status ticket_status
+  changed_at timestamp
+}

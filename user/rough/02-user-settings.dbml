@@ -1,0 +1,69 @@
+// AstroConnect — User App schema 2: User Settings
+// Language, notification preferences, reminders, privacy and visibility
+// Grey tables are links to schemas defined in other files.
+
+Project user_user_settings {
+  database_type: 'PostgreSQL'
+  Note: '2. User Settings: Language, notification preferences, reminders, privacy and visibility'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum audience {
+  everyone
+  followers
+  subscribers
+  followers_and_subscribers
+  only_me
+}
+
+Enum data_export_status {
+  not_requested
+  requested
+  preparing
+  ready
+}
+
+Table user_settings {
+  user_id varchar [pk, ref: - users.id]
+  default_language varchar [note: 'English, Tamil, Hindi, Malayalam, Telugu, Marathi']
+  theme varchar [note: 'Light | Dark']
+  data_export_status data_export_status [default: 'not_requested']
+  updated_at timestamp
+}
+
+Table notification_preferences {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  category varchar [note: 'appt, text, call, live, subs, posts, remedy, pay, security, account']
+  push boolean [default: true]
+  email boolean [default: false]
+  sms boolean [default: false]
+  is_critical boolean [note: 'Critical categories cannot be fully turned off']
+
+  indexes {
+    (user_id, category) [unique]
+  }
+}
+
+Table reminder_preferences {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  kind varchar [note: 'appointment, remedy, slot expiry, subscription renewal']
+  minutes_before int
+  enabled boolean [default: true]
+}
+
+Table privacy_settings {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  item varchar [note: 'Profile details, Profile photo, Followers list, Following list, Subscriptions, Hashtags, Public activity']
+  visible_to audience [default: 'everyone']
+
+  indexes {
+    (user_id, item) [unique]
+  }
+}

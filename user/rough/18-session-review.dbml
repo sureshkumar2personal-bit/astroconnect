@@ -1,0 +1,40 @@
+// AstroConnect — User App schema 18: Session Review
+// Rating after an appointment or instant session
+// Grey tables are links to schemas defined in other files.
+
+Project user_session_review {
+  database_type: 'PostgreSQL'
+  Note: '18. Session Review: Rating after an appointment or instant session'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table appointments [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 16-appointment.dbml'
+}
+
+Table instant_sessions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 17-instant-session.dbml'
+}
+
+Table session_reviews {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  source varchar [note: 'Appointment | Instant Call | Instant Chat']
+  appointment_id varchar [null, ref: > appointments.id]
+  instant_session_id varchar [null, ref: > instant_sessions.id]
+  stars int [note: '1 to 5']
+  text text [null]
+  created_at timestamp
+}

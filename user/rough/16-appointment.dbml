@@ -1,0 +1,62 @@
+// AstroConnect — User App schema 16: Appointment
+// Booked consultations: time, length, price, status
+// Grey tables are links to schemas defined in other files.
+
+Project user_appointment {
+  database_type: 'PostgreSQL'
+  Note: '16. Appointment: Booked consultations: time, length, price, status'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table horoscope_profiles [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 03-horoscope-profile.dbml'
+}
+
+Table wallet_transactions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 24-wallet-transaction.dbml'
+}
+
+Enum appointment_status {
+  upcoming
+  ongoing
+  completed
+  cancelled_by_user_refunded
+  cancelled_by_astrologer_refunded
+  astrologer_no_show_refunded
+  user_no_show
+}
+
+Table appointments {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  profile_id varchar [null, ref: > horoscope_profiles.id]
+  mode varchar [note: 'Voice | Video']
+  start_at timestamp
+  duration_min int [note: '15 | 30']
+  price int
+  status appointment_status [default: 'upcoming']
+  reschedule_count int [default: 0]
+  pay_via varchar [note: 'Wallet | UPI | Bank / card']
+  transaction_id varchar [ref: > wallet_transactions.id]
+  booked_at timestamp
+  cancelled_at timestamp [null]
+}
+
+Table appointment_attachments {
+  id varchar [pk]
+  appointment_id varchar [ref: > appointments.id]
+  file_name varchar
+  file_url varchar
+}

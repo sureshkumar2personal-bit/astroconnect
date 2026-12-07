@@ -1,0 +1,54 @@
+// AstroConnect — User App schema 21: AstroConnect Plus
+// Platform-wide plan with auto-renew
+// Grey tables are links to schemas defined in other files.
+
+Project user_astroconnect_plus {
+  database_type: 'PostgreSQL'
+  Note: '21. AstroConnect Plus: Platform-wide plan with auto-renew'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table wallet_transactions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 24-wallet-transaction.dbml'
+}
+
+Table plus_memberships {
+  id varchar [pk]
+  user_id varchar [unique, ref: - users.id]
+  is_active boolean
+  auto_renew boolean [default: true]
+  price int [default: 149]
+  started_at timestamp
+  next_billing_at timestamp
+}
+
+Table plus_payments {
+  id varchar [pk, note: 'PLUS-xxxx']
+  membership_id varchar [ref: > plus_memberships.id]
+  amount int
+  paid_at timestamp
+  transaction_id varchar [ref: > wallet_transactions.id]
+}
+
+Table plus_perks {
+  id varchar [pk]
+  name varchar [note: 'Ad-free reading, Free horoscope report']
+  description text
+  monthly_quota int [default: 0]
+}
+
+Table plus_perk_usage {
+  membership_id varchar [ref: > plus_memberships.id]
+  perk_id varchar [ref: > plus_perks.id]
+  period_month date
+  used int [default: 0]
+
+  indexes {
+    (membership_id, perk_id, period_month) [pk]
+  }
+}

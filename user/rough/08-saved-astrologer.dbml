@@ -1,0 +1,28 @@
+// AstroConnect — User App schema 8: Saved Astrologer
+// Astrologers the user bookmarked
+// Grey tables are links to schemas defined in other files.
+
+Project user_saved_astrologer {
+  database_type: 'PostgreSQL'
+  Note: '8. Saved Astrologer: Astrologers the user bookmarked'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table saved_astrologers {
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  saved_at timestamp
+
+  indexes {
+    (user_id, astrologer_id) [pk]
+  }
+}

@@ -1,0 +1,43 @@
+// AstroConnect — User App schema 3: Horoscope Profile (Kundli)
+// Saved birth details for Self, Family and Others
+// Grey tables are links to schemas defined in other files.
+
+Project user_horoscope_profile {
+  database_type: 'PostgreSQL'
+  Note: '3. Horoscope Profile (Kundli): Saved birth details for Self, Family and Others'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum profile_type {
+  self
+  family_member
+  other
+}
+
+Table places {
+  id varchar [pk]
+  city varchar
+  state varchar
+  latitude decimal
+  longitude decimal
+}
+
+Table horoscope_profiles {
+  id varchar [pk]
+  user_id varchar [not null, ref: > users.id]
+  type profile_type
+  relation varchar [note: 'Self, Son, Daughter, Husband, Wife, Father, Mother, Brother, Sister, Friend, Other']
+  name varchar [not null]
+  gender varchar
+  dob date [not null]
+  birth_time time [null]
+  time_unknown boolean [default: false]
+  place_id varchar [ref: > places.id]
+  created_at timestamp
+  updated_at timestamp
+  Note: 'Only one profile per user can be type = self. Charts: Rasi, Navamsa, Hora, Drekkana, Chandra are computed.'
+}

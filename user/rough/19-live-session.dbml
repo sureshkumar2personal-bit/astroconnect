@@ -1,0 +1,65 @@
+// AstroConnect — User App schema 19: Live Session
+// Astrologer live streams with audience rules
+// Grey tables are links to schemas defined in other files.
+
+Project user_live_session {
+  database_type: 'PostgreSQL'
+  Note: '19. Live Session: Astrologer live streams with audience rules'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum live_audience {
+  public
+  followers
+  subscribers
+  tier [note: 'Silver / Gold / Platinum only']
+}
+
+Enum live_status {
+  scheduled
+  live
+  ended
+}
+
+Table live_sessions {
+  id varchar [pk]
+  astrologer_id varchar [ref: > astrologers.id]
+  topic varchar
+  audience live_audience
+  min_tier varchar [null]
+  status live_status
+  scheduled_at timestamp
+  started_at timestamp [null]
+  ended_at timestamp [null]
+  viewers_count int [default: 0]
+}
+
+Table live_viewers {
+  live_id varchar [ref: > live_sessions.id]
+  user_id varchar [ref: > users.id]
+  joined_at timestamp
+  left_at timestamp [null]
+
+  indexes {
+    (live_id, user_id) [pk]
+  }
+}
+
+Table live_reminders {
+  live_id varchar [ref: > live_sessions.id]
+  user_id varchar [ref: > users.id]
+  created_at timestamp
+
+  indexes {
+    (live_id, user_id) [pk]
+  }
+}

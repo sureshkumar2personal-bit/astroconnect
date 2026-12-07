@@ -1,0 +1,59 @@
+// AstroConnect — User App schema 20: Subscription
+// Silver / Gold / Platinum plan with an astrologer, 30 days
+// Grey tables are links to schemas defined in other files.
+
+Project user_subscription {
+  database_type: 'PostgreSQL'
+  Note: '20. Subscription: Silver / Gold / Platinum plan with an astrologer, 30 days'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table wallet_transactions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 24-wallet-transaction.dbml'
+}
+
+Enum tier {
+  silver
+  gold
+  platinum
+}
+
+Enum subscription_status {
+  active
+  expired
+  cancelled
+}
+
+Table subscription_plans {
+  id varchar [pk]
+  astrologer_id varchar [ref: > astrologers.id]
+  tier tier
+  price int [note: 'Silver 199, Gold 449, Platinum 699']
+  days int [default: 30]
+  benefit_questions int [note: 'Silver 1, Gold 3, Platinum 4']
+}
+
+Table subscriptions {
+  id varchar [pk, note: 'SUB-xxxxx']
+  user_id varchar [ref: > users.id]
+  plan_id varchar [ref: > subscription_plans.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  price_paid int
+  starts_at timestamp
+  ends_at timestamp
+  auto_renew boolean [default: false]
+  status subscription_status
+  benefit_questions_used int [default: 0]
+  transaction_id varchar [ref: > wallet_transactions.id]
+  Note: 'One live plan per astrologer; a new plan replaces the old one'
+}

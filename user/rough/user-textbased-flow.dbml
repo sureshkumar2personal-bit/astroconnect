@@ -1,0 +1,204 @@
+// AstroConnect — User App: Text-based question flow (rough schema)
+// Source: user/src/pages/TextQuestion/askEngine.js (mock data)
+//
+// Flow:
+//   1. User picks an astrologer (direct) or a campaign (Regular / Special).
+//   2. Buys question slots (purchase) -> payment: review -> processing -> success | failed.
+//      Slots expire 7 days after purchase.
+//   3. Uses a slot to ask: Write -> Preview -> Submitted (question status = waiting).
+//   4. Astrologer answers -> answered.
+//   5. Within 7 days the user can rate (-> completed) or raise a dispute (-> disputed).
+//      No action for 7 days -> completed automatically.
+//   6. Dispute: astrologer answers once within 3 days (-> dispute_answered),
+//      otherwise -> admin_review.
+//   7. Unanswered question can be cancelled -> refund_processing -> refunded.
+//   Perks & Benefits questions are free (amount 0) and join the same list as waiting.
+
+Project astroconnect_user_text {
+  database_type: 'PostgreSQL'
+  Note: 'User App text-based (Ask an Astrologer) flow'
+}
+
+Enum question_type {
+  general  [note: 'One focused question on any part of life']
+  personal [note: 'A deeper reading based on birth chart']
+}
+
+Enum campaign_kind {
+  regular
+  special
+}
+
+Enum question_status {
+  waiting
+  answered
+  completed
+  disputed
+  dispute_answered
+  admin_review
+  refund_processing
+  refunded
+  cancelled
+}
+
+Enum payment_status {
+  review
+  processing
+  success
+  failed
+}
+
+Enum horoscope_group {
+  self
+  family
+  others
+}
+
+Enum language {
+  English
+  Tamil
+  Tanglish
+}
+
+Table users {
+  id varchar [pk]
+  name varchar
+  created_at timestamp
+}
+
+Table horoscopes {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  name varchar
+  relation varchar [note: 'Myself, Husband, Mother, Friend...']
+  group horoscope_group
+  dob date
+  birth_time time [null, note: 'may be unknown']
+  place varchar
+  gender varchar
+}
+
+Table astrologers {
+  id varchar [pk]
+  name varchar
+  speciality varchar
+  rating decimal
+  reviews_count int
+  experience_years int
+  price_general int
+  price_personal int
+  offer_general_pct int [null]
+  offer_personal_pct int [null]
+  subscription_price int
+}
+
+Table subscriptions {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  valid_until timestamp
+}
+
+Table categories {
+  name varchar [pk, note: 'Marriage, Career, Health, Wealth, Family, Education, Ask Anything']
+}
+
+Table campaigns {
+  id varchar [pk]
+  astrologer_id varchar [ref: > astrologers.id]
+  kind campaign_kind
+  category varchar [ref: > categories.name]
+  name varchar
+  short_desc text
+  long_desc text
+  starts_at timestamp
+  ends_at timestamp
+  slots_total int
+  slots_left int
+  price_general int
+  price_personal int
+  offer_general_pct int [null]
+  offer_personal_pct int [null]
+  offer_label varchar [null]
+}
+
+Table purchases {
+  id varchar [pk, note: 'P-xxxxx']
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  campaign_id varchar [null, ref: > campaigns.id]
+  type question_type
+  purchased_at timestamp
+  count int [note: 'slots bought']
+  used int [note: 'slots used']
+  unit_price int
+  amount_paid int
+  txn_id varchar
+  payment_status payment_status
+  expires_at timestamp [note: 'purchased_at + 7 days']
+  Note: 'Slot state derived: used | expired | expiring (<2 days) | active'
+}
+
+Table questions {
+  id varchar [pk, note: 'Q-xxxxx']
+  user_id varchar [ref: > users.id]
+  purchase_id varchar [null, ref: > purchases.id]
+  perk_question_id varchar [null, ref: - perk_questions.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  campaign_id varchar [null, ref: > campaigns.id]
+  horoscope_id varchar [ref: > horoscopes.id]
+  person_snapshot json [note: 'name, relation, dob, time, place, gender at submit time']
+  category varchar [ref: > categories.name]
+  type question_type
+  language language
+  text text
+  amount int [note: '0 for perk questions']
+  status question_status [default: 'waiting']
+  submitted_at timestamp
+  answer text [null]
+  answered_at timestamp [null]
+  auto_completed boolean [default: false, note: 'true when 7 days passed with no rating/dispute']
+  auto_completed_at timestamp [null]
+}
+
+Table question_files {
+  id varchar [pk]
+  question_id varchar [ref: > questions.id]
+  name varchar
+  linked_horoscope_id varchar [null, ref: > horoscopes.id]
+  url varchar [null]
+}
+
+Table reviews {
+  id varchar [pk]
+  question_id varchar [unique, ref: - questions.id]
+  stars int [note: '1-5']
+  text text
+  created_at timestamp
+}
+
+Table disputes {
+  id varchar [pk]
+  question_id varchar [unique, ref: - questions.id, note: 'one dispute per question']
+  reason text
+  raised_at timestamp
+  answer text [null]
+  answered_at timestamp [null, note: 'due within 3 days, else admin_review']
+}
+
+Table refunds {
+  id varchar [pk, note: 'RF-xxxxx']
+  question_id varchar [unique, ref: - questions.id]
+  amount int
+  status varchar [note: 'processing | refunded']
+  refunded_at timestamp [null]
+}
+
+Table perk_questions {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  benefit varchar
+  text text
+  sent_at timestamp
+}

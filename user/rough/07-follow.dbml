@@ -1,0 +1,28 @@
+// AstroConnect — User App schema 7: Follow
+// Astrologers the user follows
+// Grey tables are links to schemas defined in other files.
+
+Project user_follow {
+  database_type: 'PostgreSQL'
+  Note: '7. Follow: Astrologers the user follows'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table follows {
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  followed_at timestamp
+
+  indexes {
+    (user_id, astrologer_id) [pk]
+  }
+}

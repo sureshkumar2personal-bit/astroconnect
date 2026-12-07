@@ -1,0 +1,61 @@
+// AstroConnect — User App schema 9: Astrologer Post / Journal
+// Public, follower and subscriber posts users read
+// Grey tables are links to schemas defined in other files.
+
+Project user_astrologer_post {
+  database_type: 'PostgreSQL'
+  Note: '9. Astrologer Post / Journal: Public, follower and subscriber posts users read'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum post_visibility {
+  public
+  followers_only
+  subscribers_only
+  silver
+  gold
+  platinum
+}
+
+Table astrologer_posts {
+  id varchar [pk]
+  astrologer_id varchar [ref: > astrologers.id]
+  category varchar [note: 'Daily, Weekly, Monthly Predictions, Special Events']
+  visibility post_visibility
+  title varchar
+  preview text
+  body text
+  image_url varchar [null]
+  likes_count int [default: 0]
+  comments_count int [default: 0]
+  published_at timestamp
+}
+
+Table post_likes {
+  post_id varchar [ref: > astrologer_posts.id]
+  user_id varchar [ref: > users.id]
+  liked_at timestamp
+
+  indexes {
+    (post_id, user_id) [pk]
+  }
+}
+
+Table post_comments {
+  id varchar [pk]
+  post_id varchar [ref: > astrologer_posts.id]
+  user_id varchar [null, ref: > users.id]
+  parent_id varchar [null, ref: > post_comments.id, note: 'Reply thread']
+  author_role varchar [note: 'user | astrologer']
+  text text
+  created_at timestamp
+}
