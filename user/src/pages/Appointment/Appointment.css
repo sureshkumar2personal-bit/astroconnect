@@ -307,3 +307,38 @@
 .apx .toolbar > .muted{order:1}
 .apx .toolbar .fsel{order:2}
 .apx .toolbar .fsel:first-of-type{margin-left:auto}
+
+/* Phones: tidy toolbar, one-row card header, compact details */
+@media (max-width:600px) {
+  /* Row 1: Calendar | List + count; row 2: the two filters side by side */
+  .apx .toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+  .apx .toolbar > .seg{grid-column:1;justify-self:start}
+  .apx .toolbar > .muted{grid-column:2;justify-self:end;text-align:right;order:0}
+  .apx .toolbar .fsel,.apx .toolbar .fsel:first-of-type{grid-row:2;width:100%;min-width:0;margin-left:0;order:0;font-size:14px;padding-left:10px;padding-right:26px;text-overflow:ellipsis}
+
+  /* Card header: name, status and arrow stay on one row */
+  .apx .c-top{flex-wrap:nowrap;gap:10px}
+  .apx .c-id{flex:1 1 auto;min-width:0}
+  .apx .c-id .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .apx .c-id .c-name{overflow-wrap:break-word;line-height:1.25}
+  .apx .c-badges{flex:none;margin-left:0}
+
+  /* Details: label left, value right, one line each */
+  .apx .detail .dl{grid-template-columns:minmax(0,1fr);gap:0}
+  .apx .detail .dl > div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid rgba(var(--ln),.15)}
+  .apx .detail .dl > div:last-child{border-bottom:0}
+  .apx .detail .dl dt{flex:none;font-size:13px}
+  .apx .detail .dl dd{text-align:right;font-size:14px;overflow-wrap:anywhere}
+
+  /* The "Join call" box is already at the top of the card */
+  .apx article:has(> .joinline) .detail > .dl + .infobox:has(.btn-primary){display:none}
+}
+
+/* Very small phones: status badge goes under the name so the name never breaks mid-word */
+@media (max-width:360px) {
+  .apx .c-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:4px;align-items:center}
+  .apx .c-top > .astro-avatar{grid-row:1 / 3}
+  .apx .c-top > .c-id{grid-column:2;grid-row:1}
+  .apx .c-top > .c-badges{grid-column:2;grid-row:2;justify-self:start}
+  .apx .c-top > .c-chev{grid-column:3;grid-row:1 / 3}
+}
