@@ -4,6 +4,7 @@ import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import AppointmentSession from "./AppointmentSession";
 import { apptHelpers } from "./appointmentData";
+import { focusKeys } from "../../components/FocusRow/focusRow";
 import { getProfiles, subscribeProfiles, placeText, placeIndexOf, addProfileFromDetails, PLACES } from "../../data/savedProfiles";
 import "./Appointment.css";
 
@@ -20,7 +21,7 @@ class Appointment extends Component {
     this.state = {
       screen: props.initialScreen || 'history', view: 'list', mode: 'month', anchor: T, calDate: null, filter: 'all', expanded: {},
       astroId: null, dur: null, winIdx: 0, bDate: null, bTime: null, bTimes: [], lastBatch: [], wallet: 700,
-      subs: { a0: true, a1: true, a2: false, a3: true, a5: false }, join: null, rate: null, rsMode: null, pastShown: 5,
+      subs: { a0: true, a1: true, a2: false, a3: true, a5: false }, join: null, rate: null, rsMode: null, pastShown: focusKeys().length ? 999 : 5,
       newAppts: [], newId: null, error: '', dlg: null, reason: '', overrides: {}, rsId: null, preview: null, toast: '', forms: [blankMember()], moreP: {}, openP: {}, tried: false, pickAstro: false, q: '', sortBy: 'rec'
     };
   }
@@ -231,6 +232,7 @@ class Appointment extends Component {
       const cn = a.cancel; const rf = a.refund;
       const rep = a.replacedBy ? byId[a.replacedBy] : null; const orig = a.replacesId ? byId[a.replacesId] : null;
       return {
+        focus: [a.actId ? 'act-' + a.actId : '', 't-' + a.dateIso + '-' + a.time, a.id].filter(Boolean).join(' '),
         id: a.id, appId: as.appId, name: as.name, spec: as.spec, status: this.primaryStatus(a), note: this.noteFor(a, byId),
         when: this.fDate(a.dateIso) + ' · ' + this.fTime(a.time), whenLabel: isCancel ? 'Original date & time' : 'Date & time',
         dur: a.dur + ' min', amount: this.money(a.amount), paidText: a.noCharge ? 'No extra charge' : 'Paid ' + this.money(a.amount),
@@ -640,7 +642,7 @@ Appointment.prototype.render = function render() {
       <div className="cards">
         {sec.cards.map((c, c_i) => (<Fragment key={c_i}>
           {c.monthHead ? (<h3 className="month-h">{c.monthHead}</h3>) : null}
-          <article className={c.cls}>
+          <article className={c.cls} data-focus={c.focus}>
             <div className="c-top c-tap" role="button" tabIndex={0} aria-expanded={c.expanded} aria-label={c.name + ", " + c.status.label + ". " + (c.expanded ? "Hide" : "Show") + " details"} onClick={c.toggle} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.toggle(); } }}>
               <AstroAvatar id={c.appId} size={46} name={c.name} />
               <div className="c-id"><div className="c-name">{c.name}</div><div className="muted sm">{c.spec}</div></div>

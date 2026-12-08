@@ -37,10 +37,12 @@ import InstantPay from "./pages/Instant/InstantPay";
 import InstantWaiting from "./pages/Instant/InstantWaiting";
 import InstantRequest from "./pages/Instant/InstantRequest";
 import InstantRefund from "./pages/Instant/InstantRefund";
+import { useFocusRow } from "./components/FocusRow/focusRow";
 
 function Shell() {
   const { pathname } = useLocation();
   const mainRef = useRef(null);
+  useFocusRow(); // ?focus=… from a notification scrolls to and highlights the matching row
 
   // The original scrolled back to the top whenever the screen changed.
   useEffect(() => {

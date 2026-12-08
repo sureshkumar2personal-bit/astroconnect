@@ -308,3 +308,20 @@
 @media (max-width:480px) {
   :root .home-page .home-dash .d-g2 { grid-template-columns:minmax(0,1fr); gap:12px; }
 }
+
+/* Light theme: the welcome card shows the daytime sky (drawn inside the hero wheel) with dark text; the dark theme keeps the night photo */
+:root[data-theme="light"] .home-page .home-dash .d-hero {
+  background: #cfe0ff !important;
+  color: #1d1440 !important;
+  border: 1px solid rgba(255,255,255,.8);
+  box-shadow: 0 6px 24px rgba(40,80,170,.18) !important;
+}
+:root[data-theme="light"] .home-page .home-dash .d-hero > img:not(.hero-figure) { display: none; }
+:root[data-theme="light"] .home-page .home-dash .d-hero > div[aria-hidden="true"] {
+  background: linear-gradient(90deg, rgba(255,255,255,.62), rgba(255,255,255,.25) 50%, rgba(255,255,255,0) 70%) !important;
+}
+:root[data-theme="light"] .home-page .home-dash .d-hero span { color: #3d3566 !important; }
+:root[data-theme="light"] .home-page .home-dash .d-hero div > span[style*="uppercase"] { color: #8a5a12 !important; }
+:root[data-theme="light"] .home-page .home-dash .d-hero h1,
+:root[data-theme="light"] .home-page .home-dash .d-hero p { color: #1d1440 !important; }
+:root[data-theme="light"] .home-page .home-dash .d-hero h1 span { color: inherit !important; }

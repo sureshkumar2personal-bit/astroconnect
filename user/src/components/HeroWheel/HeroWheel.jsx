@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import figure from "../../assets/images/hero-figure.webp";
+import lightSky from "../../assets/images/bg-light.webp";
 import "./HeroWheel.css";
 
 // Rotating zodiac wheel for the Home hero. It sits between the sky photo and a cutout of the
@@ -20,8 +21,26 @@ function HeroWheel() {
             <stop offset="0.86" stopColor="#2c1186" />
             <stop offset="1" stopColor="#2c1186" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id={"lite" + uid} cx="1015" cy="236" r="176" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.12" stopColor="#f4f8ff" />
+            <stop offset="0.4" stopColor="#c9dcff" />
+            <stop offset="0.72" stopColor="#8fb3f7" stopOpacity="0.95" />
+            <stop offset="0.9" stopColor="#8fb3f7" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#7aa2f0" stopOpacity="0" />
+          </radialGradient>
+          {/* The light image's own meditating figure and mountain, redrawn in front of the wheel */}
+          <clipPath id={"front" + uid} clipPathUnits="userSpaceOnUse">
+            <circle cx="1015" cy="252" r="15" />
+            <polygon points="992,266 1038,266 1062,324 968,324" />
+            <polygon points="840,420 950,340 985,318 1045,318 1085,338 1190,420" />
+            <rect x="0" y="392" width="1400" height="80" />
+          </clipPath>
         </defs>
-        <circle cx="1015" cy="236" r="172" fill={"url(#disc" + uid + ")"} />
+        {/* Light theme only: daytime sky, placed so its painted wheel sits under this wheel's centre (1015, 236) */}
+        <image className="hw-lightsky" href={lightSky} x="-51" y="-25" width="1452" height="968" preserveAspectRatio="none" />
+        <circle className="hw-disc" cx="1015" cy="236" r="172" fill={"url(#disc" + uid + ")"} />
+        <circle className="hw-disc-light" cx="1015" cy="236" r="176" fill={"url(#lite" + uid + ")"} />
         <g className="hw-fx">
           <g className="hw-inner">
             <circle cx="1015" cy="236" r="84" />
@@ -61,6 +80,7 @@ function HeroWheel() {
           <circle cx="1015" cy="236" r="40" strokeWidth="1.4" opacity="0.8" />
           <circle cx="1015" cy="236" r="52" strokeWidth="0.8" opacity="0.6" />
         </g>
+        <image className="hw-lightsky" href={lightSky} x="-51" y="-25" width="1452" height="968" preserveAspectRatio="none" clipPath={"url(#front" + uid + ")"} />
       </svg>
       <img className="hero-figure" src={figure} alt="" aria-hidden="true" />
     </>

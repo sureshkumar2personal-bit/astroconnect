@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { TIERS } from "../../data/mockData";
 import { FEATURED, OTHERS, UPCOMING, ICON, findLive } from "./liveData";
+import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import "./Live.css";
 
 export function Ic({ name, size = 12, stroke = 2 }) {
@@ -64,7 +65,7 @@ function Live() {
     return (
       <article key={x.id} className="lv-card" aria-label={x.name + ": " + x.topic}>
         <div className="lv-card-top">
-          <div className="lv-avwrap"><div className="lv-avatar md" role="img" aria-label={x.name + " profile photo (placeholder)"} style={{ background: x.avatarBg }}>{x.initials}</div><span className="lv-mini">LIVE</span></div>
+          <div className="lv-avwrap"><div className="lv-avatar md" role="img" aria-label={x.name + " profile photo"} style={{ background: x.avatarBg }}><AstroAvatar id={x.photo} size={56} name={x.name} /></div><span className="lv-mini">LIVE</span></div>
           <div className="lv-main">
             <p className="lv-name">{x.name}</p>
             <p className="lv-spec">{x.spec}</p>
@@ -97,7 +98,7 @@ function Live() {
           <div className="lv-date"><span className="lv-mon">{x.mon}</span><span className="lv-day">{x.day}</span></div>
           <div className="lv-main">
             <div className="lv-who">
-              <div className="lv-avatar sm" role="img" aria-label={x.name + " profile photo (placeholder)"} style={{ background: x.avatarBg }}>{x.initials}</div>
+              <div className="lv-avatar sm" role="img" aria-label={x.name + " profile photo"} style={{ background: x.avatarBg }}><AstroAvatar id={x.photo} size={28} name={x.name} /></div>
               <div className="lv-who-t"><span className="lv-name sm">{x.name}</span><span className="lv-spec">{x.spec}</span></div>
             </div>
             <p className="lv-topic strong">{x.topic}</p>
@@ -141,7 +142,7 @@ function Live() {
             <button type="button" className="lv-x" aria-label="Close" onClick={closeModal}><Ic name="close" size={20} /></button>
           </div>
           <div className="lv-modal-who">
-            <div className="lv-avatar modal" role="img" aria-label={m.name + " profile photo (placeholder)"} style={{ background: m.avatarBg }}>{m.initials}</div>
+            <div className="lv-avatar modal" role="img" aria-label={m.name + " profile photo"} style={{ background: m.avatarBg }}><AstroAvatar id={m.photo} size={48} name={m.name} /></div>
             <div className="lv-who-t"><span className="lv-name sm">{m.name}</span><span className="lv-spec">{m.topic}</span></div>
           </div>
           {st.modalDone ? (
@@ -183,7 +184,7 @@ function Live() {
             <button type="button" className="lv-x" aria-label="Close" onClick={() => setRem(null)}><Ic name="close" size={20} /></button>
           </div>
           <div className="lv-modal-who">
-            <div className="lv-avatar modal" role="img" aria-label={m.name + " profile photo (placeholder)"} style={{ background: m.avatarBg }}>{m.initials}</div>
+            <div className="lv-avatar modal" role="img" aria-label={m.name + " profile photo"} style={{ background: m.avatarBg }}><AstroAvatar id={m.photo} size={48} name={m.name} /></div>
             <div className="lv-who-t"><span className="lv-name sm">{m.name}</span><span className="lv-spec">{m.topic}</span></div>
           </div>
           <h2 id="lv-rem-title">Remind me</h2>
@@ -235,7 +236,7 @@ function Live() {
             <article className="lv-featured">
               <div className="lv-media">
                 <svg className="lv-stars" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#D4AF63" strokeOpacity="0.28" strokeWidth="1" fill="none"><path d="M40 230 L100 180 L160 200 L215 140" /><path d="M330 70 L380 105 L440 88 L478 140" /></g><g fill="#D4AF63" fillOpacity="0.55"><circle cx="40" cy="230" r="2.2" /><circle cx="100" cy="180" r="2.8" /><circle cx="160" cy="200" r="2" /><circle cx="215" cy="140" r="2.4" /><circle cx="330" cy="70" r="2.4" /><circle cx="380" cy="105" r="2" /><circle cx="440" cy="88" r="2.8" /><circle cx="478" cy="140" r="2.2" /><circle cx="80" cy="60" r="1.4" /><circle cx="440" cy="250" r="1.6" /><circle cx="290" cy="265" r="1.2" /></g></svg>
-                <div className="lv-portrait xl" role="img" aria-label={FEATURED.name + " profile photo (placeholder)"}>{FEATURED.initials}</div>
+                <div className="lv-portrait xl" role="img" aria-label={FEATURED.name + " profile photo"}><AstroAvatar id={FEATURED.photo} size={136} name={FEATURED.name} /></div>
                 <span className="lv-badge"><i />LIVE</span>
                 <span className="lv-pill" style={{ top: 16, right: 16 }}><Ic name="eye" size={15} />{FEATURED.viewers}</span>
                 <span className="lv-pill" style={{ bottom: 16, left: 16, fontWeight: 500 }}><Ic name="clock" size={14} />{FEATURED.duration.replace("Live for", "Live for")}</span>

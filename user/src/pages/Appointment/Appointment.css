@@ -174,7 +174,7 @@
 .apx .wrap.wide{max-width:1180px}
 .apx .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
 .apx .acol{display:flex;flex-direction:column;gap:12px}
-.apx .stickycol{position:sticky;top:12px}
+.apx .stickycol{position:sticky;top:calc(var(--nav-h, 0px) + 12px);transition:top .25s ease}
 .apx .pick-ph{border:2px dashed rgba(var(--ln),.35);border-radius:12px;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:16px;background:color-mix(in srgb, rgb(var(--gl)) 6%, var(--glass-base))}
 
 @media (max-width:860px){.apx .two{grid-template-columns:minmax(0,1fr)}

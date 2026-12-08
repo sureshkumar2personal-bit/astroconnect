@@ -127,7 +127,7 @@ function Perks() {
     const locked = !x.ok;
     const openIt = () => { setOpen(p.id); setReply(null); window.scrollTo(0, 0); };
     return (
-      <article key={p.id} className="card pk-post">
+      <article key={p.id} className="card pk-post" data-focus={"post-" + p.id}>
         {postHead(p)}
         <button className="pk-title" onClick={openIt}>{p.t}</button>
         <p className="pk-pv">{p.pv}</p>
@@ -297,7 +297,7 @@ function Perks() {
   const benefitCard = (b, i) => {
     const rem = b.tot ? b.tot - b.used : 0;
     return (
-      <div key={b.n + b.link + i} className={"card pk-card" + (b.st === "Expired" ? " pk-dim" : "")}>
+      <div key={b.n + b.link + i} data-focus={"pb-" + String(b.n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")} className={"card pk-card" + (b.st === "Expired" ? " pk-dim" : "")}>
         <div className="pk-row"><b>{b.n}</b><span className="pk-sp" /><span className={"pk-tag " + (b.st === "Active" ? "pk-ok" : b.st === "Used" ? "pk-warn" : "pk-bad")}>{b.st}</span></div>
         <div className="pk-mut">{b.link}</div>
         <p className="pk-p">{b.d}</p>
@@ -337,7 +337,7 @@ function Perks() {
   const memCard = (s) => {
     const q = TIER_QUESTIONS[s.tier], u = (perk.subUsed[s.id] || { used: 0 }).used;
     return (
-      <article key={s.id} className="pk-mcard">
+      <article key={s.id} className="pk-mcard" data-focus={s.id + " sub-" + s.a + "-" + String(s.tier).toLowerCase()}>
         <div className="pk-row"><AstroAvatar id={s.a} size={56} name={nm(s.a)} /><div className="pk-who"><small>{s.id}</small><b className="pk-mname">{nm(s.a)}</b></div><span className="pk-sp" />{tagOf(subStatus(s, now))}</div>
         <div className="pk-mtier">{VIS_ICON[s.tier] + " " + s.tier + " membership"}</div>
         <div className="pk-mg">
@@ -362,7 +362,7 @@ function Perks() {
         )}
         <h2 className="pk-sec">Platform subscription</h2>
         {plat.on ? (
-          <div className="card pk-card pk-plat">
+          <div className="card pk-card pk-plat" data-focus="plus">
             <div className="pk-row"><span className="pk-pk" aria-hidden="true">✦</span><div className="pk-who"><b className="pk-mname">AstroConnect Plus</b><small>Platform membership</small></div><span className="pk-sp" /><span className="pk-tag pk-ok">Active</span></div>
             <div className="pk-kv"><span>Price</span><span>{inr(PLATFORM_PRICE) + " / month"}</span></div>
             <div className="pk-kv"><span>AutoPay</span><span>{plat.auto ? "On · UPI ••42" : "Off"}</span></div>
@@ -380,7 +380,7 @@ function Perks() {
         <div className="pk-chips">{HFILTERS.map((f) => <button key={f} className={"chip" + (hf === f ? " on" : "")} aria-pressed={hf === f} onClick={() => setHf(f)}>{f}</button>)}</div>
         <div className="card pk-hist">
           {hs.map((s) => (
-            <div key={s.id} className="pk-hr">
+            <div key={s.id} className="pk-hr" data-focus={s.id + " sub-" + s.a + "-" + String(s.tier).toLowerCase()}>
               <AstroAvatar id={s.a} size={32} name={nm(s.a)} />
               <div className="pk-who"><b>{VIS_ICON[s.tier] + " " + s.tier + " · " + nm(s.a)}</b><small>{s.id + " · " + fmtDate(s.s) + " – " + fmtDate(s.e) + " · " + inr(s.p)}</small></div>
               <span className="pk-sp" />{tagOf(subStatus(s, now))}

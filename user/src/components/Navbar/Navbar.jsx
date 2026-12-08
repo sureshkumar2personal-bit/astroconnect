@@ -51,8 +51,38 @@ function Navbar() {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [mobileOpen]);
 
+  // Hide on scroll down, show on scroll up (always shown near the top, after a page change, or while a navbar menu is open).
+  const headRef = useRef(null);
+  const [hidden, setHidden] = useState(false);
+  const menuOpen = moreOpen || mobileOpen || !!app.profMenu || !!app.notifOpen;
+  const isHidden = hidden && !menuOpen;
+  useEffect(() => {
+    const el = headRef.current; if (!el) return undefined;
+    const set = () => document.documentElement.style.setProperty("--nav-full", el.offsetHeight + "px");
+    set();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(set) : null;
+    if (ro) ro.observe(el);
+    return () => { if (ro) ro.disconnect(); };
+  }, []);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setHidden(false);
+      else if (y > last + 4) setHidden(true);
+      else if (y < last - 4) setHidden(false);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => { setHidden(false); }, [pathname]);
+  useEffect(() => { document.documentElement.style.setProperty("--nav-h", isHidden ? "0px" : "var(--nav-full, 72px)"); }, [isHidden]);
+
   return (
-    <header className="navbar">
+    <>
+    <div className="navbar-spacer" aria-hidden="true" />
+    <header ref={headRef} className={"navbar" + (isHidden ? " navbar-hidden" : "")}>
       <nav className="navbar-1" aria-label="Main">
         <button className="navbar-2" onClick={app.goHome}>
           <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
@@ -191,6 +221,7 @@ function Navbar() {
         </div>
       </nav>
     </header>
+    </>
   );
 }
 
