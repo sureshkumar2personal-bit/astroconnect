@@ -30,10 +30,12 @@ function HeroWheel() {
             <stop offset="1" stopColor="#7aa2f0" stopOpacity="0" />
           </radialGradient>
           {/* The light image's own meditating figure and mountain, redrawn in front of the wheel */}
-          <clipPath id={"front" + uid} clipPathUnits="userSpaceOnUse">
-            <circle cx="1015" cy="252" r="15" />
-            <polygon points="992,266 1038,266 1062,324 968,324" />
-            <polygon points="840,420 950,340 985,318 1045,318 1085,338 1190,420" />
+          <clipPath id={"fig" + uid} clipPathUnits="userSpaceOnUse">
+            <circle cx="1015" cy="252" r="18" />
+            <polygon points="988,264 1042,264 1066,330 964,330" />
+          </clipPath>
+          <clipPath id={"land" + uid} clipPathUnits="userSpaceOnUse">
+            <polygon points="840,420 950,340 985,322 1045,322 1085,338 1190,420" />
             <rect x="0" y="392" width="1400" height="80" />
           </clipPath>
         </defs>
@@ -80,7 +82,9 @@ function HeroWheel() {
           <circle cx="1015" cy="236" r="40" strokeWidth="1.4" opacity="0.8" />
           <circle cx="1015" cy="236" r="52" strokeWidth="0.8" opacity="0.6" />
         </g>
-        <image className="hw-lightsky" href={lightSky} x="-51" y="-25" width="1452" height="968" preserveAspectRatio="none" clipPath={"url(#front" + uid + ")"} />
+        {/* Figure in multiply mode: the white glow around it drops out, only the blue silhouette shows */}
+        <image className="hw-lightsky hw-lightfig" href={lightSky} x="-51" y="-25" width="1452" height="968" preserveAspectRatio="none" clipPath={"url(#fig" + uid + ")"} />
+        <image className="hw-lightsky" href={lightSky} x="-51" y="-25" width="1452" height="968" preserveAspectRatio="none" clipPath={"url(#land" + uid + ")"} />
       </svg>
       <img className="hero-figure" src={figure} alt="" aria-hidden="true" />
     </>
