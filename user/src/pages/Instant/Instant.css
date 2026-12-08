@@ -176,3 +176,49 @@
 /* Floating call box: width includes its padding, and on phones it spans the screen with a 12px gutter */
 .is-compact { box-sizing:border-box; }
 @media (max-width:480px) { .is-compact { left:12px; right:12px; width:auto; bottom:12px; } }
+
+/* Expanded call/chat panel on phones */
+@media (max-width:760px) {
+  /* Call header in 3 rows: who + collapse/minimise · duration | remaining · controls */
+  .is-full .is-fhead:has(.is-ib.big) {
+    display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:8px; row-gap:12px; align-items:center;
+  }
+  .is-full .is-fhead:has(.is-ib.big) > .astro-avatar { grid-row:1; grid-column:1; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-cname { grid-row:1; grid-column:1 / 4; padding-left:52px; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-ib:not(.big) { grid-row:1; grid-column:4; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-ib:not(.big):nth-last-child(2) { justify-self:start; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-ib:not(.big):last-child { justify-self:end; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-time { grid-row:2; align-items:flex-start; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-time:nth-of-type(2) { grid-column:1 / 3; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-time:nth-of-type(3) { grid-column:3 / 5; }
+  .is-full .is-fhead:has(.is-ib.big) > .is-ib.big { grid-row:3; justify-self:center; width:48px; height:48px; }
+  .is-full .is-cname b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Chat header: name row, then times, then the two buttons sharing the width */
+  .is-full .is-fhead:has(.is-txtbtn) { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); column-gap:8px; row-gap:12px; align-items:center; }
+  .is-full .is-fhead:has(.is-txtbtn) > .astro-avatar { grid-row:1; grid-column:1; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-cname { grid-row:1; grid-column:1 / 4; padding-left:52px; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-ib { grid-row:1; grid-column:4; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-ib:nth-of-type(1) { justify-self:start; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-ib:nth-of-type(2) { justify-self:end; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-time { grid-row:2; align-items:flex-start; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-time:nth-of-type(2) { grid-column:1 / 3; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-time:nth-of-type(3) { grid-column:3 / 5; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-txtbtn { grid-row:3; justify-content:center; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-txtbtn.ex { grid-column:1 / 3; }
+  .is-full .is-fhead:has(.is-txtbtn) > .is-txtbtn.end { grid-column:3 / 5; }
+
+  /* Calls: show Booking details, Horoscope files and Birth details below the header (the side column was hidden) */
+  .is-full:has(.is-body) { display:flex; flex-direction:column; overflow-y:auto; }
+  .is-full:has(.is-body) .is-mainp { order:1; flex:none; }
+  .is-full:has(.is-body) .is-side { order:2; display:flex; overflow:visible; border-right:0; }
+  .is-full:has(.is-body) .is-side > .is-who { display:none; } /* name and photo are already in the header */
+  .is-full:has(.is-body) .is-body { display:none; } /* same details as the Birth details section */
+}
+
+/* Phones, expanded chat: the panel's row is capped to the panel height so only the messages scroll
+   (header stays on top, message box stays at the bottom) */
+@media (max-width:760px) {
+  .is-full:not(:has(.is-body)) { grid-template-rows:minmax(0,1fr); }
+  .is-full:not(:has(.is-body)) .is-mainp { min-height:0; }
+}
