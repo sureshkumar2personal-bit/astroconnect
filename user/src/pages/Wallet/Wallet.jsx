@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine } from "./walletData";
+import { focusKeys, focusIndex } from "../../components/FocusRow/focusRow";
 import "./Wallet.css";
 
 const Svg = ({ d, size = 18, w = 1.8 }) => (
@@ -100,6 +101,15 @@ function Wallet() {
     (fType === "all" || (fType === "credit" ? t.amt > 0 : t.amt < 0)) && (fStatus === "all" || t.status === fStatus) && inRange(t.ts, r) &&
     (!ql || [t.title, t.ref, t.party, t.purpose].some((x) => (x || "").toLowerCase().includes(ql))));
   const PER_PAGE = 3;
+  // Rows answer to ?focus= keys from notifications: the reference, the kind, or kind + amount (e.g. w-refund-349).
+  const txKeys = (t) => [t.ref, "w-" + t.kind, "w-" + t.kind + "-" + Math.abs(t.amt)];
+  const [focusDone, setFocusDone] = useState(false);
+  useEffect(() => {
+    if (focusDone) return;
+    setFocusDone(true);
+    const i = focusIndex(list, txKeys, focusKeys());
+    if (i >= 0) setPage(Math.floor(i / PER_PAGE));
+  }); // runs once, after the first render, so the matching row is on the visible page
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const pg = Math.min(page, pages - 1);
   const rows = list.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE);
@@ -299,7 +309,7 @@ function Wallet() {
               {rows.map((t) => {
                 const cr = t.amt > 0, fail = t.status === "Failed";
                 return (
-                  <li key={t.ref} className="wx-hl">
+                  <li key={t.ref} className="wx-hl" data-focus={txKeys(t).join(" ")}>
                     <button className="wx-txbtn" onClick={() => openTxn(t)} aria-label={t.title + ", " + (cr ? "plus " : "minus ") + inr(Math.abs(t.amt)) + ". View details"}>
                       <span className={"wx-ico sm" + (cr ? " cr" : "")}><Svg size={18} d={ICON[t.kind]} /></span>
                       <div className="wx-txbody">

@@ -6,6 +6,7 @@ import { ASTRO } from "../../data/mockData";
 import { HISTORY, transcriptOf, transcriptLeft, useInstantReviews, submitInstantReview } from "./instantHistoryData";
 import { MIN_PREPAID } from "../../data/instantRates";
 import { inr } from "./instantUtils";
+import { focusKeys, focusIndex } from "../../components/FocusRow/focusRow";
 import "./InstantHistory.css";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -64,6 +65,12 @@ export default function InstantHistory() {
   // Five records per page; a new tab, filter or search always starts again at page 1.
   const PAGE = 5;
   useEffect(() => { setPg(1); setOpenId(""); }, [sub, st, dk, from, to, q]);
+  // Opened from a notification (?focus=h-<id>): jump to the page holding that record and open it.
+  const focusQ = params.get("focus") || "";
+  useEffect(() => {
+    const i = focusIndex(rows, (r) => ["h-" + r.id], focusKeys());
+    if (i >= 0) { setPg(Math.floor(i / PAGE) + 1); setOpenId(rows[i].id); }
+  }, [focusQ, sub]); // eslint-disable-line react-hooks/exhaustive-deps
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const cur = Math.min(pg, pages);
   const shown = rows.slice((cur - 1) * PAGE, cur * PAGE);
@@ -138,7 +145,7 @@ export default function InstantHistory() {
         {shown.map((r) => {
           const open = openId === r.id;
           return (
-            <article key={r.id} className={"ih-rec" + (open ? " open" : "")}>
+            <article key={r.id} data-focus={"h-" + r.id} className={"ih-rec" + (open ? " open" : "")}>
               <button className="ih-head" aria-expanded={open} onClick={() => setOpenId(open ? "" : r.id)}>
                 <AstroAvatar id={r.astro} size={40} name={nameOf(r.astro)} />
                 <span className="ih-id"><b>{nameOf(r.astro)}</b><small>{r.id + " · " + fDate(r.bookedAt) + " · " + fTime(r.startAt || r.bookedAt)}</small></span>
