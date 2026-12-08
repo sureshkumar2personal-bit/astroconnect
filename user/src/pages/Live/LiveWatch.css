@@ -27,3 +27,8 @@
 :root .watch-page .lw-dashed { flex:1; min-height:160px; display:flex; align-items:center; justify-content:center; text-align:center; padding:18px; border-radius:12px; border:1px dashed rgba(var(--ln),.5); font-size:13px; line-height:1.5; color:var(--muted); }
 :root .watch-page .lw-dbtn { min-height:44px; padding:0 16px; border-radius:10px; border:1px dashed rgba(var(--gd),.8); background:transparent; color:var(--gold); font-size:13px; font-weight:600; cursor:pointer; }
 :root .watch-page .lw-dbtn.muted { border-color:rgba(var(--ln),.5); color:var(--muted); }
+
+/* Real astrologer photos inside the avatar circles */
+:root .watch-page .lw-portrait, :root .watch-page .lw-av { overflow:hidden; }
+:root .watch-page .lw-portrait .astro-avatar, :root .watch-page .lw-av .astro-avatar { width:100% !important; height:100% !important; border-radius:999px; display:block; }
+:root .watch-page .lw-portrait .astro-avatar img, :root .watch-page .lw-av .astro-avatar img { width:100%; height:100%; object-fit:cover; display:block; }

@@ -127,3 +127,8 @@
 :root .live-page .lv-opt:disabled { opacity:.55; cursor:not-allowed; }
 :root .live-page .lv-join:disabled { opacity:.5; cursor:not-allowed; }
 @media (max-width:480px) { :root .live-page .lv-opts { grid-template-columns:minmax(0,1fr); } }
+
+/* Real astrologer photos inside the avatar circles (rings and borders stay on the wrapper) */
+:root .live-page .lv-avatar, :root .live-page .lv-portrait { overflow:hidden; }
+:root .live-page .lv-avatar .astro-avatar, :root .live-page .lv-portrait .astro-avatar { width:100% !important; height:100% !important; border-radius:999px; display:block; }
+:root .live-page .lv-avatar .astro-avatar img, :root .live-page .lv-portrait .astro-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
