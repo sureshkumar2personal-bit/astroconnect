@@ -57,7 +57,7 @@
 .in-summary { position:sticky; top:calc(var(--nav-h, 72px) + 12px); transition:top .25s ease; }
 .in-total { display:flex; justify-content:space-between; align-items:baseline; padding:12px 0; border-top:1px solid rgba(var(--ln),.25); }
 .in-total b { font:600 30px var(--font-head); }
-.in-wait, .in-refund { max-width:640px; width:100%; margin:0 auto; }
+.in-wait, .in-refund { max-width:640px; width:100%; box-sizing:border-box; margin:0 auto; }
 .in-pos { text-align:center; } .in-pos small { color:var(--subtle); } .in-pos b { display:block; font:600 54px var(--font-head); } .in-pos b span { font-size:20px; font-weight:400; color:var(--muted); }
 .in-slots { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
 .in-slots li { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; border-radius:12px; background:color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); border:1px solid rgba(var(--ln),.2); font-size:13px; color:var(--muted); }
@@ -172,3 +172,7 @@
 .in-two-col .in-drop { flex:1; justify-content:center; }
 .in-two-col .in-file { flex:1; align-content:center; }
 
+
+/* Floating call box: width includes its padding, and on phones it spans the screen with a 12px gutter */
+.is-compact { box-sizing:border-box; }
+@media (max-width:480px) { .is-compact { left:12px; right:12px; width:auto; bottom:12px; } }
