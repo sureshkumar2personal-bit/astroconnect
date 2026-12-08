@@ -147,3 +147,12 @@
 :root .perks-page .pk-terms { margin: 8px 0; } :root .perks-page .pk-terms summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
 :root .perks-page .pk-logt { text-align: right; overflow-wrap: anywhere; }
 @media (max-width: 600px) { :root .perks-page .pk-tiers { grid-template-columns: 1fr; } }
+
+/* Small phones: card rows wrap so buttons, badges, tags and the bookmark stay inside the card */
+:root .perks-page .card { min-width: 0; }
+@media (max-width: 480px) {
+  :root .perks-page .pk-row { flex-wrap: wrap; row-gap: 10px; min-width: 0; }
+  :root .perks-page .pk-row > * { min-width: 0; }
+  :root .perks-page .pk-row .btn-p, :root .perks-page .pk-row .btn-g { flex: 1 1 auto; }
+  :root .perks-page .pk-tag { white-space: normal; }
+}

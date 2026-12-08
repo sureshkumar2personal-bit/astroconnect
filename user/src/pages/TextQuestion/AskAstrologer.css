@@ -564,3 +564,13 @@ body.no-scroll{overflow:hidden}
 .aa-root .sec.has-disp{position:relative;padding-right:170px}.aa-root .sec.has-disp .ans-head .btn{position:absolute;right:16px;top:50%;transform:translateY(-50%)}
 .aa-root .rate-pop .rt-fb{display:block;margin-top:10px;font-size:13px;font-weight:600}.aa-root .rate-pop .rt-fb small{font-weight:400;color:var(--muted)}.aa-root .rate-pop .rt-text{margin-top:4px;display:block}
 .aa-root .aa-pop.rate-pop{max-height:none;overflow:visible}
+
+/* Small phones: tabs scroll sideways instead of being cut off, and question details wrap inside the row */
+.aa-root .detail{grid-template-columns:minmax(0,1fr)}
+.aa-root .sec{min-width:0;overflow-wrap:anywhere}
+@media (max-width:480px){
+  .aa-root .tabs-in{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .aa-root .tabs-in::-webkit-scrollbar{display:none}
+  .aa-root .tab{flex:0 0 auto;padding:9px 12px}
+}
+@media (min-width:860px){.aa-root .detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
