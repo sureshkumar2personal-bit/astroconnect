@@ -145,3 +145,19 @@
     min-width: min(260px, calc(100vw - 24px));
   }
 }
+
+/* Phones: the tab row scrolls sideways, which would cut off the More dropdown.
+   Open it as a fixed panel just below the row so it is always fully visible. */
+@media (max-width: 720px) {
+  :root .navbar .navbar-more-menu {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin-top: 8px;
+    z-index: 60;
+  }
+}
