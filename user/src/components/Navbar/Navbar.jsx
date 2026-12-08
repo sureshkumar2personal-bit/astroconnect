@@ -10,6 +10,8 @@ function Navbar() {
   const mobileRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobMore, setMobMore] = useState(false); // "More" group inside the ⋮ menu (phones)
+  useEffect(() => { if (!mobileOpen) setMobMore(false); }, [mobileOpen]);
   const { pathname } = useLocation();
   const byLabel = (l) => app.nav.find((n) => n.label === l);
   const onWallet = pathname.startsWith("/wallet");
@@ -216,6 +218,29 @@ function Navbar() {
               >
                 Profile
               </button>
+              {/* Phones: the More links live here instead of in the tab row */}
+              <div className="navbar-mob-more">
+                <button
+                  type="button"
+                  className={"navbar-item navbar-mob-morebtn" + (moreOn ? " on" : "")}
+                  aria-expanded={mobMore}
+                  onClick={() => setMobMore((v) => !v)}
+                >
+                  More
+                  <svg className={"navbar-caret" + (mobMore ? " open" : "")} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+                </button>
+                {mobMore ? moreItems.map((it) => (
+                  <button
+                    key={it.label}
+                    type="button"
+                    role="menuitem"
+                    className={"navbar-item navbar-subitem" + (itemOn(it) ? " on" : "")}
+                    onClick={() => { it.go(); setMobileOpen(false); setMobMore(false); }}
+                  >
+                    {it.label}
+                  </button>
+                )) : null}
+              </div>
             </div>
           ) : null}
         </div>

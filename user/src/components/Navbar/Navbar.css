@@ -173,3 +173,16 @@
 :root .sky .navbar.navbar-hidden { transform: translateY(-100%); }
 .navbar-spacer { flex: none; height: var(--nav-full, 72px); }
 @media (prefers-reduced-motion: reduce) { :root .sky .navbar { transition: none; } }
+
+/* Phones: "More" moves from the tab row into the ⋮ menu as an expandable group */
+:root .navbar .navbar-mob-more { display: none; }
+:root .navbar .navbar-mob-morebtn { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+:root .navbar .navbar-mob-morebtn .navbar-caret { transition: transform .2s ease; }
+:root .navbar .navbar-mob-morebtn .navbar-caret.open { transform: rotate(180deg); }
+:root .navbar .navbar-subitem { padding-left: 28px; font-size: 15px; }
+:root .navbar .navbar-mob-more .navbar-item.on { background: #5a3cc0; color: #fff; }
+@media (max-width: 720px) {
+  :root .navbar .navbar-4 .navbar-more { display: none; }
+  :root .navbar .navbar-mob-more { display: flex; flex-direction: column; border-top: 1px solid rgba(var(--ln), .2); margin-top: 4px; padding-top: 4px; }
+}
+:root .navbar .navbar-mob-more .navbar-item { width: 100%; box-sizing: border-box; text-align: left; }
