@@ -111,7 +111,9 @@
   position: relative;
 }
 
-@media (max-width: 720px) {
+/* Compact navbar (tabs on their own scrollable row, actions in the ⋮ menu) up to small laptops,
+   so the More menu, theme, bell and profile never fall off the right edge. */
+@media (max-width: 1100px) {
   :root .navbar .navbar-1 {
     flex-wrap: wrap;
     padding: 10px 12px;

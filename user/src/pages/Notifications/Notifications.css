@@ -23,3 +23,9 @@
   color:var(--subtle);
   font-size:15px;
 }
+
+/* Phones and small tablets: feed and preferences stack in one column */
+@media (max-width:720px) {
+  :root .notifications-page .u-25 { grid-template-columns:minmax(0,1fr); }
+  :root .notifications-page .notifications-2 { min-width:0; }
+}

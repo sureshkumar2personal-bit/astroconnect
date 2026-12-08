@@ -301,3 +301,10 @@
 :root[data-theme="light"] .home-page .home-dash .hm-link-b {
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
+
+/* Get Guidance Your Way: one card per row on small phones, and the button always fits inside its card */
+:root .home-page .home-dash .d-g2 .g-card { min-width:0; }
+:root .home-page .home-dash .d-g2 .g-cta { max-width:100%; }
+@media (max-width:480px) {
+  :root .home-page .home-dash .d-g2 { grid-template-columns:minmax(0,1fr); gap:12px; }
+}
