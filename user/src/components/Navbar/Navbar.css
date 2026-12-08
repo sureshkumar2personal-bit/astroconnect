@@ -161,3 +161,15 @@
     z-index: 60;
   }
 }
+
+/* Fixed at the top; slides away while scrolling down and returns on scroll up (state set in Navbar.jsx).
+   The spacer keeps the page content below the bar. */
+:root .sky .navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  transition: transform .25s ease;
+  will-change: transform;
+}
+:root .sky .navbar.navbar-hidden { transform: translateY(-100%); }
+.navbar-spacer { flex: none; height: var(--nav-full, 72px); }
+@media (prefers-reduced-motion: reduce) { :root .sky .navbar { transition: none; } }

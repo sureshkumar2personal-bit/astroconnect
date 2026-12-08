@@ -39,7 +39,7 @@ body.no-scroll{overflow:hidden}
 .aa-root .page-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:14px}
 .aa-root .page-head h1{font-size:26px}
 .aa-root .page-head p{color:var(--muted);font-size:14px}
-.aa-root .tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:15;background:var(--bg);padding:6px 0 10px;margin-bottom:6px}
+.aa-root .tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--nav-h, 76px));transition:top .25s ease;z-index:15;background:var(--bg);padding:6px 0 10px;margin-bottom:6px}
 .aa-root .tabs-in{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .aa-root .tab{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 6px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .aa-root .tab[aria-selected="true"]{background:var(--surface);color:var(--navy);box-shadow:var(--shadow)}
@@ -425,7 +425,7 @@ body.no-scroll{overflow:hidden}
 /* ---- Fit inside the app shell ---- */
 .aa-page { max-width:1160px; }
 .aa-root { background:transparent; color:var(--ink); font:15px/1.5 var(--sans); -webkit-font-smoothing:antialiased; padding:0; }
-.aa-root .tabs { top:76px; background:transparent; }
+.aa-root .tabs { top:var(--nav-h, 76px); background:transparent; }
 :root[data-theme="light"] .aa-root { color-scheme:light; }
 
 /* ---- My Questions: month headings and pagination ---- */
