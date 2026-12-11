@@ -259,7 +259,6 @@ export default function UsersPage({ session }) {
         <div className="u-head__row">
           <div>
             <h1 className="u-head__title">Users</h1>
-            <p className="u-head__subtitle">Manage registered user accounts and account status.</p>
           </div>
         </div>
       </header>

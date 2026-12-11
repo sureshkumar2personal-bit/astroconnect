@@ -1,0 +1,28 @@
+// AstroConnect — User App schema 10: Saved Journal
+// Posts the user saved
+// Grey tables are links to schemas defined in other files.
+
+Project user_saved_journal {
+  database_type: 'PostgreSQL'
+  Note: '10. Saved Journal: Posts the user saved'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologer_posts [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 09-astrologer-post.dbml'
+}
+
+Table saved_journals {
+  user_id varchar [ref: > users.id]
+  post_id varchar [ref: > astrologer_posts.id]
+  saved_at timestamp
+
+  indexes {
+    (user_id, post_id) [pk]
+  }
+}

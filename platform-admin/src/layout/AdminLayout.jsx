@@ -15,6 +15,7 @@ const ServiceOverviewPage = lazy(() => import('../pages/Services/ServiceOverview
 const TextQuestionsPage = lazy(() => import('../pages/Services/TextQuestionsPage.jsx'));
 const AppointmentsPage = lazy(() => import('../pages/Services/AppointmentsPage.jsx'));
 const InstantSessionsPage = lazy(() => import('../pages/Services/InstantSessionsPage.jsx'));
+const FinanceOverviewPage = lazy(() => import('../pages/Finance/FinanceOverviewPage.jsx'));
 const WalletOverviewPage = lazy(() => import('../pages/Finance/WalletOverviewPage.jsx'));
 const TransactionsPage = lazy(() => import('../pages/Finance/TransactionsPage.jsx'));
 const AstrologerEarningsPage = lazy(() => import('../pages/Finance/AstrologerEarningsPage.jsx'));
@@ -34,6 +35,7 @@ const RecentActivityPage = lazy(() => import('../pages/Activity/RecentActivityPa
 const DocumentManagementPage = lazy(() => import('../pages/Documents/DocumentManagementPage.jsx'));
 const CommissionSettingsPage = lazy(() => import('../pages/Finance/CommissionSettingsPage.jsx'));
 const FinancialReportsPage = lazy(() => import('../pages/Finance/FinancialReportsPage.jsx'));
+const SupportCenterPage = lazy(() => import('../pages/Support/SupportCenterPage.jsx'));
 import { loadAstrologerIndex } from '../data/astrologerIndex.js';
 import { findRoute } from '../router/navigation.js';
 import { useHashRoute } from '../router/useHashRoute.js';
@@ -103,26 +105,30 @@ export default function AdminLayout({ session, onSignOut }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [navOpen]);
 
+  // ?ref= from Dashboard tasks, notifications and activity pre-fills the page search.
+  const ref = params.get('ref') ?? '';
   let page;
   if (path === '/dashboard') page = <AdminDashboard />;
   else if (path === '/people/users') page = <UsersPage session={session} />;
   else if (path === '/people/astrologers') page = <AstrologersPage session={session} />;
   else if (path === '/people/assistants') page = <AssistantsPage session={session} />;
   else if (path === '/services/overview') page = <ServiceOverviewPage />;
-  else if (path === '/services/text-questions') page = <TextQuestionsPage />;
-  else if (path === '/services/appointments') page = <AppointmentsPage />;
-  else if (path === '/services/instant-call') page = <InstantSessionsPage key="call" type="Instant Call" session={session} />;
-  else if (path === '/services/instant-chat') page = <InstantSessionsPage key="chat" type="Instant Chat" session={session} />;
-  else if (path === '/finance/wallet-overview') page = <WalletOverviewPage />;
-  else if (path === '/finance/user-wallet-deposits') page = <TransactionsPage key="deposits" mode="deposits" />;
-  else if (path === '/finance/payment-transactions') page = <TransactionsPage key="all" mode="all" />;
-  else if (path === '/finance/astrologer-earnings') page = <AstrologerEarningsPage />;
-  else if (path === '/finance/payouts') page = <PayoutRequestsPage />;
-  else if (path === '/finance/wallet-adjustments') page = <WalletAdjustmentsPage session={session} />;
+  else if (path === '/services/text-questions') page = <TextQuestionsPage key={ref} initialQuery={ref} />;
+  else if (path === '/services/appointments') page = <AppointmentsPage key={ref} initialQuery={ref} />;
+  else if (path === '/services/instant-call') page = <InstantSessionsPage key={`call:${ref}`} type="Instant Call" session={session} initialQuery={ref} />;
+  else if (path === '/services/instant-chat') page = <InstantSessionsPage key={`chat:${ref}`} type="Instant Chat" session={session} initialQuery={ref} />;
+  else if (path === '/finance/overview') page = <FinanceOverviewPage />;
+  else if (path === '/finance/wallets') page = <WalletOverviewPage />;
+  else if (path === '/finance/user-wallet-deposits') page = <TransactionsPage key={`deposits:${ref}`} mode="deposits" initialQuery={ref} />;
+  else if (path === '/finance/payments') page = <TransactionsPage key="payments" mode="payments" />;
+  else if (path === '/finance/payment-transactions') page = <TransactionsPage key={`all:${ref}`} mode="all" initialQuery={ref} />;
+  else if (path === '/finance/astrologer-earnings') page = <AstrologerEarningsPage key={params.get('ref') ?? ''} initialQuery={params.get('ref') ?? ''} />;
+  else if (path === '/finance/payouts') page = <PayoutRequestsPage key={ref} initialQuery={ref} />;
+  else if (path === '/finance/wallet-adjustments') page = <WalletAdjustmentsPage key={ref} session={session} initialQuery={ref} />;
   else if (path === '/finance/service-revenue') page = <ServiceRevenuePage />;
-  else if (path === '/finance/platform-commission') page = <PlatformCommissionPage />;
-  else if (path === '/finance/settlements') page = <SettlementsPage />;
-  else if (path === '/operations/technical-complaints') page = <TechnicalComplaintsPage session={session} />;
+  else if ((path === '/finance/commission' || path === '/finance/platform-commission')) page = <PlatformCommissionPage />;
+  else if (path === '/finance/settlements') page = <SettlementsPage key={ref} initialQuery={ref} />;
+  else if (path === '/operations/technical-complaints') page = <TechnicalComplaintsPage key={ref} session={session} initialQuery={ref} />;
   else if (path === '/operations/ratings-reviews') page = <RatingsReviewsPage />;
   else if (path === '/operations/remedies') page = <RemediesPage session={session} />;
   else if (path === '/operations/content') page = <ContentManagementPage session={session} />;
@@ -131,6 +137,11 @@ export default function AdminLayout({ session, onSignOut }) {
   else if (path === '/documents') page = <DocumentManagementPage />;
   else if (path === '/finance/commission-settings') page = <CommissionSettingsPage />;
   else if (path === '/finance/financial-reports') page = <FinancialReportsPage />;
+  else if (path === '/support/overview') page = <SupportCenterPage initialView="ov" />;
+  else if (path === '/support/all') page = <SupportCenterPage initialView="all" />;
+  else if (path === '/support/users') page = <SupportCenterPage initialView="U" />;
+  else if (path === '/support/astrologers') page = <SupportCenterPage initialView="A" />;
+  else if (path === '/support/analytics') page = <SupportCenterPage initialView="an" />;
   else if (path === '/finance/refunds') page = <RefundsPage key={params.get('ref') ?? ''} initialQuery={params.get('ref') ?? ''} />;
   else if (route?.navPath === '/services/disputes') page = <DisputesPage key={params.get('ref') ?? ''} session={session} initialQuery={params.get('ref') ?? ''} />;
   else if (route?.params?.assistantId) {
@@ -153,7 +164,7 @@ export default function AdminLayout({ session, onSignOut }) {
   else page = <ModulePlaceholder route={route} path={path} reference={params.get('ref')} />;
 
   return (
-    <div className={`shell${!isDrawer && sidebarCollapsed ? ' shell--collapsed' : ''}`}>
+    <div className={`shell${!isDrawer && sidebarCollapsed ? ' shell--collapsed' : ''}${path.startsWith('/finance/') ? ' shell--finance' : ''}`}>
       <a className="skip-link" href="#admin-main" onClick={(e) => {
         e.preventDefault();
         mainRef.current?.focus();

@@ -1,0 +1,38 @@
+// AstroConnect — User App schema 15: Dispute
+// Request for a better answer; 3-day reply rule, else Admin Review
+// Grey tables are links to schemas defined in other files.
+
+Project user_dispute {
+  database_type: 'PostgreSQL'
+  Note: '15. Dispute: Request for a better answer; 3-day reply rule, else Admin Review'
+}
+
+Table text_questions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 13-text-question.dbml'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum dispute_status {
+  open
+  answered
+  admin_review
+  resolved
+}
+
+Table disputes {
+  id varchar [pk]
+  question_id varchar [unique, ref: - text_questions.id, note: 'One dispute per question']
+  user_id varchar [ref: > users.id]
+  reason text
+  raised_at timestamp
+  due_at timestamp [note: 'raised_at + 3 days']
+  answer text [null]
+  answered_at timestamp [null]
+  status dispute_status [default: 'open']
+  admin_decision text [null]
+}

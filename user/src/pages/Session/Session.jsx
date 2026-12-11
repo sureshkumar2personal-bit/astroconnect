@@ -34,7 +34,7 @@ function Session() {
                 </Fragment>
               ))}
             </div>
-            <p className="u-15">Only astrologers available for this service are shown. You are never routed to another astrologer automatically (D-44).</p>
+            <p className="u-15">Only astrologers available for this service are shown. You are never routed to another astrologer automatically.</p>
             <h2 className="appointment-1">2 · Prepaid package</h2>
             <div className="u-12">
               {app.pkgList.map((p, i1) => (
@@ -43,7 +43,7 @@ function Session() {
                 </Fragment>
               ))}
             </div>
-            <p className="u-15">Packages start at 5 minutes. You pay the whole package before the session starts; ending early is not refunded (D-45).</p>
+            <p className="u-15">Packages start at 5 minutes. You pay the whole package before the session starts; ending early is not refunded.</p>
           </section>
           <section className="card u-29">
             <h2 className="u-28">Request</h2>
@@ -52,7 +52,7 @@ function Session() {
             <div>
               <button className="btn-p" onClick={app.sendReq} disabled={!app.curAvail}>Send request</button>
             </div>
-            <p className="u-33">The astrologer must accept within 30 seconds, otherwise the request expires. You can cancel before it is accepted (D-44).</p>
+            <p className="u-33">The astrologer must accept within 30 seconds, otherwise the request expires. You can cancel before it is accepted.</p>
           </section>
         </div>
       ) : null}
@@ -102,7 +102,7 @@ function Session() {
             <h2 className="u-28">{app.sesTitle}</h2>
             <span className="ss-timer" role="timer">{app.discNow ? "Paused · " : ""}{app.remText}{" left"}</span>
           </div>
-          {app.discNow ? <p className="u-30">{"Connection lost. Reconnecting for up to 5 minutes; your remaining paid time is preserved (D-46). If reconnection fails permanently: "}</p> : null}
+          {app.discNow ? <p className="u-30">{"Connection lost. Reconnecting for up to 5 minutes; your remaining paid time is preserved. If reconnection fails permanently: "}</p> : null}
           {app.reconn && !app.discNow ? <p className="u-15">Reconnected. Your remaining time was preserved.</p> : null}
           {app.isChat ? (
             <>
@@ -117,14 +117,14 @@ function Session() {
                 <input id="cd" className="inp" placeholder="Type a message" value={app.chatDraft ?? ""} onChange={app.onChat} />
                 <button className="btn-p" onClick={app.sendChat}>Send</button>
               </div>
-              <p className="u-15">Messages are saved if you disconnect. Chat messages stay available for 24 hours only (D-46, D-47).</p>
+              <p className="u-15">Messages are saved if you disconnect. Chat messages stay available for 24 hours only.</p>
             </>
           ) : (
             <p className="u-30">Voice call in progress with {app.cur.name}.</p>
           )}
           {app.extOffer ? (
             <div className="ss-ext" role="alert">
-              <span>{"Your package ends in under a minute. Pay for the next package ("}{app.pkgLabel}{") before it ends to continue the same session; otherwise it ends automatically (D-45)."}</span>
+              <span>{"Your package ends in under a minute. Pay for the next package ("}{app.pkgLabel}{") before it ends to continue the same session; otherwise it ends automatically."}</span>
               <button className="btn-p" onClick={app.extend}>Extend session</button>
               <span className="u-13">{app.payModeText}</span>
             </div>
@@ -132,7 +132,7 @@ function Session() {
           <div className="ss-row">
             <button className="btn-g" onClick={app.endNow("user")}>End session</button>
           </div>
-          <p className="u-15">Ending early is not refunded (D-45). No dispute option for this service (D-09).</p>
+          <p className="u-15">Ending early is not refunded. No dispute option for this service.</p>
         </section>
       ) : null}
 
@@ -141,7 +141,7 @@ function Session() {
           <h2 className="u-28">Session ended</h2>
           <p className="u-30">{app.endSummary}</p>
           <div className="u-13">{app.endPaid}</div>
-          <p className="u-15">It is now in Activity. A remedy from the astrologer is added to your Remedy Tracker (D-11).{app.isChat ? " Chat messages stay available for 24 hours (D-47)." : ""}</p>
+          <p className="u-15">It is now in Activity. A remedy from the astrologer is added to your Remedy Tracker.{app.isChat ? " Chat messages stay available for 24 hours." : ""}</p>
           <div className="ss-row">
             {app.sesNeedRate ? <button className="btn-p" onClick={app.rateSes}>Rate this consultation (required)</button> : null}
             {app.astroEarly && !app.complained ? <button className="btn-g" onClick={app.complainSes}>Submit Platform complaint</button> : null}

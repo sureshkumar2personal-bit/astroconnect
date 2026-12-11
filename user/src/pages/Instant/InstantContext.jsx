@@ -45,9 +45,9 @@ export function InstantProvider({ children }) {
   const myPos = wait ? (wait.pos || 1) : 0;
   const priceOf = (kind, mins, astroId) => pkgPrice(astroId, kind, mins);
 
-  const begin = (a, kind, mode) => {
+  const begin = (a, kind, mode, mins) => {
     if (mode === "waitlist" && waitingCount(a.id) >= WAIT_LIMIT) { toast("The waiting list for " + a.name + " is full"); return; }
-    setBk({ astroId: a.id, kind, mins: 5, mode: mode || "book", method: null });
+    setBk({ astroId: a.id, kind, mins: mins || 5, mode: mode || "book", method: null });
     setPayErr(null);
     navigate("/services/instant/details");
   };

@@ -2,6 +2,7 @@
 // real API later without changing the screens.
 
 import * as mock from './mock/dashboardMock.js';
+import { loadDashboardQuick, loadDashboardRaw } from './dashboardLive.js';
 
 export const DASHBOARD_AUTO_REFRESH_MS = 60_000;
 export const IST_TIMEZONE = 'Asia/Kolkata';
@@ -91,8 +92,9 @@ function normalizeAnalyticsSet(set) {
 export function buildDashboard(raw, now = new Date()) {
   const servicesNew = sum(raw.servicesToday, (s) => s.new);
   const servicesCompleted = sum(raw.servicesToday, (s) => s.completed);
-  const commissionTotal = sum(raw.commissionByService, (s) => s.amount);
-  const comparison = revenueComparison(commissionTotal, raw.previousDayRevenue);
+  const financeReady = raw.commissionByService.every((s) => s.amount !== null);
+  const commissionTotal = financeReady ? sum(raw.commissionByService, (s) => s.amount) : null;
+  const comparison = financeReady ? revenueComparison(commissionTotal, raw.previousDayRevenue) : null;
 
   const astrologerTasks = [
     ...raw.appointmentsToday.map((a) => ({
@@ -103,6 +105,7 @@ export function buildDashboard(raw, now = new Date()) {
       id: a.id, service: 'appointment', astrologer: a.astrologer,
       deadline: `Today ${a.time}`, status: 'Overdue', path: '/services/appointments',
     })),
+    ...(raw.astrologerDisputeTasks ?? []),
   ];
   const taskOrder = { Emergency: 0, Urgent: 0, Overdue: 1, 'Due Today': 2, Completed: 3, Resolved: 3 };
   astrologerTasks.sort((a, b) => (taskOrder[a.status] ?? 9) - (taskOrder[b.status] ?? 9) || a.astrologer.localeCompare(b.astrologer));
@@ -158,13 +161,26 @@ export function buildDashboard(raw, now = new Date()) {
     },
     analytics,
     commissionBreakdown: raw.commissionByService,
-    activity: raw.recentActivity.slice(0, 8),
+    activity: raw.recentActivity ? raw.recentActivity.slice(0, 8) : null,
+    partial: Boolean(raw.partial),
   };
 }
 
-export async function fetchDashboard() {
+/**
+ * onPartial (optional) receives the Dashboard as soon as service and people
+ * figures are ready; the returned promise resolves with finance figures,
+ * payout tasks and Recent Activity added.
+ */
+export async function fetchDashboard({ onPartial } = {}) {
   const scenario = new URLSearchParams(window.location.search).get('mock');
   await new Promise((resolve) => setTimeout(resolve, 300));
   if (scenario === 'error') throw new Error('The dashboard data could not be loaded.');
-  return buildDashboard(scenario === 'empty' ? EMPTY : mock);
+  if (scenario === 'empty') return buildDashboard(EMPTY);
+  // Same records as the management pages, so every figure and link matches them.
+  const full = loadDashboardRaw();
+  if (onPartial) {
+    const quick = await Promise.race([loadDashboardQuick(), full]);
+    if (quick.partial) onPartial(buildDashboard(quick));
+  }
+  return buildDashboard(await full);
 }

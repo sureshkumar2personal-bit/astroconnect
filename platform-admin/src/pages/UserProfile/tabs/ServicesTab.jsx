@@ -74,26 +74,13 @@ export default function ServicesTab({ profile }) {
         ]}
       />
 
-      <Section id="s-list" title="Service History" description="View only. Changes to services are made in Service Management.">
-        <FilterBar
-          canClear={filtered}
-          onClear={() => {
-            setType('all');
-            setFrom('');
-            setTo('');
-            setStatus('all');
-            setPayment('all');
-            setAstro('all');
-            setQuery('');
-          }}
-        >
+      <Section id="s-list" title="Service History">
+        <FilterBar>
           <SearchFilter label="Service ID" value={query} onChange={setQuery} placeholder="Search service ID" />
           <SelectFilter label="Service Type" value={type} onChange={setType} options={[['all', 'All types'], ...TYPES]} />
           <SelectFilter label="Service Status" value={status} onChange={setStatus} options={[['all', 'All statuses'], ...statuses]} />
           <SelectFilter label="Payment Status" value={payment} onChange={setPayment} options={[['all', 'All'], ...paymentStatuses]} />
           <SelectFilter label="Astrologer" value={astro} onChange={setAstro} options={[['all', 'All astrologers'], ...astrologers]} />
-          <DateFilter label="Created from" value={from} onChange={setFrom} max={to || undefined} />
-          <DateFilter label="Created to" value={to} onChange={setTo} min={from || undefined} />
         </FilterBar>
         <DataTable
           caption="Service history"
@@ -121,7 +108,7 @@ export default function ServicesTab({ profile }) {
         {paged.pager('services')}
       </Section>
 
-      <Section id="s-att" title="Attachments" description="Files shared by the user and the astrologer in services.">
+      <Section id="s-att" title="Attachments">
         <DataTable
           caption="Service attachments"
           rows={attachments}

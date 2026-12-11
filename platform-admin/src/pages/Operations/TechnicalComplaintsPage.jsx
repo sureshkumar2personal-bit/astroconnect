@@ -4,7 +4,7 @@ import { DISPUTE_STATUSES } from '../../data/disputesStore.js';
 import { NOTE_MAX, addDisputeNote, disputeNotes, evidenceViews, logEvidenceView } from '../../data/disputeActions.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, Timeline, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, PageHead, UnavailableAction, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UnavailableAction, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
 import { inRange, iso, useLoaded } from '../Finance/components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -30,9 +30,9 @@ const PENDING_ACTIONS = [
 // Appointment, Call, Chat, Subscription, Payment, Wallet, Login and technical
 // problems — separate from Service Disputes (Text Question answers). The
 // same records the User Profile Disputes tab shows (disputesStore.js).
-export default function TechnicalComplaintsPage({ session }) {
+export default function TechnicalComplaintsPage({ session, initialQuery = '' }) {
   const state = useLoaded(loadServiceIndex);
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState({ ...EMPTY, query: initialQuery });
   const [sort, setSort] = useState('raisedAt:desc');
   const [open, setOpen] = useState(null);
   const [notify, toastNode] = useToast();
@@ -67,7 +67,13 @@ export default function TechnicalComplaintsPage({ session }) {
 
   return (
     <div className="users services">
-      <PageHead section="Operations" title="Technical Complaints" subtitle="Service and platform issues: Appointment, Call, Chat, Subscription, Payment, Wallet, Login and technical problems. Text Question answer disputes are under Service Management → Disputes." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Technical Complaints</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading complaints" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
@@ -77,15 +83,11 @@ export default function TechnicalComplaintsPage({ session }) {
           description={counts.map(([s, n]) => `${s} ${formatNumber(n)}`).join(' · ')}
           actions={<ExportPair title="Technical Complaints" columns={columns} rows={rows} fileBase="astroconnect-technical-complaints" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Complaint ID, User name or ID" />
             <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...DISPUTE_STATUSES]} />
             <SelectFilter label="Category" value={f.category} onChange={(v) => set({ category: v })} options={[['all', 'All categories'], ...CATEGORIES]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} complaints match.</p>
           <DataTable
             caption="Technical complaints"
             rows={paged.rows}
@@ -102,7 +104,7 @@ export default function TechnicalComplaintsPage({ session }) {
               { key: 'v', header: 'Details', render: (c) => <ViewButton onClick={() => setOpen(c)} /> },
             ]}
           />
-          {paged.pager('complaints')}
+          <div className="tq-pager">{paged.pager('complaints')}</div>
         </Section>
       )}
       {open && <ComplaintDetails row={open} session={session} notify={notify} onClose={() => setOpen(null)} />}
@@ -146,6 +148,7 @@ function ComplaintDetails({ row, session, notify, onClose }) {
 
   return (
     <DetailPanel title={c.id} subtitle={`Technical Complaint · ${c.category}`} onClose={onClose}>
+      <div className="tc-detail">
       <Fields
         columns={2}
         items={[
@@ -237,6 +240,7 @@ function ComplaintDetails({ row, session, notify, onClose }) {
       <Timeline items={c.timeline} />
       <SubHeading>Admin Activity</SubHeading>
       <Timeline items={adminHistory} />
+      </div>
     </DetailPanel>
   );
 }

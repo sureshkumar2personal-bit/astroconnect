@@ -302,7 +302,7 @@ function InstantSession({ apt }) {
           <button className="in-scrim" aria-label="Close" onClick={() => setEndAsk(false)} />
           <div className="in-modal is-modal" role="alertdialog" aria-modal="true" aria-label={"End " + word}>
             <h3>{apt ? "End this appointment call?" : "Are you sure you want to end this consultation?"}</h3>
-            <p>{apt ? mmss(rem) + " of the appointment time is left." : mmss(rem) + " of your prepaid time is left. Ending early is not refunded (D-45)."}</p>
+            <p>{apt ? mmss(rem) + " of the appointment time is left." : mmss(rem) + " of your prepaid time is left. Ending early is not refunded."}</p>
             <div className="in-modal-acts"><button className="btn-g" onClick={() => setEndAsk(false)}>Continue Consultation</button><button className="btn-p is-endbtn" onClick={doEnd}>{isChat ? "End Chat" : "End Call"}</button></div>
           </div>
         </>

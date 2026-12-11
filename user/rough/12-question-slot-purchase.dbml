@@ -1,0 +1,57 @@
+// AstroConnect — User App schema 12: Question Slot Purchase
+// Slots bought for questions, used count and 7-day expiry
+// Grey tables are links to schemas defined in other files.
+
+Project user_question_slot_purchase {
+  database_type: 'PostgreSQL'
+  Note: '12. Question Slot Purchase: Slots bought for questions, used count and 7-day expiry'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table campaigns [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 11-campaign.dbml'
+}
+
+Table wallet_transactions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 24-wallet-transaction.dbml'
+}
+
+Enum question_type {
+  general
+  personal
+}
+
+Enum payment_status {
+  review
+  processing
+  success
+  failed
+}
+
+Table slot_purchases {
+  id varchar [pk, note: 'P-xxxxx']
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  campaign_id varchar [null, ref: > campaigns.id]
+  type question_type
+  count int
+  used int [default: 0]
+  unit_price int
+  amount_paid int
+  payment_status payment_status
+  transaction_id varchar [ref: > wallet_transactions.id]
+  purchased_at timestamp
+  expires_at timestamp [note: 'purchased_at + 7 days']
+  Note: 'Slot state: active | expiring (<2 days) | expired | used'
+}

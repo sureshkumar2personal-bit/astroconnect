@@ -40,6 +40,13 @@ export const TABS = [
   { id: 'account', label: 'Account', Component: AccountTab },
 ];
 
+const TAB_GROUPS = [
+  { id: 'profile-grp', label: 'Profile & Account', tabs: ['profile', 'documents', 'account'] },
+  { id: 'services-grp', label: 'Services & Schedule', tabs: ['services', 'availability', 'remedies'] },
+  { id: 'earnings-grp', label: 'Earnings & Audience', tabs: ['wallet', 'followers', 'subscriptions'] },
+  { id: 'quality-grp', label: 'Content & Quality', tabs: ['content', 'reviews', 'disputes', 'activity'] },
+];
+
 export default function AstrologerProfilePage({ astrologerId, initialTab, session }) {
   const [state, setState] = useState({ status: 'loading', profile: null, message: '' });
   const [tab, setTab] = useState(() => (TABS.some((t) => t.id === initialTab) ? initialTab : 'profile'));
@@ -47,6 +54,24 @@ export default function AstrologerProfilePage({ astrologerId, initialTab, sessio
   const toastTimer = useRef(null);
   const tabRefs = useRef([]);
   const pageRef = useRef(null);
+  const [openGroup, setOpenGroup] = useState(null);
+  const tabsWrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!openGroup) return undefined;
+    const onDown = (e) => {
+      if (tabsWrapRef.current && !tabsWrapRef.current.contains(e.target)) setOpenGroup(null);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpenGroup(null);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openGroup]);
 
   const load = useCallback(() => {
     let cancelled = false;
@@ -153,28 +178,53 @@ export default function AstrologerProfilePage({ astrologerId, initialTab, sessio
 
   const { profile } = state;
   const Active = TABS.find((t) => t.id === tab).Component;
+
   return (
     <div className="p-page a-profile" ref={pageRef}>
       <AstroHeader astrologer={profile.astrologer} rating={profile.rating} reviewCount={profile.publishedCount} />
-      <div className="p-tabs-wrap">
-        <div className="p-tabs" role="tablist" aria-label="Astrologer profile sections">
-          {TABS.map((t, i) => (
-            <button
-              key={t.id}
-              ref={(el) => (tabRefs.current[i] = el)}
-              type="button"
-              role="tab"
-              id={`atab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls="atab-panel"
-              tabIndex={tab === t.id ? 0 : -1}
-              className={`p-tab${tab === t.id ? ' is-active' : ''}`}
-              onClick={() => selectTab(t.id)}
-              onKeyDown={(e) => onTabKey(e, i)}
-            >
-              {t.label}
-            </button>
-          ))}
+      <div className="p-tabs-wrap" ref={tabsWrapRef}>
+        <div className="p-tabs ap-cat-tabs" role="tablist" aria-label="Astrologer profile sections">
+          {TAB_GROUPS.map((grp) => {
+            const isGroupActive = grp.tabs.includes(tab);
+            const activeSub = isGroupActive ? TABS.find((t) => t.id === tab) : null;
+            const isOpen = openGroup === grp.id;
+            return (
+              <div key={grp.id} className="ap-cat-drop">
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={isOpen}
+                  className={`p-tab ap-cat-btn${isGroupActive ? ' is-active' : ''}`}
+                  onClick={() => setOpenGroup((g) => (g === grp.id ? null : grp.id))}
+                >
+                  <span>{activeSub ? `${grp.label}: ${activeSub.label}` : grp.label}</span>
+                  <span className={`ap-cat-caret${isOpen ? ' is-open' : ''}`} aria-hidden="true">▾</span>
+                </button>
+                {isOpen && (
+                  <div className="ap-cat-menu" role="menu" aria-label={grp.label}>
+                    {grp.tabs.map((tid) => {
+                      const t = TABS.find((x) => x.id === tid);
+                      if (!t) return null;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="menuitem"
+                          className={`ap-cat-item${tab === t.id ? ' is-active' : ''}`}
+                          onClick={() => {
+                            selectTab(t.id);
+                            setOpenGroup(null);
+                          }}
+                        >
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
       <div id="atab-panel" role="tabpanel" aria-labelledby={`atab-${tab}`} className="p-panel-body" tabIndex={-1}>

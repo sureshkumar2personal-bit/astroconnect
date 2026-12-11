@@ -21,6 +21,9 @@ const cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 const LEGACY_CAT = { Appointment: "Appointments", Question: "Questions", "Payment/wallet": "Wallet / Payments", Subscription: "Subscriptions", Security: "Security", Live: "General" };
 const catPath = { Appointments: "/appt/my", Questions: "/text", Calls: "/services/history?h=call", Chats: "/services/history?h=chat", "Wallet / Payments": "/wallet", Subscriptions: "/perks/plans", Remedies: "/remedy", Security: "/profile/security", General: "/" };
 const LEGACY_GO = { text: "/text", wallet: "/wallet", follow: "/perks/plans", profile: "/profile", astro: "/services/live" };
+// Links carry ?focus=… so the target page scrolls to and highlights the matching row (keys tried in order).
+const withFocus = (path, keys) => { const k = (keys || []).filter(Boolean); return k.length ? path + (path.includes("?") ? "&" : "?") + "focus=" + k.join("|") : path; };
+const tKey = (ms) => { const d = new Date(ms); return "t-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "-" + (d.getHours() * 60 + d.getMinutes()); };
 const titleOf = (text, cat) => {
   if (/^Reminder: your appointment/.test(text)) return "Appointment reminder";
   if (/^Appointment confirmed/.test(text)) return "Appointment confirmed";
@@ -41,13 +44,13 @@ const priOf = (cat, title) => (cat === "Security" ? "Critical" : IMPORTANT.inclu
 export const makeSeeds = (base) => [
   { id: "seed-sec-1", cat: "Security", title: "New login to your account", text: "Your account was accessed from Chrome on Pixel 8 in Chennai.", at: base - 6 * DAY - 2 * HOUR, sum: [["Device", "Chrome on Pixel 8"], ["Location", "Chennai, India"], ["Not you?", "Change your password in Login & Security"]] },
   { id: "seed-sec-2", cat: "Security", title: "Mobile number verified", text: "Your mobile number was verified successfully.", at: base - 40 * DAY, sum: [["Change", "Mobile number verified"], ["Where", "Profile > Login & Security"]] },
-  { id: "seed-pay-1", cat: "Wallet / Payments", title: "Wallet credit", text: "₹500 was added to your wallet.", at: base - 9 * DAY - 5 * HOUR, to: "/wallet", sum: [["Amount", "₹500"], ["Type", "Wallet recharge"], ["Status", "Successful"]] },
-  { id: "seed-pay-2", cat: "Wallet / Payments", title: "Payment successful", text: "₹499 paid for Career Clarity Pack.", at: base - 9 * DAY, to: "/perks/benefits", sum: [["Amount", "₹499"], ["For", "Career Clarity Pack"], ["Status", "Successful"]] },
-  { id: "seed-pay-3", cat: "Wallet / Payments", title: "Refund credited", text: "₹349 was refunded to your wallet for a cancelled appointment.", at: base - 10 * DAY + 3 * HOUR, to: "/wallet", sum: [["Amount", "₹349"], ["Reason", "Appointment cancelled"], ["Credited to", "Wallet"]] },
-  { id: "seed-pay-4", cat: "Wallet / Payments", title: "AutoPay debit", text: "₹149 was debited for AstroConnect Plus.", at: base - 23 * DAY, to: "/perks/plans", sum: [["Amount", "₹149"], ["Plan", "AstroConnect Plus"], ["Paid by", "UPI ••42"]] },
-  { id: "seed-sub-1", cat: "Subscriptions", title: "Subscription activated", text: "Your Silver subscription with Meenakshi Iyer is active.", at: base - 10 * DAY, to: "/perks/plans", sum: [["Plan", "Silver · Meenakshi Iyer"], ["Valid", "30 days"], ["Auto-renew", "Off"]] },
-  { id: "seed-sub-2", cat: "Subscriptions", title: "Subscription ended", text: "Your Gold subscription with Arvind Nair has ended.", at: base - 41 * DAY, to: "/perks/plans", sum: [["Plan", "Gold · Arvind Nair"], ["Status", "Expired"], ["Following", "You keep following"]] },
-  { id: "seed-gen-1", cat: "General", title: "New post from Meenakshi Iyer", text: "Weekly Forecast is now available to read.", at: base - 1 * DAY - 3 * HOUR, to: "/perks/contents", sum: [["From", "Meenakshi Iyer"], ["Post", "Weekly Forecast"], ["Access", "Followers"]] },
+  { id: "seed-pay-1", cat: "Wallet / Payments", title: "Wallet credit", text: "₹500 was added to your wallet.", at: base - 9 * DAY - 5 * HOUR, to: "/wallet?focus=w-recharge-500|w-recharge", sum: [["Amount", "₹500"], ["Type", "Wallet recharge"], ["Status", "Successful"]] },
+  { id: "seed-pay-2", cat: "Wallet / Payments", title: "Payment successful", text: "₹499 paid for Career Clarity Pack.", at: base - 9 * DAY, to: "/perks/benefits?focus=pb-career-clarity-pack", sum: [["Amount", "₹499"], ["For", "Career Clarity Pack"], ["Status", "Successful"]] },
+  { id: "seed-pay-3", cat: "Wallet / Payments", title: "Refund credited", text: "₹349 was refunded to your wallet for a cancelled appointment.", at: base - 10 * DAY + 3 * HOUR, to: "/wallet?focus=w-refund-349|w-refund", sum: [["Amount", "₹349"], ["Reason", "Appointment cancelled"], ["Credited to", "Wallet"]] },
+  { id: "seed-pay-4", cat: "Wallet / Payments", title: "AutoPay debit", text: "₹149 was debited for AstroConnect Plus.", at: base - 23 * DAY, to: "/perks/plans?focus=plus", sum: [["Amount", "₹149"], ["Plan", "AstroConnect Plus"], ["Paid by", "UPI ••42"]] },
+  { id: "seed-sub-1", cat: "Subscriptions", title: "Subscription activated", text: "Your Silver subscription with Meenakshi Iyer is active.", at: base - 10 * DAY, to: "/perks/plans?focus=SUB-20481|sub-0-silver", sum: [["Plan", "Silver · Meenakshi Iyer"], ["Valid", "30 days"], ["Auto-renew", "Off"]] },
+  { id: "seed-sub-2", cat: "Subscriptions", title: "Subscription ended", text: "Your Gold subscription with Arvind Nair has ended.", at: base - 41 * DAY, to: "/perks/plans?focus=SUB-19876|sub-1-gold", sum: [["Plan", "Gold · Arvind Nair"], ["Status", "Expired"], ["Following", "You keep following"]] },
+  { id: "seed-gen-1", cat: "General", title: "New post from Meenakshi Iyer", text: "Weekly Forecast is now available to read.", at: base - 1 * DAY - 3 * HOUR, to: "/perks/contents?focus=post-p2", sum: [["From", "Meenakshi Iyer"], ["Post", "Weekly Forecast"], ["Access", "Followers"]] },
   { id: "seed-gen-2", cat: "General", title: "Instant Call and Chat prices", text: "Each astrologer now shows their own price per minute.", at: base - 5 * DAY, to: "/services/call", sum: [["What changed", "Individual per-minute prices"], ["Minimum", "5 minutes prepaid"]] },
 ];
 
@@ -67,25 +70,27 @@ export function buildNotifications({ log, acts, cards, seed, now }) {
     const sum = l.kind === "apptRem"
       ? [["Appointment", fmtDT(l.start) + " IST"], ["With", l.who], ["Reminder", l.lb + " before"], ["Sent", fmtDT(l.at) + " IST"]]
       : [["Received", fmtDT(l.at) + " IST"], ["Category", cat]];
+    if (cat === "Appointments" && to === catPath[cat]) to = withFocus(to, [l.kind === "apptRem" ? "act-" + parseInt(l.id, 10) : null, l.start ? tKey(l.start) : null]);
     add(norm({ id: "log-" + l.id, cat, title, text: l.text, at: l.at, to, sum }));
   });
 
   // 2a. Appointments: confirmation, reminders and completion/cancellation for the user's own appointments.
   const logged = new Set((log || []).map((l) => l.id));
   (acts || []).filter((a) => a.type === "Appointment" && a.start).forEach((a) => {
+    const apTo = withFocus(catPath.Appointments, ["act-" + a.id, tKey(a.start)]);
     const when = fmtDT(a.start) + " IST", end = a.start + (a.dur || 30) * MIN;
     const rows = (extra) => [["Appointment", when], ["With", a.who], ["Duration", (a.dur || 30) + " min"]].concat(extra || []);
-    if (a.bookedAt && !/no-show/.test(a.status) && !logged.has(a.id + "-b")) add(norm({ id: "ap-" + a.id + "-bk", cat: "Appointments", title: "Appointment confirmed", text: "Your appointment with " + a.who + " is confirmed for " + when + ".", at: a.bookedAt, sum: rows([["Status", "Confirmed"]]) }));
+    if (a.bookedAt && !/no-show/.test(a.status) && !logged.has(a.id + "-b")) add(norm({ to: apTo, id: "ap-" + a.id + "-bk", cat: "Appointments", title: "Appointment confirmed", text: "Your appointment with " + a.who + " is confirmed for " + when + ".", at: a.bookedAt, sum: rows([["Status", "Confirmed"]]) }));
     if (a.status === "Completed") {
       // Past appointments keep the reminders they would have received, each stamped at its own interval.
       ((a.sent || []).length ? [] : (a.id % 2 ? [DAY, 15 * MIN] : [HOUR])).forEach((ms) => {
-        if (a.start - ms >= (a.bookedAt || 0)) add(norm({ id: "ap-" + a.id + "-r" + ms, cat: "Appointments", title: "Appointment reminder", text: "Reminder: your appointment with " + a.who + " is in " + REM_LABEL[ms] + " (" + when + ").", at: a.start - ms, sum: rows([["Reminder", REM_LABEL[ms] + " before"], ["Sent", fmtDT(a.start - ms) + " IST"]]) }));
+        if (a.start - ms >= (a.bookedAt || 0)) add(norm({ to: apTo, id: "ap-" + a.id + "-r" + ms, cat: "Appointments", title: "Appointment reminder", text: "Reminder: your appointment with " + a.who + " is in " + REM_LABEL[ms] + " (" + when + ").", at: a.start - ms, sum: rows([["Reminder", REM_LABEL[ms] + " before"], ["Sent", fmtDT(a.start - ms) + " IST"]]) }));
       });
-      add(norm({ id: "ap-" + a.id + "-done", cat: "Appointments", title: "Appointment completed", text: "Your appointment with " + a.who + " was completed.", at: end, sum: rows([["Status", "Completed"]]) }));
+      add(norm({ to: apTo, id: "ap-" + a.id + "-done", cat: "Appointments", title: "Appointment completed", text: "Your appointment with " + a.who + " was completed.", at: end, sum: rows([["Status", "Completed"]]) }));
     } else if (/^Cancelled/.test(a.status)) {
-      add(norm({ id: "ap-" + a.id + "-cx", cat: "Appointments", title: "Appointment cancelled", text: "Your appointment with " + a.who + " on " + when + " was cancelled. ₹" + (a.price || 0) + " was refunded.", at: a.start - DAY, sum: rows([["Status", "Cancelled"], ["Refund", "₹" + (a.price || 0) + " to wallet"]]) }));
+      add(norm({ to: apTo, id: "ap-" + a.id + "-cx", cat: "Appointments", title: "Appointment cancelled", text: "Your appointment with " + a.who + " on " + when + " was cancelled. ₹" + (a.price || 0) + " was refunded.", at: a.start - DAY, sum: rows([["Status", "Cancelled"], ["Refund", "₹" + (a.price || 0) + " to wallet"]]) }));
     } else if (/no-show/.test(a.status)) {
-      add(norm({ id: "ap-" + a.id + "-ns", cat: "Appointments", title: "Astrologer did not join", text: a.who + " did not join your appointment. ₹" + (a.price || 0) + " was refunded.", at: a.start + 15 * MIN, sum: rows([["Status", "Astrologer did not join"], ["Refund", "₹" + (a.price || 0) + " to wallet"]]) }));
+      add(norm({ to: apTo, id: "ap-" + a.id + "-ns", cat: "Appointments", title: "Astrologer did not join", text: a.who + " did not join your appointment. ₹" + (a.price || 0) + " was refunded.", at: a.start + 15 * MIN, sum: rows([["Status", "Astrologer did not join"], ["Refund", "₹" + (a.price || 0) + " to wallet"]]) }));
     }
   });
 
@@ -100,10 +105,10 @@ export function buildNotifications({ log, acts, cards, seed, now }) {
   HISTORY.forEach((r) => {
     const kind = r.kind === "call" ? "Calls" : "Chats", word = r.kind, who = nm(r.astro), t = r.endAt || r.bookedAt;
     const rows = [["With", who], ["ID", r.id], ["Status", r.status]];
-    if (r.status === "Completed" && r.kind === "chat" && now - r.endAt < DAY) add(norm({ id: "h-" + r.id + "-tr", cat: kind, title: "Chat transcript available", text: "Your chat with " + who + " ended. You can read the transcript for 24 hours.", at: r.endAt, sum: rows.concat([["Transcript until", fmtDT(r.endAt + DAY) + " IST"]]) }));
+    if (r.status === "Completed" && r.kind === "chat" && now - r.endAt < DAY) add(norm({ to: withFocus(catPath[kind], ["h-" + r.id]), id: "h-" + r.id + "-tr", cat: kind, title: "Chat transcript available", text: "Your chat with " + who + " ended. You can read the transcript for 24 hours.", at: r.endAt, sum: rows.concat([["Transcript until", fmtDT(r.endAt + DAY) + " IST"]]) }));
     if (now - t > 14 * DAY) return;
-    if (r.status === "Missed") add(norm({ id: "h-" + r.id + "-ms", cat: kind, title: "Request not accepted", text: who + " did not accept your " + word + " request in time. You were not charged.", at: r.bookedAt + 30000, sum: rows }));
-    if (r.status === "Not Connected") add(norm({ id: "h-" + r.id + "-nc", cat: kind, title: "Refund credited", text: "Your " + word + " with " + who + " could not connect. ₹" + ((r.refund || {}).amt || 0) + " was refunded.", at: (r.refund || {}).on || r.bookedAt, sum: rows.concat([["Refund", "₹" + ((r.refund || {}).amt || 0)]]) }));
+    if (r.status === "Missed") add(norm({ to: withFocus(catPath[kind], ["h-" + r.id]), id: "h-" + r.id + "-ms", cat: kind, title: "Request not accepted", text: who + " did not accept your " + word + " request in time. You were not charged.", at: r.bookedAt + 30000, sum: rows }));
+    if (r.status === "Not Connected") add(norm({ to: withFocus(catPath[kind], ["h-" + r.id]), id: "h-" + r.id + "-nc", cat: kind, title: "Refund credited", text: "Your " + word + " with " + who + " could not connect. ₹" + ((r.refund || {}).amt || 0) + " was refunded.", at: (r.refund || {}).on || r.bookedAt, sum: rows.concat([["Refund", "₹" + ((r.refund || {}).amt || 0)]]) }));
   });
 
   // 2d. Remedies: new remedy, today's reminder, completion. Day-by-day actions stay on the remedy page.

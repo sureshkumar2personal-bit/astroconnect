@@ -3,10 +3,11 @@ import { SERVICE_TYPES, groupTotals, loadRevenueData, monthOf } from '../../data
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, ViewButton, dt, monthLabel, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_SET, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, iso, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, iso, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
 const EMPTY = { query: '', type: 'all', from: '', to: '' };
 const SORTS = [
@@ -70,21 +71,23 @@ export default function ServiceRevenuePage() {
   ];
 
   return (
-    <div className="users services">
-      <FinanceHead title="Service Revenue" subtitle="Amounts users paid for services, refunds credited back to the wallet, and net revenue. Commission is shown only for confirmed rates." />
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>Service Revenue</h1>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Calculating service revenue" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <>
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SelectFilter label="Service Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All services'], ...SERVICE_TYPES]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
           </FilterBar>
           <Section
             id="sr-type"
+            className="card"
             title="Revenue by Service"
-            description="Gross = payments for services (wallet and direct). Refunds are counted once, by their wallet credit. Wallet top-ups are not service revenue."
             actions={<ExportPair title="Service Revenue by Service" columns={typeCols} rows={total ? [...byType, total] : byType} fileBase="astroconnect-service-revenue" notify={notify} />}
           >
             <DataTable
@@ -103,7 +106,7 @@ export default function ServiceRevenuePage() {
               ]}
             />
           </Section>
-          <Section id="sr-month" title="Monthly Revenue" actions={<ExportPair title="Monthly Service Revenue" columns={[{ header: 'Month', value: (g) => monthLabel(g.key), width: 18 }, ...typeCols.slice(1, 5), typeCols[6]]} rows={byMonth} fileBase="astroconnect-monthly-revenue" notify={notify} />}>
+          <Section className="card" id="sr-month" title="Monthly Revenue" actions={<ExportPair title="Monthly Service Revenue" columns={[{ header: 'Month', value: (g) => monthLabel(g.key), width: 18 }, ...typeCols.slice(1, 5), typeCols[6]]} rows={byMonth} fileBase="astroconnect-monthly-revenue" notify={notify} />}>
             <DataTable
               caption="Monthly revenue"
               rows={months.rows}
@@ -118,14 +121,13 @@ export default function ServiceRevenuePage() {
                 { key: 'cm', header: 'Platform Commission', className: 'is-num', render: (g) => commissionCell(g) },
               ]}
             />
-            {months.pager('months')}
+            <div className="tq-pager">{months.pager('months')}</div>
           </Section>
-          <Section id="sr-records" title="Service Revenue Records" actions={<ExportPair title="Service Revenue Records" columns={recordCols} rows={records} fileBase="astroconnect-service-revenue-records" notify={notify} />}>
+          <Section className="card" id="sr-records" title="Service Revenue Records" actions={<ExportPair title="Service Revenue Records" columns={recordCols} rows={records} fileBase="astroconnect-service-revenue-records" notify={notify} />}>
             <FilterBar>
               <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Service ID, User or Astrologer" />
               <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
             </FilterBar>
-            <p className="p-small p-muted">{formatNumber(records.length)} services match.</p>
             <DataTable
               caption="Service revenue records"
               rows={paged.rows}
@@ -143,7 +145,7 @@ export default function ServiceRevenuePage() {
                 { key: 'v', header: 'Details', render: (s) => <ViewButton onClick={() => setOpen(s)} /> },
               ]}
             />
-            {paged.pager('services')}
+            <div className="tq-pager">{paged.pager('services')}</div>
           </Section>
         </>
       )}

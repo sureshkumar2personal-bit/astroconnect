@@ -23,25 +23,25 @@ function AnswerDetail() {
         </div>
       </section>
       {app.ansWaiting ? (
-        <section className="card u-14">{"Waiting for "}{app.ans.who}{" to answer. Answer due by "}{app.ans.due}{" (30 days, IST). If it is not answered in time, the question is cancelled and refunded to your Wallet (D-18, D-32). We will notify you (critical alert · D-15)."}</section>
+        <section className="card u-14">{"Waiting for "}{app.ans.who}{" to answer. Answer due by "}{app.ans.due}{" (30 days, IST). If it is not answered in time, the question is cancelled and refunded to your Wallet. We will notify you."}</section>
       ) : null}
       {app.ans.corrActive ? (
         <section className="card u-29">
           <h2 className="u-41">Correction requested</h2>
-          <p className="u-33">{"The astrologer asked you to correct this question. Replace it with another General Question: same slot, no extra payment, no upgrade to Personal (AD-35, D-34). The original deadline ("}{app.ans.due}{" IST) continues."}</p>
+          <p className="u-33">{"The astrologer asked you to correct this question. Replace it with another General Question: same slot, no extra payment, no upgrade to Personal. The original deadline ("}{app.ans.due}{" IST) continues."}</p>
           <div><button className="btn-p" onClick={app.ans.corrReplace}>Replace question</button></div>
         </section>
       ) : null}
       {app.ans.corrCycles ? <p className="u-15">{"Corrections so far: "}{app.ans.corrCycles}{". The astrologer may ask again; the original deadline continues."}</p> : null}
       {app.ansCancelled ? (
-        <section className="card u-14">{"Not answered within 30 days: this question was cancelled and the amount refunded to your Wallet (D-18, D-32)."}</section>
+        <section className="card u-14">{"Not answered within 30 days: this question was cancelled and the amount refunded to your Wallet."}</section>
       ) : null}
       {app.ansDone ? (
         <div className="u-25">
           <section className="card answer-detail-2">
             <h2 className="u-41">Astrologer's answer</h2>
             <p className="answer-detail-3">{app.ans.answer}</p>
-            <div className="u-13">{app.ans.len}{" / 1,500 characters · typed or converted from voice · cannot be edited after delivery (D-23)"}</div>
+            <div className="u-13">{app.ans.len}{" / 1,500 characters · typed or converted from voice · cannot be edited after delivery"}</div>
             {app.ans.attList.length ? (
               <div className="ad-att">
                 <span className="u-13">{"Attachments ("}{app.ans.attList.length}{" of 3 · JPEG, PDF or TXT)"}</span>
@@ -68,7 +68,7 @@ function AnswerDetail() {
             <button className="card hov answer-detail-4" onClick={app.goRemedy}>
               <span className="answer-detail-5">REMEDY ATTACHED</span>
               <span className="answer-detail-6">Open the Remedy Tracker to see the remedy attached to this answer.</span>
-              <span className="u-21">Saved in your Remedy Tracker (D-11) ›</span>
+              <span className="u-21">Saved in your Remedy Tracker ›</span>
             </button>
           </section>
           <section className="card u-29">
@@ -80,22 +80,22 @@ function AnswerDetail() {
             <div className="answer-detail-7">
               <div style={cssToStyle(app.ans.bar)} />
             </div>
-            <p className="u-33">You can dispute within 7 days of receiving the answer, to request an additional answer (D-08).</p>
-            {app.ans.windowClosed ? <p className="u-33">The 7-day dispute window has closed (D-08).</p> : null}
+            <p className="u-33">You can dispute within 7 days of receiving the answer, to request an additional answer.</p>
+            {app.ans.windowClosed ? <p className="u-33">The 7-day dispute window has closed.</p> : null}
             {app.ans.canDispute ? (
               <div>
                 <button className="btn-p" onClick={app.ans.dispute}>Raise dispute</button>
               </div>
             ) : null}
             {app.ans.disputed ? (
-              <span className="pill answer-detail-8">{"Dispute raised on "}{app.ans.dRaised}{" · one dispute per question (D-19)"}</span>
+              <span className="pill answer-detail-8">{"Dispute raised on "}{app.ans.dRaised}{" · one dispute per question"}</span>
             ) : null}
-            {app.ans.dAdmin ? <p className="u-33">The astrologer did not answer within 3 days, so the dispute moved to Admin Review (D-19).</p> : null}
+            {app.ans.dAdmin ? <p className="u-33">The astrologer did not answer within 3 days, so the dispute moved to Admin Review.</p> : null}
             {app.ans.dAnswered ? (
               <div className="card answer-detail-2">
                 <h2 className="u-41">Dispute answer</h2>
                 <p className="answer-detail-3">{app.ans.dAnswerText}</p>
-                <p className="u-33">No further dispute can be raised after the dispute answer (D-19).</p>
+                <p className="u-33">No further dispute can be raised after the dispute answer.</p>
                 {app.ans.canComplain ? (
                   <div>
                     <button className="btn-g" onClick={app.ans.complaint}>Raise Platform Complaint</button>

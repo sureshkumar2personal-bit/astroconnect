@@ -4,6 +4,7 @@ import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { IC } from "./exploreIcons";
+import { useInstant } from "../Instant/InstantContext";
 import "./Explore.css";
 
 function Icon({ d, size = 16, fill }) {
@@ -51,6 +52,8 @@ export function matchF(a, f) {
 export const nSel = (f) => Object.keys(f).reduce((n, k) => n + f[k].length, 0);
 
 export function ExCard({ a, onFollow, mode }) {
+  // Call and Chat use the same flow as Home: consultation details -> request -> Booking & Payment.
+  const inst = useInstant();
   const tags = a.expertise.slice(0, 3);
   const busy = a.avail === "Busy", off = !a.online;
   const state = off ? "off" : busy ? "busy" : "";
@@ -85,8 +88,8 @@ export function ExCard({ a, onFollow, mode }) {
       </div>
       {a.canContact ? (
         <div className="ic-ctas">
-          {mode !== "chat" ? <button className="btn-p ic-cta" onClick={a.call} aria-label={"Call " + a.name}>Call Now</button> : null}
-          {mode !== "call" ? <button className="btn-p ic-cta" onClick={a.chat} aria-label={"Chat with " + a.name}>Chat Now</button> : null}
+          {mode !== "chat" ? <button className="btn-p ic-cta" onClick={() => inst.begin(a, "call")} aria-label={"Call " + a.name}>Call Now</button> : null}
+          {mode !== "call" ? <button className="btn-p ic-cta" onClick={() => inst.begin(a, "chat")} aria-label={"Chat with " + a.name}>Chat Now</button> : null}
         </div>
       ) : null}
     </article>

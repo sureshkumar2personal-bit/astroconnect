@@ -1,0 +1,13 @@
+/* Row opened from a notification: a soft glow that fades out */
+.focus-flash {
+  position: relative;
+  animation: focus-flash 3.2s ease-out 1;
+  scroll-margin: 120px;
+}
+@keyframes focus-flash {
+  0%, 55% { box-shadow: 0 0 0 3px #f6c244, 0 0 24px 4px rgba(246, 194, 68, .45); }
+  100% { box-shadow: 0 0 0 0 rgba(246, 194, 68, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-flash { animation: none; box-shadow: 0 0 0 3px #f6c244; }
+}

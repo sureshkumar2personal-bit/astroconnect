@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, ViewButton, dt, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, PageHead, UnavailableAction, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_FINALISED, UnavailableAction, useToast } from '../Services/components/ServiceBits.jsx';
 import { inRange, iso, useLoaded } from '../Finance/components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -61,26 +61,27 @@ export default function DocumentManagementPage() {
 
   return (
     <div className="users services">
-      <PageHead section={null} title="Document Management" subtitle="Documents uploaded by astrologers and other permitted accounts. Documents are optional and are not required to provide services." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Document Management</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading documents" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="dm-list"
           title="Uploaded Documents"
-          description={`${formatNumber(rows.length)} documents · ${byType.map(([t, n]) => `${t} ${formatNumber(n)}`).join(' · ')}. No assistant documents are recorded.`}
           actions={<ExportPair title="Document Management" columns={columns} rows={rows} fileBase="astroconnect-documents" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Document ID, file name, Astrologer name or ID" />
             <SelectFilter label="Related To" value={f.owner} onChange={(v) => set({ owner: v })} options={[['all', 'All accounts'], ...OWNER_TYPES]} />
             <SelectFilter label="Document Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All types'], ...types]} />
             <SelectFilter label="Recorded Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...statuses]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} documents match.</p>
           <DataTable
             caption="Uploaded documents"
             rows={paged.rows}
@@ -95,7 +96,7 @@ export default function DocumentManagementPage() {
               { key: 'v', header: 'Details', render: (x) => <ViewButton onClick={() => setOpen(x)} /> },
             ]}
           />
-          {paged.pager('documents')}
+          <div className="tq-pager">{paged.pager('documents')}</div>
         </Section>
       )}
       {open && (

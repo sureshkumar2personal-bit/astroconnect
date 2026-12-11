@@ -7,10 +7,11 @@ import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DateFilter, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, ViewButton, dt, money, usePaged } from '../UserProfile/components/ui.jsx';
 import { DecisionDialog } from '../UserProfile/tabs/WalletTab.jsx';
 import { ErrorState, ExportPair, LoadingState, UserLink, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, useLoaded } from './components/FinanceBits.jsx';
+import { inRange, useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
 const STATUSES = ['Pending', 'Approved', 'Rejected'];
 const SORTS = [
@@ -29,9 +30,9 @@ const key = (a) => `${a.id}|${a.userId}`;
 // only Pending requests can be decided, a rejection needs a reason, and only
 // an approved request posts one wallet transaction. Astrologer wallet
 // adjustments have no documented request process (Not finalised).
-export default function WalletAdjustmentsPage({ session }) {
+export default function WalletAdjustmentsPage({ session, initialQuery = '' }) {
   const state = useLoaded(loadWalletIndex);
-  const [f, setF] = useState(EMPTY);
+  const [f, setF] = useState({ ...EMPTY, query: initialQuery });
   const [sort, setSort] = useState('at:desc');
   const [openId, setOpenId] = useState(null);
   const [deciding, setDeciding] = useState(null);
@@ -74,27 +75,27 @@ export default function WalletAdjustmentsPage({ session }) {
   ];
 
   return (
-    <div className="users services">
-      <FinanceHead title="Wallet Adjustments" subtitle="Wallet Adjustment Requests. A balance changes only after Super Admin approval; rejected requests keep their reason." />
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>Wallet Adjustments</h1>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading adjustment requests" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="wa-list"
+          className="card"
           title="Adjustment Requests"
-          description={`${STATUSES.map((s) => `${s} ${formatNumber(counts[s])}`).join(' · ')}.`}
           actions={<ExportPair title="Wallet Adjustments" columns={columns} rows={rows} fileBase="astroconnect-wallet-adjustments" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Account name or ID, Adjustment ID" />
             <SelectFilter label="Account Type" value={f.account} onChange={(v) => set({ account: v })} options={[['all', 'All accounts'], 'User', 'Astrologer']} />
             <SelectFilter label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[['all', 'All statuses'], ...STATUSES]} />
             <SelectFilter label="Adjustment Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'Credit and Debit'], 'Credit', 'Debit']} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} requests match.</p>
           <DataTable
             caption="Wallet adjustment requests"
             rows={paged.rows}
@@ -139,7 +140,7 @@ export default function WalletAdjustmentsPage({ session }) {
               },
             ]}
           />
-          {paged.pager('requests')}
+          <div className="tq-pager">{paged.pager('requests')}</div>
         </Section>
       )}
       {open && <AdjustmentDetails a={open} onClose={() => setOpenId(null)} onDecide={(approve) => setDeciding({ request: open, approve })} />}
@@ -194,8 +195,9 @@ function AdjustmentDetails({ a, onClose, onDecide }) {
         </p>
       )}
       <SubHeading>Audit History</SubHeading>
-      <DataTable
-        caption="Audit history for this request"
+      <div className="ap-table">
+        <DataTable
+          caption="Audit history for this request"
         rows={audit}
         empty={<p className="p-small p-muted">No audit entries.</p>}
         columns={[
@@ -204,6 +206,7 @@ function AdjustmentDetails({ a, onClose, onDecide }) {
           { key: 'by', header: 'By', render: (e) => (e.by ? `${e.by.name} · ${e.by.role}` : '—') },
         ]}
       />
+      </div>
       <p className="p-small p-muted">
         New requests are created from the <a className="u-name" href={`${href(userProfilePath(a.userId))}?tab=wallet`}>user’s Wallet</a>.
       </p>

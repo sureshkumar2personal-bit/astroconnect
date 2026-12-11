@@ -3,7 +3,7 @@ import { loadAstroFinanceIndex } from '../../data/astroFinanceIndex.js';
 import { getAstrologerProfile } from '../../data/astrologersStore.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, SubHeading, Timeline, ViewButton, d, dt, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, PageHead, useToast } from '../Services/components/ServiceBits.jsx';
+import { AstroLink, ErrorState, ExportPair, LoadingState, useToast } from '../Services/components/ServiceBits.jsx';
 import { useLoaded } from '../Finance/components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
@@ -62,23 +62,27 @@ export default function AvailabilityPage() {
 
   return (
     <div className="users services">
-      <PageHead section="Operations" title="Availability" subtitle="Astrologer availability and schedules. View only — schedules are managed by astrologers under the approved Astrologer App rules." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Availability</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading schedules" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="av-list"
           title="Astrologer Availability"
-          description={`${counts.map(([s, n]) => `${s} ${formatNumber(n)}`).join(' · ')} · Next 7 days: ${formatNumber(slots.available)} open, ${formatNumber(slots.booked)} booked, ${formatNumber(slots.blocked)} blocked appointment slots`}
           actions={<ExportPair title="Astrologer Availability" columns={columns} rows={rows} fileBase="astroconnect-availability" notify={notify} />}
         >
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
+          <FilterBar>
             <SearchFilter label="Search" value={f.query} onChange={(v) => set({ query: v })} placeholder="Astrologer name or ID" />
             <SelectFilter label="Availability" value={f.state} onChange={(v) => set({ state: v })} options={[['all', 'All states'], ...STATES]} />
             <SelectFilter label="Account Status" value={f.account} onChange={(v) => set({ account: v })} options={[['all', 'All accounts'], ...accounts]} />
             <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} astrologers match.</p>
           <DataTable
             caption="Astrologer availability"
             rows={paged.rows}
@@ -94,7 +98,7 @@ export default function AvailabilityPage() {
               { key: 'v', header: 'Details', render: (a) => <ViewButton onClick={() => setOpen(a)} /> },
             ]}
           />
-          {paged.pager('astrologers')}
+          <div className="tq-pager">{paged.pager('astrologers')}</div>
         </Section>
       )}
       {open && <ScheduleDetails row={open} onClose={() => setOpen(null)} />}

@@ -319,3 +319,67 @@
 .tq-table .p-pill {
   white-space: nowrap;
 }
+
+.tq-pager .u-pager__info,
+.tq-pager .u-pager__size {
+  display: none;
+}
+
+.ap-table .p-table-wrap {
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+.ap-table .p-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+}
+
+.ap-table .p-table th,
+.ap-table .p-table td {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+
+.tc-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tc-detail .p-subhead {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+}
+
+.tc-detail .p-fields {
+  gap: 12px 16px;
+}
+
+.tc-detail .p-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tc-detail,
+.tc-detail * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tc-detail .p-actions button,
+.tc-detail .u-btn {
+  white-space: normal;
+  text-align: left;
+  height: auto;
+}

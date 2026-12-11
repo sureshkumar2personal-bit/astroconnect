@@ -1,15 +1,33 @@
-import { useMemo, useState } from 'react';
-import { COMMISSION_RULES, SERVICE_TYPES, groupTotals, loadRevenueData, monthOf } from '../../data/revenueData.js';
-import { formatNumber } from '../../components/charts/chartUtils.js';
-import { DataTable, DateFilter, Empty, FilterBar, SearchFilter, Section, SelectFilter, monthLabel, money, usePaged } from '../UserProfile/components/ui.jsx';
-import { AstroLink, ErrorState, ExportPair, LoadingState, NOT_SET, useToast } from '../Services/components/ServiceBits.jsx';
-import { FinanceHead, inRange, useLoaded } from './components/FinanceBits.jsx';
+import { CommissionAnalytics, CommissionKpis } from './components/FinancePageAnalytics.jsx';
+import { useState } from 'react';
+import { COMMISSION_RULES, loadRevenueData } from '../../data/revenueData.js';
+import { DataTable, DetailPanel, Fields, Pill, Section, money } from '../UserProfile/components/ui.jsx';
+import { ErrorState, LoadingState } from '../Services/components/ServiceBits.jsx';
+import { useLoaded } from './components/FinanceBits.jsx';
 import '../Users/UsersPage.css';
 import '../UserProfile/UserProfilePage.css';
 import '../Services/ServicesPage.css';
+import './FinanceDesign.css';
 
-const EMPTY = { type: 'all', from: '', to: '' };
-const rateText = (r) => (r.free ? 'Free — no commission' : r.rate === null ? NOT_SET : `${Math.round(r.rate * 100)}%`);
+const COMMISSION_ORDER = ['Text Question', 'Appointment', 'Instant Call', 'Instant Chat', 'Live Session', 'Subscription', 'Wallet Top-up'];
+const serviceNotes = {
+  'Text Question': 'No rate may be assumed',
+  'Live Session': 'Free for now. No paid workflow.',
+  Subscription: 'Terms on hold',
+  'Wallet Top-up': 'No commission on top-ups',
+};
+const percent = new Intl.NumberFormat('en-IN', { style: 'percent', maximumFractionDigits: 2 });
+const serviceOrder = new Map(COMMISSION_ORDER.map((service, index) => [service, index]));
+const configuration = [...COMMISSION_RULES].sort((a, b) => (serviceOrder.get(a.service) ?? COMMISSION_ORDER.length) - (serviceOrder.get(b.service) ?? COMMISSION_ORDER.length)).map((rule) => {
+  const { service } = rule;
+  const share = rule.rate !== null && service !== 'Wallet Top-up' ? percent.format(1 - rule.rate) : null;
+  return {
+    ...rule,
+    share,
+    status: rule.free ? 'Not configured' : rule.rate === null ? 'Pending decision' : 'Configured',
+    note: serviceNotes[service] ?? `Astrologer net ${share}`,
+  };
+});
 
 // Finance → Platform Commission. Commission is taken from Astrologer Earnings
 // (confirmed rates only: Call / Chat 2%, Appointment 3%, on the amount the
@@ -18,134 +36,83 @@ const rateText = (r) => (r.free ? 'Free — no commission' : r.rate === null ? N
 // (Super Admin), not here.
 export default function PlatformCommissionPage() {
   const state = useLoaded(loadRevenueData);
-  const [f, setF] = useState(EMPTY);
-  const [astroQuery, setAstroQuery] = useState('');
-  const [notify, toastNode] = useToast();
-  const set = (p) => setF((s) => ({ ...s, ...p }));
-
-  const earnings = useMemo(() => (state.data?.astro.earnings ?? []).filter((e) => (f.type === 'all' || e.serviceType === f.type) && inRange(e.bookedAt, f.from, f.to)), [state.data, f]);
-  const services = useMemo(() => (state.data?.services ?? []).filter((s) => (f.type === 'all' || s.type === f.type) && inRange(s.at, f.from, f.to)), [state.data, f]);
-  const byType = useMemo(() => {
-    const g = groupTotals(services, (s) => s.type);
-    return SERVICE_TYPES.filter((t) => g.has(t)).map((t) => g.get(t));
-  }, [services]);
-  const split = useMemo(() => {
-    const known = earnings.filter((e) => e.commission !== null);
-    const sum = (l) => l.reduce((t, e) => t + e.commission, 0);
-    return { total: sum(known), completed: sum(known.filter((e) => e.status !== 'Held')), held: sum(known.filter((e) => e.status === 'Held')), count: known.length };
-  }, [earnings]);
-  const byMonth = useMemo(() => [...groupTotals(services, (s) => monthOf(s.at)).values()].sort((a, b) => b.key.localeCompare(a.key)), [services]);
-  const months = usePaged(byMonth, 12, JSON.stringify(f));
-  const byAstro = useMemo(() => {
-    const m = new Map();
-    for (const e of earnings) {
-      if (e.commission === null) continue;
-      const g = m.get(e.astroId) ?? { astroId: e.astroId, astroName: e.astroName, count: 0, gross: 0, commission: 0, net: 0 };
-      g.count += 1;
-      g.gross += e.gross;
-      g.commission += e.commission;
-      g.net += e.net;
-      m.set(e.astroId, g);
-    }
-    const q = astroQuery.trim().toLowerCase();
-    return [...m.values()].filter((g) => !q || g.astroId.toLowerCase().includes(q) || g.astroName.toLowerCase().includes(q)).sort((a, b) => b.commission - a.commission || a.astroId.localeCompare(b.astroId));
-  }, [earnings, astroQuery]);
-  const astros = usePaged(byAstro, 10, JSON.stringify(f) + astroQuery);
-
-  const typeCols = [
-    { header: 'Service', value: (g) => g.key, width: 16 },
-    { header: 'Services', value: (g) => g.count, width: 10 },
-    { header: 'Amount Paid (after refunds)', value: (g) => g.net, width: 18 },
-    { header: 'Platform Commission', value: (g) => (g.commissionUnknown === g.count ? NOT_SET : g.commission), width: 16 },
-    { header: 'Astrologer Net', value: (g) => (g.commissionUnknown === g.count ? NOT_SET : g.astroNet), width: 14 },
-  ];
-  const astroCols = [
-    { header: 'Astrologer', value: (g) => `${g.astroName} (${g.astroId})`, width: 30 },
-    { header: 'Services (confirmed rates)', value: (g) => g.count, width: 14 },
-    { header: 'Gross', value: (g) => g.gross, width: 14 },
-    { header: 'Platform Commission', value: (g) => g.commission, width: 16 },
-    { header: 'Astrologer Net', value: (g) => g.net, width: 14 },
-  ];
+  const [previewRule, setPreviewRule] = useState(null);
 
   return (
-    <div className="users services">
-      <FinanceHead title="Platform Commission" subtitle="Commission on paid services at the approved rates, calculated on the amount the user paid after any offer discount." />
+    <div className="users services fin-page">
+      <header className="ph">
+        <div>
+          <h1>Commission</h1>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Calculating platform commission" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <>
-          <Section id="pc-rates" title="Commission Rates" description="Rates are controlled by Super Admin in Commission Settings. Old transactions keep their historical commission.">
-            <DataTable
-              caption="Approved commission rates"
-              rows={COMMISSION_RULES}
-              rowKey={(r) => r.service}
-              columns={[
-                { key: 's', header: 'Service', primary: true, render: (r) => r.service },
-                { key: 'r', header: 'Rate', render: (r) => (r.rate === null && !r.free ? <span className="p-muted">{NOT_SET}</span> : rateText(r)) },
-              ]}
-            />
-          </Section>
-          <FilterBar canClear={JSON.stringify(f) !== JSON.stringify(EMPTY)} onClear={() => setF(EMPTY)}>
-            <SelectFilter label="Service Type" value={f.type} onChange={(v) => set({ type: v })} options={[['all', 'All services'], ...SERVICE_TYPES]} />
-            <DateFilter label="From" value={f.from} onChange={(v) => set({ from: v })} max={f.to || undefined} />
-            <DateFilter label="To" value={f.to} onChange={(v) => set({ to: v })} min={f.from || undefined} />
-          </FilterBar>
+          <CommissionKpis earnings={state.data.astro.earnings} />
           <Section
-            id="pc-type"
-            title="Commission by Service"
-            description={`Total ${money(split.total)} from ${formatNumber(split.count)} services · completed ${money(split.completed)} · services not yet completed (Held) ${money(split.held)}.`}
-            actions={<ExportPair title="Platform Commission by Service" columns={typeCols} rows={byType} fileBase="astroconnect-platform-commission" notify={notify} />}
+            className="card commission-configuration"
+            id="pc-rates"
+            title="Commission configuration"
           >
             <DataTable
-              caption="Commission by service"
-              rows={byType}
-              rowKey={(g) => g.key}
-              empty={<Empty title="No services in this period" />}
+              caption="Commission configuration by service"
+              rows={configuration}
+              rowKey={(r) => r.service}
               columns={[
-                { key: 'k', header: 'Service', primary: true, render: (g) => g.key },
-                { key: 'c', header: 'Services', className: 'is-num', render: (g) => formatNumber(g.count) },
-                { key: 'n', header: 'Amount Paid (after refunds)', className: 'is-num', render: (g) => money(g.net) },
-                { key: 'cm', header: 'Platform Commission', className: 'is-num', render: (g) => (g.commissionUnknown === g.count ? <span className="p-muted">{NOT_SET}</span> : money(g.commission)) },
-                { key: 'an', header: 'Astrologer Net', className: 'is-num', render: (g) => (g.commissionUnknown === g.count ? <span className="p-muted">{NOT_SET}</span> : money(g.astroNet)) },
+                { key: 'service', header: 'Service', primary: true, render: (r) => (
+                  <span className="p-desc"><strong>{r.service}</strong><small className="p-small">{r.note}</small></span>
+                ) },
+                { key: 'rate', header: 'Commission rate', className: 'is-num', render: (r) => (
+                  r.rate === null ? <span className="p-muted">{r.status}</span> : <strong>{percent.format(r.rate)}</strong>
+                ) },
+                { key: 'share', header: 'Astrologer share', className: 'is-num', render: (r) => r.share ?? (r.rate === 0 ? 'N/A' : '—') },
+                { key: 'status', header: 'Status', render: (r) => <Pill value={r.status} /> },
+                { key: 'source', header: 'Source', render: (r) => <span className="commission-source">{r.source}</span> },
+                { key: 'actions', header: 'Action', render: (r) => (
+                  <button type="button" className="u-btn u-btn--ghost" aria-label={`Preview rate change for ${r.service}`}
+                    onClick={() => setPreviewRule(r)}>Change rate</button>
+                ) },
               ]}
             />
-            <p className="p-small p-muted">Refunded appointments (cancelled by the astrologer) earn no commission.</p>
           </Section>
-          <div className="p-grid-2">
-            <Section id="pc-month" title="Commission by Month">
-              <DataTable
-                caption="Commission by month"
-                rows={months.rows}
-                rowKey={(g) => g.key}
-                empty={<Empty title="No services in this period" />}
-                columns={[
-                  { key: 'm', header: 'Month', primary: true, render: (g) => monthLabel(g.key) },
-                  { key: 'cm', header: 'Commission', className: 'is-num', render: (g) => money(g.commission) },
-                ]}
-              />
-              {months.pager('months')}
-            </Section>
-            <Section id="pc-astro" title="Commission by Astrologer" actions={<ExportPair title="Platform Commission by Astrologer" columns={astroCols} rows={byAstro} fileBase="astroconnect-commission-by-astrologer" notify={notify} />}>
-              <FilterBar>
-                <SearchFilter label="Search astrologer" value={astroQuery} onChange={setAstroQuery} placeholder="Astrologer name or ID" />
-              </FilterBar>
-              <DataTable
-                caption="Commission by astrologer"
-                rows={astros.rows}
-                rowKey={(g) => g.astroId}
-                empty={<Empty title="No matching astrologers" />}
-                columns={[
-                  { key: 'a', header: 'Astrologer', primary: true, render: (g) => <AstroLink id={g.astroId} name={g.astroName} tab="wallet" /> },
-                  { key: 'c', header: 'Services', className: 'is-num', render: (g) => formatNumber(g.count) },
-                  { key: 'cm', header: 'Commission', className: 'is-num', render: (g) => money(g.commission) },
-                ]}
-              />
-              {astros.pager('astrologers')}
-            </Section>
-          </div>
+          <CommissionAnalytics earnings={state.data.astro.earnings} />
         </>
       )}
-      {toastNode}
+      {previewRule && <CommissionRatePreview rule={previewRule} onClose={() => setPreviewRule(null)} />}
     </div>
+  );
+}
+
+function CommissionRatePreview({ rule, onClose }) {
+  const [rate, setRate] = useState('');
+  const value = Number(rate);
+  const valid = rate !== '' && Number.isFinite(value) && value >= 0 && value <= 100;
+  const example = 1000;
+  const current = rule.rate === null ? null : example * rule.rate;
+  const proposed = valid ? example * value / 100 : null;
+  const hasShare = rule.service !== 'Wallet Top-up';
+
+  return (
+    <DetailPanel title="Change commission rate" subtitle={rule.service} onClose={onClose}>
+      <p className="p-small">Preview the effect on a ₹1,000 payment. Approved rates stay in effect.</p>
+      <div className="u-field">
+        <label className="u-label" htmlFor="commission-preview-rate">New rate (%)</label>
+        <input id="commission-preview-rate" className="u-input" type="number" min="0" max="100" step="0.01"
+          value={rate} onChange={(event) => setRate(event.target.value)} aria-invalid={rate !== '' && !valid} />
+      </div>
+      <div aria-live="polite">
+        <Fields columns={2} items={[
+          ['Current rate', rule.rate === null ? rule.status : percent.format(rule.rate)],
+          ['Proposed rate', valid ? percent.format(value / 100) : '—'],
+          ['Current commission', money(current)],
+          ['Proposed commission', money(proposed)],
+          ...(hasShare ? [
+            ['Current astrologer net', money(current === null ? null : example - current)],
+            ['Proposed astrologer net', money(proposed === null ? null : example - proposed)],
+          ] : []),
+        ]} />
+      </div>
+    </DetailPanel>
   );
 }

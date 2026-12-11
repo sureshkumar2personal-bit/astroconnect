@@ -7,8 +7,18 @@
 .wxp ul { list-style:none; margin:0; padding:0; }
 .wxp h1, .wxp h2, .wxp h3, .wxp p, .wxp dl, .wxp dd { margin:0; }
 .wx-main { display:flex; flex-direction:column; gap:20px; padding-bottom:40px; }
+.wx-cols { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:stretch; }
+.wx-colL, .wx-colR { display:flex; flex-direction:column; gap:20px; min-width:0; }
+.wx-colR > .wx-card { flex:1; }
+.wx-colL > .wx-head { flex:1; }
+.wx-colL > .wx-head > .wx-top { flex:1; }
+.wx-colR > .wx-card { display:flex; flex-direction:column; }
+.wx-colR .wx-more { margin-top:auto; padding-top:10px; gap:10px; flex-wrap:wrap; }
+.wx-pager { display:flex; align-items:center; gap:10px; }
+@media (max-width:900px) { .wx-cols { grid-template-columns:minmax(0,1fr); } }
 .wx-head { display:flex; flex-direction:column; gap:14px; }
 .wx-head h1 { font-family:var(--font-head); font-weight:700; font-size:32px; line-height:1.1; }
+.wx-title { margin:0; font-family:var(--font-head); font-weight:700; font-size:32px; line-height:1.1; }
 .wx-bal { display:flex; flex-direction:column; gap:2px; }
 .wx-balrow { display:flex; align-items:baseline; gap:3px; }
 .wx-rupee { font-size:26px; font-weight:500; color:var(--gold); }

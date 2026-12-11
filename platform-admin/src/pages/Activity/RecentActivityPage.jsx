@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ACTIVITY_CATEGORIES, activitiesForMonth, activityMonths, loadActivitySources } from '../../data/activityLog.js';
 import { formatNumber } from '../../components/charts/chartUtils.js';
 import { DataTable, DetailPanel, Empty, FilterBar, Fields, Pill, SearchFilter, Section, SelectFilter, ViewButton, dt, monthLabel, usePaged } from '../UserProfile/components/ui.jsx';
-import { ErrorState, ExportPair, LoadingState, PageHead, useToast } from '../Services/components/ServiceBits.jsx';
+import { ErrorState, ExportPair, LoadingState, useToast } from '../Services/components/ServiceBits.jsx';
 import { iso, useLoaded } from '../Finance/components/FinanceBits.jsx';
 import { href } from '../../router/useHashRoute.js';
 import { assistantProfilePath, astrologerProfilePath, userProfilePath } from '../../router/navigation.js';
@@ -58,23 +58,26 @@ export default function RecentActivityPage() {
 
   return (
     <div className="users services">
-      <PageHead section={null} title="Recent Activity" subtitle="Full activity history across users, astrologers, assistants, services, payments, wallet, settlements, refunds, disputes and Admin actions." />
+      <header className="u-head">
+        <div className="u-head__row">
+          <div>
+            <h1 className="u-head__title">Recent Activity</h1>
+          </div>
+        </div>
+      </header>
       {state.status === 'loading' && <LoadingState label="Loading activity history" />}
       {state.status === 'error' && <ErrorState message={state.message} />}
       {state.status === 'ready' && (
         <Section
           id="ra-list"
           title={`Activity — ${monthLabel(current)}`}
-          description={counts.filter(([, n]) => n).map(([c, n]) => `${c.replace(' activities', '')} ${formatNumber(n)}`).join(' · ')}
           actions={<ExportPair title={`Recent Activity — ${monthLabel(current)}`} columns={columns} rows={rows} fileBase={`astroconnect-activity-${current}`} notify={notify} />}
         >
-          <FilterBar canClear={category !== 'all' || query !== ''} onClear={() => { setCategory('all'); setQuery(''); }}>
+          <FilterBar>
+            <SearchFilter label="Search" value={query} onChange={setQuery} placeholder="Activity, User or Astrologer ID" />
             <SelectFilter label="Month" value={current} onChange={setMonth} options={months.map((m) => [m, monthLabel(m)])} />
             <SelectFilter label="Category" value={category} onChange={setCategory} options={[['all', 'All categories'], ...ACTIVITY_CATEGORIES]} />
-            <SearchFilter label="Search" value={query} onChange={setQuery} placeholder="Activity, User or Astrologer ID" />
-            <SelectFilter label="Sort by" value={sort} onChange={setSort} options={SORTS} />
           </FilterBar>
-          <p className="p-small p-muted">{formatNumber(rows.length)} activities match.</p>
           <DataTable
             caption="Activity history"
             rows={paged.rows}
@@ -89,8 +92,7 @@ export default function RecentActivityPage() {
               { key: 'v', header: 'Details', render: (a) => <ViewButton onClick={() => setOpen(a)} /> },
             ]}
           />
-          {paged.pager('activities')}
-          <p className="p-small p-muted">Account, payment, service and dispute audit history is never deleted.</p>
+          <div className="tq-pager">{paged.pager('activities')}</div>
         </Section>
       )}
       {open && (

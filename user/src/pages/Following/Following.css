@@ -5,6 +5,11 @@
 :root .following-page .fa-summary { display: flex; gap: 8px; }
 :root .following-page .fa-summary span { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(var(--ln), .35); background: color-mix(in srgb, rgb(var(--gl)) 10%, var(--glass-base)); color: var(--muted); font-size: 14px; }
 :root .following-page .fa-summary b { color: var(--ink); font-size: 16px; margin-right: 3px; }
+:root .following-page .fa-sumbtn { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(var(--ln), .35); background: color-mix(in srgb, rgb(var(--gl)) 10%, var(--glass-base)); color: var(--muted); cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+:root .following-page .fa-sumbtn:hover { border-color: var(--acc2); background: color-mix(in srgb, rgb(var(--gl)) 18%, var(--glass-base)); }
+:root .following-page .fa-sumbtn:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+:root .following-page .fa-sumbtn.on { background: #5a3cc0; border-color: #5a3cc0; color: #fff; }
+:root .following-page .fa-sumbtn.on b { color: #fff; }
 :root .following-page .fa-tools { display: flex; gap: 10px; align-items: center; }
 :root .following-page .fa-search { flex: 1; min-width: 0; }
 :root .following-page .fa-search input { width: 100%; min-height: 46px; padding: 0 16px; border-radius: 14px; background: color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); border: 1px solid rgba(var(--ln), .35); color: var(--ink); font: inherit; font-size: 15px; box-sizing: border-box; }

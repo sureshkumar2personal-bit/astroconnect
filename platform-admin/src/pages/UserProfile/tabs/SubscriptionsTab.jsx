@@ -36,7 +36,7 @@ export default function SubscriptionsTab({ profile }) {
         ]}
       />
 
-      <Section id="sub-list" title="Subscription Records" description="Purchase → successful payment → Active → renewal or cancellation → Expired. Access stops after expiry; records are never deleted.">
+      <Section id="sub-list" title="Subscription Records">
         <DataTable
           caption="Subscriptions"
           rows={subscriptions}
@@ -69,7 +69,7 @@ export default function SubscriptionsTab({ profile }) {
         />
       </Section>
 
-      <Section id="sub-failed" title="Failed Payment Attempts" description="Failed payments are not subscriptions and are not counted above.">
+      <Section id="sub-failed" title="Failed Payment Attempts">
         <DataTable
           caption="Failed subscription payments"
           rows={subscriptionFailures}
@@ -100,7 +100,16 @@ function SubscriptionDetails({ sub: s, all, onClose }) {
   const pay = s.payments?.[0];
 
   return (
-    <DetailPanel title={s.id} subtitle={`${s.plan} plan · ${s.astrologer.name} (${s.astrologer.id})`} onClose={onClose}>
+    <Section
+      id="sub-detail"
+      title={s.id}
+      description={`${s.plan} plan · ${s.astrologer.name} (${s.astrologer.id})`}
+      actions={
+        <button type="button" className="u-btn u-btn--sm" onClick={onClose}>
+          Close
+        </button>
+      }
+    >
       <SubHeading>Plan Details</SubHeading>
       <Fields
         columns={2}
@@ -137,6 +146,6 @@ function SubscriptionDetails({ sub: s, all, onClose }) {
           ['Refund Details', 'No refund recorded'],
         ]}
       />
-    </DetailPanel>
+    </Section>
   );
 }

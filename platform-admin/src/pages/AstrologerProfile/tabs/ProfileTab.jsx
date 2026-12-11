@@ -12,6 +12,7 @@ import { DataTable, Empty, Fields, Section, d, dt, money } from '../../UserProfi
 export default function ProfileTab({ profile, session, refresh, notify }) {
   const a = profile.astrologer;
   const [editing, setEditing] = useState(false);
+  const [detailTab, setDetailTab] = useState('personal');
   const pkgs = a.charges.packages.map((p) => `${p.minutes} min ${money(p.price)}`).join(' · ');
   const updated = profile.edits[0]?.at ?? a.joinedAt;
 
@@ -19,55 +20,79 @@ export default function ProfileTab({ profile, session, refresh, notify }) {
     <div className="p-stack">
       <Section
         id="ap-personal"
-        title="Personal Details"
+        title={
+          <div className="ap-subtabs ap-subtabs--lg" role="tablist" aria-label="Details view">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={detailTab === 'personal'}
+              className={`ap-subtab${detailTab === 'personal' ? ' is-active' : ''}`}
+              onClick={() => setDetailTab('personal')}
+            >
+              Personal Details
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={detailTab === 'professional'}
+              className={`ap-subtab${detailTab === 'professional' ? ' is-active' : ''}`}
+              onClick={() => setDetailTab('professional')}
+            >
+              Professional Details
+            </button>
+          </div>
+        }
         actions={
           <button type="button" className="u-btn" onClick={() => setEditing(true)}>
             Edit Profile Details
           </button>
         }
       >
-        <Fields
-          items={[
-            ['Astrologer ID', a.id],
-            ['Profile Photo', <Avatar key="p" user={a} size={32} />],
-            ['Full Name', a.name],
-            ['Gender', a.gender],
-            ['Date of Birth', d(a.dateOfBirth)],
-            ['Mobile', a.mobile],
-            ['Email', <span className="p-break" key="e">{a.email}</span>],
-            ['Location / Address', a.location],
-            ['Preferred Language', a.preferredLanguage],
-            ['Registration Date', dt(a.joinedAt)],
-            ['Registration Method', a.registrationMethod],
-          ]}
-        />
-      </Section>
-
-      <Section id="ap-professional" title="Professional Details">
-        <Fields
-          items={[
-            ['Display Name', a.displayName],
-            ['Specializations', a.specializations.join(', ')],
-            ['Astrology Types', a.astrologyTypes.join(', ')],
-            ['Experience', `${a.experience} years`],
-            ['Languages', a.languages.join(', ')],
-            ['Qualifications', a.qualifications.join(', ')],
-            ['Bio', a.bio, { wide: true }],
-            ['Professional Introduction', a.introduction, { wide: true }],
-            ['Services Offered', <ServiceChips key="s" offers={a.offers} />, { wide: true }],
-          ]}
-        />
-        <h4 className="p-subhead">Individual Service Charges</h4>
-        <Fields
-          items={[
-            ['Text Question', a.offers.text ? money(a.charges.text) : 'Not offered'],
-            ['Appointment (15 min)', a.offers.appointment ? money(a.charges.appointment15) : 'Not offered'],
-            ['Appointment (30 min)', a.offers.appointment ? money(a.charges.appointment30) : 'Not offered'],
-            ['Instant Call packages', a.offers.call ? pkgs : 'Not offered', { wide: true }],
-            ['Instant Chat packages', a.offers.chat ? pkgs : 'Not offered', { wide: true }],
-          ]}
-        />
-        <p className="p-small p-muted">Charges are managed in the respective service modules. Calls and chats are sold as prepaid packages.</p>
+        <div key={detailTab} className="ap-drop-in">
+          {detailTab === 'personal' ? (
+            <Fields
+              items={[
+                ['Astrologer ID', a.id],
+                ['Profile Photo', <Avatar key="p" user={a} size={32} />],
+                ['Full Name', a.name],
+                ['Gender', a.gender],
+                ['Date of Birth', d(a.dateOfBirth)],
+                ['Mobile', a.mobile],
+                ['Email', <span className="p-break" key="e">{a.email}</span>],
+                ['Location / Address', a.location],
+                ['Preferred Language', a.preferredLanguage],
+                ['Registration Date', dt(a.joinedAt)],
+                ['Registration Method', a.registrationMethod],
+              ]}
+            />
+          ) : (
+            <>
+              <Fields
+                items={[
+                  ['Display Name', a.displayName],
+                  ['Specializations', a.specializations.join(', ')],
+                  ['Astrology Types', a.astrologyTypes.join(', ')],
+                  ['Experience', `${a.experience} years`],
+                  ['Languages', a.languages.join(', ')],
+                  ['Qualifications', a.qualifications.join(', ')],
+                  ['Bio', a.bio, { wide: true }],
+                  ['Professional Introduction', a.introduction, { wide: true }],
+                  ['Services Offered', <ServiceChips key="s" offers={a.offers} />, { wide: true }],
+                ]}
+              />
+              <h4 className="p-subhead">Individual Service Charges</h4>
+              <Fields
+                items={[
+                  ['Text Question', a.offers.text ? money(a.charges.text) : 'Not offered'],
+                  ['Appointment (15 min)', a.offers.appointment ? money(a.charges.appointment15) : 'Not offered'],
+                  ['Appointment (30 min)', a.offers.appointment ? money(a.charges.appointment30) : 'Not offered'],
+                  ['Instant Call packages', a.offers.call ? pkgs : 'Not offered', { wide: true }],
+                  ['Instant Chat packages', a.offers.chat ? pkgs : 'Not offered', { wide: true }],
+                ]}
+              />
+            </>
+          )}
+        </div>
       </Section>
 
       <Section id="ap-account" title="Account and Platform">
@@ -84,7 +109,7 @@ export default function ProfileTab({ profile, session, refresh, notify }) {
         />
       </Section>
 
-      <Section id="ap-edits" title="Profile Edit History" description="Changes made by Admin users, with the reason for each change.">
+      <Section id="ap-edits" title="Profile Edit History">
         <DataTable
           caption="Profile edit history"
           rows={profile.edits}

@@ -32,7 +32,7 @@ export default function ProfileTab({ profile, session, refresh, notify }) {
         />
       </Section>
 
-      <Section id="pf-birth" title="Birth Details" description="Mandatory profile details used for consultations, shared with an astrologer only with the user’s consent.">
+      <Section id="pf-birth" title="Birth Details">
         <Fields
           columns={3}
           items={[
@@ -114,7 +114,6 @@ function AdminNotes({ profile, session, refresh, notify }) {
     <Section
       id="pf-notes"
       title="Admin Notes"
-      description="Internal notes for authorised Admin users only. They are never shown to the user and cannot be edited or deleted."
     >
       <form className="p-note-form" onSubmit={submit} noValidate>
         <label htmlFor={id} className="u-label">

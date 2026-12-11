@@ -335,7 +335,6 @@ export default function AssistantsPage({ session }) {
         <div className="u-head__row">
           <div>
             <h1 className="u-head__title">Assistants</h1>
-            <p className="u-head__subtitle">Admin Assistants and Astrologer Assistants, their invitations, roles and access.</p>
           </div>
           <button type="button" className="u-btn u-btn--primary" onClick={() => setInviting(true)} disabled={load.status !== 'ready'}>
             Invite Admin Assistant

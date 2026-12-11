@@ -1,0 +1,45 @@
+// AstroConnect — User App schema 11: Campaign
+// Question offers with prices, discounts, slots and dates
+// Grey tables are links to schemas defined in other files.
+
+Project user_campaign {
+  database_type: 'PostgreSQL'
+  Note: '11. Campaign: Question offers with prices, discounts, slots and dates'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Enum campaign_kind {
+  open [note: 'Ask without a campaign']
+  regular
+  special
+}
+
+Enum campaign_status {
+  active
+  ended
+  cancelled [note: 'Unused slots refunded to wallet']
+}
+
+Table campaigns {
+  id varchar [pk]
+  astrologer_id varchar [ref: > astrologers.id]
+  kind campaign_kind
+  category varchar [note: 'Marriage, Career, Health, Wealth, Family, Education']
+  name varchar
+  short_desc text
+  long_desc text
+  starts_at timestamp
+  ends_at timestamp
+  slots_total int
+  slots_left int
+  price_general int
+  price_personal int [null, note: 'null = General only']
+  discount_general_pct int [default: 0]
+  discount_personal_pct int [default: 0]
+  offer_label varchar [null]
+  status campaign_status [default: 'active']
+}

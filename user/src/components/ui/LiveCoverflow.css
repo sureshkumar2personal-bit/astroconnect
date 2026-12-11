@@ -1,0 +1,84 @@
+/* ===== LiveCoverflow — Smooth horizontal slide with arrows ===== */
+
+.lc-slide-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.lc-slide-viewport {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.lc-slide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lc-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lc-card-title {
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink);
+  flex: 1 1 160px;
+}
+
+.lc-card-top .ap-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.lc-card-meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.lc-card-ineligible {
+  margin: 0;
+  font-size: 13px;
+  color: var(--subtle);
+}
+
+.lc-slide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lc-arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lc-counter {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-arrow-btn {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+}

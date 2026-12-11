@@ -7,7 +7,11 @@ function Navbar() {
   const app = useApp();
   const profRef = useRef(null);
   const moreRef = useRef(null);
+  const mobileRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobMore, setMobMore] = useState(false); // "More" group inside the ⋮ menu (phones)
+  useEffect(() => { if (!mobileOpen) setMobMore(false); }, [mobileOpen]);
   const { pathname } = useLocation();
   const byLabel = (l) => app.nav.find((n) => n.label === l);
   const onWallet = pathname.startsWith("/wallet");
@@ -39,9 +43,48 @@ function Navbar() {
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [app.profMenu]);
+  // Close the mobile three-dot menu on an outside click or the Escape key.
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onDown = (e) => { if (mobileRef.current && !mobileRef.current.contains(e.target)) setMobileOpen(false); };
+    const onKey = (e) => { if (e.key === "Escape") setMobileOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [mobileOpen]);
+
+  // Hide on scroll down, show on scroll up (always shown near the top, after a page change, or while a navbar menu is open).
+  const headRef = useRef(null);
+  const [hidden, setHidden] = useState(false);
+  const menuOpen = moreOpen || mobileOpen || !!app.profMenu || !!app.notifOpen;
+  const isHidden = hidden && !menuOpen;
+  useEffect(() => {
+    const el = headRef.current; if (!el) return undefined;
+    const set = () => document.documentElement.style.setProperty("--nav-full", el.offsetHeight + "px");
+    set();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(set) : null;
+    if (ro) ro.observe(el);
+    return () => { if (ro) ro.disconnect(); };
+  }, []);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setHidden(false);
+      else if (y > last + 4) setHidden(true);
+      else if (y < last - 4) setHidden(false);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => { setHidden(false); }, [pathname]);
+  useEffect(() => { document.documentElement.style.setProperty("--nav-h", isHidden ? "0px" : "var(--nav-full, 72px)"); }, [isHidden]);
 
   return (
-    <header className="navbar">
+    <>
+    <div className="navbar-spacer" aria-hidden="true" />
+    <header ref={headRef} className={"navbar" + (isHidden ? " navbar-hidden" : "")}>
       <nav className="navbar-1" aria-label="Main">
         <button className="navbar-2" onClick={app.goHome}>
           <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
@@ -78,6 +121,7 @@ function Navbar() {
             ) : null}
           </div>
         </div>
+        <div className="navbar-desktop-actions">
         <button className="ico" onClick={app.toggleTheme} aria-label={app.themeLabel} title={app.themeLabel}>
           {app.isDark ? (
             <svg
@@ -132,8 +176,77 @@ function Navbar() {
             </div>
           ) : null}
         </div>
+        </div>
+        <div className="navbar-mobile-actions" ref={mobileRef}>
+          <button
+            type="button"
+            className="ico navbar-dots-btn"
+            aria-label="Quick actions"
+            aria-haspopup="menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((v) => !v)}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="5" r="2" />
+              <circle cx="12" cy="12" r="2" />
+              <circle cx="12" cy="19" r="2" />
+            </svg>
+          </button>
+          {mobileOpen ? (
+            <div className="card navbar-menu" role="menu" aria-label="Quick actions">
+              <button
+                type="button"
+                className="navbar-item"
+                role="menuitem"
+                onClick={() => { app.toggleTheme(); setMobileOpen(false); }}
+              >
+                {app.isDark ? "Light theme" : "Dark theme"}
+              </button>
+              <button
+                type="button"
+                className="navbar-item"
+                role="menuitem"
+                onClick={() => { app.toggleNotif(); setMobileOpen(false); }}
+              >
+                Notifications{app.nfUnread ? ` (${app.nfUnread > 9 ? "9+" : app.nfUnread})` : ""}
+              </button>
+              <button
+                type="button"
+                className="navbar-item"
+                role="menuitem"
+                onClick={() => { app.viewProfile(); setMobileOpen(false); }}
+              >
+                Profile
+              </button>
+              {/* Phones: the More links live here instead of in the tab row */}
+              <div className="navbar-mob-more">
+                <button
+                  type="button"
+                  className={"navbar-item navbar-mob-morebtn" + (moreOn ? " on" : "")}
+                  aria-expanded={mobMore}
+                  onClick={() => setMobMore((v) => !v)}
+                >
+                  More
+                  <svg className={"navbar-caret" + (mobMore ? " open" : "")} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+                </button>
+                {mobMore ? moreItems.map((it) => (
+                  <button
+                    key={it.label}
+                    type="button"
+                    role="menuitem"
+                    className={"navbar-item navbar-subitem" + (itemOn(it) ? " on" : "")}
+                    onClick={() => { it.go(); setMobileOpen(false); setMobMore(false); }}
+                  >
+                    {it.label}
+                  </button>
+                )) : null}
+              </div>
+            </div>
+          ) : null}
+        </div>
       </nav>
     </header>
+    </>
   );
 }
 

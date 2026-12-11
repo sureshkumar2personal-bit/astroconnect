@@ -1,8 +1,32 @@
 import Icon from '../../components/icons.jsx';
 import { href } from '../../router/useHashRoute.js';
-import { Avatar, StatusBadge } from '../Users/components/UserBits.jsx';
+import { StatusBadge } from '../Users/components/UserBits.jsx';
 import { AvailabilityBadge, Rating, VerificationBadge } from '../Astrologers/components/AstroBits.jsx';
 import { d, dt } from '../UserProfile/components/ui.jsx';
+import acharyaMeena from '../../../../user/src/assets/astrologers/acharya-meena.png';
+import arjunSharma from '../../../../user/src/assets/astrologers/arjun-sharma.png';
+import devMalhotra from '../../../../user/src/assets/astrologers/dev-malhotra.png';
+import drRani from '../../../../user/src/assets/astrologers/dr-rani.png';
+import ishitaSen from '../../../../user/src/assets/astrologers/ishita-sen.png';
+import nandiniKapoor from '../../../../user/src/assets/astrologers/nandini-kapoor.png';
+import priyaSharma from '../../../../user/src/assets/astrologers/priya-sharma.png';
+
+const ASTRO_PHOTOS = [
+  acharyaMeena,
+  arjunSharma,
+  devMalhotra,
+  drRani,
+  ishitaSen,
+  nandiniKapoor,
+  priyaSharma,
+];
+
+function photoForAstro(id) {
+  const s = String(id || '');
+  let h = 0;
+  for (let i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return ASTRO_PHOTOS[h % ASTRO_PHOTOS.length];
+}
 
 export default function AstroHeader({ astrologer: a, rating, reviewCount }) {
   return (
@@ -20,14 +44,19 @@ export default function AstroHeader({ astrologer: a, rating, reviewCount }) {
             <li aria-current="page">Astrologer Profile</li>
           </ol>
         </nav>
-        <a className="u-btn p-back" href={href('/people/astrologers')}>
+        <a className="u-btn p-back" href={href('/people/astrologers?view=directory')}>
           <Icon name="chevronLeft" size={16} />
           Back to Astrologers
         </a>
       </div>
       <div className="p-summary">
         <div className="p-summary__identity">
-          <Avatar user={a} size={72} />
+          <img
+            src={photoForAstro(a.id)}
+            alt={`Profile photo of ${a.name}`}
+            className="u-avatar ap-avatar-img"
+            style={{ width: 72, height: 72 }}
+          />
           <div className="p-summary__name-block">
             <h1 className="p-summary__name">{a.name}</h1>
             <p className="p-summary__id">

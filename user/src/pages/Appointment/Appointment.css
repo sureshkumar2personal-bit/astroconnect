@@ -174,7 +174,7 @@
 .apx .wrap.wide{max-width:1180px}
 .apx .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
 .apx .acol{display:flex;flex-direction:column;gap:12px}
-.apx .stickycol{position:sticky;top:12px}
+.apx .stickycol{position:sticky;top:calc(var(--nav-h, 0px) + 12px);transition:top .25s ease}
 .apx .pick-ph{border:2px dashed rgba(var(--ln),.35);border-radius:12px;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:16px;background:color-mix(in srgb, rgb(var(--gl)) 6%, var(--glass-base))}
 
 @media (max-width:860px){.apx .two{grid-template-columns:minmax(0,1fr)}
@@ -280,7 +280,25 @@
 .apx .review .rvsec{padding:12px 0;border-top:1px dashed rgba(var(--ln),.25)}
 .apx .review .rvsec:first-child{border-top:0;padding-top:0}
 .apx .rvh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.apx .rvppl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.apx .rvppl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:10px;align-items:stretch;font-size:14px}
+@media (max-width:1000px){.apx .rvppl{grid-template-columns:repeat(min(var(--cols,1),2),minmax(0,1fr))}}
+@media (max-width:640px){.apx .rvppl{grid-template-columns:1fr}}
+.apx .rvslot{display:flex;flex-direction:column;border:1px solid rgba(var(--ln),.3);border-radius:14px;overflow:hidden;background:color-mix(in srgb, rgb(var(--gl)) 6%, var(--glass-base));transition:transform .15s,box-shadow .15s}
+.apx .rvslot:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(90,60,192,.18)}
+.apx .rvs-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:linear-gradient(90deg,#5a3cc0,#7a54e6);color:#fff}
+.apx .rvs-n{font-weight:700;font-size:13px;letter-spacing:.4px}
+.apx .rvs-t{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px}
+.apx .rvs-t svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.apx .rvs-b{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px}
+.apx .rvs-who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.apx .rvs-av{width:38px;height:38px;border-radius:999px;background:#5a3cc0;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.apx .rvs-id{min-width:0}
+.apx .rvs-nm{font-weight:700;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.apx .rvs-pur{margin-left:auto;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(246,194,68,.25);color:var(--gold);border:1px solid rgba(246,194,68,.6)}
+.apx .rvs-chips{display:flex;flex-wrap:wrap;gap:8px}
+.apx .rvs-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:color-mix(in srgb, rgb(var(--gl)) 14%, var(--glass-base));border:1px solid rgba(var(--ln),.3);font-size:13px;font-weight:600;color:var(--ink)}
+.apx .rvs-chip svg{width:14px;height:14px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.apx .rvs-ok{display:inline-flex;align-items:center;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(var(--gn),.16);color:var(--green);border:1px solid rgba(var(--gn),.4)}
 @media (max-width:600px){.apx .astrotools{grid-template-columns:1fr}.apx .controw .btn{width:100%}}
 
 .apx .sdot.joinring{box-shadow:0 0 0 2px rgba(76,213,133,.55)}
@@ -289,3 +307,38 @@
 .apx .toolbar > .muted{order:1}
 .apx .toolbar .fsel{order:2}
 .apx .toolbar .fsel:first-of-type{margin-left:auto}
+
+/* Phones: tidy toolbar, one-row card header, compact details */
+@media (max-width:600px) {
+  /* Row 1: Calendar | List + count; row 2: the two filters side by side */
+  .apx .toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+  .apx .toolbar > .seg{grid-column:1;justify-self:start}
+  .apx .toolbar > .muted{grid-column:2;justify-self:end;text-align:right;order:0}
+  .apx .toolbar .fsel,.apx .toolbar .fsel:first-of-type{grid-row:2;width:100%;min-width:0;margin-left:0;order:0;font-size:14px;padding-left:10px;padding-right:26px;text-overflow:ellipsis}
+
+  /* Card header: name, status and arrow stay on one row */
+  .apx .c-top{flex-wrap:nowrap;gap:10px}
+  .apx .c-id{flex:1 1 auto;min-width:0}
+  .apx .c-id .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .apx .c-id .c-name{overflow-wrap:break-word;line-height:1.25}
+  .apx .c-badges{flex:none;margin-left:0}
+
+  /* Details: label left, value right, one line each */
+  .apx .detail .dl{grid-template-columns:minmax(0,1fr);gap:0}
+  .apx .detail .dl > div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid rgba(var(--ln),.15)}
+  .apx .detail .dl > div:last-child{border-bottom:0}
+  .apx .detail .dl dt{flex:none;font-size:13px}
+  .apx .detail .dl dd{text-align:right;font-size:14px;overflow-wrap:anywhere}
+
+  /* The "Join call" box is already at the top of the card */
+  .apx article:has(> .joinline) .detail > .dl + .infobox:has(.btn-primary){display:none}
+}
+
+/* Very small phones: status badge goes under the name so the name never breaks mid-word */
+@media (max-width:360px) {
+  .apx .c-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:4px;align-items:center}
+  .apx .c-top > .astro-avatar{grid-row:1 / 3}
+  .apx .c-top > .c-id{grid-column:2;grid-row:1}
+  .apx .c-top > .c-badges{grid-column:2;grid-row:2;justify-self:start}
+  .apx .c-top > .c-chev{grid-column:3;grid-row:1 / 3}
+}

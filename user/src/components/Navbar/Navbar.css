@@ -88,3 +88,101 @@
 /* Notification bell badge */
 .navbar-bell { position: relative; }
 .navbar-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f6c244; color: #26175c; font: 700 11px/18px var(--font-body); text-align: center; box-sizing: border-box; border: 2px solid var(--surf); line-height: 14px; }
+
+/* Responsive navbar for tablet & mobile */
+@media (max-width: 900px) {
+  :root .navbar .navbar-1 {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+  :root .navbar .navbar-3 {
+    font-size: 20px;
+  }
+}
+
+:root .navbar .navbar-desktop-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:root .navbar .navbar-mobile-actions {
+  display: none;
+  position: relative;
+}
+
+/* Compact navbar (tabs on their own scrollable row, actions in the ⋮ menu) up to small laptops,
+   so the More menu, theme, bell and profile never fall off the right edge. */
+@media (max-width: 1100px) {
+  :root .navbar .navbar-1 {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px 10px;
+  }
+  :root .navbar .navbar-2 {
+    margin-right: auto;
+  }
+  :root .navbar .navbar-desktop-actions {
+    display: none;
+  }
+  :root .navbar .navbar-mobile-actions {
+    display: block;
+  }
+  :root .navbar .navbar-4 {
+    order: 3;
+    flex: 1 0 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  :root .navbar .navbar-4::-webkit-scrollbar {
+    display: none;
+  }
+  :root .navbar .navbar-more-menu,
+  :root .navbar .navbar-menu {
+    max-width: calc(100vw - 24px);
+    min-width: min(260px, calc(100vw - 24px));
+  }
+}
+
+/* Phones: the tab row scrolls sideways, which would cut off the More dropdown.
+   Open it as a fixed panel just below the row so it is always fully visible. */
+@media (max-width: 720px) {
+  :root .navbar .navbar-more-menu {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin-top: 8px;
+    z-index: 60;
+  }
+}
+
+/* Fixed at the top; slides away while scrolling down and returns on scroll up (state set in Navbar.jsx).
+   The spacer keeps the page content below the bar. */
+:root .sky .navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  transition: transform .25s ease;
+  will-change: transform;
+}
+:root .sky .navbar.navbar-hidden { transform: translateY(-100%); }
+.navbar-spacer { flex: none; height: var(--nav-full, 72px); }
+@media (prefers-reduced-motion: reduce) { :root .sky .navbar { transition: none; } }
+
+/* Phones: "More" moves from the tab row into the ⋮ menu as an expandable group */
+:root .navbar .navbar-mob-more { display: none; }
+:root .navbar .navbar-mob-morebtn { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+:root .navbar .navbar-mob-morebtn .navbar-caret { transition: transform .2s ease; }
+:root .navbar .navbar-mob-morebtn .navbar-caret.open { transform: rotate(180deg); }
+:root .navbar .navbar-subitem { padding-left: 28px; font-size: 15px; }
+:root .navbar .navbar-mob-more .navbar-item.on { background: #5a3cc0; color: #fff; }
+@media (max-width: 720px) {
+  :root .navbar .navbar-4 .navbar-more { display: none; }
+  :root .navbar .navbar-mob-more { display: flex; flex-direction: column; border-top: 1px solid rgba(var(--ln), .2); margin-top: 4px; padding-top: 4px; }
+}
+:root .navbar .navbar-mob-more .navbar-item { width: 100%; box-sizing: border-box; text-align: left; }

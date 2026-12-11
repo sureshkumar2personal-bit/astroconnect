@@ -1,0 +1,78 @@
+// AstroConnect — User App schema 22: Perk / Benefit Offer & Purchase
+// Offers (question packs, consultations) and their use
+// Grey tables are links to schemas defined in other files.
+
+Project user_perk_benefit {
+  database_type: 'PostgreSQL'
+  Note: '22. Perk / Benefit Offer & Purchase: Offers (question packs, consultations) and their use'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table subscriptions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 20-subscription.dbml'
+}
+
+Table text_questions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 13-text-question.dbml'
+}
+
+Table wallet_transactions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 24-wallet-transaction.dbml'
+}
+
+Enum offer_kind {
+  question_pack
+  single_question
+  detailed_report
+  consultation
+}
+
+Table perk_offers {
+  id varchar [pk]
+  astrologer_id varchar [ref: > astrologers.id]
+  title varchar
+  kind offer_kind
+  description text
+  includes varchar
+  questions int [default: 0]
+  original_price int
+  price int
+  valid_days int
+  badge varchar [null, note: 'Popular, Limited offer']
+}
+
+Table perk_purchases {
+  id varchar [pk]
+  user_id varchar [ref: > users.id]
+  offer_id varchar [ref: > perk_offers.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  total int
+  used int [default: 0]
+  price_paid int
+  purchased_at timestamp
+  expires_at timestamp
+  transaction_id varchar [ref: > wallet_transactions.id, note: 'OFR-xxxx']
+}
+
+Table benefit_questions {
+  id varchar [pk, note: 'BQ-xxxxxx']
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  perk_purchase_id varchar [null, ref: > perk_purchases.id]
+  subscription_id varchar [null, ref: > subscriptions.id]
+  text_question_id varchar [ref: - text_questions.id, note: 'Shown in My Questions']
+  benefit varchar
+  sent_at timestamp
+}
