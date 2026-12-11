@@ -169,6 +169,7 @@ information: `PENDING DISCUSSION` (AP-05-01).
 - Each row expands in place to show that Appointment's Details, with an expand/collapse arrow; selecting it again collapses it, and one row is open at a time (AD-78). Expanding a row counts as opening the details (AD-89).
 - Appointment History also has a Month filter (last 12 months and any older month with records; "All months" by default) that works with Search, Status and Type, with an empty-state message for a month with no appointments (AD-168).
 - Filters and search persist on Back (AD-77 → [03](03_GLOBAL_NAVIGATION.md)).
+- Summary cards (prototype): Upcoming (with the number under review), Cancelled, Completed and **Refund**. The Refund card counts appointments whose payment is marked refunded and shows the total amount "refunded to Wallet". Refunds follow AD-94 and AD-98; the card itself and what it counts are `PENDING DISCUSSION` (AP-05-06).
 
 ### 6.4 Appointment Details (AD-101)
 
@@ -300,6 +301,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | AP-05-03 | Minimum booking notice rule and defaults | Open |
 | AP-05-04 | Buffer options (AD-93: 5 or 10 min vs reference None/5/10/15) | Open |
 | AP-05-05 | Planned unavailability: Home (AD-09) vs Appointment Schedule list | Open |
+| AP-05-06 | Refund summary card: what it counts and whether it is kept | Open |
 
 **Related**
 
@@ -336,3 +338,4 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | 2026-11-27 | AD-168 added: Appointment History Month filter (product owner). |
 | 2026-11-30 | AD-187 added: Appointment Schedule page replaces Calendar & Availability (§7.1). AP-05-02 – AP-05-05 opened. |
 | 2026-11-30 | AD-187 amended (product owner): the Appointment Schedule is the Appointments page itself; appointment details open over it (§7.1). |
+| 2026-12-11 | Refund summary card documented as built (§6.3). AP-05-06 added. No rule decided. |

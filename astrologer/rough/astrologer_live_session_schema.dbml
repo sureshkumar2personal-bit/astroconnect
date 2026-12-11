@@ -1,0 +1,153 @@
+// Live Session schema — live rooms, viewers, comments and session windows.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/07_LIVE_SESSIONS.md (AD-112–AD-119, AD-169–AD-171, LIV-xx rules),
+// astrologer/src/data/mockLive.js (liveSeed, liveRoomSeed, settings). Times IST (AD-71).
+// Module owns no open questions; related open item: AP-04-01 (what "Verified Astrologer" requires — AD-112).
+// Platform Admin: no dependency is recorded for Live itself (a Verified Astrologer starts a Live WITHOUT Admin approval, AD-112).
+// PA-04 supplies the Verified status. Paid Live is NOT available (AD-113), so there is no payment, earnings or capacity table.
+// Not here: the recording / replay (none exists, AD-117), notifications content (module 14), following/subscription tiers (modules 11/User App).
+
+Table live_session {
+  id varchar [pk, note: 'e.g. LV-2610-018']
+  astrologer_id varchar [not null]
+  topic varchar [not null, note: 'required (AD-114)']
+  description text [note: 'optional (AD-114, amended 2026-11-27)']
+  thumbnail varchar [note: 'optional (AD-114)']
+  mode varchar [not null, note: 'schedule | start_now (AD-114)']
+  audience varchar [not null, note: 'public | followers | subscribers | tiers (AD-114). Only the selected audience gets notifications']
+  comment_policy varchar [not null, note: 'everyone | followers | subscribers | tiers | off (AD-170). Comments only for the selected audience (AD-115)']
+  comment_priority varchar [not null, note: 'chronological | followers_first | subscribers_first (AD-170)']
+  slow_mode boolean [default: false, note: 'one comment per viewer every 10 seconds (AD-170)']
+  tool_pin boolean [default: true, note: 'comment tools available in the live (AD-170)']
+  tool_mute boolean [default: true]
+  tool_block boolean [default: true]
+  status varchar [not null, note: 'scheduled | live | paused | completed | ended_early | cancelled | no_show. History shows Completed or Ended early (AD-169); Cancelled / Astrologer-no-show notify users (AD-118)']
+  scheduled_start timestamp [note: 'Schedule Live only']
+  started_at timestamp
+  ended_at timestamp
+  end_reason varchar [note: 'astrologer_ended | pause_timeout | technical | cancelled | no_show']
+  duration_seconds int [note: 'shown in History / post-Live summary (AD-119, AD-169)']
+  preview_done boolean [default: false, note: 'Preview/Test before starting (AD-115, AD-171)']
+  created_at timestamp
+  indexes {
+    (astrologer_id, status)
+    (astrologer_id, scheduled_start)
+  }
+  // Free: no price, no payment (AD-113). No recording or replay (AD-117). No participant capacity limit (AD-119).
+}
+
+Table live_session_tier {
+  session_id varchar [not null, ref: > live_session.id]
+  tier varchar [not null, note: 'Silver | Gold | Platinum (AD-72); used when audience = tiers, or comment_policy = tiers']
+  purpose varchar [not null, note: 'watch | comment']
+  indexes { (session_id, tier, purpose) [pk] }
+}
+
+// ---- Session windows ----
+
+Table live_month_slot {
+  astrologer_id varchar [not null]
+  month varchar [not null, note: 'YYYY-MM calendar month (IST)']
+  session_id varchar [ref: - live_session.id, note: 'the live using the month. NULL = month free']
+  indexes { (astrologer_id, month) [pk] }
+  // ONE Live per calendar month (AD-112). Cancelling a SCHEDULED live frees the month again (AD-112, AD-171). Once the month is used or a
+  // live is scheduled, Create Live is disabled and shows when the next live is available (AD-171). Whether a live that ended early or
+  // no-showed still uses the month is NOT stated — not assumed. Needs astrologer_verification.is_verified = true (AD-112, PA-04 pending).
+}
+
+Table live_pause {
+  id int [pk, increment]
+  session_id varchar [not null, ref: > live_session.id]
+  paused_at timestamp [not null]
+  resume_by timestamp [not null, note: 'paused_at + 5 minutes (AD-116)']
+  resumed_at timestamp [note: 'NULL + resume_by passed -> the live ENDS automatically (end_reason = pause_timeout)']
+}
+
+Table live_interruption {
+  id int [pk, increment]
+  session_id varchar [not null, ref: > live_session.id]
+  interrupted_at timestamp [not null]
+  resolved_at timestamp [note: 'NULL = could not continue']
+  detail varchar
+  // Technical interruption: resuming is attempted; if the live cannot continue, the interruption is RECORDED and users are notified (AD-118).
+  // The resume time limit for technical interruptions is not stated (only the 5-minute pause limit is) — none invented.
+}
+
+Table live_reminder {
+  id int [pk, increment]
+  session_id varchar [not null, ref: > live_session.id]
+  kind varchar [not null, note: 'scheduled | 1d | 1h | 15m | started | cancelled | no_show | interrupted (AD-118)']
+  sent_at timestamp
+  // Sent only to the selected audience. One reminder per interval is assumed from AD-100 style; AD-118 does not repeat that rule.
+}
+
+// ---- Viewers ----
+
+Table live_viewer {
+  id bigint [pk, increment]
+  session_id varchar [not null, ref: > live_session.id]
+  user_id varchar [not null]
+  role varchar [not null, note: 'public | follower | subscriber (drives comment priority and who may comment)']
+  tier varchar [note: 'Silver | Gold | Platinum when subscriber']
+  joined_at timestamp [not null]
+  left_at timestamp [note: 'NULL = still watching']
+  is_muted boolean [default: false, note: 'astrologer may Mute (AD-115)']
+  is_removed boolean [default: false, note: 'astrologer may Remove (AD-115); "Block commenter" tool (AD-170) is a separate setting']
+  indexes {
+    (session_id, user_id)
+    (session_id, joined_at)
+  }
+  // Derived for History (AD-169): total participants = joins; unique participants = distinct user_id; peak concurrent = max overlap of
+  // joined_at..left_at. "Not available" where not recorded (the prototype stores null). Rejoining is another row for the same user.
+}
+
+// ---- Comments ----
+
+Table live_comment {
+  id bigint [pk, increment]
+  session_id varchar [not null, ref: > live_session.id]
+  viewer_id bigint [not null, ref: > live_viewer.id]
+  user_id varchar [not null]
+  body text [not null]
+  sent_at timestamp [not null]
+  offset_seconds int [note: 'time since the live started, shown as +MM:SS in View comments']
+  is_pinned boolean [default: false, note: 'Pin comment (AD-170)']
+  is_hidden boolean [default: false, note: 'comment of a muted / removed / blocked viewer']
+  indexes {
+    (session_id, sent_at)
+    (session_id, is_pinned)
+  }
+  // Slow mode: at most one comment per viewer per 10 seconds (AD-170). Order: chronological, followers first or subscribers first (AD-170).
+  // The astrologer answers at their discretion, with no obligation to answer every comment (AD-115). Comments of a past live stay viewable
+  // in "View comments"; length limit and moderation rules beyond Mute / Remove / Block / Pin are not defined.
+}
+
+Table live_block {
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  blocked_at timestamp [not null]
+  session_id varchar [ref: > live_session.id, note: 'live where it happened']
+  indexes { (astrologer_id, user_id) [pk] }
+  // "Block commenter" (AD-170). Whether a block lasts beyond one live, and its relation to blocking a User via Platform Admin
+  // review (AD-161, PA-09 pending), is NOT defined — kept as a placeholder, no rule invented.
+}
+
+Table live_default_settings {
+  astrologer_id varchar [pk]
+  default_watch varchar [not null, note: 'public | followers | subscribers | tiers — prefills Create Live (AD-170)']
+  comment_policy varchar [not null]
+  comment_priority varchar [not null]
+  slow_mode boolean [default: false]
+  tool_pin boolean [default: true]
+  tool_mute boolean [default: true]
+  tool_block boolean [default: true]
+  // Applies to the NEXT live, not one in progress (AD-170); each live copies these values into live_session.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// L1 Eligibility (AD-112): Verified Astrologer; no Admin approval. L2 One live per calendar month; cancel a scheduled live to reschedule.
+// L3 Pause (AD-116, LIV-07): must resume within 5 minutes or the live ends automatically.
+// L4 Notifications (AD-118): audience notified on schedule, reminders 1 day, 1 hour, 15 minutes before, Live Started; users told if cancelled,
+//    astrologer no-show or the live is interrupted and cannot continue.
+// L5 Summary (AD-119): duration, participant count, comment count; History adds unique participants, peak concurrent viewers, unique commenters.
+// L6 No recording or replay (AD-117). L7 Free; no capacity limits or participant tiers (AD-113, AD-119).

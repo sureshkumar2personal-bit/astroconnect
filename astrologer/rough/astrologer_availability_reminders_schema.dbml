@@ -1,0 +1,142 @@
+// Availability settings, closed dates and reminder schedule for Appointments.
+// Separate from the Astrologer core schema and from the Appointment schema: astrologer_id is a plain key (no Ref).
+// Sources: docs/02-astrologer-app/05_APPOINTMENTS.md (AD-90, AD-92, AD-93, AD-94, AD-95, AD-100, AD-187),
+// astrologer/src/lib/appointmentSchedule.js, data/mockAppointments.js (availabilitySettings, reminderSchedule).
+// Times are IST, dates are IST calendar days (AD-71). Times stored as HH:MM.
+// Open: AP-05-02 (Day calendar view), AP-05-03 (minimum notice values), AP-05-04 (buffer values), AP-05-05 (planned unavailability
+// in two places), AP-01-15 (Planned Unavailability limits). Public holiday list: the app has none of its own (see below).
+// PLATFORM ADMIN: none needed for availability; PA-06 (no-show warnings) is in the Appointment schema, not here.
+// Not here: the appointments themselves (appointment schema); wallet refunds on date closure (module 08).
+
+// ---- Availability settings (one schedule per duration, AD-90, AD-187) ----
+
+Table duration_schedule {
+  id int [pk, increment]
+  astrologer_id varchar [not null]
+  duration_min int [not null, note: '15 or 30 (AD-90). Separate 15-minute and 30-minute schedules (AD-187)']
+  price decimal [not null, note: 'separate price per duration (AD-90). A price change applies to FUTURE bookings only; confirmed bookings keep their booked price']
+  min_notice_hours int [note: 'minimum booking notice; prototype offers 1, 2, 4, 12, 24 (4 h for 15-min, 12 h for 30-min). NOT a confirmed rule: AP-05-03 open']
+  indexes { (astrologer_id, duration_min) [unique] }
+}
+
+Table schedule_period {
+  id varchar [pk]
+  schedule_id int [not null, ref: > duration_schedule.id]
+  start_date date [not null]
+  end_date date [not null, note: 'recurring weekly availability applies inside a rolling 90-day booking horizon (AD-92)']
+  status varchar [not null, note: 'published (Live) | scheduled | draft | unsaved | unscheduled (AD-187)']
+  version int [not null, default: 1, note: 'editing a LIVE period creates a new version; the live version stays until the new one is published (AD-187)']
+  publish_at timestamp [note: 'Schedule publication; set when status = scheduled. "Publish now" publishes immediately (AD-187)']
+  apply_to_all_days boolean [default: false, note: 'same hours Monday-Sunday (applyAll in the prototype)']
+  updated_at timestamp
+  // Rules (AD-187): one selected duration per schedule period (AD-90); dates cannot be in the past, used by the OTHER duration, or by
+  // another period of the same duration; dates cannot start before a live period's last confirmed booking; a live period WITH
+  // confirmed bookings cannot be deleted. Periods of one duration do not overlap.
+  indexes { (schedule_id, start_date, end_date) }
+}
+
+Table period_day {
+  period_id varchar [not null, ref: > schedule_period.id]
+  weekday int [not null, note: '0 = Monday ... 6 = Sunday']
+  is_working boolean [not null, note: 'false = day off']
+  buffer_min int [note: 'inserted automatically AFTER appointments. Spec: 5 or 10 (AD-93); prototype also offers None and 15. AP-05-04 open']
+  indexes { (period_id, weekday) [pk] }
+}
+
+Table period_day_range {
+  id int [pk, increment]
+  period_id varchar [not null]
+  weekday int [not null]
+  kind varchar [not null, note: 'work | break. Multiple work ranges and multiple breaks per day (AD-93)']
+  from_time varchar [not null, note: 'HH:MM']
+  to_time varchar [not null, note: 'HH:MM, after from_time']
+  name varchar [note: 'break label; the prototype uses "Break"']
+  // A slot is NOT offered if the full appointment duration cannot finish before the next break (AD-93). Slots are generated on a
+  // 15-minute step in lib/appointments.js and by duration + buffer in lib/appointmentSchedule.js; the exact step is not a confirmed rule.
+}
+
+// ---- Closed dates and per-date changes ----
+
+Table date_override {
+  id varchar [pk]
+  schedule_id int [not null, ref: > duration_schedule.id]
+  on_date date [not null]
+  kind varchar [not null, note: 'closed | custom | holiday_open. closed = astrologer blocks the date (AD-93); custom = different hours for ONE date; holiday_open = a public holiday reopened with custom hours (AD-187)']
+  buffer_min int [note: 'custom / holiday_open only']
+  note varchar
+  indexes { (schedule_id, on_date) [unique] }
+  // Single-date and weekly overrides never change the recurring weekly schedule (AD-92); "Reset to weekly hours" deletes the override.
+  // Closing a date that already has CONFIRMED appointments is the separate date-closure workflow (AD-94): see rule C2 below.
+}
+
+Table date_override_range {
+  id int [pk, increment]
+  override_id varchar [not null, ref: > date_override.id]
+  kind varchar [not null, note: 'work | break']
+  from_time varchar [not null]
+  to_time varchar [not null]
+}
+
+Table week_closed {
+  schedule_id int [not null, ref: > duration_schedule.id]
+  week_start date [not null, note: 'Monday of a week marked unavailable (calendar action "mark the whole week unavailable")']
+  indexes { (schedule_id, week_start) [pk] }
+}
+
+Table planned_unavailability {
+  id int [pk, increment]
+  astrologer_id varchar [not null]
+  start_date date [not null]
+  end_date date [not null]
+  note varchar
+  // Blocks NEW bookings in BOTH schedules (AD-187). Same feature as DND / Planned Unavailability (AD-07, AD-09): editable and
+  // cancellable; no minimum/maximum period is confirmed (AP-01-15). The prototype keeps a separate list here and one period on Home:
+  // whether they are ONE record is AP-05-05 (open) — so link to astrologer_status.dnd_* is NOT decided here.
+  // Existing confirmed appointments stay valid (AD-09).
+}
+
+Table public_holiday {
+  holiday_date date [pk]
+  name varchar [not null]
+  // PENDING: the app has no holiday list of its own (the prototype has 3 hard-coded dates). The source of the list (platform,
+  // astrologer, national calendar) is not defined in the docs, so this table is only a placeholder.
+  // Holidays are CLOSED by default and can be reopened with custom hours (AD-187).
+}
+
+// ---- Reminder schedule (AD-100) ----
+
+Table reminder_schedule_item {
+  code varchar [pk, note: 'on_booking | 3d | 2d | 1d | 1h_same_day | 15m_same_day | on_cancel_or_reschedule']
+  label varchar [not null, note: 'e.g. "3 days before", "1 hour before (appointment day)"']
+  offset_minutes int [note: 'before the appointment start; NULL for the two event-based items (on booking, on cancel/reschedule). 3d = 4320, 2d = 2880, 1d = 1440, 1h = 60, 15m = 15']
+  sort_order int
+  // FIXED platform schedule — 7 intervals, sent to BOTH the user and the astrologer, ONE reminder per interval (AD-100). It is not an
+  // astrologer setting, so there is no per-astrologer table. Delivery channels / quiet hours are Notifications (module 14, AD-148).
+  // Each reminder actually sent is logged in appointment_reminder (appointment schema).
+}
+
+// ---- Booking lock (AD-95) ----
+
+Table slot_lock {
+  id int [pk, increment]
+  astrologer_id varchar [not null]
+  duration_min int [not null]
+  slot_start timestamp [not null]
+  user_id varchar [not null]
+  locked_at timestamp [not null]
+  expires_at timestamp [not null, note: 'locked_at + 10 minutes while the user pays (AD-95)']
+  released boolean [default: false, note: 'released on payment failure or expiry; success -> appointment is confirmed']
+  indexes { (astrologer_id, duration_min, slot_start) [unique, note: 'atomic: one active lock per slot, so a slot can never be double-booked (AD-95)'] }
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// C1 Effective hours for a date (cfg in lib/appointmentSchedule.js), first match wins:
+//    no period -> no schedule; planned unavailability -> closed; week_closed -> closed; override closed -> closed;
+//    public holiday (not reopened) -> closed; holiday_open or custom override -> its own hours; else the period's weekly day (off = closed).
+// C2 Date closure (AD-94, AD-187): when a closed date has confirmed appointments, each user is offered reschedule (once) or a full
+//    Wallet refund; the astrologer cannot reschedule for the user; if users cannot be told in advance, all appointments that day are
+//    auto-cancelled and refunded. This applies when the schedule is published. DND / planned unavailability keep existing confirmed
+//    appointments valid (AD-09) — different from date closure.
+// C3 Confirmed bookings outside changed hours or on planned-unavailability days are kept (AD-187).
+// C4 Booking horizon: rolling 90 days (AD-92). Past times are never bookable.
+// C5 Slots: from the working ranges, excluding breaks, booked slots (+ buffer) and slots clashing with the OTHER duration's bookings.

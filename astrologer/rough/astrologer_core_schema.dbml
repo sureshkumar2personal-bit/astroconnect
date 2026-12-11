@@ -1,0 +1,86 @@
+// Astrologer core schema — identity, status (incl. DND), verification state.
+// Sources: docs/02-astrologer-app/04_PROFILE_AND_VERIFICATION.md (AD-79–AD-87),
+// AD-04–AD-09, AD-74, AD-164 (review list), astrologer/src/data/mockProfile.js,
+// astrologer/src/hooks/useAvailability.js.
+// Rough draft. Status values are NOT defined by the docs (AP-04-01), so they are plain text.
+
+Table astrologer {
+  id varchar [pk, note: 'Astrologer ID, e.g. AST-1042. Shown, not editable (AD-81)']
+  full_name varchar [not null, note: 'Important change -> may need Admin approval (AP-04-02 open)']
+  profile_photo varchar [note: 'file reference (AD-80, AD-83)']
+  date_of_birth date
+  gender varchar
+  mobile varchar
+  email varchar
+  city varchar
+  state varchar
+  country varchar
+  bio text [note: 'About Me / Bio']
+  professional_intro text
+  years_of_experience int
+  education varchar
+  intro_video varchar [note: 'optional (AD-83, PRF-05)']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table astrologer_status {
+  astrologer_id varchar [pk, ref: - astrologer.id]
+  availability_mode varchar [note: 'online | offline | null. Turning DND off does NOT set online (AD-08)']
+  instant_call_on boolean [default: false, note: 'AD-06; only Call and Chat have switches']
+  instant_chat_on boolean [default: false, note: 'AD-06']
+  dnd_active boolean [default: false, note: 'DND = Planned Unavailability, one feature (AD-07, AD-09). Overrides call/chat switches. Hides whole profile from all users (AD-74). Cannot be turned on during an active Instant Call/Chat (AD-74). Confirmed appointments stay valid (AD-09)']
+  dnd_from timestamp [note: 'Planned Unavailability start; editable/cancellable (AD-09)']
+  dnd_until timestamp [note: 'end of period; no min/max limits defined (AP-01-15 open)']
+  updated_at timestamp
+}
+
+Table astrologer_verification {
+  astrologer_id varchar [pk, ref: - astrologer.id]
+  kyc_status varchar [note: 'values PENDING DISCUSSION (AP-04-01)']
+  identity_status varchar [note: 'values PENDING DISCUSSION (AP-04-01)']
+  certificate_status varchar [note: 'values PENDING DISCUSSION (AP-04-01)']
+  is_verified boolean [default: false, note: 'Verified Astrologer; needed to start Live (AD-112). Rule for becoming verified: AP-04-01 open']
+  updated_at timestamp
+}
+
+Table astrologer_document {
+  id int [pk, increment]
+  astrologer_id varchar [not null, ref: > astrologer.id]
+  kind varchar [note: 'certificate | supporting (AD-83); KYC document kinds not defined (AP-04-01)']
+  file varchar [not null]
+  uploaded_at timestamp
+  replaces_id int [ref: - astrologer_document.id, note: 're-upload (AD-85)']
+}
+
+Table astrologer_language {
+  astrologer_id varchar [ref: > astrologer.id]
+  language varchar
+  kind varchar [note: 'professional | consultation (AD-81, AD-82)']
+  indexes { (astrologer_id, language, kind) [pk] }
+}
+
+Table astrologer_expertise {
+  astrologer_id varchar [ref: > astrologer.id]
+  kind varchar [note: 'astrology_type | specialization | expertise_area (AD-82). Full value lists not defined']
+  value varchar
+  indexes { (astrologer_id, kind, value) [pk] }
+}
+
+Table astrologer_certification {
+  id int [pk, increment]
+  astrologer_id varchar [not null, ref: > astrologer.id]
+  title varchar [not null]
+}
+
+Table astrologer_profile_change {
+  id int [pk, increment]
+  astrologer_id varchar [not null, ref: > astrologer.id]
+  field varchar [not null]
+  verified_value text [note: 'stays visible in User App until approval (AD-87)']
+  new_value text
+  status varchar [note: 'pending | approved | rejected — values not confirmed']
+  requested_at timestamp
+  decided_at timestamp
+  // Which fields need approval is open (AP-04-02); nothing hard-coded.
+}

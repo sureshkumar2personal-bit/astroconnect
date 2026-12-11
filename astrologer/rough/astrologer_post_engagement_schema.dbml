@@ -1,0 +1,59 @@
+// Post Engagement schema — Likes and Comments linked to a post.
+// Separate from the Astrologer core schema and from the Content Post schema: user_id and post_id are plain keys (no Ref), so this file
+// parses on its own. post_id points to content_post.id in astrologer_content_post_schema.dbml.
+// Sources: docs/02-astrologer-app/12_CONTENT_MANAGEMENT.md (AD-139, CNT-04, AD-180), 14 (AD-148 category E "New Likes/Comments"),
+// astrologer/src/data/mockPostEngagement.js (ENGAGEMENT: { likes, comments[] }), components/content/studio/PostDetail.jsx.
+// OVERLAP: astrologer_content_post_schema.dbml already has simple `post_like` and `post_comment` tables. This file is the detailed version;
+// keep ONE definition of each when the schemas are merged.
+// PLATFORM ADMIN: none recorded. Open: nothing owned by this module for engagement; comment moderation / per-post comment settings are NOT defined
+// (see content_post.comment_policy, pending). The data here is sample data in the prototype, never presented as real (AD-137 style rule).
+
+Table post_like {
+  post_id varchar [not null, note: 'content_post.id (Content Post schema); plain key, no Ref']
+  user_id varchar [not null, note: 'plain key into the User App']
+  liked_at timestamp [not null]
+  indexes {
+    (post_id, user_id) [pk, note: 'one like per user per post']
+    (post_id, liked_at)
+  }
+  // Users can Like General Posts (AD-139, CNT-04). The prototype keeps only a COUNT per post (e.g. 186); real data = number of rows here.
+  // "Unlike" is not mentioned in the docs: whether a like can be removed (row deleted) is NOT defined.
+}
+
+Table post_comment {
+  id varchar [pk, note: 'e.g. k0, p4a in the prototype']
+  post_id varchar [not null, note: 'content_post.id (Content Post schema); plain key, no Ref']
+  user_id varchar [not null]
+  user_name varchar [not null, note: 'display name snapshot, e.g. "Meena K."; initials (MK) are derived for the avatar']
+  body text [not null, note: 'comment text. Length limit and content rules are not defined, none invented']
+  commented_at timestamp [not null, note: 'IST; the "when" label (e.g. "18 Nov, 8:12 AM") is derived']
+  indexes {
+    (post_id, commented_at)
+    (user_id)
+  }
+  // Users can Comment on General Posts (AD-139, CNT-04). The astrologer reads them on the post details page: sorted Newest first or Oldest first,
+  // the first 3 shown and the rest under "Show all N comments" / "Show fewer comments"; a count badge next to the heading.
+  // Questions inside comments (e.g. "Which oil is best for the lamp?") are plain comments — the docs define NO astrologer reply, no thread, no
+  // like-on-comment, and no moderation (hide, delete, mute or block commenter) for posts, unlike Live (AD-170). None are invented here.
+}
+
+Table post_engagement_summary {
+  post_id varchar [pk, note: 'content_post.id (Content Post schema); plain key, no Ref']
+  likes_count int [not null, default: 0, note: 'COUNT(post_like)']
+  comments_count int [not null, default: 0, note: 'COUNT(post_comment)']
+  views_count int [not null, default: 0, note: 'shown as "views" in Delivery / History and the details stats; same figure as content_post.view_count']
+  updated_at timestamp
+  // DERIVED / cached counters, kept in step with the two tables (do not edit by hand). The details page shows three stats: Likes, Comments, Views;
+  // for a post that is NOT live (Draft / Scheduled) the numbers are shown as "—" and the comments area says "Comments appear here after the post is
+  // published". A live post with no comments shows "No comments yet." Engagement / performance history of published posts is a requirement of
+  // AD-139; its exact shape (per-day trend etc.) is not defined here — query liked_at / commented_at if a trend is needed.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// G1 Engagement exists only for PUBLISHED posts: a Draft or Scheduled post has no likes or comments (details page shows "—"). What happens to existing
+//    engagement when a post is Unpublished (AD-180) or Deleted is NOT stated — not assumed.
+// G2 Who may like or comment: users of the post's audience. A post is delivered only to its selected audience (AD-181, AD-140, D-50), so a user outside it
+//    cannot see the post; subscriber-only posts need an ACTIVE subscription of the tier. The docs do not state a separate commenting restriction for posts.
+// G3 One like per user per post (the key), any number of comments per user.
+// G4 Notifications to the astrologer: "New Likes/Comments" under category E Content (AD-148, module 14). Not stored here.
+// G5 The astrologer cannot like, reply to, or edit a user's comment on the post details page in the current spec/prototype.

@@ -137,6 +137,12 @@ Decision Document and are not invented.
 - General Posts: Published, Scheduled, Drafts; engagement/performance history (AD-139).
 - Subscriber Benefit Content: by type and tier; delivery history (AD-140).
 
+### 6.5 Post details (prototype, PENDING DISCUSSION — AP-12-03)
+- Opened from a post in Your content (AD-180). Shows the post as Users see it, then **Comments** and **Performance · Details · Delivery**.
+- Published posts show likes and comment counts. Comments list the 3 latest, with **Show all** and a **Newest / Oldest first** switch. Before publishing: "Comments appear here after the post is published."
+- The astrologer can only **read** comments; there is no reply, hide or delete for a comment.
+- A menu on the page offers **Delete post…** with a confirmation.
+
 ## 7. Business rules and validations
 
 | # | Rule | Source |
@@ -196,6 +202,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 |----|-------|--------|
 | AP-12-01 | Real offer and benefit rules and the platform fee behind the Benefits & Offers figures | Open |
 | AP-12-02 | One audience per post versus several audiences (AD-139) | Open |
+| AP-12-03 | Post details: can the astrologer reply to, hide or delete comments | Open |
 
 **Related**
 
@@ -232,3 +239,4 @@ Presentation of AD-179 – AD-183, from the "Benefits & Content" reference. It a
 | 2026-11-28 | AD-183 amended (date-range label and two offer calculation notes not shown); AD-184 added (single Back button, Back from the preview returns to the editor, balanced editor layout). |
 | 2026-11-28 | AD-184 amended: editor layout follows the Benefits & Content reference (main column beside a sidebar with audience, publishing and Live preview). |
 | 2026-11-28 | AD-184 amended: Rasi cards in one full-width column; Live preview, Rasi cards and editor columns take their content's height with no inner scroll areas. |
+| 2026-12-11 | §6.5 Post details (likes and comments list) documented as built. AP-12-03 added. No rule decided. |

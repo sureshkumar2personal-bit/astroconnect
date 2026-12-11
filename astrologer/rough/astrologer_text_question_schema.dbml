@@ -1,0 +1,127 @@
+// Text Question schema — statuses, attachments, 30-day deadline, answer format, rating, link to a campaign slot.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/02_TEXT_BASED_QUESTIONS.md (AD-30–AD-53, AD-61, AD-62, AD-69, AD-72),
+// User App D-17–D-35, astrologer/src/lib/textQuestions.js, astrologer/src/data/mockTextQuestions.js.
+// Dates and day counts are IST calendar days (AD-71 / D-28).
+// Open: AP-02-24 (refund on campaign deletion), AP-10-01 (how mandatory rating is enforced).
+// Not here: campaigns (campaign schema), answer templates (template schema), remedies (module 17), settlement amounts (module 08).
+
+Table purchased_slot {
+  id varchar [pk]
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  campaign_id varchar [note: 'campaign it was bought from (campaign.id). NULL = Open Questions (AD-54) or a subscription benefit']
+  source varchar [not null, note: 'campaign | open | subscription. Subscription benefit questions: Silver 1, Gold 3, Platinum 4 (AD-72, D-31)']
+  subscription_tier varchar [note: 'Silver | Gold | Platinum when source = subscription']
+  slot_type varchar [not null, note: 'general | personal — the type that was PAID for (AD-55). Can differ from the type of the question submitted into it (see Request Correction)']
+  price_paid decimal [note: 'final payable price after discount, INR (AD-56)']
+  purchased_at timestamp [not null]
+  submit_by date [not null, note: 'earlier of purchased_at + 7 days and the campaign expiry; for a deleted campaign use its ORIGINAL expiry (AD-28, AD-31, D-07). Moves with an extension of the campaign (AD-58)']
+  status varchar [not null, note: 'unused | used | expired | refunded. Unused slots expire at submit_by with NO refund (AD-60). Refund of unused slots only when the campaign is cancelled (AD-31). Deleted: AP-02-24 open']
+  used_at timestamp
+  indexes { (campaign_id, status) }
+}
+
+Table text_question {
+  id varchar [pk, note: 'Question ID, e.g. TQ-98241 (Subscription Questions: SQ-2981)']
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  slot_id varchar [not null, unique, ref: - purchased_slot.id, note: 'exactly one slot per question; a slot holds at most one active question']
+  category varchar [not null, note: 'text | sub — Text-Based vs Subscription Questions, shown separately, never merged (AD-72)']
+  question_type varchar [not null, note: 'general | personal — General answered without the Birth Chart, Personal with it (AD-53)']
+  question_text text [not null, note: 'max 1,000 characters (AD-69, D-22). Cannot be edited after submission (D-34)']
+  status varchar [not null, note: 'new | pending | correction_requested | completed | settled | disputed | dispute_answered | expired (AD-51). Users see only New/Received, Pending, Completed (D-25); Settled is internal']
+  purchased_at timestamp [not null]
+  received_at timestamp [not null, note: 'moment of submission. The 30-day answer clock starts HERE, not at purchase (AD-30)']
+  opened_at timestamp [note: 'first time the astrologer opens it: new -> pending. Never before it is opened (AD-51)']
+  answer_deadline date [not null, note: 'received date + 30 calendar days; can answer until the end of that day (AD-30). Derived but stored. NOT restarted by correction cycles (AD-35), NOT paused by DND (AD-11)']
+  answered_at timestamp
+  settled_at timestamp [note: '7-day dispute window ended with no dispute and amount eligible for settlement (AD-43, AD-51)']
+  expired_at timestamp [note: 'auto-cancelled after the deadline day passes; user refunded (AD-30, AD-47). No manual cancel by user or astrologer (AD-62, D-24)']
+  amount_paid decimal
+  draft_text text [note: 'unsent answer draft; "Drafts" tab = open questions with a draft (AD-46). Auto Save (AD-36)']
+  indexes {
+    (astrologer_id, status)
+    (astrologer_id, answer_deadline)
+  }
+  // Priority is DERIVED, not stored (AD-32, AD-33): pending day = days since received_at + 1;
+  // Priority 1 = day 20-30, Priority 2 = day 1-19; only for open questions (new / pending / correction_requested).
+  // Corner case: question_type = personal while slot_type = general -> astrologer may Request Correction (AD-35).
+}
+
+Table question_attachment {
+  id int [pk, increment]
+  question_id varchar [not null, ref: > text_question.id]
+  file varchar [not null]
+  file_name varchar
+  size_bytes int
+  uploaded_at timestamp
+  // USER-side. General question: none allowed. Personal: up to 2 (AD-45, AD-61, D-22). Horoscope/Birth Chart files
+  // or images; PDF or JPEG, at most 10 MB each (D-35). The user may instead use saved birth details (D-35).
+  // These are separate from the astrologer answer attachment rules below.
+}
+
+Table answer {
+  question_id varchar [pk, ref: - text_question.id, note: 'one answer per question']
+  body text [not null, note: 'text only, max 1,500 characters (AD-36, D-23). Typed or converted from voice; no audio-only answer is stored or allowed']
+  submitted_at timestamp [not null]
+  // Preview before final submission; NO editing after submission (AD-37, D-23). Save Draft / Auto Save live in text_question.draft_text.
+  // Remedy prescribed in the answer must also appear in the user's Remedy Tracker (AD-39): module 17 owns it.
+}
+
+Table answer_attachment {
+  id int [pk, increment]
+  question_id varchar [not null, ref: > answer.question_id]
+  file varchar [not null]
+  file_name varchar
+  size_bytes int [note: 'max 10 MB per file (AD-45)']
+  mime varchar [note: 'JPEG | PDF | TXT only (AD-45)']
+  // At most 3 per answer (AD-45). Not allowed on a Dispute Answer (AD-44).
+}
+
+Table answer_link {
+  id int [pk, increment]
+  question_id varchar [not null, ref: > answer.question_id]
+  url varchar [not null]
+  // "Add Link" to support the answer or recommendations (AD-36). Number/format limits are not defined, none invented.
+}
+
+Table question_review {
+  question_id varchar [pk, ref: - text_question.id]
+  rating int [not null, note: 'mandatory 1-5 stars, given immediately after the answer is delivered (AD-40, D-17). Enforcement mechanism: AP-10-01 open']
+  review_text text [note: 'optional written review']
+  created_at timestamp
+  // The user cannot edit or delete a submitted review; changes go through Platform Support (D-17). Does not block a dispute.
+  // Public rating counts Published reviews only (User App D-49); hidden reviews live in module 10.
+}
+
+Table question_dispute {
+  question_id varchar [pk, ref: - text_question.id, note: 'only ONE dispute per question (AD-41, D-19)']
+  raised_at timestamp [not null, note: 'must be within 7 days after answer submission (AD-41)']
+  reason text [not null]
+  answer_due date [not null, note: 'raised_at + 3 days (AD-41)']
+  answer_body text [note: 'text only, max 1,500 characters, NO templates or attachments; may include a remedy (AD-44)']
+  answered_at timestamp
+  escalated_at timestamp [note: 'no answer within 3 days -> Admin Review (AD-41, D-19)']
+  // User cannot raise another dispute after the dispute answer. Platform Complaint is separate (AD-42), does not hold settlement.
+}
+
+Table question_event {
+  id int [pk, increment]
+  question_id varchar [not null, ref: > text_question.id]
+  occurred_at timestamp [not null]
+  kind varchar [not null, note: 'purchased | submitted | opened | correction_requested | resubmitted | answered | dispute_raised | dispute_answered | completed | settled | expired (AD-50 timeline)']
+  detail varchar
+  // Timeline / audit (AD-50). Each correction cycle adds correction_requested + resubmitted; the original deadline continues.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// Q1 Status flow (AD-51): new -> pending (opened) -> completed (answered) -> settled (7 days, no dispute).
+//    Side states: correction_requested, disputed -> dispute_answered, expired. "Answered Questions" is a tab, not a status.
+// Q2 Auto-cancel (AD-30, AD-62): open question and now > end of answer_deadline day -> status expired, user refunded to Wallet (D-32).
+// Q3 Request Correction (AD-35): personal question in a general slot -> user replaces it with a general question, no extra
+//    payment, SAME slot; no General->Personal upgrade; deadline does not restart; unanswered by deadline -> expired + refund.
+// Q4 Slot vs submit (AD-28): the question must be submitted by purchased_slot.submit_by.
+// Q5 Campaign changes (AD-25, AD-31, AD-57): cancel/delete/expire/reduce NEVER cancel a submitted question; astrologer still answers it.
+// Q6 DND / service suspension (AD-10, AD-11, AD-73): block NEW purchases/submissions only; deadlines and slot expiry do not pause.
+// Q7 Question text cannot be edited after submission; user has a Preview step before submitting (D-34).

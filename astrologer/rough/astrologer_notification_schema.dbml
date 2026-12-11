@@ -1,0 +1,110 @@
+// Notification schema — category, critical flag, channel and read state (Activity & Notification Centre).
+// Separate from the Astrologer core schema: astrologer_id and all source ids are plain keys (no Ref); every Ref below points at a table
+// defined in THIS file, so it parses on its own.
+// Sources: docs/02-astrologer-app/14_NOTIFICATIONS_AND_REMINDERS.md (AD-148–AD-151, NOT-01–NOT-06), 15 (AD-153), 01 (AD-20, AD-66),
+// astrologer/src/data/mockNotifications.js (NCAT, notificationsSeed: id, cat, title, text, at, href, read, security). IST (AD-71).
+// "CRITICAL FLAG": the Astrologer docs have NO "critical" category. What they confirm is: Important Security Alerts are MANDATORY and cannot be
+//   disabled (AD-150), security alerts are visibly identified (AD-149), and "important alerts" are also sent as push (AD-149). Which events besides
+//   security alerts are "important" for push is NOT listed (section 7) — so is_critical here = mandatory (security), is_important_push stays NULL until
+//   defined. ("Critical notifications" in the User App, D-15, is the user-side term and a different list.)
+// CHANNELS: the Astrologer docs confirm the in-app Notification Centre and push (AD-149, AD-153). Email, WhatsApp and SMS are NOT confirmed
+//   (User App D-16 says the same for users, P-15-01 open), so they are not channels here.
+// PLATFORM ADMIN — PENDING: PA-10 (AD-148, AD-160): Admin Announcements, Platform Replies, Support Ticket Updates, Policy/App Updates (category I)
+//   come FROM Platform Admin; only platform_ref placeholders. Open: none owned by this module.
+// Not here: the triggering rules and timing of reminders (owning modules: AD-68, AD-100, AD-118, AD-102), the Settings screen UI (module 15),
+//   Home "Recent Activity" (AD-20) which reads the same events, and availability (AD-151: separate).
+
+Table notification_event {
+  event_code varchar [pk, note: 'e.g. B_NEW_QUESTION, C_UPCOMING_REMINDER, H_NEW_DEVICE_LOGIN']
+  category varchar [not null, note: 'A | B | C | D | E | F | G | H | I (AD-148)']
+  title varchar [not null, note: 'event name shown as the title, e.g. "Dispute Response Required"']
+  detail_owner varchar [note: 'module that defines the trigger: 02, 05, 06 ...']
+  is_security boolean [not null, default: false, note: 'security alerts are visibly identified (AD-149). Category H items such as New Login, New Device Login, Password Changed, Email/Mobile Changed, Important Security Alerts']
+  is_mandatory boolean [not null, default: false, note: 'CANNOT be turned off (AD-150): Important Security Alerts. The docs name no other mandatory events']
+  is_push_important boolean [note: 'sent as push because it is an "important alert" (AD-149). Which non-security events qualify is NOT defined: NULL = undecided']
+  indexes { (category) }
+  // Catalogue (AD-148, section 6.1):
+  //  A New Activity and Customer Updates: New Follower; New Subscriber; New Subscription/Renewal; Subscription Expired/Cancelled; New user interaction
+  //  B Text Questions: New Question Received; Question Accepted/Opened; Answer Pending Reminder; Answer Submitted/Completed; New Dispute/Clarification Request; Dispute Response Required
+  //  C Appointments: New Booking; Confirmed; Upcoming Reminder; Cancelled/Rescheduled; Completed; Missed
+  //  D Instant Call and Chat: New Call/Chat Request; Accepted; Declined; Expired; Consultation Started/Completed; Package Expiry/Extension Reminder; Technical Disconnection/Reconnection
+  //  E Content: Post Published; Scheduled Post Reminder; Content Delivery Success/Missed; New Likes/Comments; Subscriber Content Updates
+  //  F Live: Live Scheduled; Live Reminders; Live Started; Live Ended/Interrupted
+  //  G Wallet and Earnings: New Earnings; Commission/Offer Discount Details; Settlement Released; Withdrawal Requested/Processing/Paid/Failed; Monthly Statement Available
+  //  H Account and Security: New Login; New Device Login; Password Changed; Email/Mobile Changed; Profile Updated; KYC Submitted/Approved/Rejected; Bank Account/UPI Added/Changed; Important Security Alerts
+  //  I Platform and Support: Admin Announcements; Support Ticket Updates; Platform Replies; Ticket Resolved/Closed; Policy/App Updates   (PA-10 pending)
+  // Also from other modules: Admin hide/remove of a review or reply with reason (AD-133, module 10); not listed among A-I.
+}
+
+Table notification {
+  id varchar [pk, note: 'e.g. N1']
+  astrologer_id varchar [not null]
+  event_code varchar [not null, ref: > notification_event.event_code]
+  category varchar [not null, note: 'copy of the event category (A-I) for fast filters; labels: A New Activity & Customers, B Written Guidance (Text Questions), C Appointments, D Instant Call & Chat, E Content, F Live, G Wallet & Earnings, H Account & Security, I Platform & Support']
+  title varchar [not null]
+  body text [note: 'short message, e.g. "Rahul K. raised a dispute on TQ-97790. Answer within 3 days."']
+  created_at timestamp [not null, note: 'date and time shown in the centre (AD-149)']
+  is_security boolean [not null, default: false, note: 'copied from the event; "security alerts clearly identified" (AD-149)']
+  is_critical boolean [not null, default: false, note: 'MANDATORY = cannot be disabled (AD-150). Today only Important Security Alerts are confirmed mandatory — see header note. Not the User App "critical" list']
+  target_type varchar [note: 'deep-link target: text_question | appointment | consultation | audience_user | live | post | wallet | settings | ticket | content ...']
+  target_id varchar [note: 'exact related record, e.g. TQ-97790, APT-5014, U-41870, CON-7781, TCK-1201. NULL = a general page (e.g. /earnings, /live). The app maps target to a route (AD-149, AD-76)']
+  dedupe_key varchar [not null, note: 'event_code + source record + occasion, e.g. "B_DISPUTE_REMINDER:TQ-97790:day2". The SAME event never creates two notifications (AD-149, NOT-04); a reminder series differs by its occasion (1 day / 1 hour / 15 min)']
+  platform_ref varchar [note: 'PA-10 PENDING: link to a Platform Admin announcement / ticket reply (category I)']
+  indexes {
+    (astrologer_id, created_at)
+    (astrologer_id, category, created_at)
+    (astrologer_id, dedupe_key) [unique]
+  }
+  // History: every notification stays listed (AD-149); retention / auto-delete is NOT defined.
+  // Opening a notification opens the EXACT related detail page and marks it Read; Back returns to the centre with the same filter (AD-149, AD-77).
+  // If the linked record no longer has content (e.g. an Instant Chat after 24 hours, AD-111) the detail page opens with the records that remain.
+}
+
+Table notification_read_state {
+  notification_id varchar [pk, ref: - notification.id, note: 'one row per notification']
+  is_read boolean [not null, default: false, note: 'Read / Unread (AD-149)']
+  read_at timestamp [note: 'set when opened; NULL while unread']
+  // READ STATE can equally be two columns on `notification` (read_at); kept separate so the notification row stays immutable.
+  // UNREAD COUNT is DERIVED: COUNT(is_read = false) per astrologer; it drops when a notification is opened (section 8). It feeds the header bell.
+  // The docs define no "mark all as read" or "mark as unread" action — none invented.
+}
+
+// ---- Delivery per channel ----
+Table notification_delivery {
+  id bigint [pk, increment]
+  notification_id varchar [not null, ref: > notification.id]
+  channel varchar [not null, note: 'in_app | push. Email / WhatsApp / SMS are NOT confirmed']
+  status varchar [not null, note: 'sent | failed | suppressed. suppressed = the astrologer turned that category / event / push off; mandatory (security) alerts are never suppressed (AD-150)']
+  suppressed_reason varchar [note: 'e.g. preference_off']
+  attempted_at timestamp [not null]
+  sound boolean [note: 'push with sound, from the Sound preference (AD-153)']
+  vibration boolean [note: 'push with vibration, from the Vibration preference']
+  indexes { (notification_id, channel) [unique] }
+  // In-app: every non-suppressed notification appears in the centre. Push: sent for important alerts (AD-149, NOT-03), subject to the push On/Off switch
+  // EXCEPT mandatory security alerts. Whether an optional notification whose category is ON but is not "important" is also pushed is NOT defined.
+}
+
+// ---- Preferences (Settings, AD-153) ----
+Table notification_device_setting {
+  astrologer_id varchar [pk]
+  push_enabled boolean [not null, default: true, note: 'push notifications On / Off (AD-153). Turning it off still keeps mandatory security alerts (AD-150) — how that is delivered when push is off is not defined']
+  sound_enabled boolean [not null, default: true]
+  vibration_enabled boolean [not null, default: true]
+}
+
+Table notification_preference {
+  astrologer_id varchar [not null]
+  category varchar [not null, note: 'A-I']
+  event_code varchar [note: 'NULL = the whole category; a code = event-specific preference (AD-150: category-wise AND event-specific On/Off)']
+  is_enabled boolean [not null, default: true]
+  indexes { (astrologer_id, category, event_code) [pk] }
+  // Rules: Important Security Alerts are MANDATORY: a row for them cannot be set to false (AD-150, NOT-05). A category turned off blocks the OPTIONAL
+  // notifications of that category only; security alerts still arrive (section 8). Defaults for each event are not defined (all On assumed only as a UI default).
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// N1 Categories A-I; the centre is not only a reminder page (AD-148, NOT-01). N2 Read/Unread, date and time, category filters, history, unread count,
+//    exact deep link, push for important alerts, identified security alerts, no duplicates (AD-149).
+// N3 Availability vs notifications (AD-151, NOT-06): turning notifications off never changes service availability; going Offline never changes preferences.
+//    There is therefore NO foreign key between notification_preference and astrologer_status.
+// N4 Preferences per category and per event; Important Security Alerts mandatory (AD-150).

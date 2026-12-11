@@ -1,0 +1,37 @@
+// Astrologer PUBLIC PROFILE schema — what users see in the User App.
+// Separate from the Astrologer core schema: linked only by the plain column astrologer_id (no Ref).
+// Sources: 04_PROFILE_AND_VERIFICATION.md (AD-80–AD-87), mockProfile.js (VISIBILITY_DEFAULTS),
+// User App D-38, D-48, D-49. The full public field list is NOT confirmed (User App P-05-01),
+// so only fields already confirmed or used by the prototype are modelled.
+
+Table public_profile {
+  astrologer_id varchar [pk, note: 'plain key into the Astrologer schema, no Ref']
+  display_name varchar [not null, note: 'always shown']
+  profile_photo varchar
+  bio text [note: 'About Me / Bio; visibility flag']
+  professional_intro text [note: 'visibility flag; default hidden']
+  years_of_experience int [note: 'visibility flag']
+  education varchar [note: 'visibility flag']
+  published_at timestamp [note: 'last Admin-verified version. While a change awaits approval (AD-87, D-48) users keep seeing this version']
+}
+
+Table public_profile_item {
+  id int [pk, increment]
+  astrologer_id varchar [not null, ref: > public_profile.astrologer_id]
+  kind varchar [not null, note: 'certification | language | astrology_type | specialization | expertise_area | consultation_language (AD-81, AD-82). Full value lists not defined']
+  value varchar [not null]
+}
+
+Table public_profile_visibility {
+  astrologer_id varchar [not null, ref: > public_profile.astrologer_id]
+  field_key varchar [not null, note: 'e.g. about_bio, professional_intro, years_of_experience, education, certifications, languages, astrology_types, specializations, expertise_areas, consultation_languages, consultation_services']
+  is_visible boolean [not null, note: 'astrologer chooses; defaults per mockProfile.js VISIBILITY_DEFAULTS']
+  indexes { (astrologer_id, field_key) [pk] }
+  // Name is always shown. Astrologer ID, mobile, email, DOB, files and documents are never public.
+}
+
+// NOT stored here (derived or owned elsewhere):
+// - Hidden-from-users during DND (D-38, AD-74): computed from astrologer_status.dnd_active.
+// - Public overall rating: computed from Published reviews only (D-49).
+// - Instant Call/Chat packages and Text Question / Appointment prices: owned by their modules (AD-84, D-48).
+// - Profile Completion indicator (AD-86): computed.

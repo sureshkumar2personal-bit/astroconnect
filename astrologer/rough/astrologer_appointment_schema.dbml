@@ -1,0 +1,140 @@
+// Appointment schema — statuses, cancellation, rescheduling, no-shows and joining.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/05_APPOINTMENTS.md (AD-88–AD-102, AD-168, AD-187), astrologer/src/lib/appointments.js
+// (STATUS, joinState, canCancel), astrologer/src/data/mockAppointments.js. All times IST (AD-71).
+// Open: AP-05-01 (late-cancellation percentage — missing source), AP-05-03 (minimum notice), AP-05-05.
+// PLATFORM ADMIN — PENDING: PA-06 (AD-97, AD-98): technical-failure review; astrologer no-show incidents, warnings and the
+// configurable repeated-incident threshold. PA-04/PA-05 not used. Nothing the Admin decides is invented here.
+// Not here: weekly availability, schedule periods, overrides, buffers/breaks, closed dates and the 10-minute slot lock (schedule
+// module, AD-92/93/95/187); wallet balances and commission (module 08); ratings (module 10); remedy records (module 17).
+
+Table appointment {
+  id varchar [pk, note: 'Appointment ID, e.g. APT-5012']
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  status varchar [not null, note: 'confirmed | under_review | completed | cancelled | missed_no_show (AD-89). No Pending stage after payment (AD-88). A reschedule is NOT a status (AD-168)']
+  scheduled_at timestamp [not null, note: 'current start time; changes when the user reschedules (see appointment_reschedule)']
+  original_scheduled_at timestamp [not null, note: 'start time first booked']
+  duration_min int [not null, note: '15 or 30 (AD-90); one voice-only type, no video (AD-88)']
+  price decimal [not null, note: 'price at booking time; later price changes do not touch confirmed bookings (AD-90). INR']
+  payment_status varchar [not null, note: 'paid | refunded | held ... kept SEPARATE from appointment status (AD-89). Settlement/commission: module 08']
+  purpose text [note: 'consultation purpose shown in Appointment Details (AD-101)']
+  booked_at timestamp [not null, note: 'payment succeeded -> confirmed immediately, no astrologer approval (AD-88)']
+  reviewed_at timestamp [note: 'astrologer opened the booking details -> under_review. Still joinable (AD-89)']
+  reschedule_count int [not null, default: 0, note: 'user may reschedule ONCE (AD-94, AD-98); the astrologer cannot reschedule for the user']
+  completed_at timestamp [note: 'set when the post-call attachment (and remedy where required) is submitted (AD-102)']
+  indexes {
+    (astrologer_id, scheduled_at)
+    (astrologer_id, status)
+  }
+  // Appointment Details also show: uploaded horoscope, saved horoscope, birth details ONLY with user consent, user's private
+  // notes if shared (AD-101) — those come from the user/birth-profile modules, not copied here.
+}
+
+Table appointment_private_note {
+  appointment_id varchar [pk, ref: - appointment.id]
+  body text
+  updated_at timestamp
+  // Astrologer private preparation notes, visible ONLY to the astrologer (AD-101).
+}
+
+Table appointment_cancellation {
+  appointment_id varchar [pk, ref: - appointment.id]
+  cancelled_by varchar [not null, note: 'user | astrologer | system (system = automatic cancel on date closure, AD-94)']
+  cancelled_at timestamp [not null]
+  reason varchar [note: 'e.g. date closure, user request. Free-text note allowed']
+  hours_before_start decimal [note: 'cancelled_at vs start; the user policy is 12 hours before (AD-99)']
+  is_late boolean [note: 'user cancelled inside 12 hours -> late-cancellation deduction of the User App policy (AD-99). Percentage NOT defined: AP-05-01 open']
+  refund_to_wallet boolean [note: 'astrologer cancellation or date closure: full refund to User Wallet unless the user picks a reschedule (AD-94, AD-98)']
+  user_choice varchar [note: 'refund | reschedule | pending. After an astrologer cancel or a date closure the USER chooses (AD-94, AD-98)']
+  earnings_paid boolean [default: false, note: 'astrologer cancelled -> NO earnings (AD-91)']
+  // Cannot cancel an appointment that already started (canCancel in lib/appointments.js: open status, start in the future, not in a call).
+}
+
+Table appointment_reschedule {
+  id int [pk, increment]
+  appointment_id varchar [not null, ref: > appointment.id]
+  requested_by varchar [not null, note: 'user. The astrologer cannot reschedule on the user\'s behalf (AD-94, AD-98)']
+  reason varchar [not null, note: 'astrologer_cancelled | date_closed | technical_failure | user_request']
+  from_at timestamp [not null]
+  to_at timestamp [not null]
+  created_at timestamp [not null]
+  // At most ONE reschedule per appointment (AD-94, AD-98): reschedule_count <= 1. Reminder "immediately after a cancellation or
+  // reschedule" is sent to both parties (AD-100). Whether a reschedule after technical failure also counts toward the limit: NOT stated.
+}
+
+Table appointment_participant {
+  appointment_id varchar [not null, ref: > appointment.id]
+  role varchar [not null, note: 'user | astrologer']
+  joined_at timestamp [note: 'NULL = never joined']
+  left_at timestamp
+  indexes { (appointment_id, role) [pk] }
+  // Join window (AD-96): from 5 minutes BEFORE start until the end of the 5-minute grace period AFTER start.
+  // Open (live) window: start-5min .. start; grace: start .. start+5min; closed after start+5min.
+}
+
+Table appointment_call {
+  appointment_id varchar [pk, ref: - appointment.id]
+  call_started_at timestamp
+  call_ended_at timestamp [note: 'End Call -> opens the post-call section (AD-102)']
+  remaining_seconds int [note: 'remaining appointment time is PRESERVED after a disconnection (AD-97)']
+  reconnect_attempts_until timestamp [note: 'automatic reconnection is attempted for 5 minutes (AD-97)']
+  technical_failure boolean [default: false, note: 'call could not continue -> Platform reviews it; user gets a reschedule option; nobody is blamed without evidence (AD-97)']
+  platform_review_ref varchar [note: 'PA-06 PENDING: link to the Platform Admin technical-failure review. Outcome/time limits not defined']
+}
+
+Table appointment_no_show {
+  appointment_id varchar [pk, ref: - appointment.id]
+  no_show_by varchar [not null, note: 'user | astrologer. Detected when a participant has not joined by the end of the 5-minute grace period (AD-96)']
+  detected_at timestamp [not null]
+  detail varchar [note: 'e.g. "User did not join within the 5-minute grace period"']
+  user_refunded_in_full boolean [note: 'astrologer no-show -> full Wallet refund to the user (AD-98)']
+  late_policy_applied boolean [note: 'user no-show follows the late-cancellation policy of the User App (AD-99); percentage AP-05-01 open']
+  incident_ref varchar [note: 'PA-06 PENDING: repeated astrologer no-shows are recorded as incidents, warnings issued, threshold configurable (AD-98). Not defined here']
+  // Sets appointment.status = missed_no_show. Earnings follow module 08.
+}
+
+Table appointment_attachment {
+  id int [pk, increment]
+  appointment_id varchar [not null, ref: > appointment.id]
+  kind varchar [not null, note: 'notes | recommendation | report | remedy (AD-102). Remedy only where required — never forced']
+  text text
+  file varchar
+  sent_at timestamp
+  // Sent after End Call; saved against the Appointment ID, in Appointment History and the Remedy Tracker (AD-102, module 17).
+  // Attachment limits follow the astrologer answer attachment rules (AD-45): up to 3 files, 10 MB each, JPEG/PDF/TXT.
+  // No pending-attachment stage, indicator or later reminder (AD-102): Completed is set once the attachment (and remedy if required) is submitted.
+}
+
+Table appointment_reminder {
+  id int [pk, increment]
+  appointment_id varchar [not null, ref: > appointment.id]
+  recipient varchar [not null, note: 'user | astrologer — both parties get every reminder (AD-100)']
+  interval varchar [not null, note: 'on_booking | 3d | 2d | 1d | 1h_same_day | 15m_same_day | on_cancel_or_reschedule']
+  sent_at timestamp
+  indexes { (appointment_id, recipient, interval) [unique, note: 'only ONE reminder per interval (AD-100)'] }
+}
+
+Table appointment_event {
+  id int [pk, increment]
+  appointment_id varchar [not null, ref: > appointment.id]
+  occurred_at timestamp [not null]
+  kind varchar [not null, note: 'booked | under_review | joined | call_started | call_ended | disconnected | reconnected | completed | cancelled | rescheduled | no_show']
+  detail varchar
+  // Activity log shown in Appointment Details (activityOf in lib/appointments.js).
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// A1 Status (AD-88, AD-89): payment success -> confirmed; astrologer opens details -> under_review; End Call + attachment (and
+//    remedy if required) -> completed; cancel -> cancelled; no join by end of grace -> missed_no_show.
+// A2 Join (AD-96): both parties may join from 5 min before start to 5 min after start (grace). Under Review can still be joined.
+//    Cancelled, missed, completed or in-call appointments cannot be joined.
+// A3 Cancel by user (AD-99): policy cut-off 12 hours before start; later = late cancellation (deduction %, AP-05-01 open).
+// A4 Cancel by astrologer (AD-98, AD-91): user picks reschedule (once) or full Wallet refund; astrologer earns nothing.
+// A5 Date closure (AD-94): confirmed appointments on a closed date -> each user offered reschedule or full refund; if users cannot be
+//    informed in advance, all affected appointments that day are cancelled automatically and refunded. DND is a separate feature (AD-09).
+// A6 Astrologer no-show (AD-98): full Wallet refund; incident + warning handled by Platform Admin (PA-06 pending).
+// A7 Technical failure (AD-97): 5-minute auto-reconnect, remaining time preserved; if it cannot continue, Platform reviews (PA-06 pending)
+//    and the user gets a reschedule option.
+// A8 Reminders (AD-100): 7 intervals, both parties, one per interval.
+// A9 DND (AD-09): existing confirmed appointments remain valid; DND blocks NEW bookings only.

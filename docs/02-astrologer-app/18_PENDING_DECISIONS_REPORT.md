@@ -78,9 +78,27 @@ P-07-10 (rating time limit; enforcement AP-10-01), P-08-03, P-08-04
 PA-01 – PA-11 are listed in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §5.2](00_ASTROLOGER_APP_REVIEW_LIST.md#52-platform-admin-dependencies).
 They become Platform Admin requirements when its documentation starts.
 
+## 6a. F — Added 2026-12-11 (prototype features not yet specified)
+
+| ID | Question | Module |
+|----|----------|--------|
+| AP-01-18 | Astrology Feed: kept or not, place on Home, eligible posts, publisher | [01](01_HOME_SCREEN.md) |
+| AP-02-31 | Add Link dialog: link types and limits | [02](02_TEXT_BASED_QUESTIONS.md) |
+| AP-03-01 | Header theme toggle and profile menu | [03](03_GLOBAL_NAVIGATION.md) |
+| AP-05-06 | Refund summary card on Appointments | [05](05_APPOINTMENTS.md) |
+| AP-06-02 | Birth profile and Rasi chart in the session details panel | [06](06_INSTANT_CALL_AND_CHAT.md) |
+| AP-06-03 | Incoming requests strip and waiting list | [06](06_INSTANT_CALL_AND_CHAT.md) |
+| AP-06-04 | Session window behaviour | [06](06_INSTANT_CALL_AND_CHAT.md) |
+| AP-07-01 | Live comment handling (Remove vs Block) | [07](07_LIVE_SESSIONS.md) |
+| AP-12-03 | Replying to or moderating post comments | [12](12_CONTENT_MANAGEMENT.md) |
+| AP-17-03 | User upload preview | [17](17_REMEDY_TRACKER.md) |
+
+The counts in §1 are the 2026-11-20 snapshot; current counts are in the review list.
+
 ## 7. Change log
 
 | Date | Change |
 |------|--------|
 | 2026-11-20 | Snapshot created after the Master Decision Document was applied. |
 | 2026-11-20 | Updated after the contradiction rulings (AP-01-14, AP-02-25, AP-13-01 resolved) and the User App alignment (X-16 – X-25). |
+| 2026-12-11 | §6a added: ten open questions for prototype features not yet in the specifications. |

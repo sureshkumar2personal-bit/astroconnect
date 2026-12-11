@@ -1,0 +1,131 @@
+// Analytics snapshot schema — metrics by period and their time windows.
+// Separate from the Astrologer core schema: astrologer_id and all source ids are plain keys (no Ref), so the file parses on its own.
+// Sources: docs/02-astrologer-app/13_ANALYTICS_AND_PERFORMANCE.md (AD-145, AD-146, AD-147, ANL-01–ANL-07), AD-71 (IST days),
+// astrologer/src/lib/analytics.js (period(), chg(), buildRecords()), astrologer/src/data/mockAnalytics.js (profile series, liveWindows).
+// PRINCIPLE (AD-147, ANL-04–ANL-06): analytics do NOT own business data. Each metric is COUNTED FROM its owning module (text questions,
+// appointments, instant sessions, live, content, wallet); one record per event, statuses never conflated, nothing counted twice, figures equal
+// the module's and Wallet's for the same period. The snapshot tables below are therefore a CACHE of derived values, never a second source of truth.
+// Only profile views / follower / subscriber growth by day have no owning module record yet (profile_daily).
+// OPEN: AP-13-01 is resolved (Answered/Completed = ONE metric). "Usage" and "Engagement" calculations are NOT defined in the docs (section 6) — no
+//   formula is invented. Placement of Analytics in the tabs: AP-GL-02. PLATFORM ADMIN: none confirmed.
+// NOT here: Home Peak Demand Hours and earnings comparisons (module 01, AD-15, AD-16), monthly answer target / quota (module 02), detailed
+//   financial transactions (Wallet, module 08). No metrics beyond AD-145 are added (ANL-01).
+
+// ---- Metric catalogue (exactly the metrics of AD-145) ----
+Table analytics_metric {
+  metric_key varchar [pk, note: 'e.g. profile_views, tq_received']
+  area varchar [not null, note: 'profile | text_questions | appointments | instant | live | content | earnings']
+  label varchar [not null]
+  source_module varchar [not null, note: 'owning module the count is taken from (AD-147)']
+  unit varchar [not null, default: 'count', note: 'count | minutes | inr. Usage unit is not defined (see below)']
+  lower_is_better boolean [not null, default: false, note: 'true for Pending, Cancelled, Missed, Declined: a FALL in the previous-period comparison is shown as good (chg(..., invert))']
+  note varchar
+  // Rows (AD-145):
+  //  Profile Performance:   profile_views | followers_growth | subscribers_growth                       (modules 04, 11)
+  //  Text Questions:        tq_received | tq_answered_completed (ONE metric, AD-51, never counted twice) | tq_pending   (module 02)
+  //  Appointments:          apt_bookings | apt_completed | apt_cancelled | apt_missed                  (module 05, AD-89)
+  //  Instant Call and Chat: ic_requests | ic_accepted | ic_declined | ic_completed_sessions | ic_usage (module 06, AD-104). "Usage" calculation NOT defined
+  //  Live:                  live_sessions | live_participants | live_comments                          (module 07, AD-119)
+  //  Content (per post):    post_views | post_likes | post_comments | post_audience_type | post_engagement (module 12). "Engagement" calculation NOT defined
+  //  Earnings Summary:      earn_tq | earn_apt | earn_call | earn_chat — service-wise OVERVIEW only (module 08, AD-121); transactions stay in Wallet
+  //  Growth and Trends:     no new metrics; it is the daily / weekly / monthly SERIES of the metrics above.
+  //  Pending is a status in module 02, Expired is not an AD-145 metric (a question past its deadline is Expired, not Pending).
+}
+
+// ---- Time windows (AD-146) ----
+Table analytics_window {
+  id bigint [pk, increment]
+  astrologer_id varchar [not null]
+  period_type varchar [not null, note: 'daily | weekly | monthly | custom (AD-146)']
+  start_day date [not null, note: 'IST calendar day (AD-71, ANL-07)']
+  end_day date [not null, note: 'inclusive']
+  length_days int [not null, note: 'end_day - start_day + 1']
+  bucket_unit varchar [not null, note: 'hour | day | week — hour for daily, day when length <= 14, week when longer']
+  prev_start_day date [not null, note: 'PREVIOUS PERIOD of the SAME length, ending the day before start_day (Previous Period Comparison, AD-146). Daily: yesterday']
+  prev_end_day date [not null]
+  label varchar [note: 'e.g. "31 Oct – 20 Nov 2026"']
+  indexes {
+    (astrologer_id, period_type, start_day, end_day) [unique]
+  }
+  // How each window is built in the prototype (lib/analytics.js period(); defaults, since the docs name only Daily / Weekly / Monthly / Custom):
+  //   daily   = TODAY (24 hourly buckets); previous = yesterday
+  //   weekly  = last 7 days, today included (today-6 .. today); previous = the 7 days before
+  //   monthly = last 4 weeks = 28 days (today-27 .. today), NOT a calendar month; shown as 4 weekly buckets; previous = the 28 days before
+  //   custom  = from / to chosen by the astrologer; start and end swapped if reversed; dates after today are clamped to today (no data yet);
+  //             a missing date falls back to the last 14 days; spans of any length across months use the same rules (section 8)
+  // The "monthly = last 28 days" meaning is a PROTOTYPE choice, not confirmed by the docs; the same for the 182-day profile history below.
+}
+
+// ---- Snapshot values (cache) ----
+Table analytics_snapshot_value {
+  id bigint [pk, increment]
+  window_id bigint [not null, note: 'analytics_window.id (plain key)']
+  scope varchar [not null, note: 'current | previous — the previous-period series uses the same buckets shifted back by the window length']
+  metric_key varchar [not null, note: 'analytics_metric.metric_key (plain key)']
+  dimension_key varchar [note: 'post id, service (tq|ap|call|chat), live session id, or NULL for a plain total']
+  bucket_index int [note: 'NULL = the TOTAL for the whole scope (the KPI card value); 0.. = the chart bucket']
+  bucket_start_day date
+  bucket_end_day date
+  bucket_hour int [note: '0-23 for the hourly buckets of a daily window; NULL otherwise']
+  value decimal [not null, default: 0, note: 'count (or minutes / INR for those units); never negative']
+  generated_at timestamp [not null]
+  indexes {
+    (window_id, scope, metric_key, bucket_index)
+    (metric_key, dimension_key)
+  }
+  // Derived and re-computable from module data: delete and rebuild at any time. NO figure may disagree with its owning module or Wallet (ANL-06).
+  // KPI card + chart = one total row and the bucket rows; the same data feeds the daily / weekly / monthly graphs (Growth and Trends).
+  // No data for the period = zero values (empty-state wording not defined).
+}
+
+// ---- Previous-period change (computed, not stored) ----
+// chg(cur, prev, lower_is_better) -> text, good / bad / flat / n.a.:
+//   prev is NULL                  -> "No prior data" (no equal-length earlier data exists)
+//   prev = 0 and cur = 0          -> "0%" (flat)
+//   prev = 0 and cur > 0          -> "New" (a percentage is not meaningful)
+//   else  pct = (cur - prev) / prev x 100, shown to 1 decimal under 10 and rounded above; direction arrow up / down;
+//         good when it moves the right way (a fall is good when lower_is_better = true), bad otherwise; rounds to 0 -> "0%".
+// The calculation text is shown as a tooltip ("(cur - prev) / prev x 100 = ...").
+
+// ---- Data that no module records yet ----
+Table profile_daily {
+  astrologer_id varchar [not null]
+  day date [not null, note: 'IST calendar day']
+  profile_views int [not null, default: 0, note: 'Profile Views (AD-145)']
+  followers_gained int [not null, default: 0, note: 'Followers Growth: new followers that day. Net of unfollows is NOT defined (the prototype shows gained counts, e.g. +148 / week)']
+  subscribers_gained int [not null, default: 0, note: 'Subscribers Growth: new subscribers that day (+22 / week in the sample)']
+  indexes { (astrologer_id, day) [pk] }
+  // Followers / subscribers can be rebuilt from audience_member.followed_at and subscription.started_on (Audience schema); profile views come from
+  // the User App profile-view events. Hour-level values (for the Daily window) would need hourly counters; the prototype spreads each day over 24 hours
+  // with sample weights — a PROTOTYPE shortcut, not a rule. The prototype keeps about 182 days (6 months) of profile history; retention is NOT defined.
+}
+
+Table post_daily_views {
+  post_id varchar [not null, note: 'content_post.id (Content Post schema); plain key']
+  day date [not null]
+  views int [not null, default: 0]
+  indexes { (post_id, day) [pk] }
+  // Post-wise Views by day; their sum equals the post's lifetime views. Likes and comments are counted from post_like / post_comment by liked_at /
+  // commented_at (Post Engagement schema). "Audience Type" = the post's audience (public / followers / silver / gold / platinum); the audience SPLIT of
+  // views in the prototype is a sample, not defined in the docs.
+}
+
+Table live_viewer_window {
+  session_id varchar [not null, note: 'live_session.id (Live Session schema); plain key']
+  window_index int [not null, note: '0.. in 5-minute windows from the start of the live']
+  viewers int [not null, default: 0, note: 'concurrent viewers']
+  comments int [not null, default: 0]
+  indexes { (session_id, window_index) [pk] }
+  // OPTIONAL: Live metrics in AD-145 are only Live Sessions, Participants and Comments (all derivable from live_session / live_viewer / live_comment).
+  // The 5-minute concurrent-viewer series is a prototype sample for the session detail chart; the live module does not record it. Peak concurrent
+  // viewers is already derived in History (AD-169).
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// N1 Filters: Daily, Weekly, Monthly, Custom Date Range; Previous Period Comparison on every KPI (AD-146, ANL-03). Clicking a service opens its details.
+// N2 Each metric is read from its owning module; statuses are never conflated; one event is counted once (AD-147, ANL-04, ANL-05).
+//    Answered/Completed is ONE metric for the same completed question. Appointments in the prototype are bucketed by appointment date because the module
+//    keeps no separate booking date (see Open question AP-01-17 about "booked" vs "scheduled"). Instant sessions: one record per history entry;
+//    Declined and no-response requests are not "accepted"; Completed Sessions = accepted with a non-zero duration.
+// N3 Earnings in Analytics are an OVERVIEW only; transactions stay in Wallet (ANL-02). Same service names: Text Questions, Appointments, Instant Call, Instant Chat.
+// N4 Analytics stays simple: no metric outside AD-145 (ANL-01). Calendar-day periods use IST (ANL-07).

@@ -1,0 +1,86 @@
+// Assistant schema — role presets, per-module permissions, invitation status, 7-day expiry.
+// Separate from the Astrologer core schema: linked only by the plain column astrologer_id (no Ref).
+// Sources: docs/02-astrologer-app/20_ASSISTANTS.md (AD-173, AD-186, AD-188), astrologer/src/data/mockAssistants.js.
+// Open: AP-20-01 (real presets / Editor reach), AP-20-03 (7 days vs 24 hours), AP-20-04 (password rules).
+
+Table assistant {
+  id varchar [pk, note: 'Assistant ID, e.g. AST-AS-0001']
+  astrologer_id varchar [not null, note: 'owner astrologer; plain key, no Ref']
+  name varchar [not null]
+  email varchar [not null, note: 'unique per astrologer; kept after removal so the email stays blocked from reuse (AD-173)']
+  mobile varchar [note: 'Indian mobile number; name and mobile are editable (AD-173)']
+  role varchar [not null, note: 'assistant | editor (the preset it was started from)']
+  status varchar [not null, note: 'pending | active | expired | suspended | removed (AD-173)']
+  status_since timestamp [note: 'when suspended / removed']
+  password_hash varchar [note: 'set at acceptance; rules pending AP-20-04']
+  email_verified_at timestamp
+  invited_at timestamp
+  joined_at timestamp [note: 'set when the invitation is accepted']
+  removed_at timestamp [note: 'removal is permanent; record kept as read-only history']
+  indexes { (astrologer_id, email) [unique] }
+}
+
+Table role_preset {
+  role varchar [pk, note: 'assistant | editor']
+  title varchar
+  description varchar
+  // Exact preset contents are AP-20-01 (open); permission rows below are the prototype defaults.
+}
+
+Table module {
+  id varchar [pk, note: 'home, mywork, live, earnings, profile, callchat, audience, reviews, content, analytics, remedy, notifications, services']
+  label varchar [not null]
+  is_delegable boolean [not null, default: true, note: 'false for My Assistants and Settings: astrologer only (AD-173)']
+  restriction varchar [note: 'e.g. Earnings: read-only figures']
+  // Wallet transfers, withdrawals and Super Admin-only approvals are never a module/action here: they can never be granted.
+}
+
+Table module_action {
+  module_id varchar [not null, ref: > module.id]
+  action varchar [not null, note: 'view | create | edit | manage | delete — only where applicable to the module']
+  indexes { (module_id, action) [pk] }
+}
+
+Table preset_permission {
+  role varchar [not null, ref: > role_preset.role]
+  module_id varchar [not null]
+  action varchar [not null]
+  indexes {
+    (role, module_id, action) [pk]
+  }
+  // (module_id, action) must exist in module_action.
+}
+
+Table assistant_permission {
+  assistant_id varchar [not null, ref: > assistant.id]
+  module_id varchar [not null]
+  action varchar [not null]
+  indexes { (assistant_id, module_id, action) [pk] }
+  // Starts as a copy of the preset, then customised per module; changes apply immediately on save (AD-173).
+  // (module_id, action) must exist in module_action; module must be delegable.
+}
+
+Table assistant_invitation {
+  id int [pk, increment]
+  assistant_id varchar [not null, ref: > assistant.id]
+  token varchar [not null, unique, note: 'link code; each invitation and each resend gets its own (AD-186)']
+  verification_code_hash varchar [note: '6-digit email code (AD-186)']
+  status varchar [not null, note: 'pending | accepted | expired | revoked | replaced']
+  sent_at timestamp [not null]
+  expires_at timestamp [not null, note: '= sent_at + 7 days (AD-173). A resend creates a new row with a new 7-day window. AP-20-03: Platform Admin draft says 24 hours (open)']
+  accepted_at timestamp
+  revoked_at timestamp
+  replaced_by_id int [ref: - assistant_invitation.id, note: 'resend: old link stops working']
+  // Rule: if status = pending and now > expires_at -> status becomes expired and assistant.status = expired; Resend allowed.
+  // Link stops working on revoke, expiry, replacement, or use. Only one pending invitation per assistant.
+}
+
+Table assistant_activity {
+  id int [pk, increment]
+  assistant_id varchar [not null, ref: > assistant.id]
+  occurred_at timestamp [not null]
+  action varchar [not null, note: 'e.g. Logged in, Invitation sent, Invitation accepted, Permission changed, Account suspended, Account removed']
+  module varchar
+  description varchar
+  // Read-only audit history, kept after removal (AD-173). No tasks or financial-access tables (AD-173).
+}

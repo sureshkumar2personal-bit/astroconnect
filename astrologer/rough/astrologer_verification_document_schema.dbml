@@ -1,0 +1,27 @@
+// Astrologer VERIFICATION DOCUMENT schema — files uploaded for verification and their review state.
+// Separate from the Astrologer core schema: linked only by the plain column astrologer_id (no Ref).
+// Sources: 04_PROFILE_AND_VERIFICATION.md (AD-83, AD-85), mockProfile.js (media + verification).
+// KYC steps, status values, document kinds, required fields, file formats and sizes are NOT defined
+// (AP-04-01 open; docs say none may be invented), so they are plain text / left out.
+
+Table verification_document {
+  id int [pk, increment]
+  astrologer_id varchar [not null, note: 'plain key into the Astrologer schema, no Ref']
+  verification_type varchar [not null, note: 'kyc | identity | certificate (the three statuses of AD-85). Which documents belong to KYC/identity: AP-04-01 open']
+  document_kind varchar [note: 'certificate_qualification | supporting (AD-83). KYC/identity kinds undefined']
+  file varchar [not null, note: 'file reference. Allowed formats/sizes undefined']
+  file_name varchar
+  uploaded_at timestamp [not null]
+  review_status varchar [note: 'values PENDING DISCUSSION (AP-04-01); prototype shows Approved / Under review only as illustration']
+  reviewed_at timestamp [note: 'decided by Platform Admin (PA-04)']
+  replaces_document_id int [ref: - verification_document.id, note: 're-upload keeps the older file linked (AD-85)']
+  // Rejection reason: not confirmed in the docs, so not modelled (AD-148 only notifies KYC Submitted/Approved/Rejected).
+}
+
+Table verification_status {
+  astrologer_id varchar [pk, note: 'plain key into the Astrologer schema, no Ref']
+  kyc_status varchar [note: 'AP-04-01']
+  identity_status varchar [note: 'AP-04-01']
+  certificate_status varchar [note: 'AP-04-01']
+  // Same three statuses as astrologer_verification in the core schema; keep ONE of them when merged.
+}
