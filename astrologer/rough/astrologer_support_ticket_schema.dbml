@@ -1,0 +1,93 @@
+// Help & Support ticket schema — astrologer-raised issues, platform replies, history, reopen.
+// Separate from the Astrologer core schema: astrologer_id and all ids from other modules are plain keys (no Ref). Every Ref below points at a
+// table defined in THIS file, so it parses on its own.
+// Sources: docs/02-astrologer-app/16_HELP_AND_SUPPORT.md (AD-158–AD-162, SUP-01–SUP-05), 14 (AD-148 category I),
+// astrologer/src/data/mockSupport.js (SUPPORT_CATEGORIES, STATUSES, ticketsSeed).
+// OPEN: AP-16-01 (the five statuses are described as "suggested" — confirm as final), AP-16-02 (conditions for Reopen). Status TRANSITIONS are
+//   not defined. Subcategories are NOT defined (the prototype offers only "General") — none invented.
+// PLATFORM ADMIN — PENDING: PA-10 (AD-148, AD-160): support tickets and Platform Replies, Admin Announcements, Policy/App Updates;
+//   PA-09 (AD-161): review of astrologer requests to block a User; PA-01 / PA-02 for disputes and complaints. Only placeholders for the Admin side.
+// SCOPE (SUP-01, AD-158): Help & Support handles ASTROLOGER-RAISED issues only. There is NO user-dispute section: Text Question disputes are answered
+//   inside Text Questions (AD-41, SUP-05; the category "Text Question Disputes/Clarifications" is only for the astrologer's OWN clarifications with
+//   Platform Admin), and feedback on Appointments / Instant Call / Instant Chat goes through Ratings & Reviews (AD-162, SUP-04).
+// Not here: User App support tickets (User App module 17), notifications (notification schema), disputes (dispute schema).
+
+Table support_category {
+  code varchar [pk, note: 'short code, e.g. account_kyc, text_questions, wallet, other']
+  label varchar [not null, note: 'the 16 categories of AD-159 (see list below)']
+  sort_order int
+  is_always_available boolean [not null, default: false, note: 'true ONLY for Other/General Support (AD-159, SUP-02); also the fallback when no category matches']
+  note varchar [note: 'guidance shown in the form, e.g. for Text Question Disputes/Clarifications: "respond inside Written Guidance -> Dispute Questions; use this only for your own clarifications"']
+  hint varchar [note: 'e.g. App/Technical: no reference needed; mention app version and device']
+  // Rows (AD-159): Account/Profile/KYC; Text Questions; Text Question Disputes/Clarifications; Campaigns/Quota; Appointments; Instant Call/Chat;
+  // Wallet/Earnings/Commission/Settlement/Withdrawal; Subscription/Offers; Ratings & Reviews; Audience/Customers; Live Sessions; Content/Posts;
+  // Remedies/Reports; Rewards/Notifications; App/Technical; Other/General Support. (The prototype labels Text Questions as "Written Guidance".)
+}
+
+Table support_ticket {
+  id varchar [pk, note: 'Ticket ID, e.g. TCK-1201 (AD-160)']
+  astrologer_id varchar [not null]
+  category_code varchar [not null, ref: > support_category.code, note: 'Category (AD-160)']
+  subcategory varchar [note: 'NOT defined in the docs; the prototype form offers only "General" and stores it as empty. No list invented']
+  subject varchar [note: 'short title shown in the ticket list (prototype). AD-160 names only the Issue Description — keep optional']
+  description text [not null, note: 'Issue Description (AD-160)']
+  related_id varchar [note: 'Related ID: a Question, Appointment, Consultation, Transaction or Withdrawal ID, e.g. WD-2231 (flow 5.1). Optional: App/Technical needs none']
+  related_user_id varchar [note: 'set when the ticket is a REQUEST TO BLOCK A USER (AD-161): the User App id (plain key). The astrologer cannot block unilaterally; Platform Admin reviews (PA-09 pending)']
+  status varchar [not null, default: 'open', note: 'open | under_review | awaiting_astrologer_response | resolved | closed (AD-160). "Suggested" list — confirmation AP-16-01 open; transitions not defined']
+  created_at timestamp [not null]
+  updated_at timestamp
+  last_platform_reply_at timestamp [note: 'drives "Platform replied" / the Support Ticket Updates notification (AD-148 category I)']
+  resolved_at timestamp [note: 'Resolved / Closed raises the "Ticket Resolved/Closed" notification (AD-148)']
+  closed_at timestamp
+  reopen_count int [not null, default: 0, note: 'Reopen option "where allowed" (AD-160); conditions AP-16-02 open']
+  platform_ref varchar [note: 'PA-10 PENDING: link to the Platform Admin side of the ticket']
+  indexes {
+    (astrologer_id, status)
+    (astrologer_id, created_at)
+    (category_code)
+  }
+  // Resolved and Closed are the two CLOSED states in the prototype (CLOSED_STATUSES); a closed ticket is the one that may offer Reopen.
+  // A ticket is created from Help & Support only; one astrologer sees only their own tickets.
+}
+
+Table ticket_attachment {
+  id int [pk, increment]
+  ticket_id varchar [not null, ref: > support_ticket.id]
+  entry_id bigint [ref: > ticket_entry.id, note: 'the history entry it was sent with; NULL = on creation']
+  file varchar [not null, note: 'Screenshots / Documents (AD-160)']
+  file_name varchar
+  size_bytes int
+  uploaded_by varchar [note: 'astrologer | platform']
+  uploaded_at timestamp
+  // Allowed formats, maximum size and maximum number of files are NOT defined for support tickets — none invented (the 10 MB / JPEG-PDF-TXT rule of
+  // AD-45 belongs to Text Question answers and is NOT applied here).
+}
+
+Table ticket_entry {
+  id bigint [pk, increment]
+  ticket_id varchar [not null, ref: > support_ticket.id]
+  kind varchar [not null, note: 'created | platform_reply | astrologer_reply | status_change | reopened (Ticket History, Platform Replies — AD-160)']
+  author varchar [not null, note: 'astrologer | platform (prototype by: me / pf)']
+  title varchar [note: 'e.g. "Ticket created", "Platform reply"']
+  body text
+  occurred_at timestamp [not null]
+  from_status varchar [note: 'for status_change']
+  to_status varchar
+  platform_agent_ref varchar [note: 'PA-10 PENDING: Platform Admin user who replied; internal, not shown to the astrologer']
+  indexes { (ticket_id, occurred_at) }
+  // Ticket History = all entries, OLDEST first (prototype). Platform Replies are entries with kind = platform_reply. Notification for each platform reply
+  // goes through category I (Support Ticket Updates / Platform Replies). Whether the astrologer can reply inside an open ticket (kind astrologer_reply) is
+  // implied by the status "Awaiting Astrologer Response" but the reply mechanics are not spelled out; kept as an optional kind.
+}
+
+// ---- Related, defined elsewhere ----
+// - User-block request status shown on the Audience profile (audience schema: block_request.help_ticket_ref = support_ticket.id, e.g. HS-20931 in the
+//   prototype vs TCK-xxxx here: the id formats differ in the samples — align when merging; no rule stated).
+// - Review change requests ("the User cannot edit or delete a submitted review; changes go through Platform Support", AD-129) are USER-side requests
+//   and are NOT astrologer tickets.
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// T1 Raise a ticket: pick category (+ optional subcategory), enter description, related ID and optional screenshots; a Ticket ID is created; the status is
+//    shown (flow 5.1). T2 Platform replies appear in the history and the astrologer is notified (AD-148). T3 Reopen where allowed (AP-16-02).
+// T4 Other/General Support is always available and is the fallback category (AD-159, SUP-02). T5 Blocking a User needs Platform Admin review (AD-161, SUP-03).
+// T6 Help & Support = astrologer-raised platform issues only; user disputes are NOT tickets (AD-158, AD-162, SUP-01, SUP-04, SUP-05).

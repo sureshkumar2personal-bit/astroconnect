@@ -293,6 +293,8 @@ The astrologer saves, edits, deletes, and reuses their own templates (AD-38).
 - Urgency filters within Received Questions: Priority 1 and Priority 2 (AD-32, AD-33, AD-46).
 - The question list and the question details pane follow AD-167: compact rows, the selected row opened in place, a tabbed details pane (Question and Previous questions, with attachments under the expanded question), and the answer editor inline for an open question. The first question is shown by default without being marked opened (AD-51).
 
+Subscription Questions (AD-72) have their own view beside Text Questions in My Work, using the same list, details and answer editor; the view header shows the benefit questions per tier (Silver 1 · Gold 3 · Platinum 4). No other rule is added.
+
 Filters and search (AD-49): Date Range; Month; Campaign; General/Personal;
 Priority 1/2; Question Status; Answered/Pending/Disputed/Expired; Search by
 User ID / Question ID.
@@ -346,7 +348,7 @@ Visibility of User details: X-11 resolved (User App D-37, consent); data retenti
 - Save Draft; Auto Save
 - Answer Templates (astrologer's own)
 - Attachments: up to three, JPEG / PDF / TXT, maximum 10 MB each
-- Add Link
+- Add Link — the prototype opens an in-app dialog (no browser prompt) and accepts only a full link starting with `https://` or `http://`; any other limits are `PENDING DISCUSSION` (AP-02-31)
 - Remedy prescription action
 - Preview Answer, with editing allowed before final submission
 - Submit (no Edit Answer option after submission)
@@ -604,6 +606,7 @@ Resolved (kept in the review list): AP-02-25 — Special Campaign label/type man
 | AP-02-28 | Scheduled publish date and time for a campaign: confirm the rules | Open |
 | AP-02-29 | Campaign editor locks (type, question types, start date, price note, slot minimum vs AD-57) | Open |
 | AP-02-30 | Campaign offer selector: AD-56 stepper (to 99%) or a dropdown to 30% | Open |
+| AP-02-31 | Add Link dialog: allowed link types and limits | Open |
 
 **Cross-app conflicts referenced** (full detail in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §5](00_ASTROLOGER_APP_REVIEW_LIST.md#5-cross-app-conflicts-register-x-01-to-x-24))
 
@@ -692,3 +695,4 @@ Confirmed rules only.
 | 2026-11-24 | AD-167 amended: on phones the details card is stacked under the question list instead of opening on its own screen. |
 | 2026-11-26 | AP-02-27 – AP-02-30 added (campaign Draft status, scheduled publish time, editor locks, offer selector). No rule decided; see the review list. |
 | 2026-11-27 | The Month filter of AD-49 / AD-50 is now available in Text-Based History (same month list as AD-168). No rule changed. |
+| 2026-12-11 | Documented as built: Subscription Questions view in My Work (§6.2) and the Add Link dialog (§6.6). AP-02-31 added. |

@@ -1,0 +1,112 @@
+// Settings and Preferences schema — notification channels and preferences (main focus), plus the other Settings groups.
+// Separate from the Astrologer core schema: astrologer_id is a plain key (no Ref). Every Ref below points at a table in THIS file,
+// so the file parses on its own (no "table does not exist" errors).
+// Sources: docs/02-astrologer-app/15_SETTINGS_AND_PREFERENCES.md (AD-152–AD-157, SET-01–SET-05), 14 (AD-148, AD-150, AD-151),
+// astrologer/src/data/mockSettings.js (settingsSeed, NOTIFICATION_CATEGORIES, DELIVERY, LANGUAGES, DATE_FORMATS, PERMISSIONS).
+// OVERLAP: astrologer_notification_schema.dbml also defines `notification_device_setting` and `notification_preference`. The tables here use
+// DIFFERENT names (setting_*) so both files can be loaded together; when merging, keep ONE pair (this file is the Settings-side definition).
+// OPEN: AP-15-01 (does changing the time zone affect DISPLAY only? business rules always use IST, AD-71). Password rules are NOT confirmed
+//   (prototype checks are illustrative). Languages beyond English and Tamil, and the date formats, are NOT defined — only the two the prototype shows.
+// PLATFORM ADMIN — PENDING: PA-08 (AD-157): approval of account deactivation and deletion requests; request statuses beyond "pending" are not defined.
+// Not here: profile fields and mobile / email values (module 04 — shown in both places), service availability and DND (module 01 / astrologer_status),
+//   notification content and read state (notification schema), payout accounts (Wallet schema), the legal documents' text (provided by the Platform).
+
+// ---- Notification channels (AD-153) ----
+Table setting_notification_channel {
+  astrologer_id varchar [pk, note: 'one row per astrologer']
+  push_enabled boolean [not null, default: true, note: 'Push notifications On / Off (AD-153). Alerts on this device even when the app is closed']
+  sound_enabled boolean [not null, default: true, note: 'Sound: play a tone when an alert arrives']
+  vibration_enabled boolean [not null, default: true, note: 'Vibration. The prototype starts with vibration OFF (vib: false), so the default is a UI choice, not a rule']
+  updated_at timestamp
+  // CHANNELS: the Astrologer docs confirm only push and the in-app Notification Centre (AD-149, AD-153). Email, WhatsApp and SMS are NOT confirmed
+  // (User App D-16 / P-15-01), so there are no such columns. The in-app centre has no On/Off: every non-suppressed notification is listed there.
+  // Turning push off must NOT change service availability (SET-02, AD-151). Mandatory security alerts are still delivered (AD-150); HOW they are
+  // delivered when push is off is not defined.
+}
+
+// ---- Notification preferences (AD-150, AD-153) ----
+Table setting_notification_category {
+  astrologer_id varchar [not null]
+  category varchar [not null, note: 'A | B | C | D | E | F | G | H | I (AD-148): A New Activity & Customers, B Written Guidance (Text Questions), C Appointments, D Instant Call & Chat, E Content, F Live, G Wallet & Earnings, H Account & Security, I Platform & Support']
+  is_enabled boolean [not null, default: true, note: 'category-wise On / Off. Prototype sample: F (Live) is OFF, the others ON']
+  indexes { (astrologer_id, category) [pk] }
+  // A category OFF blocks only the OPTIONAL notifications of that category; Important Security Alerts (category H) are MANDATORY and stay On even if the
+  // category row is false (SET-01, AD-150). The UI shows them as mandatory and cannot turn them off.
+}
+
+Table setting_notification_event {
+  astrologer_id varchar [not null]
+  event_code varchar [not null, note: 'event inside a category, matching notification_event.event_code in the Notification schema (e.g. B_NEW_QUESTION). Prototype events: New Question Received, Answer Pending Reminder (B); Upcoming Reminder (C); New Likes / Comments (E)']
+  is_enabled boolean [not null, default: true, note: 'event-specific On / Off (AD-150, AD-153). Sample: New Likes / Comments OFF']
+  indexes { (astrologer_id, event_code) [pk] }
+  // The prototype lists events only for categories B, C, E (illustrative, not a confirmed list). A category-off wins over an event-on for optional items.
+  // Precedence is not spelled out in the docs beyond "category-specific and event-specific preferences" — rule assumed ONLY for the UI: an event is delivered
+  // when its category is on AND its event row (if any) is on. NOT a confirmed rule.
+  // No quiet hours, no per-channel-per-event matrix, and no default-per-event list exist in the docs — none invented.
+}
+
+// ---- Language and regional (AD-154) ----
+Table setting_language_region {
+  astrologer_id varchar [pk]
+  language varchar [not null, default: 'en', note: 'en | ta in the prototype (English, Tamil). "Other supported languages" are NOT defined (section 6)']
+  date_format varchar [not null, default: 'dmmmy', note: 'dmy = DD/MM/YYYY, dmmmy = DD MMM YYYY (the two the prototype shows; available formats are not defined in the docs)']
+  time_zone varchar [not null, default: 'Asia/Kolkata', note: 'IST by default (AD-154, SET-03). The prototype shows it read-only because the effect of changing it is undecided (AP-15-01). All calendar-day business rules use IST regardless (AD-71)']
+}
+
+// ---- App preferences (AD-155) ----
+Table setting_app_preference {
+  astrologer_id varchar [pk]
+  appearance varchar [not null, default: 'light', note: 'light | dark — the app\'s own theme (Light Mode / Dark Mode)']
+  // Camera, microphone and Photos/Files permissions are DEVICE settings: the app cannot change them and shows the status (allowed / not allowed /
+  // not yet requested). Statuses in the prototype are illustrative, so they are NOT stored here. Impact of a denied permission on calls / Live is not defined.
+}
+
+// ---- Account settings and security (AD-152, AD-156) ----
+Table setting_login_activity {
+  id bigint [pk, increment]
+  astrologer_id varchar [not null]
+  kind varchar [not null, note: 'login | new_device | password_changed (the three kinds in the prototype); also Email/Mobile Changed per AD-148']
+  detail varchar [note: 'e.g. "Chrome on Windows", "Android app"']
+  occurred_at timestamp [not null]
+  indexes { (astrologer_id, occurred_at) }
+  // Login / Security Activity list (AD-152). Each kind has a matching category H notification (New Login, New Device Login, Password Changed, ...).
+  // Retention is not defined.
+}
+
+Table setting_login_session {
+  id varchar [pk]
+  astrologer_id varchar [not null]
+  device_name varchar [not null, note: 'e.g. "Chrome on Windows", "Android app · Pixel 7", "Safari on iPad"']
+  place varchar [note: 'approximate place, e.g. Chennai']
+  device_kind varchar [note: 'monitor | smartphone | tablet (icon)']
+  started_at timestamp [not null]
+  last_active_at timestamp
+  is_current boolean [not null, default: false]
+  ended_at timestamp [note: 'set by Log out of that session or Log out from other devices; NULL = active']
+  indexes { (astrologer_id, ended_at) }
+  // Active Login Sessions (AD-156): Log out per session and Log out from other devices, each after a confirmation. "Logout from other devices ends the
+  // other active sessions listed" (SET-05); the current session stays. Password hashes are NOT in this file (credential storage is outside Settings).
+}
+
+// ---- About and account actions (AD-157) ----
+Table setting_account_request {
+  id varchar [pk, note: 'reference number shown on the "submitted" screen']
+  astrologer_id varchar [not null]
+  kind varchar [not null, note: 'deactivation | deletion']
+  requested_at timestamp [not null]
+  status varchar [not null, default: 'pending_admin_review', note: 'prototype: "Pending admin review". Statuses beyond pending are NOT defined; PA-08 pending']
+  acknowledged_irreversible boolean [note: 'deletion only: the astrologer ticked that it cannot be undone (prototype)']
+  admin_ref varchar [note: 'PA-08 PENDING: link to the Platform Admin approval workflow']
+  decided_at timestamp [note: 'PA-08 PENDING']
+  indexes { (astrologer_id, kind, status) }
+  // An account is NEVER deactivated or deleted instantly without the approval workflow (AD-157, SET-04). Each request is confirmed first.
+  // Whether a second request can be filed while one is pending is not defined (the prototype keeps one flag per kind: deactReq, delReq).
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// S1 Important security alerts cannot be disabled (SET-01, AD-150, AD-153). S2 Notification settings never change service availability, and going
+//    Offline / DND never changes notification settings (SET-02, AD-151) — there is NO key between these tables and astrologer_status.
+// S3 Time zone defaults to IST (SET-03). S4 Deactivation and deletion are requests needing Platform Admin approval (SET-04).
+// S5 Logout from other devices ends the other active sessions (SET-05). S6 The Privacy Policy, Terms and Conditions and Data/Privacy Information text
+//    is provided by the Platform (read-only), not stored per astrologer.
+// S7 Account identity (name, ID, mobile, email) is shown here but owned by the profile (module 04); Change Password is an action, not data stored here.

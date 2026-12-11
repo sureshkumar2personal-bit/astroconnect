@@ -1,0 +1,31 @@
+// Answer Template schema — the astrologer's own reusable answer snippets for Text-Based Questions.
+// Separate from the Astrologer core schema: linked only by the plain column astrologer_id (no Ref).
+// Sources: docs/02-astrologer-app/02_TEXT_BASED_QUESTIONS.md (AD-36, AD-38, AD-44, BR-02-23),
+// astrologer/src/data/mockTextQuestions.js (templates: id, name, text), components/work/AnswerEditor.jsx.
+// Not the Content Management templates (12-Rasi / special templates, module 12): those are a different feature.
+
+Table answer_template {
+  id varchar [pk]
+  astrologer_id varchar [not null, note: 'owner; plain key, no Ref. Templates are created and managed ONLY by the astrologer (AD-38, BR-02-23). No platform-provided templates are required, so there is no platform/global owner']
+  name varchar [not null, note: 'shown in the Use Template list, e.g. "Career – General"']
+  body text [not null, note: 'template text inserted into the answer editor. Combined answer stays within 1,500 characters (AD-36); the prototype appends the template and truncates at 1,500']
+  created_at timestamp
+  updated_at timestamp [note: 'Edit (AD-38)']
+  deleted_at timestamp [note: 'Delete (AD-38). Soft delete is optional; an answer already written from a template is unaffected because the text was copied into the answer']
+  indexes { (astrologer_id, name) }
+}
+
+// Rules (documented, not enforceable in DBML):
+// T1 Actions (AD-38): Save, Edit, Delete and reuse. Only the owning astrologer sees and uses their templates.
+// T2 Where used (AD-36): in the answer editor of a Text-Based Question answer (Use Template). Also in Subscription
+//    Question answers if they share the same editor — not stated in the docs, so not assumed.
+// T3 NOT used for Dispute Answers: text only, no templates, no attachments (AD-44).
+// T4 Insert = copy: the template text is copied into the draft; later edits or deletion of the template never change
+//    an existing answer or draft.
+// T5 Answer cap (AD-36): 1,500 characters including inserted template text.
+// T6 No answer_template link is stored on the answer; the answer keeps its own text.
+//
+// PENDING / not defined in the docs, so NOT modelled (no rules invented):
+// - Maximum number of templates, name or body length limits, duplicate-name handling.
+// - Template question type (General/Personal) or category tag (mock names like "Marriage – Personal" are just names).
+// - Placeholders / variables (e.g. user name) and sharing templates with assistants (AP-20-01 permissions).

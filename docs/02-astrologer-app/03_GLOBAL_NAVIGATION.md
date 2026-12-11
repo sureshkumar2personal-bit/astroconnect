@@ -104,6 +104,18 @@ Actions provide confirmed shortcuts to some of them (AD-21 → [01](01_HOME_SCRE
 ### 6.2 Notification bell
 Available as required by AD-75; it opens the Activity & Notification Centre (AD-66 → [01](01_HOME_SCREEN.md); centre → [14](14_NOTIFICATIONS_AND_REMINDERS.md)).
 
+### 6.3 App header and always-visible pieces (prototype, PENDING DISCUSSION — AP-03-01)
+
+What the prototype shows on every page. Only AD-75 (notification bell) is confirmed.
+
+| Piece | Prototype behaviour | Owning file |
+|-------|---------------------|-------------|
+| Theme toggle | Sun/moon button in the header switches Light and Dark mode for the whole app; same setting as the Settings toggle (AD-155) | [15](15_SETTINGS_AND_PREFERENCES.md) |
+| Profile menu | Avatar button opens a small menu: **View Profile** (Profile page) and **Logout**; closes on outside click, Esc or a choice | [04](04_PROFILE_AND_VERIFICATION.md) |
+| Incoming requests strip | Under the page header on every page while Instant Call or Chat is ON (AP-06-03) | [06](06_INSTANT_CALL_AND_CHAT.md) §6.5 |
+| Session window | The active Call/Chat window stays open across pages (AP-06-04) | [06](06_INSTANT_CALL_AND_CHAT.md) §6.6 |
+| Astrology Feed page | Own route, opened from Home only; not in the main navigation (AP-01-18) | [01](01_HOME_SCREEN.md) §6.9 |
+
 ## 7. Business rules and validations
 
 ### 7.1 General rules
@@ -157,7 +169,11 @@ None. Notification navigation is defined in AD-149 → [14](14_NOTIFICATIONS_AND
 
 Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIEW_LIST.md#4-open-questions-register).
 
-**Owned by this module:** none.
+**Owned by this module**
+
+| ID | Topic | Status |
+|----|-------|--------|
+| AP-03-01 | Header theme toggle and profile menu (View Profile, Logout) | Open |
 
 **Related**
 
@@ -178,3 +194,4 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | Date | Change |
 |------|--------|
 | 2026-11-20 | Initial draft created from the Master Decision Document: AD-75 – AD-78. AP-GL-02 referenced. |
+| 2026-12-11 | §6.3 added: header theme toggle, profile menu, requests strip, session window and Astrology Feed route, as built in the prototype. AP-03-01 added. No rule decided. |

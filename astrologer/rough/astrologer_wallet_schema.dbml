@@ -1,0 +1,122 @@
+// Wallet balance, transaction ledger and payout / withdrawal schema (Astrologer side).
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/08_WALLET_AND_EARNINGS.md (AD-120–AD-126, WAL-xx), astrologer/src/data/earningsWalletModel.js.
+// Amounts in INR. Times IST (AD-71).
+// OPEN / MISSING (no value invented): AP-08-01 (definition of Pending Balance), AP-08-02 (Text Question commission rate),
+// AP-08-03 (settlement eligibility for Instant Call and Instant Chat), AP-08-04 (is "Subscriptions" a fifth earnings service?).
+// PLATFORM ADMIN — PENDING: PA-05 (AD-125, AD-126): payout-account verification, withdrawal processing (target 3 working days),
+// Tuesday/Friday settlement runs; PA-11 (AD-124): commission rates per service. Only placeholders below.
+// Not here: offers/discounts and the commission BASE (module 09, AD-127), analytics (13), the USER Wallet (User App D-32: ₹500 minimum
+// retained balance is NOT an astrologer rule, AD-125), Live earnings (Live is free, AD-113 — no row exists).
+// The prototype's 5th service "Subscriptions" and its sample 10% commission / settlement days are PLACEHOLDERS and are NOT modelled.
+
+Table wallet {
+  astrologer_id varchar [pk, note: 'plain key, no Ref. One wallet per astrologer']
+  available_balance decimal [not null, default: 0, note: 'released earnings minus withdrawals; a failed payout returns here (AD-125). Cached from the ledger; the ledger is the source of truth']
+  held_balance decimal [not null, default: 0, note: 'ONLY earnings of services NOT yet completed (AD-126). A complaint or review does not move earnings to Held (AD-126, WAL-10)']
+  total_earnings decimal [not null, default: 0, note: 'sum of net earnings']
+  total_withdrawn decimal [not null, default: 0, note: 'sum of PAID withdrawals']
+  updated_at timestamp
+  // Pending Balance (AD-120) has NO definition in the repository: AP-08-01 open. No column is defined so no meaning is invented.
+  // Completed-but-not-yet-released earnings exist in the data (eligible_at / released_at below), but whether they are called
+  // "Pending Balance" is the open question.
+}
+
+Table commission_rule {
+  id int [pk, increment]
+  service varchar [not null, note: 'text_question | appointment | instant_call | instant_chat']
+  commission_pct decimal [note: 'Instant Call 2, Instant Chat 2, Appointment 3 (astrologer net 97%) — AD-124. Text Question: NULL = AP-08-02 missing, no rate (not even 10%) may be assumed']
+  effective_from date [not null]
+  // No single rate applies universally (AD-124). Managed by Platform Admin (PA-11 pending). A transaction COPIES the pct it was charged.
+}
+
+Table settlement_rule {
+  service varchar [pk, note: 'text_question | appointment | instant_call | instant_chat']
+  eligibility_days int [note: 'Text Question 7 (AD-43, from the answer), Appointment 3 (after completion). Instant Call / Chat: NULL = AP-08-03 missing — must not be assumed 3 or 7']
+}
+
+Table settlement_run {
+  id int [pk, increment]
+  run_date date [not null, unique, note: 'every Tuesday and Friday (AD-126); prototype releases at 10:00']
+  executed_at timestamp
+  status varchar [note: 'values not defined; PA-05 pending (Platform Admin runs the release)']
+  // Eligible earnings are released in the NEXT run after service completion + eligibility period (AD-126).
+}
+
+Table wallet_transaction {
+  id varchar [pk, note: 'Transaction ID, e.g. TXN-40101 (AD-120, AD-122)']
+  astrologer_id varchar [not null]
+  type varchar [not null, note: 'earning | refund | withdrawal | withdrawal_reversal. A refund (e.g. unanswered question auto-cancelled, appointment cancelled) is shown ONLY in Wallet, never on Home (AD-14)']
+  service varchar [note: 'text_question | appointment | instant_call | instant_chat; NULL for withdrawals']
+  related_id varchar [note: 'Question / Appointment / Consultation ID, or the withdrawal id (AD-122)']
+  user_id varchar [note: 'related user']
+  occurred_at timestamp [not null, note: 'service completion time for earnings']
+  gross_amount decimal [note: 'what the user paid for the service (after any offer, AD-127 in module 09)']
+  commission_pct decimal [note: 'copied from commission_rule at the time']
+  commission_amount decimal
+  net_amount decimal [not null, note: 'gross - commission for earnings; the amount for refunds / withdrawals']
+  status varchar [not null, note: 'earning: held | awaiting_release | released ; refund: refunded ; withdrawal rows mirror the withdrawal status. Service completion, settlement release and withdrawal status are DISTINCT and must not be confused (AD-126)']
+  service_completed_at timestamp [note: 'NULL while the service is not complete -> counts as Held']
+  eligible_at timestamp [note: 'service_completed_at + settlement_rule.eligibility_days']
+  settlement_run_id int [ref: > settlement_run.id, note: 'run that released it (next Tuesday/Friday after eligible_at)']
+  released_at timestamp
+  payment_ref varchar [note: 'gateway reference, e.g. pay_ / rfnd_ / pout_']
+  indexes {
+    (astrologer_id, occurred_at)
+    (astrologer_id, service)
+    (astrologer_id, status)
+    (related_id)
+  }
+  // Unified ledger (AD-122): ID, service/type, related ID, date/time, gross, commission, net, status. Filters: service, status, month.
+  // Month-wise history (AD-123): the month summary and the full list for a selected month; the monthly PDF Earnings Statement is
+  // GENERATED on demand from these rows (no table). Service-wise totals (AD-121): gross, commission, net, available/pending per service.
+  // Astrologer-CANCELLED appointments earn nothing (AD-91): no earning row is created.
+}
+
+Table payout_account {
+  id int [pk, increment]
+  astrologer_id varchar [not null]
+  method varchar [not null, note: 'bank | upi (AD-125)']
+  holder_name varchar [note: 'bank']
+  bank_name varchar
+  account_number_enc varchar [note: 'bank; store encrypted / tokenised. Prototype validation: 9-18 digits, entered twice']
+  ifsc varchar [note: 'bank; 11 chars e.g. HDFC0001234']
+  account_type varchar [note: 'savings | current']
+  upi_id varchar [note: 'upi; entered twice, format name@bank']
+  verification_status varchar [note: 'ACCOUNT verification is REQUIRED before payout, then Platform verification (AD-125, WAL-06). Status values are not defined; PA-05 pending']
+  verified_at timestamp
+  is_default boolean [default: false]
+  created_at timestamp
+  indexes { (astrologer_id, method) }
+  // The prototype keeps up to 3 UPI IDs and several banks in localStorage — a prototype limit, not a confirmed rule.
+  // Payout account verification is also listed under module 04 as out of scope (AD-125).
+}
+
+Table withdrawal {
+  id varchar [pk, note: 'e.g. WD-2301']
+  astrologer_id varchar [not null]
+  payout_account_id int [not null, ref: > payout_account.id]
+  amount decimal [not null, note: 'minimum 500, never more than Available Balance (AD-125). Requests allowed at ANY time; separate from the Tuesday/Friday release (AD-126). NOT the User App 500 retained-balance rule']
+  status varchar [not null, note: 'pending | processing | paid | failed (AD-125). Pending -> Processing after Platform verification -> Paid; Failed returns the amount to Available Balance']
+  requested_at timestamp [not null]
+  processing_at timestamp [note: 'after Platform verification (PA-05 pending)']
+  due_by timestamp [note: 'target: within 3 working days (AD-125) — a target, not a guarantee']
+  paid_at timestamp
+  failed_at timestamp
+  failure_reason varchar [note: 'e.g. UPI ID could not be credited by the bank']
+  idempotency_key varchar [unique, note: 'duplicate withdrawal requests / payments are PREVENTED (AD-125, WAL-08)']
+  payout_ref varchar [note: 'gateway payout id (pout_)']
+  indexes { (astrologer_id, status) }
+  // At most ONE request in progress at a time is the prototype behaviour ("no duplicate request in progress", spec 5.x); the exact
+  // concurrency rule beyond "duplicates are prevented" is not defined. Every withdrawal also writes a wallet_transaction row.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// W1 Balances (AD-120, AD-126): Held = earnings of services not yet completed. Completed earnings wait until eligible_at, then are released in the next
+//    Tuesday / Friday run and become Available. Pending Balance: AP-08-01 open.
+// W2 Withdraw (AD-125): amount >= 500 and <= Available; verified Bank or UPI; no duplicate; Pending -> Processing -> Paid or Failed;
+//    Failed -> amount back to Available (a withdrawal_reversal row). Total Withdrawn counts PAID only.
+// W3 Commission (AD-124): per service; Instant Call 2%, Instant Chat 2%, Appointment 3%; Text Question missing (AP-08-02). Illustrative: Rs 75 package
+//    -> commission 1.50, net 73.50 (ICC-15).
+// W4 Home shows NO refund figures (AD-14); refunds and refund accounting only here.
+// W5 Live is free (AD-113): no earning rows. If Paid Live is introduced later its earnings are shown separately in Wallet.

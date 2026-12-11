@@ -1,0 +1,68 @@
+// Dispute and Platform Complaint schema — limits, the 3-day answer rule, Admin Review.
+// Separate from the Astrologer core schema: astrologer_id / user_id / question_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/02_TEXT_BASED_QUESTIONS.md (AD-41–AD-44, AD-39, AD-51), 16_HELP_AND_SUPPORT.md
+// (AD-158, AD-162, SUP-05), User App D-19, D-27, astrologer/src/lib/textQuestions.js (DISPUTE_DAYS, MAX_CHARS).
+// All day counts are IST calendar days (AD-71).
+//
+// PLATFORM ADMIN DEPENDENCIES — all PENDING (Platform Admin documentation not started):
+//   PA-01 (AD-41, AD-162): Admin Review of escalated disputes; Platform Admin handles User-raised disputes.
+//   PA-02 (AD-42, AD-108): Platform Complaints — investigation, warning notification, monitoring repeated incidents.
+// Everything the Admin does is therefore marked "PA-xx pending": columns exist only as placeholders, with no
+// statuses, outcomes, deadlines or SLAs invented.
+//
+// OVERLAP: astrologer_text_question_schema.dbml also has a simple `question_dispute` table. When schemas are merged,
+// keep ONE of the two (this file is the detailed one).
+// Scope: Text Questions only. Appointments, Instant Call and Instant Chat have NO dispute section — user feedback goes
+// through Ratings & Reviews (AD-162). Instant Call/Chat early-termination complaints (AD-108) belong to module 06: not modelled.
+// Not here: astrologer support tickets (Help & Support, module 16; astrologer-raised issues, AD-158, AD-160).
+
+Table question_dispute {
+  id int [pk, increment]
+  question_id varchar [not null, unique, note: 'text_question.id (plain key). ONE dispute per question, ever (AD-41, D-19)']
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  raised_at timestamp [not null, note: 'allowed only within 7 days after answer submission (AD-41)']
+  reason text [not null, note: 'user text; length limit not defined in the docs, none invented']
+  status varchar [not null, note: 'open | answered | escalated. Question status mirrors it: disputed -> dispute_answered (AD-51)']
+  answer_due_at timestamp [not null, note: 'raised_at + 3 days (AD-41, DISPUTE_DAYS = 3)']
+  answer_body text [note: 'text reply ONLY, max 1,500 characters; NO Answer Templates, NO attachments (AD-44)']
+  answered_at timestamp [note: 'astrologer answers ONCE (AD-41)']
+  has_remedy boolean [default: false, note: 'a Dispute Answer may include a remedy; it must also appear in the User Remedy Tracker (AD-39, AD-44). Remedy record itself: module 17']
+  escalated_at timestamp [note: 'set when answer_due_at passes with no answer -> Admin Review (AD-41, D-19)']
+  admin_review_ref varchar [note: 'PA-01 PENDING: link to the Admin Review case in Platform Admin. Case, reviewer, decision, outcomes and time limits are NOT defined']
+  settlement_eligible_at timestamp [note: 'commission / net credit follows the Dispute Answer, after 7 days (AD-43). Amounts: module 08']
+  indexes {
+    (astrologer_id, status)
+    (answer_due_at)
+  }
+}
+
+Table platform_complaint {
+  id int [pk, increment]
+  question_id varchar [not null, note: 'text_question.id (plain key)']
+  dispute_id int [not null, ref: > question_dispute.id, note: 'raised AFTER the Dispute Answer (AD-42, D-27). Separate from the dispute, never replaces it']
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  raised_at timestamp [not null, note: 'within 7 days after the Dispute Answer (AD-42, D-27)']
+  reason text [not null, note: 'inappropriate or improper answer (AD-42). Length limit not defined, none invented']
+  status varchar [note: 'PA-02 PENDING: status values (e.g. under investigation / closed) are not defined']
+  admin_case_ref varchar [note: 'PA-02 PENDING: link to the Platform Admin investigation']
+  warning_sent_at timestamp [note: 'PA-02 PENDING: warning notification to the astrologer']
+  outcome varchar [note: 'PA-02 PENDING: not defined. If inappropriate conduct is established the Platform MAY decide recovery/refund separately under its own process (AD-42)']
+  indexes { (astrologer_id) }
+  // Does NOT hold or block the astrologer's settlement or payment (AD-42, AD-43).
+  // The platform handles it separately from disputes. Limit on complaints per question/user: not defined (one per dispute is NOT confirmed).
+  // Repeated-incident monitoring and thresholds: PA-02 PENDING.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// D1 Dispute window (AD-41): user may raise ONE dispute within 7 days after answer submission; none after the Dispute Answer.
+// D2 Astrologer answer (AD-41, AD-44): once, within 3 days of raised_at; text only; max 1,500 characters; no templates or
+//    attachments; remedy allowed (AD-39).
+// D3 No answer in 3 days -> status escalated, case goes to Admin Review (PA-01 pending). Time of escalation = answer_due_at passes.
+// D4 No rating/review blocking: mandatory rating does not prevent a dispute (AD-40, D-17).
+// D5 Settlement (AD-43): no dispute within 7 days -> Settled. With a dispute: commission/net credit 7 days after the Dispute Answer.
+// D6 Complaint (AD-42): separate from the dispute, within 7 days after the Dispute Answer; does not hold settlement.
+// D7 Separation (AD-162, SUP-05): Text Question disputes are answered in the Text Questions workflow, NOT in Help & Support;
+//    there is no general astrologer "Disputes & Complaints" module for User-raised disputes (AD-158).
+// D8 Deadlines are not paused by DND (AD-11 covers question deadlines; dispute-answer deadline under DND is not stated: not assumed).

@@ -1,0 +1,102 @@
+// Audience schema — Follower and Subscriber: tier (Silver / Gold / Platinum), plan, status and activity.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/11_AUDIENCE.md (AD-135–AD-137, AD-185, AUD-01–AUD-07), 02 (AD-72, AD-65), User App D-31, D-36, D-37,
+// astrologer/src/data/mockAudience.js (audienceSeed, moreCustomers, PLAN_NAME, TIER_RANK, LAST_LABEL). Dates IST (AD-71).
+// ON HOLD (X-14, User App P-14-02 – P-14-05): subscription PRICE, duration / term OPTIONS, detailed renewal rules, cancellation and refund
+//   rules. No price or refund column is defined here. The prototype's plan names Monthly (1), Quarterly (3), Half-yearly (6 months) are
+//   SAMPLE terms only: plan_months is stored as a number and NOT validated against a confirmed list.
+// PLATFORM ADMIN — PENDING: PA-09 (AD-161): review of astrologer requests to block a User. Only a placeholder below.
+// Not here: the Follow / Subscribe actions (User App), birth details and their consent (User App D-37), subscriber-only content (module 12),
+// notifications (category A New Follower / New Subscriber, module 14). Illustrative counts are never shown as real data (AD-137, AUD-05).
+
+Table audience_member {
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  user_name varchar [note: 'display name from the User App; not owned here']
+  customer_since date [not null, note: 'shown in the table / filter "Customer since". The docs do not say what starts it (first follow, first purchase, ...) — recorded by the app, not defined here']
+  is_following boolean [not null, default: false, note: 'Follow is FREE and never subscribes automatically (D-36, AUD-06)']
+  followed_at timestamp
+  unfollowed_at timestamp [note: 'set on unfollow; lastType "unf" in the prototype']
+  last_activity_at timestamp [note: 'drives "Recent activity" sort and the last-activity column']
+  last_activity_type varchar [note: 'chat | call | question | appt | booked | content | sub | follow | unf (LAST_LABEL)']
+  indexes {
+    (astrologer_id, user_id) [pk]
+    (astrologer_id, last_activity_at)
+    (astrologer_id, customer_since)
+  }
+  // ONE row, ONE card per customer even when the user is both Follower and Subscriber (AD-135, section 8). There are no separate
+  // Followers / Subscribers lists. Relationship, tab counts and filters are DERIVED:
+  //   Followers tab    = is_following = true
+  //   Subscribers tab  = has any subscription (active or expired; chips All / Active / Expired)
+  //   Follow filter    = Following / Not following; Subscription filter = Active / Expired / No subscription
+  //   All Users tab    = every row
+  // A SUCCESSFUL subscription automatically follows the astrologer (D-36): is_following becomes true at subscription start. What happens to
+  // "following" when a subscription expires or the user unfollows while subscribed is NOT stated — not assumed.
+}
+
+Table subscription_tier {
+  tier varchar [pk, note: 'Silver | Gold | Platinum (AD-72). Ranking Silver < Gold < Platinum in the prototype (TIER_RANK)']
+  benefit_questions int [not null, note: 'Silver 1, Gold 3, Platinum 4 (AD-72, D-31)']
+  // Benefit (Subscription) questions are shown SEPARATELY from normal paid Text Questions (AD-65, AD-72) and follow the 7-day purchased-slot
+  // validity (D-31). Price, validity period, renewal and other plan benefits are NOT confirmed (X-14), so no such column exists.
+}
+
+Table subscription {
+  id int [pk, increment]
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  tier varchar [not null, ref: > subscription_tier.tier]
+  plan_months int [note: 'term in months. Prototype samples: 1 Monthly, 3 Quarterly, 6 Half-yearly. Options NOT confirmed (X-14); price NOT stored']
+  started_on date [not null]
+  ends_on date [not null, note: 'started_on + plan_months']
+  status varchar [not null, note: 'active | expired | cancelled. Prototype shows Active and Expired only; "cancelled" is mentioned in the spec edge cases ("Subscription expired or cancelled") but cancellation RULES are on hold (X-14)']
+  auto_renew boolean [not null, default: false, note: 'optional and NOT enabled by default (D-36). Renewal rules on hold']
+  change_kind varchar [note: 'new | renewal | upgrade — shown in activity ("Subscription purchased", "Upgraded subscription"). History is oldest first']
+  indexes {
+    (astrologer_id, user_id, started_on)
+    (astrologer_id, status)
+  }
+  // One user can have several rows over time (history). CURRENT subscription = the active row with the latest ends_on; its tier is shown
+  // on the card ("Gold", or "Gold (expired)" when only expired rows exist). Details panel: tier, plan, dates, status + the history list.
+  // Subscriber-only content is open only to an ACTIVE subscription of the selected tier; an expired subscription loses access (D-50).
+  // Whether overlapping subscriptions / downgrades are allowed is not defined. Category A notification when it expires or is cancelled (AD-148).
+}
+
+Table audience_activity {
+  id bigint [pk, increment]
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  occurred_at timestamp [not null]
+  kind varchar [not null, note: 'chat | call | question | appt | booked | content | saved | sub | renew | follow | unfollow (LAST_LABEL, event kinds in the prototype)']
+  title varchar [not null, note: 'e.g. "Instant chat session", "Followed you", "Upgraded subscription"']
+  detail varchar [note: 'e.g. "9 min · completed", "Gold Quarterly · 3 months"']
+  ref_id varchar [note: 'related TQ- / APT- / CON- / SQ- / post id when there is one (interactions, AD-137)']
+  indexes { (astrologer_id, user_id, occurred_at) }
+  // Activity history = the last 12 MONTHS, newest first, 7 shown then "Show all" (AD-185; ACTIVITY_SINCE = today - 12 months).
+  // MOSTLY DERIVED from other modules (text questions, appointments, instant sessions, content, follow / subscription events); stored here only
+  // if a unified feed table is wanted. "Interactions" on the profile (type, record ID, note such as "(Disputed)") are a query over those modules.
+}
+
+Table block_request {
+  id int [pk, increment]
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  status varchar [not null, note: 'requested | under_review | approved | rejected — values come from the PROTOTYPE only; AD-161 states just that the request goes to Platform Admin and the astrologer cannot block unilaterally']
+  requested_at timestamp [not null]
+  decided_at timestamp [note: 'PA-09 PENDING: Platform Admin decision']
+  help_ticket_ref varchar [note: 'Help & Support ticket, e.g. HS-20931 (the request is raised through Help & Support, module 16, AD-161)']
+  reason text [note: 'astrologer-supplied reason, e.g. "Inappropriate messages during a chat session"']
+  indexes { (astrologer_id, user_id) }
+  // Shown as "blocked-user context" on the customer profile (AD-137); when no request exists the profile offers "request to block via Help & Support".
+  // PA-09 pending: review process, outcomes and effect of an approved block on the user are NOT defined. UI check: a block request does not
+  // itself remove the user from the list.
+}
+
+// ---- Derived summary (AD-185) ----
+// total users (rows), current followers (is_following), ACTIVE subscribers by tier, EXPIRED subscribers — all counted from the tables above.
+// 10 customers per page; search by name or User ID; sort: recent activity, name, customer since; date range on customer_since with presets.
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// A1 One Audience page, one list (AD-135, AUD-01, AUD-02). A2 Card: user name, user ID, follow status, subscription status, dates, View Profile (AD-136).
+// A3 Follow free, never subscribes; Subscribe paid and auto-follows (D-36, AUD-06). A4 The astrologer cannot block a User directly (AD-161, AUD-07).
+// A5 Back / close returns to the same tab, search, filters and page (AD-137, AD-77). A6 Birth details are shown only per the user's consent (D-37).

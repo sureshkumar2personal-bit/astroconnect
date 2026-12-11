@@ -1,0 +1,49 @@
+// Recent Activity feed schema — the feed item shown on Home (4 latest) and on the dedicated Recent Activity tab.
+// Separate from the Astrologer core schema: astrologer_id and all source ids are plain keys (no Ref). Every Ref below points at a table in THIS file.
+// Sources: docs/02-astrologer-app/01_HOME_SCREEN.md (AD-20, §7.6; AD-66; AD-166 ticker), astrologer/src/data/mockActivity.js (activitySeed:
+//   id, icon, title, text, at, href).
+// SPEC (AD-20): each item has a small icon, a short description and a time. Home shows the FOUR latest + View All -> dedicated Recent Activity tab
+//   (a screen of its own, not one of the five bottom-navigation tabs, AD-03). Examples named: New Follower, New Question Received, Appointment Booked,
+//   Consultation Completed. The prototype also shows Answer Submitted, New Review, Dispute Raised (illustrative).
+// NOT DEFINED in the docs, so not invented: retention / how far back the tab goes, filters, paging, read/unread state, any limit on the item count.
+// OVERLAP: the same events also create notifications (astrologer_notification_schema.dbml, AD-148 / AD-66). The feed is a read model of events —
+//   it is NOT the notification centre (no read state, no categories A-I, no push). Keep ONE event source when merging; `source_type` + `source_id` point to it.
+// NOT HERE: the Home Live Activity ticker (AD-166) — built from today's live counts (followers, subscribers, appointments), not from feed rows; the
+//   ticker is frozen while DND is ON (AD-165). PLATFORM ADMIN: none.
+
+Table activity_type {
+  code varchar [pk, note: 'e.g. new_question, appointment_booked, consultation_completed, new_follower, answer_submitted, new_review, dispute_raised']
+  title varchar [not null, note: 'shown title, e.g. "New Question Received"']
+  icon varchar [not null, note: 'shared Icon name used by Home: chat, calendarPlus, checkCircle, userPlus, coins, star, info ...']
+  source_type varchar [not null, note: 'record kind the item points to: text_question | appointment | consultation | audience_user | review | ...']
+  sort_order int
+  // The docs name only four example types (AD-20); the other three are prototype samples. The full list of event types that appear in the feed is NOT
+  // confirmed — rows here are illustrative, to be completed by the owning modules.
+}
+
+Table activity_item {
+  id varchar [pk, note: 'e.g. A1']
+  astrologer_id varchar [not null]
+  type_code varchar [not null, ref: > activity_type.code]
+  title varchar [not null, note: 'copy of the type title (item stays unchanged if the type label changes)']
+  description varchar [not null, note: 'short description, e.g. "Priya S. · TQ-98275", "Maya J. started following you", "Instant Call with Divya S."']
+  occurred_at timestamp [not null, note: 'IST (AD-71). Shown as relative time ("2 min ago", "1 hr ago") and a date on the tab; the label is derived']
+  source_type varchar [not null, note: 'owning record kind (plain key)']
+  source_id varchar [note: 'TQ-98275 | APT-5014 | CON-7781 | U-40011 | RV-301 ... (plain key). NULL = a general page (e.g. the questions list for A5)']
+  target_href varchar [note: 'deep link to the related detail page, e.g. /work/questions/TQ-98275; derived from source_type + source_id in a real app (AD-78 record navigation)']
+  actor_name varchar [note: 'display-name snapshot of the User in the text, e.g. "Priya S."']
+  dedupe_key varchar [not null, note: 'event + source record, so the same event never creates two feed items (same principle as notifications, AD-149)']
+  indexes {
+    (astrologer_id, occurred_at)
+    (astrologer_id, dedupe_key) [unique]
+  }
+  // Ordered NEWEST FIRST. Home = first four rows by occurred_at; the Recent Activity tab = the list (View All). Same rows, no separate Home copy.
+  // The item is a record of something that already happened: no actions are stored on it. Opening it navigates to the linked record.
+  // While DND is ON, items are not hidden in the docs beyond the ticker (AD-166 says no NEW activity is displayed in the ticker) — behaviour of the feed itself
+  // during DND is NOT defined.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// F1 Home shows the four latest items; View All opens the dedicated Recent Activity tab (AD-20). F2 Each item = icon + short description + time (AD-20).
+// F3 Tapping an item opens the exact related record (AD-78). F4 Items are derived from events owned by other modules; the feed owns no business data.
+// F5 The feed is not the notification centre and has no read/unread state (notifications: AD-148-AD-151).

@@ -1,0 +1,147 @@
+// Instant Call / Instant Chat schema — requests, prepaid packages, sessions, and the 24-hour chat visibility rule.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/06_INSTANT_CALL_AND_CHAT.md (AD-103–AD-111, ICC-xx rules), User App D-44–D-47,
+// astrologer/src/data/mockCalls.js (pk, hist, reqLog, queue, session). Times IST (AD-71).
+// Open: AP-06-01 (refund / remaining balance when reconnection permanently fails after 5 minutes).
+// PLATFORM ADMIN — PENDING: PA-02 (AD-108): early-termination complaint investigation, warning on confirmed fault, repeated-incident
+// monitoring. Only placeholders below; nothing the Admin decides is invented.
+// Not here: the Online/Offline, Call/Chat switches and DND (astrologer_status), commission 2% and earnings (module 08/09),
+// ratings (module 10), remedy records (module 17), the wallet.
+// NOT modelled on purpose: (1) the prototype "queue" of up to 3 waiting users — AD-105 allows ONE pending request or active
+// consultation across both services and a second request gets Busy, so the queue conflicts with the confirmed rule; (2) the Call/Chat
+// "offers" in the prototype — the spec defines offers only for Text Question campaigns, Call/Chat offers are not confirmed.
+
+Table instant_package {
+  id int [pk, increment]
+  astrologer_id varchar [not null]
+  service varchar [not null, note: 'call | chat. Separate package lists per service']
+  minutes int [not null, note: 'minimum 5 (AD-106). Allowed maximum/step not defined']
+  price decimal [not null, note: 'INR; astrologer configures durations and prices (AD-106). Whole amount is paid BEFORE the session starts; no per-minute billing']
+  is_active boolean [default: true]
+  indexes { (astrologer_id, service, minutes) [unique] }
+  // Shown on the astrologer's profile to users (AD-106, D-48). Illustrative sample: 5 min = 75.
+  // A later price change must not alter sessions already bought: sessions copy minutes and price (instant_session).
+}
+
+Table instant_request {
+  id varchar [pk, note: 'e.g. RQ-9041']
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  service varchar [not null, note: 'call | chat. Request popup only when that service is ON (AD-104)']
+  package_id int [ref: > instant_package.id]
+  package_minutes int [not null, note: 'copy at request time']
+  package_price decimal [not null]
+  topic varchar
+  status varchar [not null, note: 'pending | accepted | declined | expired | cancelled | busy (AD-104, AD-105). expired = not accepted within 30 s (prototype: Missed); cancelled = by the user before accepting']
+  requested_at timestamp [not null]
+  respond_by timestamp [not null, note: 'requested_at + 30 seconds (AD-104)']
+  responded_at timestamp
+  outcome varchar [note: 'text shown in Request History, e.g. "Joined after 20 s"']
+  indexes {
+    (astrologer_id, status)
+    (astrologer_id, requested_at)
+  }
+  // Declined -> user offered Try Again / Try Some Other Astrologer; the same request is NOT sent again automatically to the same
+  // astrologer (AD-104). The user is never routed automatically to another astrologer (AD-103). The user may cancel before acceptance.
+  // Busy: a request arriving while a pending request or active session exists is rejected with Busy (AD-105); optional to store.
+}
+
+Table availability_lock {
+  astrologer_id varchar [pk, note: 'ONE row per astrologer = ONE atomic lock across Call AND Chat (AD-105)']
+  request_id varchar [ref: - instant_request.id, note: 'pending request holding the lock']
+  session_id varchar [note: 'active consultation holding it. After acceptance the other service stays unavailable until the session ends']
+  locked_at timestamp [not null]
+  // Acquired by the FIRST request; a simultaneous second one gets Busy. Released when the request is rejected / expired / cancelled
+  // or when the session ends (ICC-07). DND cannot be activated while a lock exists (AD-74). Implementation: atomic insert/delete.
+}
+
+Table instant_session {
+  id varchar [pk, note: 'Consultation ID, e.g. CON-7781']
+  request_id varchar [not null, unique, ref: - instant_request.id]
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  service varchar [not null, note: 'call | chat']
+  status varchar [not null, note: 'active | completed | cancelled. cancelled = never started, paid amount refunded (prototype: Cancelled + "Refunded")']
+  package_minutes int [not null, note: 'paid time (AD-106, AD-107)']
+  package_price decimal [not null]
+  amount_paid decimal [not null, note: 'total paid incl. extensions; commission 2% and net: module 08/09']
+  payment_method varchar [note: 'Wallet | UPI | Card ... as shown in history (AD-110)']
+  payment_status varchar [note: 'paid | refunded']
+  started_at timestamp
+  ended_at timestamp
+  ended_by varchar [note: 'user | astrologer | timeout (package expired) | technical. Either party may end early (AD-107)']
+  actual_seconds int [note: 'actual duration shown in history (AD-110); billing timer stops at session end (AD-107)']
+  ended_early boolean [default: false, note: 'ended before the package time. NO refund for early termination by either party (AD-107)']
+  remaining_seconds int [note: 'paid time left; PRESERVED while a call reconnects (AD-109)']
+  reconnect_until timestamp [note: 'Call: automatic reconnection attempted for 5 minutes (AD-109). Chat messages are saved and available after reconnection']
+  reconnect_failed boolean [default: false, note: 'reconnection failed after 5 minutes: refund / remaining balance NOT defined — AP-06-01 open']
+  chat_visible_until timestamp [note: 'Chat only: end of the 24-hour window (AD-111). START OF THE 24 HOURS (session end vs. each message) is NOT stated in the docs; set by the implementation once confirmed']
+  rated boolean [note: 'mandatory user rating after the session lives in module 10 (AD-129)']
+  indexes {
+    (astrologer_id, started_at)
+    (astrologer_id, service, status)
+  }
+}
+
+Table session_extension {
+  id int [pk, increment]
+  session_id varchar [not null, ref: > instant_session.id]
+  offered_at timestamp [not null, note: 'extension option appears 1 minute BEFORE package expiry (AD-107)']
+  package_minutes int [not null]
+  price decimal [not null]
+  paid_at timestamp [note: 'NULL = not paid']
+  // Paid before expiry -> the SAME session continues (no new session). Not paid before expiry -> the session ends automatically (AD-107, ICC-10).
+}
+
+Table chat_message {
+  id bigint [pk, increment]
+  session_id varchar [not null, ref: > instant_session.id]
+  sender varchar [not null, note: 'user | astrologer']
+  body text [not null]
+  sent_at timestamp [not null]
+  indexes { (session_id, sent_at) }
+  // 24-HOUR RULE (AD-111, D-47, ICC-14): full messages are accessible to BOTH user and astrologer for 24 hours only; after that
+  // they are inaccessible to both (hide / purge: an implementation choice, NOT stated). Same rule in the User App.
+  // Booking details, consultation date/time, astrologer details and payment records stay visible in history (they live in instant_session).
+}
+
+Table chat_download {
+  id int [pk, increment]
+  session_id varchar [not null, ref: > instant_session.id]
+  downloaded_at timestamp [not null, note: 'must be within the 24-hour window']
+  // The astrologer may save / download the chat as TEXT during the 24 hours (AD-111). Only the astrologer is stated; no user download rule.
+}
+
+Table session_attachment {
+  id int [pk, increment]
+  session_id varchar [not null, ref: > instant_session.id]
+  kind varchar [not null, note: 'note | remedy | file — "recommended attachments, if any" in history (AD-110)']
+  text text
+  file varchar
+  // Remedies must also appear in the User Remedy Tracker (AD-39, module 17). Attachment limits for Call/Chat are NOT defined: none invented.
+}
+
+Table early_termination_complaint {
+  id int [pk, increment]
+  session_id varchar [not null, ref: > instant_session.id]
+  user_id varchar [not null]
+  astrologer_id varchar [not null]
+  submitted_at timestamp [not null]
+  description text [not null, note: 'astrologer deliberately ended the session early WITHOUT answering the question (AD-108)']
+  admin_case_ref varchar [note: 'PA-02 PENDING: Platform investigation']
+  status varchar [note: 'PA-02 PENDING: values not defined']
+  warning_sent_at timestamp [note: 'PA-02 PENDING: warning notification issued when astrologer fault is confirmed']
+  // NO automatic refund (AD-108). Repeated incidents monitored for possible further action: PA-02 pending.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// I1 Request (AD-104): popup only when the service is ON and not in DND (DND overrides the switches, AD-07). 30 s to accept or it expires.
+// I2 Lock (AD-105): one pending request or active session across Call + Chat; Busy for the second; release on decline / expiry / cancel / end.
+// I3 Package (AD-106): minimum 5 minutes; pay the whole package before the session starts.
+// I4 Early end (AD-107): either party may end early; no refund; billing timer stops at the end.
+// I5 Extension (AD-107): offered 1 minute before expiry; paid in time -> same session continues; else automatic end.
+// I6 Technical failure (AD-109): Call reconnects for 5 min with remaining paid time preserved; Chat messages saved; if it never
+//    reconnects the outcome is AP-06-01 (open). Session also ends automatically when the package time expires.
+// I7 History (AD-110): Consultation ID, astrologer, date/time, actual duration, package and amount, payment details, recommended attachments.
+// I8 Chat visibility (AD-111): 24 hours only for both parties; text download for the astrologer in that window; metadata and payment remain.
+// I9 DND (AD-74): cannot be activated during an ongoing Instant Call or Chat; finish it first.

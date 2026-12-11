@@ -103,6 +103,8 @@ The page header shows the title only, with the Assign Remedy and Create New Meth
 no descriptive subtitle is shown under it (product owner's instruction, 2026-11-27).
 The Users, assignments, Platform Templates and photos shown are illustrative sample data (AP-17-01).
 
+**User upload preview (prototype, PENDING DISCUSSION — AP-17-03).** The astrologer can open a file the User uploaded for a remedy (AD-22) in a "User upload" dialog with a Close button. In the prototype no real file is stored or opened. Allowed file types, size, and what is shown when a file is missing are not defined.
+
 ## 7. Business rules and validations
 
 | # | Rule | Source |
@@ -151,6 +153,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 |----|-------|--------|
 | AP-17-01 | Ownership of Platform Templates and the User App flow for assignments | Open |
 | AP-17-02 | Remedies from consultations are no longer shown in the Remedy Tracker; effect on AD-163 | Open |
+| AP-17-03 | User upload preview: file types, size, missing file | Open |
 
 **Related**
 
@@ -177,3 +180,4 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | 2026-11-28 | AD-174 amended: Saved Methods and History are tabs beside the four summary cards; the separate top tab bar is removed; Assignments and Needs Attention open from the summary cards. Descriptive subtitles removed from the Assign Remedy, Saved Methods, History and method form screens. Method form and assignment detail layouts regrouped. No rule changed. |
 | 2026-11-27 | Remedy Tracker rebuilt from the Remedy Tracker reference: AD-174 – AD-178 added (five tabs, Saved Methods, assignments, User-reported progress, Needs Attention and History); §5.4 – §5.6, §6, §7 (REM-06 – REM-11), §8, §10 and §12 extended; AP-17-01 added. AD-163, AD-22 and AD-39 unchanged. |
 | 2026-11-27 | AD-163 and §5.1 reworded for the amended AD-102: records are sent after End Call, no longer "immediately or later". AD-22 and AD-39 unchanged. |
+| 2026-12-11 | User upload preview documented as built (§6). AP-17-03 added. No rule decided. |

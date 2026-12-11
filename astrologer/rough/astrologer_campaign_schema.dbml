@@ -1,0 +1,70 @@
+// Campaign schema — pricing, slot counts, discount, "Special Campaign" label, change / cancel / delete rules.
+// Separate from the Astrologer core schema: linked only by the plain column astrologer_id (no Ref).
+// Sources: docs/02-astrologer-app/02_TEXT_BASED_QUESTIONS.md (AD-24–AD-28, AD-31, AD-54–AD-60),
+// astrologer/src/data/mockTextQuestions.js.
+// Open: AP-02-24 (does the cancellation refund also apply to deletion?), AP-02-27 (Draft status rules).
+// Not here: slot purchases and questions (own module), Open Questions (same shape, no campaign_id),
+// sold counts (derived from purchases), prices/offers shown to users (read from this schema).
+
+Table campaign {
+  id varchar [pk]
+  astrologer_id varchar [not null, note: 'plain key, no Ref']
+  name varchar [not null, note: 'any theme or occasion (AD-26); the only field a Draft needs (AP-02-27)']
+  is_special boolean [not null, default: false, note: 'Special Campaign — same editor as a regular one, no separate workflow (AD-26)']
+  special_label varchar [note: 'MANDATORY when is_special = true, e.g. "Navaratri Special" (AD-26, AP-02-25 resolved). Must be NULL/empty otherwise']
+  start_date date [note: 'IST calendar day (AD-71)']
+  expiry_date date [note: 'current expiry; moved by extension (AD-58)']
+  original_expiry_date date [note: 'expiry when first published. Used for slot deadline after deletion: earlier of purchase + 7 days and the ORIGINAL expiry (AD-31)']
+  status varchar [not null, note: 'draft | active | cancelled. "Expired" is derived from expiry_date (AD-29). Draft rules AP-02-27 open']
+  publish_at timestamp [note: 'scheduled publish, as in the prototype (c16)']
+  total_slots int [not null, default: 0, note: '= general slots + personal slots (AD-57)']
+  created_at timestamp
+  updated_at timestamp
+  cancelled_at timestamp
+  deleted_at timestamp [note: 'soft delete: purchased questions and unused purchased slots must survive (AD-25, AD-31)']
+  indexes { (astrologer_id, status) }
+}
+
+Table campaign_type_offer {
+  campaign_id varchar [not null, ref: > campaign.id]
+  question_type varchar [not null, note: 'general | personal. Astrologer picks general only, personal only, or both; neither is compulsory (AD-26). A type that is not offered has no row']
+  slots int [not null, note: 'allocation for this type (AD-57)']
+  price decimal [not null, note: 'independent price per type, never shared (AD-55). Currency INR']
+  discount_enabled boolean [not null, default: false, note: 'optional, set by the astrologer, not Platform Admin (AD-56)']
+  discount_pct int [note: 'selector value 1-99; 100 not allowed; NO default percentage. NULL when discount_enabled = false (AD-56)']
+  indexes { (campaign_id, question_type) [pk] }
+  // Final payable price = price - price * discount_pct / 100, calculated by the system (AD-56).
+  // Show original price, discount % and final price; with no discount show "No Offer" (AD-26, AD-56).
+  // A General discount never affects Personal, and vice versa (AD-56).
+}
+
+Table campaign_change {
+  id int [pk, increment]
+  campaign_id varchar [not null, ref: > campaign.id]
+  changed_at timestamp [not null]
+  kind varchar [not null, note: 'create | edit | publish | slots_increase | slots_decrease | reallocate | extend | reactivate | cancel | delete']
+  before_value text [note: 'JSON of changed fields']
+  after_value text
+  // Audit trail for the rules below. Every change here leaves purchased/submitted user questions untouched (AD-25).
+}
+
+// ---- Rules for changing or cancelling a campaign (not enforceable in DBML; documented for implementation) ----
+// R1 Quota (AD-24, AD-57): across all campaigns + Open Questions, total slots must never exceed the monthly
+//    quota (1,000; pro-rata mid-month). Draft campaigns reserve no quota (prototype behaviour, AP-02-27).
+// R2 Split (AD-57): total_slots = sum(campaign_type_offer.slots). Increase/decrease and reallocate follow this.
+// R3 Reduce below sold (AD-57): allowed. Existing purchased/submitted questions stay valid and must still be answered.
+//    Freed capacity can be reallocated within the monthly quota.
+// R4 Reallocate (AD-25, AD-57): only UNSOLD allocation moves to other campaigns / question types.
+// R5 Extend (AD-58): extending expiry_date also extends UNUSED purchased slots of that campaign.
+//    Not extended -> expires on its configured date. Reactivating does NOT restore slots that already expired.
+// R6 Expiry (AD-29, AD-60): does not affect already submitted questions; unused purchased slots expire, no refund.
+// R7 Submission deadline (AD-28): earlier of (slot purchase + 7 days) and campaign expiry.
+// R8 Cancel (AD-31): purchased/submitted questions are NOT cancelled; astrologer must still answer; original 30-day
+//    answer deadline continues. Users get a REFUND of purchased UNUSED slots to the User Wallet (User App D-32).
+// R9 Delete (AD-31, AP-02-24 open): no refund merely because of deletion; a purchased unused slot stays usable until
+//    its original deadline (earlier of purchase + 7 days and original_expiry_date); deletion neither expires it now
+//    nor extends/resets it. Whether the cancellation refund also applies to deletion is OPEN.
+// R10 Special label (AD-26): is_special = true requires a non-empty special_label.
+// R11 Discount (AD-56): pct 1-99 only, no default, independent per type.
+// R12 DND / service suspension (AD-10, AD-73): no new purchases or submissions while active; this does not change
+//    campaign rows, and slot expiry does not pause (AD-11).

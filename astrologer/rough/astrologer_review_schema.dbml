@@ -1,0 +1,77 @@
+// Review schema — mandatory 1-5 rating, optional text, the astrologer's reply, and the service it belongs to.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/10_RATINGS_AND_REVIEWS.md (AD-129–AD-134, REV-01–REV-08), User App D-17, D-49,
+// astrologer/src/data/mockReviews.js (reviewsSeed, STATUSES, SERVICES). Times IST (AD-71).
+// Open: AP-10-01 (how the mandatory rating is ENFORCED: block next action, repeated prompt, other — not confirmed).
+// PLATFORM ADMIN — PENDING: PA-03 (AD-133): view all reviews and replies, publish / hide / remove, hide or remove replies, flag and
+// investigate, monitor negative patterns, notify the astrologer with a reason. Only placeholders below; no Admin workflow invented.
+// Not here: the service records themselves (question / appointment / consultation), Platform Support tickets for change requests
+// (module 16), notifications (module 14), the rating shown in Profile Preview (derived, see rating_summary note).
+
+Table review {
+  id varchar [pk, note: 'Review ID, e.g. RV-301']
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  service varchar [not null, note: 'text_question | appointment | instant_call | instant_chat (AD-129, AD-134). Live Sessions are NOT reviewed']
+  service_ref_id varchar [not null, note: 'the completed record being reviewed: question TQ-..., appointment APT-..., consultation CON-... (REV-01). The prototype has some samples with no reference; real data should always have one']
+  rating int [not null, note: 'MANDATORY 1-5 stars (AD-129, REV-01). Enforcement in the app is AP-10-01 (open); this NOT NULL / CHECK 1-5 is only the data rule']
+  text text [note: 'OPTIONAL written feedback (AD-129). Empty is valid; length limit not defined, none invented']
+  status varchar [not null, default: 'pending_publication', note: 'pending_publication | published | hidden (AD-131). New reviews start as Pending Publication (flow 5.1)']
+  hidden_by varchar [note: 'astrologer | admin when status = hidden. Hidden reviews are not shown in the User App but stay FULLY visible to Platform Admin (AD-130, REV-04, D-49)']
+  status_reason varchar [note: 'reason given when Admin hides / removes; the astrologer is notified with it (AD-133, REV-07)']
+  removed_at timestamp [note: 'Admin removes a review for policy violation -> removed from view (AD-133). "Removed" is an Admin ACTION, not one of the three statuses of AD-131']
+  submitted_at timestamp [not null]
+  published_at timestamp
+  flagged_at timestamp [note: 'PA-03 PENDING: Admin flag / investigation. Workflow not defined']
+  admin_case_ref varchar [note: 'PA-03 PENDING: link to a Platform Admin investigation or negative-pattern monitoring']
+  indexes {
+    (astrologer_id, status)
+    (astrologer_id, service)
+    (astrologer_id, submitted_at)
+    (service, service_ref_id) [unique, note: 'one review per completed service record — implied by "after completion ... rating is mandatory", NOT stated as a rule']
+  }
+  // The USER cannot edit or delete a submitted review; changes go through Platform Support only (AD-129, REV-02, D-17). So there is no
+  // user-side update path. Reviews and complaints do NOT move earnings to Held (AD-126, REV-08).
+  // Reply state (Replied / Not Replied, AD-131) is DERIVED from the existence of review_reply.
+}
+
+Table review_reply {
+  review_id varchar [pk, ref: - review.id, note: 'primary key = review_id: ONE current reply per review (AD-130, REV-03)']
+  astrologer_id varchar [not null]
+  body text [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [note: 'the astrologer may EDIT; an edit replaces the single current reply (AD-130)']
+  status varchar [not null, default: 'active', note: 'active | removed_by_admin | hidden_by_admin. Astrologer DELETE removes the row (-> Not Replied) or is logged in review_event']
+  admin_note varchar [note: 'reason when Admin hides / removes the reply, shown to the astrologer, e.g. "Reply removed by Platform Admin: contained a phone number (policy)" (AD-133)']
+  admin_action_at timestamp [note: 'PA-03 PENDING: Admin hide/remove of a reply']
+  // Replying is OPTIONAL with NO penalty for not replying (AD-130, REV-03). Reply moves: Not Replied -> Replied (added) -> Not Replied
+  // (deleted by the astrologer or removed by Admin).
+}
+
+Table review_event {
+  id bigint [pk, increment]
+  review_id varchar [not null, ref: > review.id]
+  occurred_at timestamp [not null]
+  actor varchar [not null, note: 'user | astrologer | admin | system']
+  kind varchar [not null, note: 'submitted | published | hidden | unhidden | removed | reply_added | reply_edited | reply_deleted | reply_hidden | reply_removed | flagged']
+  detail varchar
+  // Audit trail so Admin / internal monitoring can see everything (AD-130, AD-132); also keeps deleted replies traceable.
+  // Status transitions (section 8.1): none -> pending_publication; pending_publication/hidden -> published (astrologer or Admin);
+  // pending_publication/published -> hidden (astrologer or Admin); any -> removed (Admin).
+}
+
+// ---- Derived (not tables) ----
+// rating_summary (AD-132, AD-134, REV-05, REV-06):
+//   PUBLIC overall rating and per-service ratings = AVG(rating) / COUNT over reviews WHERE status = 'published' AND removed_at IS NULL,
+//   grouped by service (text_question, appointment, instant_call, instant_chat) and overall. Used in the User App and Profile Preview (D-49).
+//   INTERNAL monitoring may use ALL reviews, including hidden ones (AD-132).
+//   Empty-state wording when there are no Published reviews: not defined.
+// Rating distribution (5..1 stars), counts per status, Replied / Not Replied counts and the filters (service, status, reply state, rating,
+// date range, search, sort) are queries over review + review_reply.
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// V1 Rating mandatory after each of the four services; text optional (AD-129, REV-01).
+// V2 Publish / hide by the astrologer; hidden reviews not shown to users; visible to Admin (AD-130, REV-04).
+// V3 Public rating from Published only; hidden reviews still count for internal monitoring (AD-132).
+// V4 Admin hide / remove of a review or reply notifies the astrologer with the reason (AD-133, REV-07; PA-03 pending).
+// V5 Rating does not block a dispute for Text Questions (AD-40); the dispute is in the dispute schema.

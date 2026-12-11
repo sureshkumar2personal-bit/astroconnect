@@ -111,6 +111,14 @@ The post-Live summary shows duration, participant count, and comment count (AD-1
 
 \* Required.
 
+**Live screen comments (prototype, PENDING DISCUSSION — AP-07-01).** Only the tools turned on in Live Settings (AD-170) are shown:
+- **Pin / Unpin** — pinned comments are listed first and carry a *Pinned* badge.
+- **Mute** — the commenter gets a *Muted* badge; the button then shows *Muted* and is disabled.
+- **Remove** — shown when *Block commenter* is on; it removes the User **from this Live only**.
+- Order: pinned first, then by the comment priority setting (Chronological, Followers First, Subscribers First), then by time.
+- The screen shows who can comment and, with slow mode on, "viewers can comment once every 10 seconds". If comments are off, it says so.
+- "Answer comments at your discretion — there's no obligation to reply to every one."
+
 ## 7. Business rules and validations
 
 | # | Rule | Source |
@@ -165,7 +173,11 @@ flows above and the category F events (AD-148) are the only confirmed states.
 
 Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIEW_LIST.md#4-open-questions-register).
 
-**Owned by this module:** none.
+**Owned by this module**
+
+| ID | Topic | Status |
+|----|-------|--------|
+| AP-07-01 | Live comment handling: Remove vs Block, comment order, Mute effect | Open |
 
 **Related**
 
@@ -190,3 +202,4 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 |------|--------|
 | 2026-11-20 | Initial draft created from the Master Decision Document: AD-112 – AD-119. |
 | 2026-11-27 | AD-114 amended (Description optional). AD-169 – AD-171 added: Live History, Live Settings, Create Live flow (product owner, Live Sessions reference design). |
+| 2026-12-11 | Live screen comment handling documented as built (§6). AP-07-01 added. No rule decided. |

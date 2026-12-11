@@ -1,0 +1,78 @@
+// Offer discount, commission and earnings calculation — inputs and results.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref). Amounts in INR.
+// Sources: docs/02-astrologer-app/09_OFFERS_AND_EARNINGS_CALCULATIONS.md (AD-127, AD-128, OFR-01–OFR-05), 08 (AD-121, AD-124),
+// 02 (AD-26, AD-56), astrologer/src/data/mockEarnings.js (SERVICE_EARNINGS, DISCOUNT_EXAMPLE, OFFER_SEED).
+// OPEN / MISSING (no value invented): AP-08-02 (Text Question commission rate — NO rate, not even 10%, may be assumed).
+// PLATFORM ADMIN — PENDING: PA-11 (AD-124): commission rates per service. The rate table itself is `commission_rule` in the Wallet schema.
+// Not here: the discount SETTINGS and the campaign (campaign schema: campaign_type_offer), the ledger / balances / payouts (wallet schema),
+// refund mechanics (AD-31, wallet schema), analytics screens (module 13).
+// NOT modelled: Instant Call / Chat offers in the prototype (mockCalls.js) — the spec defines offers only for Text Question campaigns and
+// Open Questions (AD-56); Call/Chat offers are not a confirmed decision. The calculation table is service-generic and the offer link is
+// optional, so it works unchanged if offers are later confirmed for other services.
+
+Table earnings_calculation {
+  id bigint [pk, increment]
+  astrologer_id varchar [not null]
+  transaction_id varchar [not null, unique, note: 'wallet_transaction.id (Wallet schema): ONE calculation per earning transaction — the single source of the figures']
+  service varchar [not null, note: 'text_question | appointment | instant_call | instant_chat (AD-121)']
+  related_id varchar [note: 'Question / Appointment / Consultation ID']
+  user_id varchar
+  // ---- inputs ----
+  original_price decimal [not null, note: 'price before any discount, e.g. 100']
+  offer_kind varchar [note: 'campaign | open_questions | none. NULL/none = no offer -> "No Offer" shown, full price paid (AD-26, AD-56)']
+  campaign_id varchar [note: 'campaign.id (Campaign schema) when offer_kind = campaign. NULL for Open Questions']
+  question_type varchar [note: 'general | personal — General and Personal discounts are independent (AD-56)']
+  discount_pct int [note: '1-99 only, 100 not allowed, no default (AD-56). COPIED at purchase time so later edits do not change past results']
+  commission_pct decimal [note: 'rate copied from commission_rule at calculation time (AD-124). NULL when the rate is not decided — Text Questions: AP-08-02. No example rate is ever a default (OFR-03)']
+  // ---- results ----
+  discount_amount decimal [not null, default: 0, note: 'original_price x discount_pct / 100. BORNE BY THE ASTROLOGER (AD-127, OFR-01)']
+  amount_paid decimal [not null, note: 'what the user actually paid = original_price - discount_amount (User App D-20 shows original, discount %, final price)']
+  commission_amount decimal [note: 'commission_pct x amount_paid — on the amount PAID, never on the original price (AD-127, OFR-02). NULL while the rate is missing']
+  net_earnings decimal [note: 'amount_paid - commission_amount. NULL while the commission rate is missing. Example: 100, discount 20, paid 80, 10% (illustrative) -> commission 8, net 72']
+  status varchar [not null, default: 'active', note: 'active | reversed. reversed = refunded / cancelled (e.g. campaign cancelled with unused purchased slots, AD-31): the figures leave offer performance AND earnings together, so nothing is double-counted (OFR-05)']
+  calculated_at timestamp [not null]
+  indexes {
+    (astrologer_id, calculated_at)
+    (astrologer_id, service)
+    (campaign_id, question_type)
+  }
+  // RULES (not enforceable in DBML):
+  // E1 discount_amount = original_price x discount_pct / 100 (0 when no offer); amount_paid = original_price - discount_amount.
+  // E2 commission_amount = amount_paid x commission_pct / 100; net_earnings = amount_paid - commission_amount (AD-127).
+  // E3 With no offer: amount_paid = original_price, commission on the full price (section 8 of spec 09).
+  // E4 Rounding of commission / net to paise is NOT defined in the docs (the prototype shows 16.5, 2.8, 299.6). No rule invented here.
+  // E5 wallet_transaction.gross_amount = amount_paid, commission_amount and net_amount are read from THIS row, never recomputed.
+}
+
+Table offer_performance_month {
+  astrologer_id varchar [not null]
+  month varchar [not null, note: 'YYYY-MM (IST), month-wise performance (AD-128)']
+  offer_kind varchar [not null, note: 'campaign | open_questions']
+  campaign_id varchar [not null, note: "campaign.id; '' for Open Questions"]
+  question_type varchar [not null, note: 'general | personal']
+  purchases int [not null, note: 'number of purchased questions / slots / bookings with the offer applied']
+  original_revenue decimal [not null, note: 'SUM(original_price)']
+  discount_total decimal [not null, note: 'SUM(discount_amount)']
+  amount_collected decimal [not null, note: 'SUM(amount_paid)']
+  commission_total decimal [note: 'SUM(commission_amount); NULL if any row lacks a rate (AP-08-02)']
+  net_earnings_total decimal [note: 'SUM(net_earnings); NULL if any row lacks a rate']
+  indexes { (astrologer_id, month, campaign_id, question_type) [pk] }
+  // DERIVED, not a source: a materialised view over earnings_calculation WHERE discount_pct IS NOT NULL AND status = 'active', grouped by
+  // month, campaign and type. It must equal the Wallet & Earnings figures for the same transactions and period (OFR-04) and never
+  // double-counts revenue or discount (OFR-05, AD-128). Offer USAGE = purchases (count of calculations that used the offer).
+  // Mock offers: "Marriage - General" 10% price 199, 140 sold; "Navaratri Blessings - Personal" 20% price 599, 20 sold.
+}
+
+Table service_earnings_month {
+  astrologer_id varchar [not null]
+  month varchar [not null]
+  service varchar [not null]
+  gross_revenue decimal [not null, note: 'SUM(amount_paid)']
+  commission_total decimal [note: 'NULL for Text Questions until AP-08-02 is settled']
+  net_earnings_total decimal
+  // DERIVED service-wise earnings (AD-121) from the same earnings_calculation rows; pending / available split comes from the Wallet
+  // ledger (settlement state), not from this table. Gross here is what users PAID (after the discount). indexes: (astrologer_id, month, service).
+}
+
+// ---- Notification ----
+// Commission / Offer Discount Details (category G, AD-148, module 14) is sent from these results; not stored here.

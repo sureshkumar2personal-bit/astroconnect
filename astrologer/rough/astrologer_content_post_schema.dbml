@@ -1,0 +1,134 @@
+// Content Post schema — audience targeting, benefit kind, tiers, comment settings, delivery.
+// Separate from the Astrologer core schema: astrologer_id / user_id are plain keys (no Ref).
+// Sources: docs/02-astrologer-app/12_CONTENT_MANAGEMENT.md (AD-138–AD-144, AD-179–AD-182, CNT-xx), User App D-50,
+// astrologer/src/data/mockStudio.js (blank, TYPES, AUD, STATUS, SAMPLE_POSTS, SAMPLE_HISTORY, BENEFITS), mockContent.js, mockPostEngagement.js.
+// Open: AP-12-02 (ONE audience per post vs SEVERAL — AD-181 says one, AD-139 allowed several; also whether a generic "Subscribers"
+//   audience stays), AP-12-01 (benefit types / offer figures: real rules not confirmed), X-14 (subscription terms on hold).
+// PLATFORM ADMIN: none recorded for astrologer posts. NOT modelled: the "Platform Public Posts" feed in mockPublicFeed.js — those are
+//   posts published by the PLATFORM through the Platform Admin side; the Astrologer App only READS them (Published + Public + not own).
+//   They are a Platform Admin dataset, so no astrologer table is defined for them here.
+// Not here: the Audience / subscription records (audience schema), notifications (module 14), offers and commission (modules 08/09).
+
+Table content_post {
+  id varchar [pk, note: 'e.g. PST-120 / p1']
+  astrologer_id varchar [not null]
+  content_type varchar [not null, note: 'general | daily | weekly | monthly | special | event (AD-181: General Post, Daily, Weekly, Monthly, Special Prediction, Astrology Event). "custom" in older mock data = a General Post without a template (AD-143)']
+  benefit_kind varchar [note: 'daily | weekly | monthly | special when the post is SUBSCRIBER BENEFIT CONTENT (Daily/Weekly/Monthly/Special Prediction, AD-140); NULL for a General Post. Derivable from content_type; stored only for filtering. Each tier may have DIFFERENT content (AD-140)']
+  title varchar [note: 'REQUIRED to Publish or Schedule; a Draft may have none (AD-181)']
+  body text [note: 'text with simple formatting: bold, italic, underline, text and background colour, emoji (AD-181)']
+  format varchar [not null, note: 'text | image | text_image. NO video posts (AD-139)']
+  text_color varchar
+  background_color varchar
+  bold boolean [default: false]
+  italic boolean [default: false]
+  underline boolean [default: false]
+  image_kind varchar [note: 'device | sample (sample artwork: sunrise, lamp, night)']
+  image_ref varchar [note: 'uploaded file reference or sample artwork id']
+  use_rasi_sections boolean [default: false, note: 'a General Post may add the 12 Rasi sections; predictions use Rasi & Nakshatra sections or ONE general prediction (AD-181, AD-141)']
+  content_for_date date [note: 'the date / week start / month the prediction is FOR (new content is created for the relevant date, week or month, AD-141)']
+  content_for_time varchar [note: 'optional date and time shown on the post (AD-181)']
+  special_topic varchar [note: 'Special Prediction topic text']
+  template_ref varchar [note: 'event template used: Guru, Sani, Rahu-Ketu, Chevvai, Surya, Grahanam in the prototype. SPEC AD-142 lists TEN templates (Guru, Sani, Rahu, Ketu, Sevvai, Surya, Sukra, Budha Peyarchi, Surya Grahanam, Chandra Grahanam); the prototype has six events — to be aligned, not decided here']
+  status varchar [not null, default: 'draft', note: 'draft | scheduled | published | unpublished. Spec statuses are Published and Scheduled plus Draft (AD-139); "Unpublish" of a Published post exists in Content Studio (AD-180). Delivery states are separate (post_delivery)']
+  publish_mode varchar [note: 'now | schedule (AD-181)']
+  scheduled_at timestamp [note: 'schedule date and time, IST; required when publish_mode = schedule']
+  published_at timestamp
+  comment_policy varchar [note: 'PENDING DISCUSSION — NOT DECIDED. The docs only say users can Like and Comment on General Posts (AD-139, CNT-04). No confirmed per-post setting (who may comment, comments off, slow mode, moderation) exists, unlike Live (AD-170). NULL = default behaviour of AD-139']
+  view_count int [default: 0, note: 'performance counter; "views" in History']
+  created_at timestamp [not null]
+  updated_at timestamp
+  indexes {
+    (astrologer_id, status)
+    (astrologer_id, scheduled_at)
+    (astrologer_id, content_type)
+  }
+  // Studio actions (AD-180): Preview and Edit for every post; Duplicate and Unpublish for a Published post; Publish now for a Scheduled post;
+  // Save draft keeps a Draft. Search by title; filters All / Drafts / Scheduled / Published.
+}
+
+Table post_audience {
+  post_id varchar [not null, ref: > content_post.id]
+  audience varchar [not null, note: 'public | followers | silver | gold | platinum (AD-181; the prototype called Platinum "pro"). AD-139 also lists a generic "subscribers"; kept only for older posts']
+  indexes { (post_id, audience) [pk] }
+  // CURRENT rule (AD-181): ONE audience per post (one row). A child table is used so several audiences (AD-139, AP-12-02 open) need no change.
+  // Existing multi-audience / "Subscribers" posts were shown under their first tier in the prototype.
+  // Only the selected audience receives it. Subscriber-only content is available ONLY to users with an ACTIVE subscription of the selected tier;
+  // an EXPIRED subscription loses access (AD-140, D-50). Tier definitions (Silver / Gold / Platinum): audience schema subscription_tier.
+  // Followers are users with is_following = true (audience_member). Public = everyone.
+}
+
+Table post_rasi_section {
+  post_id varchar [not null, ref: > content_post.id]
+  rasi_id varchar [not null, note: 'mesham, rishabam, mithunam, kadagam, simmam, kanni, thulam, viruchigam, dhanusu, magaram, kumbam, meenam (RASIS)']
+  body text
+  group_id varchar [note: 'the editor writes the 12 Rasis in six pairs (g1..g6) that SHARE one text; one row per Rasi is still stored']
+  indexes { (post_id, rasi_id) [pk] }
+  // AD-141: the template supplies the 12 signs; the astrologer only fills the prediction fields. Nakshatra labels come from the Rasi list, not stored.
+}
+
+Table recurring_schedule {
+  astrologer_id varchar [not null]
+  kind varchar [not null, note: 'daily | weekly (AD-140). Monthly and Special are not recurring']
+  enabled boolean [not null, default: false]
+  audience varchar [note: 'target tier / audience for the generated posts']
+  send_time varchar [note: 'HH:MM; the prototype posts at 06:00']
+  indexes { (astrologer_id, kind) [pk] }
+  // Daily and Weekly recurring schedules are supported (AD-140). Missed scheduled content is recorded as MISSED (post_delivery).
+}
+
+// ---- Delivery ----
+Table post_delivery {
+  id bigint [pk, increment]
+  post_id varchar [not null, ref: > content_post.id]
+  audience varchar [not null, note: 'tier / audience delivered to']
+  status varchar [not null, note: 'delivered | missed | pending | failed | retrying | scheduled (AD-140: Delivered, Missed, Pending; AD-180: Failed or Missed can be RETRIED)']
+  due_at timestamp [not null, note: 'planned delivery time']
+  delivered_at timestamp
+  recipients int [note: 'e.g. 406 of 412 Silver subscribers; counts are samples, never shown as real (AD-137 style rule)']
+  opened_pct int
+  detail varchar [note: 'e.g. "Post is live; push notification failed on 132 devices"']
+  retry_count int [default: 0]
+  // Delivery history (Content Studio view): every send with status and details. Missed = a scheduled item that was not delivered (AD-140).
+}
+
+// ---- Engagement ----
+Table post_like {
+  post_id varchar [not null, ref: > content_post.id]
+  user_id varchar [not null]
+  liked_at timestamp [not null]
+  indexes { (post_id, user_id) [pk] }
+  // Users can Like General Posts (AD-139, CNT-04).
+}
+
+Table post_comment {
+  id varchar [pk]
+  post_id varchar [not null, ref: > content_post.id]
+  user_id varchar [not null]
+  user_name varchar
+  body text [not null]
+  commented_at timestamp [not null]
+  indexes { (post_id, commented_at) }
+  // Users can Comment on General Posts (AD-139). The astrologer sees the thread on the post-details page. Moderation (hide / delete / block commenter),
+  // replies and length limits are NOT defined for posts — none invented (compare Live: AD-170).
+  // Category notifications "New Likes/Comments" go through module 14 (AD-148).
+}
+
+// ---- Subscriber benefits configuration (AD-182) ----
+Table tier_benefit_config {
+  astrologer_id varchar [not null]
+  audience varchar [not null, note: 'followers | silver | gold | platinum']
+  service varchar [not null, note: 'text_question | appointment | instant_call | instant_chat | live | daily | weekly | monthly | special (nine service benefits)']
+  is_on boolean [not null, default: false]
+  benefit_type varchar [note: 'free_benefit | discount | exclusive_access | subscriber_access | special_benefit | not_set (AD-182)']
+  detail varchar [note: 'e.g. "15% off appointments"']
+  indexes { (astrologer_id, audience, service) [pk] }
+  // VISUAL CONFIGURATION ONLY (AD-182): existing service and eligibility rules are unchanged; real offer / benefit rules and the platform-fee
+  // figures are sample data (AP-12-01 open). Benefit questions per tier remain Silver 1, Gold 3, Platinum 4 (AD-72) — the prototype detail text
+  // ("2 free questions every month") is a SAMPLE and does not override that.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// P1 Content Management owns creation, scheduling and delivery of General Posts AND Subscriber Benefit Content (AD-138); no Perks module duplicates it.
+// P2 General Post formats: text, image (no video). Audience: Public, Followers, or a tier (AD-139, AD-181). Publish now / Schedule / Save draft / Edit / Delete.
+// P3 A post needs a title to Publish or Schedule (AD-181). Live User App preview updates while editing (AD-144).
+// P4 Users with an expired subscription cannot access subscriber-only content (AD-140, D-50).

@@ -1,0 +1,186 @@
+// Remedy Tracker schema — saved methods, prescription (assignment), linked service and USER-reported completion.
+// Separate from the Astrologer core schema: astrologer_id, user_id and every id from another module (question, appointment, session) are plain keys
+// (no Ref). Every Ref below points at a table defined in THIS file, so it parses on its own.
+// Sources: docs/02-astrologer-app/17_REMEDY_TRACKER.md (AD-163, AD-174–AD-178, REM-01–REM-11), AD-22 (01), AD-39 (02), AD-102 (05),
+// astrologer/src/data/remedyData.js (TEMPLATES, seedMethods, SEED, snap, seedA), astrologer/src/lib/remedyModel.js (deriveAssignment).
+// OPEN: AP-17-01 (ownership of Platform Templates; User App flow for assignments), AP-17-02 (remedies from consultations are no longer shown on the
+//   Overview; effect on AD-163), AP-GL-02 (placement in the tabs). Remedy fields for consultation records beyond those listed are NOT defined (User App P-16-01).
+// PLATFORM ADMIN — PENDING (AP-17-01): Platform Templates come from Platform Admin (AD-175); only placeholders here.
+// USER APP DEPENDENCY: daily updates, final completion and photos are submitted in the User App (AD-177, X-23); this file stores what the astrologer SEES.
+// NO PAYMENT / SUBSCRIPTION / DELIVERY: assigning a remedy involves none (AD-163, REM-04) — no price, wallet or order column exists on purpose.
+// Statuses, progress %, overdue, "needs attention" reasons and counts are DERIVED (remedyModel.js deriveAssignment), not stored.
+
+// ---- Platform Templates (read-only, AD-175) ----
+Table remedy_platform_template {
+  id varchar [pk, note: 'e.g. t1']
+  name varchar [not null]
+  category varchar [not null, note: 'Homam | Pooja | Parihara | Mantra']
+  duration_days int [not null, note: 'recommended duration']
+  short_description varchar
+  description text
+  materials json [note: 'list of {name, qty}']
+  steps json [note: 'ordered list of {title, detail}']
+  platform_ref varchar [note: 'PA PENDING (AP-17-01): Platform Admin record']
+  // Read-only for the astrologer: preview, or "Use Template" which creates the astrologer's own editable copy (remedy_method.template_id).
+}
+
+// ---- Saved Methods (AD-175) ----
+Table remedy_method {
+  id varchar [pk, note: 'e.g. m1']
+  astrologer_id varchar [not null]
+  name varchar [not null, note: 'required (REM-07)']
+  category varchar [not null, note: 'Homam | Pooja | Parihara | Mantra']
+  duration_days int [not null, note: 'recommended duration, 1-60 (required, REM-07)']
+  short_description varchar
+  description text [note: 'detailed description; also the default instructions of an assignment']
+  image varchar [note: 'optional image chosen from the astrologer\'s device']
+  notes text [note: 'optional notes']
+  source varchar [not null, default: 'me', note: 'template | me (copy of a Platform Template, or own)']
+  template_id varchar [ref: > remedy_platform_template.id, note: 'set when source = template']
+  status varchar [not null, default: 'active', note: 'active | draft | archived (AD-175). Only ACTIVE methods can be assigned (REM-06)']
+  created_on date [not null]
+  edited_on date
+  archived_on date
+  indexes { (astrologer_id, status) }
+  // Edits apply to FUTURE assignments only (REM-08). Delete allowed only for a method NEVER assigned; otherwise archive (restorable from History). Duplicate = new row.
+}
+
+Table method_material {
+  id int [pk, increment]
+  method_id varchar [not null, ref: > remedy_method.id]
+  name varchar [not null]
+  quantity varchar [note: 'optional, e.g. "250 g", "Daily"']
+  sort_order int [not null]
+}
+
+Table method_step {
+  id int [pk, increment]
+  method_id varchar [not null, ref: > remedy_method.id]
+  step_no int [not null, note: 'ordered step-by-step instructions']
+  title varchar [not null]
+  detail text
+  indexes { (method_id, step_no) [unique] }
+}
+
+// ---- Prescription: assignment to a User (AD-176) ----
+Table remedy_assignment {
+  id varchar [pk, note: 'own ID per assignment, e.g. AS-2041. The same User may hold several of the same method (warning shown)']
+  astrologer_id varchar [not null]
+  user_id varchar [not null, note: 'User App id (plain key)']
+  method_id varchar [not null, ref: > remedy_method.id, note: 'must be ACTIVE at assignment time (REM-06)']
+  service_type varchar [not null, note: 'LINKED SERVICE: text_question | appointment | instant_chat | instant_call (AD-176)']
+  service_ref_id varchar [note: 'the originating record id (TQ-… / APT-… / CON-…), plain key into that module; navigation opens it (AD-163, AD-78). Whether it is mandatory is not stated: the prototype stores only the service type']
+  assigned_on date [not null, note: 'assignment date']
+  start_date date [not null, note: 'not before assigned_on (REM-07)']
+  duration_days int [not null, note: '1-60; default = the method\'s; NOT below the number of days that already have a User status (REM-11)']
+  initial_duration_days int [note: 'set when the duration was later changed (activity log keeps "changed from X to Y")']
+  instructions text [note: 'customised instructions (default = method description)']
+  user_note text [note: 'optional note shown to the User']
+  follow_up boolean [not null, default: false, note: 'mark / remove follow-up (AD-176); feeds Needs Attention']
+  stopped_on date [note: 'Stop Remedy — only once started (REM-09)']
+  stop_reason text [note: 'required when stopped']
+  cancelled_on date [note: 'Cancel Assignment — only before it starts (REM-09)']
+  cancel_reason text [note: 'required when cancelled']
+  indexes {
+    (astrologer_id, user_id)
+    (astrologer_id, method_id)
+    (service_type, service_ref_id)
+  }
+  // NEVER deleted (AD-176, REM-09). Assign Again = a new row. Stopped and cancelled are mutually exclusive.
+  // Derived (not stored): end date = start_date + duration_days - 1; status Scheduled / Started / Ongoing / Completed / Completed with Skipped Days /
+  //   Stopped / Cancelled; Overdue = active and past end date (stays active, NEVER auto-completed, REM-10, AD-177); progress = completed days / duration.
+  // The astrologer has NO action that sets a day status or the completion (AD-22, REM-05).
+}
+
+// SNAPSHOT of the method at assignment time (REM-08): later method edits never change an assignment.
+Table assignment_snapshot {
+  assignment_id varchar [pk, ref: - remedy_assignment.id]
+  name varchar [not null]
+  category varchar [not null]
+  short_description varchar
+  description text
+  default_duration_days int
+  materials json [note: 'list of {name, qty} copied from the method']
+  steps json [note: 'ordered list of {title, detail} copied from the method']
+  taken_on date [not null, note: 'the assignment date']
+}
+
+// ---- User completion (AD-177) — reported in the User App, read-only here ----
+Table assignment_day_log {
+  assignment_id varchar [not null, ref: > remedy_assignment.id]
+  day_no int [not null, note: '1..duration_days']
+  status varchar [not null, note: 'completed | skipped. NO row = "Pending / No Update" — never turned into Skipped automatically (REM-10)']
+  reported_on date [not null]
+  reported_time varchar [note: 'HH:MM']
+  indexes { (assignment_id, day_no) [pk] }
+  // The calendar date of a day = start_date + (day_no - 1). Set only by the User; no astrologer approval step (AD-177).
+}
+
+Table assignment_final_completion {
+  assignment_id varchar [pk, ref: - remedy_assignment.id, note: 'submitted ONCE, on the final day (AD-177)']
+  submitted_on date [not null]
+  submitted_time varchar
+  user_note text [note: 'optional']
+  // Result: "Completed" or "Completed with Skipped Days" (any skipped day); the assignment then moves to History. Without photos it shows "No Photos Submitted".
+}
+
+Table final_completion_photo {
+  id varchar [pk, note: 'e.g. AS-2038-p0']
+  assignment_id varchar [not null, ref: > assignment_final_completion.assignment_id]
+  file varchar [not null]
+  caption varchar
+  sort_order int
+  // Optional photos from the User App. Limits on count / size are not defined — none invented.
+}
+
+// ---- Astrologer-side records ----
+Table assignment_private_note {
+  id varchar [pk, note: 'e.g. AS-2041-n0']
+  assignment_id varchar [not null, ref: > remedy_assignment.id]
+  note_date date [not null]
+  note_time varchar
+  text text [not null]
+  // PRIVATE: only the astrologer sees them (AD-176); never shown to the User.
+}
+
+Table assignment_activity {
+  id bigint [pk, increment]
+  assignment_id varchar [not null, ref: > remedy_assignment.id]
+  kind varchar [not null, note: 'create | completed | skipped | edit | final | stop | cancel | follow_up (prototype kinds)']
+  text varchar [not null, note: 'e.g. "User marked Day 3 as Skipped", "Duration changed from 7 to 10 days · recorded days preserved"']
+  occurred_on date [not null]
+  occurred_time varchar
+  indexes { (assignment_id, occurred_on) }
+  // Newest first on the details page; History keeps the activity and daily progress of closed assignments (AD-178). Nothing is deleted.
+}
+
+// ---- Needs Attention settings (AD-178) ----
+Table remedy_attention_setting {
+  astrologer_id varchar [pk]
+  consecutive_days int [not null, default: 2, note: 'days without an update: 2, 3 or 4 (astrologer\'s choice; default 2)']
+  overdue_grace_days int [not null, default: 0, note: 'overdue = right after (0), or 1 or 2 days after the end date, without final completion']
+  // Other reasons are DERIVED: pending days, skipped days, a recent stop (the prototype uses 30 days — a prototype choice), a follow-up flag.
+}
+
+// ---- Records from consultations (AD-163) — ON HOLD (AP-17-02) ----
+Table remedy_record {
+  id varchar [pk]
+  astrologer_id varchar [not null]
+  user_id varchar [not null]
+  source_type varchar [not null, note: 'text_question_answer | dispute_answer (AD-39) | appointment (AD-102, AD-163)']
+  source_ref_id varchar [not null, note: 'originating record id (plain key); navigation opens it (REM-03)']
+  kind varchar [note: 'note | remedy | recommendation | report (AD-163)']
+  detail text
+  attachment varchar
+  created_at timestamp [not null]
+  indexes { (astrologer_id, user_id) (source_type, source_ref_id) }
+  // Read-only record linked to the User and the originating Appointment / Consultation (REM-01, REM-02). Currently NOT shown on the Overview (AP-17-02).
+  // Fields beyond those listed are not defined (User App P-16-01). Completion of such a remedy is by the User only (AD-22).
+  // May overlap with the answer / appointment attachment tables of the Text Question and Appointment schemas — keep one source of truth when merging.
+}
+
+// ---- Rules (documented; not enforceable in DBML) ----
+// R1 Only an Active method can be assigned; a method ever assigned is archived, not deleted (REM-06). R2 Duration 1-60 days; start not before assignment date (REM-07).
+// R3 Assignment keeps a method snapshot (REM-08). R4 Stop needs a reason (after start), Cancel needs a reason (before start); never deleted (REM-09).
+// R5 Days without update stay Pending; overdue is never auto-completed (REM-10). R6 Duration not below days already having a User status (REM-11).
+// R7 Only the User reports days and completion (AD-22, AD-177). R8 No subscription, payment or delivery workflow (REM-04).
