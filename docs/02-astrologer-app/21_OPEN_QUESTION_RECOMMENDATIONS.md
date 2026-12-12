@@ -3,15 +3,15 @@
 | Field | Value |
 |-------|-------|
 | Application | Astrologer App |
-| Status | Draft / Reference — **not decisions** |
+| Status | Reference — **all accepted 2026-12-12** (AD-189 – AD-198) |
 | Date | 2026-12-11 |
 | Review list | [`00_ASTROLOGER_APP_REVIEW_LIST.md`](00_ASTROLOGER_APP_REVIEW_LIST.md) |
 
-These are Claude's **recommendations only**, written for the product owner's
-review. Nothing here is a decision. Each question stays **Open** (`PENDING
-DISCUSSION`) in the review list until the product owner confirms an answer;
-the confirmed answer is then recorded as an `AD-xx` entry and the question is
-marked Resolved there.
+**Update 2026-12-12:** the product owner accepted every recommendation below. They are now confirmed decisions AD-189 – AD-198 in the review list; that register is the source of truth.
+
+These were Claude's **recommendations**, written for the product owner's
+review on 2026-12-11. This file is kept as history; the decisions themselves
+live only in the review list.
 
 | ID | Topic | Recommendation | Reason |
 |----|-------|----------------|--------|

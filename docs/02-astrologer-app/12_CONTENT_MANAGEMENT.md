@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Astrologer App |
 | Status | Draft |
-| Owned decisions | AD-138 – AD-144, AD-179 – AD-184 |
+| Owned decisions | AD-138 – AD-144, AD-179 – AD-184, AD-197 |
 | Review list | [`00_ASTROLOGER_APP_REVIEW_LIST.md`](00_ASTROLOGER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -137,10 +137,10 @@ Decision Document and are not invented.
 - General Posts: Published, Scheduled, Drafts; engagement/performance history (AD-139).
 - Subscriber Benefit Content: by type and tier; delivery history (AD-140).
 
-### 6.5 Post details (prototype, PENDING DISCUSSION — AP-12-03)
+### 6.5 Post details (AD-197)
 - Opened from a post in Your content (AD-180). Shows the post as Users see it, then **Comments** and **Performance · Details · Delivery**.
 - Published posts show likes and comment counts. Comments list the 3 latest, with **Show all** and a **Newest / Oldest first** switch. Before publishing: "Comments appear here after the post is published."
-- The astrologer can only **read** comments; there is no reply, hide or delete for a comment.
+- The astrologer can **reply** to a comment, **hide** a comment and **report** the User. The astrologer cannot delete a User's comment.
 - A menu on the page offers **Delete post…** with a confirmation.
 
 ## 7. Business rules and validations
@@ -202,7 +202,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 |----|-------|--------|
 | AP-12-01 | Real offer and benefit rules and the platform fee behind the Benefits & Offers figures | Open |
 | AP-12-02 | One audience per post versus several audiences (AD-139) | Open |
-| AP-12-03 | Post details: can the astrologer reply to, hide or delete comments | Open |
+| AP-12-03 | Post details: can the astrologer reply to, hide or delete comments | Resolved (AD-197) |
 
 **Related**
 
@@ -229,6 +229,7 @@ Presentation of AD-179 – AD-183, from the "Benefits & Content" reference. It a
 - [ ] All ten special templates are available to every astrologer, optional, with audience selection (AD-142).
 - [ ] Custom content has all fields of AD-143.
 - [ ] Split-screen editor with immediate live preview before every action; Editor/Preview tabs on mobile (AD-144).
+- [ ] On Post details the astrologer can reply to, hide and report comments, and cannot delete a User's comment (AD-197).
 
 ## 13. Change log
 
@@ -240,3 +241,4 @@ Presentation of AD-179 – AD-183, from the "Benefits & Content" reference. It a
 | 2026-11-28 | AD-184 amended: editor layout follows the Benefits & Content reference (main column beside a sidebar with audience, publishing and Live preview). |
 | 2026-11-28 | AD-184 amended: Rasi cards in one full-width column; Live preview, Rasi cards and editor columns take their content's height with no inner scroll areas. |
 | 2026-12-11 | §6.5 Post details (likes and comments list) documented as built. AP-12-03 added. No rule decided. |
+| 2026-12-12 | AD-197 added (post comment reply, hide, report); AP-12-03 Resolved. §6.5 updated. |

@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Astrologer App |
 | Status | Draft |
-| Owned decisions | AD-103 – AD-111 |
+| Owned decisions | AD-103 – AD-111, AD-193 – AD-195 |
 | Review list | [`00_ASTROLOGER_APP_REVIEW_LIST.md`](00_ASTROLOGER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -134,23 +134,23 @@ Consultation's Details (AD-78).
 - First 24 hours: full messages visible; **Save/Download as text** available to the astrologer.
 - After 24 hours: messages hidden for both parties; booking details, consultation date/time, astrologer details, and payment records remain.
 
-### 6.5 Incoming requests strip (prototype, PENDING DISCUSSION — AP-06-03)
+### 6.5 Incoming requests strip (AD-194)
 - Shown under the page header on **every page**, not only Home.
 - One "Incoming requests" card; Call and Chat requests share **one waiting list of at most 3 Users**, oldest first, each tagged Instant Call or Instant Chat.
 - Each tile shows position, User, service, time waited and seconds left to accept (AD-104: 30 seconds).
 - Only the **first (oldest)** request can be accepted.
 - A service's requests show only while its switch is ON (AD-104). Hidden during DND (DND has its own banner, AD-165). With no requests it says whether requests can arrive.
 
-### 6.6 Session window (prototype, PENDING DISCUSSION — AP-06-04)
+### 6.6 Session window (AD-195)
 - Accept opens one session window that stays open while the astrologer moves between pages; changing the window size never resets the conversation, call state or timer.
 - **Desktop:** compact window (bottom right) → **Expand** to a split workspace (chat and User details side by side) → **Shrink** back; **Minimize** to a small pill → **Restore**.
 - **Phone:** full screen → **Minimize** to a bar above the bottom navigation → **Open**.
-- Shows a time-remaining bar for the package (AD-106). In the expanded/phone view the message box offers Attach file, Attach PDF, Attach link, Attach remedy and Voice to text (prototype: files are not uploaded).
+- Shows a time-remaining bar for the package (AD-106). In the expanded/phone view the message box offers Attach file, Attach PDF, Attach link, Attach remedy and Voice to text.
 - **End call / End chat asks for confirmation**; after confirming, the session ends and the window closes.
-- If the astrologer turns that service's switch OFF during a session, the window is hidden but the session is kept.
+- The Instant Call or Instant Chat switch **cannot be turned OFF** while a session of that service is active.
 
-### 6.7 Session details panel (prototype, PENDING DISCUSSION — AP-06-02)
-In the expanded window the prototype shows details about the User, in collapsible sections: Booking details, Horoscope files, Birth details, the User's question, Previous questions, and Astrology information with a South-Indian Rasi chart. Whether a User's birth profile and chart are shared in Instant Call / Chat is **not decided** (User App P-13-09); the values shown are samples.
+### 6.7 Session details panel (AD-193)
+In the expanded window the astrologer sees, in collapsible sections: Booking details and the User's question, plus Previous questions. The User's birth details, horoscope files and South-Indian Rasi chart are shown **only if the User agreed to share them when booking**; otherwise the panel shows the booking details and the User's question only.
 
 ## 7. Business rules and validations
 
@@ -228,9 +228,9 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | ID | Topic | Status |
 |----|-------|--------|
 | AP-06-01 | Handling when reconnection permanently fails | Open |
-| AP-06-02 | Sharing the User's birth profile and Rasi chart in the session details panel | Open |
-| AP-06-03 | Requests strip: shown on every page, shared waiting list of 3, only the oldest acceptable | Open |
-| AP-06-04 | Session window states, end confirmation, hiding when the switch is OFF | Open |
+| AP-06-02 | Sharing the User's birth profile and Rasi chart in the session details panel | Resolved (AD-193) |
+| AP-06-03 | Requests strip: shown on every page, shared waiting list of 3, only the oldest acceptable | Resolved (AD-194) |
+| AP-06-04 | Session window states, end confirmation, hiding when the switch is OFF | Resolved (AD-195) |
 
 **Related**
 
@@ -249,6 +249,9 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 - [ ] Call reconnection for 5 minutes preserves time; chat messages survive reconnection (AD-109).
 - [ ] Call History shows all fields of AD-110.
 - [ ] Chat messages are available to both parties for 24 hours only, with text download for the astrologer; records remain afterwards (AD-111).
+- [ ] Requests show on every page, at most 3 waiting, oldest first; only the oldest can be accepted (AD-194).
+- [ ] The session window stays open across pages, asks before ending, and the service switch cannot be turned OFF during an active session (AD-195).
+- [ ] Birth profile and Rasi chart appear in the session panel only with the User's consent at booking (AD-193).
 
 ## 13. Change log
 
@@ -256,3 +259,4 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 |------|--------|
 | 2026-11-20 | Initial draft created from the Master Decision Document: AD-103 – AD-111. AP-06-01 added. |
 | 2026-12-11 | §6.5 – §6.7 added: requests strip, session window and session details panel, as built in the prototype. AP-06-02 – AP-06-04 added. No rule decided. |
+| 2026-12-12 | AD-193 – AD-195 added (session details consent, requests strip, session window); AP-06-02 – AP-06-04 Resolved. §6.5 – §6.7 updated. |

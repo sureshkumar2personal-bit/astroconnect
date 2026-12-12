@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Astrologer App |
 | Status | Draft |
-| Owned decisions | AD-112 – AD-119, AD-169 – AD-171 |
+| Owned decisions | AD-112 – AD-119, AD-169 – AD-171, AD-196 |
 | Review list | [`00_ASTROLOGER_APP_REVIEW_LIST.md`](00_ASTROLOGER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -111,10 +111,11 @@ The post-Live summary shows duration, participant count, and comment count (AD-1
 
 \* Required.
 
-**Live screen comments (prototype, PENDING DISCUSSION — AP-07-01).** Only the tools turned on in Live Settings (AD-170) are shown:
+**Live screen comments (AD-170, AD-196).** Only the tools turned on in Live Settings (AD-170) are shown:
 - **Pin / Unpin** — pinned comments are listed first and carry a *Pinned* badge.
-- **Mute** — the commenter gets a *Muted* badge; the button then shows *Muted* and is disabled.
-- **Remove** — shown when *Block commenter* is on; it removes the User **from this Live only**.
+- **Mute** — the commenter gets a *Muted* badge and can no longer comment, but can still watch the Live.
+- **Remove** — takes the User out of the **current Live only**.
+- **Block** — a separate action that stops the User from joining or commenting in **all future Lives** of this astrologer.
 - Order: pinned first, then by the comment priority setting (Chronological, Followers First, Subscribers First), then by time.
 - The screen shows who can comment and, with slow mode on, "viewers can comment once every 10 seconds". If comments are off, it says so.
 - "Answer comments at your discretion — there's no obligation to reply to every one."
@@ -177,7 +178,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 
 | ID | Topic | Status |
 |----|-------|--------|
-| AP-07-01 | Live comment handling: Remove vs Block, comment order, Mute effect | Open |
+| AP-07-01 | Live comment handling: Remove vs Block, comment order, Mute effect | Resolved (AD-196) |
 
 **Related**
 
@@ -195,6 +196,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 - [ ] No recording or replay (AD-117).
 - [ ] Scheduled, reminder, started, cancelled/no-show, and interruption notifications follow AD-118.
 - [ ] The post-Live summary shows duration, participants, and comments, with no capacity limits (AD-119).
+- [ ] Remove takes a User out of the current Live only; Block is a separate action for all future Lives; a muted User can still watch (AD-196).
 
 ## 13. Change log
 
@@ -203,3 +205,4 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | 2026-11-20 | Initial draft created from the Master Decision Document: AD-112 – AD-119. |
 | 2026-11-27 | AD-114 amended (Description optional). AD-169 – AD-171 added: Live History, Live Settings, Create Live flow (product owner, Live Sessions reference design). |
 | 2026-12-11 | Live screen comment handling documented as built (§6). AP-07-01 added. No rule decided. |
+| 2026-12-12 | AD-196 added (Remove vs Block, Mute); AP-07-01 Resolved. §6 updated. |
