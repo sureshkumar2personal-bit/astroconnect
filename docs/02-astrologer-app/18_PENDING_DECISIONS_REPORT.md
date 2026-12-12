@@ -78,7 +78,7 @@ P-07-10 (rating time limit; enforcement AP-10-01), P-08-03, P-08-04
 PA-01 – PA-11 are listed in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §5.2](00_ASTROLOGER_APP_REVIEW_LIST.md#52-platform-admin-dependencies).
 They become Platform Admin requirements when its documentation starts.
 
-## 6a. F — Added 2026-12-11 (prototype features not yet specified)
+## 6a. F — Added 2026-12-11 (prototype features not yet specified) — all Resolved 2026-12-12 (AD-189 – AD-198)
 
 | ID | Question | Module |
 |----|----------|--------|
@@ -102,3 +102,4 @@ The counts in §1 are the 2026-11-20 snapshot; current counts are in the review 
 | 2026-11-20 | Snapshot created after the Master Decision Document was applied. |
 | 2026-11-20 | Updated after the contradiction rulings (AP-01-14, AP-02-25, AP-13-01 resolved) and the User App alignment (X-16 – X-25). |
 | 2026-12-11 | §6a added: ten open questions for prototype features not yet in the specifications. |
+| 2026-12-12 | §6a: all ten questions Resolved (AD-189 – AD-198). |

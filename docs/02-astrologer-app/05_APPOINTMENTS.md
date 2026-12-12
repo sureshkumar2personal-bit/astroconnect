@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Astrologer App |
 | Status | Draft |
-| Owned decisions | AD-88 – AD-102, AD-168, AD-187 |
+| Owned decisions | AD-88 – AD-102, AD-168, AD-187, AD-192 |
 | Review list | [`00_ASTROLOGER_APP_REVIEW_LIST.md`](00_ASTROLOGER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -169,7 +169,7 @@ information: `PENDING DISCUSSION` (AP-05-01).
 - Each row expands in place to show that Appointment's Details, with an expand/collapse arrow; selecting it again collapses it, and one row is open at a time (AD-78). Expanding a row counts as opening the details (AD-89).
 - Appointment History also has a Month filter (last 12 months and any older month with records; "All months" by default) that works with Search, Status and Type, with an empty-state message for a month with no appointments (AD-168).
 - Filters and search persist on Back (AD-77 → [03](03_GLOBAL_NAVIGATION.md)).
-- Summary cards (prototype): Upcoming (with the number under review), Cancelled, Completed and **Refund**. The Refund card counts appointments whose payment is marked refunded and shows the total amount "refunded to Wallet". Refunds follow AD-94 and AD-98; the card itself and what it counts are `PENDING DISCUSSION` (AP-05-06).
+- Summary cards: Upcoming (with the number under review), Cancelled, Completed and **Refund** (AD-192). The Refund card counts every refunded appointment (User cancellation, closed date, no-show) and shows the total amount refunded to the Wallet. Refund rules themselves follow AD-94 and AD-98.
 
 ### 6.4 Appointment Details (AD-101)
 
@@ -301,7 +301,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | AP-05-03 | Minimum booking notice rule and defaults | Open |
 | AP-05-04 | Buffer options (AD-93: 5 or 10 min vs reference None/5/10/15) | Open |
 | AP-05-05 | Planned unavailability: Home (AD-09) vs Appointment Schedule list | Open |
-| AP-05-06 | Refund summary card: what it counts and whether it is kept | Open |
+| AP-05-06 | Refund summary card: what it counts and whether it is kept | Resolved (AD-192) |
 
 **Related**
 
@@ -327,6 +327,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 - [ ] Both parties receive each reminder of AD-100 exactly once.
 - [ ] Appointment Details show all fields of AD-101; birth details only with consent; private notes visible only to the astrologer.
 - [ ] Post-consultation attachments follow AD-102 and AD-45, with an indicator and reminders, and never block completion or settlement.
+- [ ] The Refund card counts every refunded appointment (cancellation, closed date, no-show) and shows the total refunded (AD-192).
 
 ## 13. Change log
 
@@ -339,3 +340,4 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 | 2026-11-30 | AD-187 added: Appointment Schedule page replaces Calendar & Availability (§7.1). AP-05-02 – AP-05-05 opened. |
 | 2026-11-30 | AD-187 amended (product owner): the Appointment Schedule is the Appointments page itself; appointment details open over it (§7.1). |
 | 2026-12-11 | Refund summary card documented as built (§6.3). AP-05-06 added. No rule decided. |
+| 2026-12-12 | AD-192 added (Refund summary card); AP-05-06 Resolved. §6.3 updated. |

@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Astrologer App |
 | Status | Draft |
-| Owned decisions | AD-01 – AD-09, AD-12 – AD-23, AD-63 – AD-68, AD-164, AD-165, AD-166 |
+| Owned decisions | AD-01 – AD-09, AD-12 – AD-23, AD-63 – AD-68, AD-164, AD-165, AD-166, AD-189 |
 | Review list | [`00_ASTROLOGER_APP_REVIEW_LIST.md`](00_ASTROLOGER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -177,7 +177,7 @@ Vacation is not a Home Quick Action (AD-21).
 | 6 | Recent Activity | Four latest activities, each with small icon, short description, time; View All → Recent Activity tab (AD-20) |
 | 7 | Quick Actions | Exactly four: Campaign Questions, Go Live, Content Creation, Remedy Tracker (AD-21) |
 
-**Astrology Feed card (prototype, not a decision).** The prototype also shows an *Astrology Feed* card on Home: the latest public posts from other astrologers (photo, name, date, title and a short preview), each opening the post, with **View all** opening the Astrology Feed page (§6.9). This card is not in the AD-02 section list; its place on Home and its rules are `PENDING DISCUSSION` (AP-01-18).
+**Astrology Feed card (AD-189).** After Quick Actions, Home shows an Astrology Feed card as the last card: the latest public posts from other astrologers (photo, name, date, title and a short preview), each opening the post; **View all** opens the Astrology Feed page (§6.9). The seven sections of AD-02 are unchanged.
 
 All Home service counts are **daily** counts only, using IST calendar days (AD-64, AD-71). No weekly or monthly service counts appear on Home.
 
@@ -243,14 +243,12 @@ Mock figures are illustrative only (AD-15).
 | Daily Answer Goal | 3/10, 30%, "7 more answers to reach today's goal" (AD-19) |
 | Peak Demand | "Peak Time: Evening" (AD-16) |
 
-### 6.9 Astrology Feed page (prototype, PENDING DISCUSSION — AP-01-18)
+### 6.9 Astrology Feed page (AD-189)
 
-What the prototype shows today. Nothing here is a confirmed rule.
-
-- Opened from **View all** on the Home Astrology Feed card; it has its own page and is not in the main navigation (route in [03](03_GLOBAL_NAVIGATION.md) §6.3).
+- Opened from **View all** on the Home Astrology Feed card; it has its own page and is not in the main navigation ([03](03_GLOBAL_NAVIGATION.md) §6.3).
 - **Read-only.** The astrologer can read posts but cannot like, comment on, share or report them.
-- Shows public posts from **other** astrologers only: posts that are published and set to Public. The astrologer's own posts are not shown.
-- The posts are described as published through the Platform Admin side; the prototype uses static sample posts.
+- Shows only published, Public posts from **other** astrologers; the astrologer's own posts are not shown.
+- Posts are published by Platform Admin.
 - Each post shows the author's photo and name, date and time, title, full text and an optional image.
 - Newest first; **5 posts** at a time with **Load more** for the next 5.
 - Empty state: "No posts yet — Public posts from other astrologers will appear here."
@@ -402,7 +400,7 @@ Retired: AP-01-01, AP-01-02, AP-01-04, AP-01-06 – AP-01-13, AP-GL-01 (resolved
 | AP-01-15 | Planned Unavailability limits | Open |
 | AP-01-16 | Flowers received (Live Activity ticker): definition and source | Open |
 | AP-01-17 | Ticker appointments message: booked today vs scheduled today | Open |
-| AP-01-18 | Astrology Feed: source, eligible posts, place on Home, paging | Open |
+| AP-01-18 | Astrology Feed: source, eligible posts, place on Home, paging | Resolved (AD-189) |
 
 **Resolved** (kept in the Review List with status Resolved):
 
@@ -457,6 +455,7 @@ Confirmed rules only.
 - [ ] The notification bell opens Notifications, covering the types listed in AD-66.
 - [ ] The Campaign Questions visual shows received count (green), the currently selected daily goal (yellow), and critical questions (red) (AD-67).
 - [ ] Disputes are shown separately and prominently, with an immediate notification when raised and a reminder before the 3-day deadline expires (AD-68).
+- [ ] The Astrology Feed card is the last Home card, after Quick Actions; the feed shows only published, Public posts of other astrologers, read-only, newest first, 5 at a time with Load more (AD-189).
 
 ## 13. Change log
 
@@ -476,3 +475,4 @@ Confirmed rules only.
 | 2026-11-23 | AD-166 amended: all three ticker updates always shown (including 0); welcome message only when all counts are 0. |
 | 2026-11-23 | AD-166 amended: ticker stops while DND is ON and resumes with current counts when DND is OFF. |
 | 2026-12-11 | Astrology Feed documented as built in the prototype (§6.1 note, §6.9). No rule decided; AP-01-18 added. |
+| 2026-12-12 | AD-189 added (Astrology Feed); AP-01-18 Resolved. §6.1 note and §6.9 now state the confirmed rule. |

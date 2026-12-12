@@ -60,23 +60,23 @@ and are referenced here without modification.
 | No. | File | Module | Status | Open questions owned | Approved on |
 |-----|------|--------|--------|----------------------|-------------|
 | 00 | `00_ASTROLOGER_APP_REVIEW_LIST.md` | Review list | Draft | — | |
-| 01 | [`01_HOME_SCREEN.md`](01_HOME_SCREEN.md) | Home Screen | Draft | 2 | |
-| 02 | [`02_TEXT_BASED_QUESTIONS.md`](02_TEXT_BASED_QUESTIONS.md) | Text-Based Questions | Draft | 2 | |
-| 03 | [`03_GLOBAL_NAVIGATION.md`](03_GLOBAL_NAVIGATION.md) | Global Navigation | Draft | 1 | |
+| 01 | [`01_HOME_SCREEN.md`](01_HOME_SCREEN.md) | Home Screen | Draft | 1 | |
+| 02 | [`02_TEXT_BASED_QUESTIONS.md`](02_TEXT_BASED_QUESTIONS.md) | Text-Based Questions | Draft | 1 | |
+| 03 | [`03_GLOBAL_NAVIGATION.md`](03_GLOBAL_NAVIGATION.md) | Global Navigation | Draft | 0 | |
 | 04 | [`04_PROFILE_AND_VERIFICATION.md`](04_PROFILE_AND_VERIFICATION.md) | Profile and Verification | Draft | 2 | |
-| 05 | [`05_APPOINTMENTS.md`](05_APPOINTMENTS.md) | Appointments | Draft | 6 | |
-| 06 | [`06_INSTANT_CALL_AND_CHAT.md`](06_INSTANT_CALL_AND_CHAT.md) | Instant Call and Instant Chat | Draft | 4 | |
-| 07 | [`07_LIVE_SESSIONS.md`](07_LIVE_SESSIONS.md) | Live Sessions | Draft | 1 | |
+| 05 | [`05_APPOINTMENTS.md`](05_APPOINTMENTS.md) | Appointments | Draft | 5 | |
+| 06 | [`06_INSTANT_CALL_AND_CHAT.md`](06_INSTANT_CALL_AND_CHAT.md) | Instant Call and Instant Chat | Draft | 1 | |
+| 07 | [`07_LIVE_SESSIONS.md`](07_LIVE_SESSIONS.md) | Live Sessions | Draft | 0 | |
 | 08 | [`08_WALLET_AND_EARNINGS.md`](08_WALLET_AND_EARNINGS.md) | Wallet and Earnings | Draft | 3 | |
 | 09 | [`09_OFFERS_AND_EARNINGS_CALCULATIONS.md`](09_OFFERS_AND_EARNINGS_CALCULATIONS.md) | Offers and Earnings Calculations | Draft | 0 | |
 | 10 | [`10_RATINGS_AND_REVIEWS.md`](10_RATINGS_AND_REVIEWS.md) | Ratings and Reviews | Draft | 1 | |
 | 11 | [`11_AUDIENCE.md`](11_AUDIENCE.md) | Audience | Draft | 0 | |
-| 12 | [`12_CONTENT_MANAGEMENT.md`](12_CONTENT_MANAGEMENT.md) | Content Management | Draft | 3 | |
+| 12 | [`12_CONTENT_MANAGEMENT.md`](12_CONTENT_MANAGEMENT.md) | Content Management | Draft | 2 | |
 | 13 | [`13_ANALYTICS_AND_PERFORMANCE.md`](13_ANALYTICS_AND_PERFORMANCE.md) | Analytics and Performance | Draft | 0 | |
 | 14 | [`14_NOTIFICATIONS_AND_REMINDERS.md`](14_NOTIFICATIONS_AND_REMINDERS.md) | Notifications and Reminders | Draft | 0 | |
 | 15 | [`15_SETTINGS_AND_PREFERENCES.md`](15_SETTINGS_AND_PREFERENCES.md) | Settings and Preferences | Draft | 1 | |
 | 16 | [`16_HELP_AND_SUPPORT.md`](16_HELP_AND_SUPPORT.md) | Help and Support | Draft | 2 | |
-| 17 | [`17_REMEDY_TRACKER.md`](17_REMEDY_TRACKER.md) | Remedy Tracker | Draft | 3 | |
+| 17 | [`17_REMEDY_TRACKER.md`](17_REMEDY_TRACKER.md) | Remedy Tracker | Draft | 2 | |
 | 18 | [`18_PENDING_DECISIONS_REPORT.md`](18_PENDING_DECISIONS_REPORT.md) | Pending decisions report (snapshot 2026-11-20) | Draft / Reference | — | |
 | 19 | [`19_SERVICE_MANAGEMENT.md`](19_SERVICE_MANAGEMENT.md) | Service Management | Draft | 1 | |
 | 20 | [`20_ASSISTANTS.md`](20_ASSISTANTS.md) | My Assistants | Draft | 4 | |
@@ -90,11 +90,11 @@ Files `01` – `17` exist as **Draft** specifications (`01` and `02` since
 None is approved or implementation-ready; UI implementation has not started
 and requires a separate plan and approval.
 
-**Open questions:** 49 open, of which 5 are **missing source information** (decisions reported as finalized but not present in any repository source) and 44 are genuinely unresolved (10 added 2026-12-11 for prototype features not yet covered by the specifications). Resolved: AP-01-03, AP-01-05, AP-01-14, AP-02-25, AP-13-01.
+**Open questions:** 39 open, of which 5 are **missing source information** (decisions reported as finalized but not present in any repository source) and 34 are genuinely unresolved. Resolved: AP-01-03, AP-01-05, AP-01-14, AP-02-25, AP-13-01, and on 2026-12-12 AP-01-18, AP-02-31, AP-03-01, AP-05-06, AP-06-02, AP-06-03, AP-06-04, AP-07-01, AP-12-03, AP-17-03 (AD-189 – AD-198).
 
 ---
 
-## 3. Confirmed Decisions Register (AD-01 to AD-167)
+## 3. Confirmed Decisions Register (AD-01 to AD-198)
 
 Only decisions confirmed by the product owner appear here. Each decision has
 exactly one owning file.
@@ -418,6 +418,16 @@ Source: product-owner request and the My Assistants reference design (2026-11-27
 | AD-173 | **My Assistants:** the astrologer can invite team members (Assistant or Editor) by email, with a name, an email address, an Indian mobile number, a role and permissions. The invitation is valid for 7 days; the account is Pending until the assistant verifies their email, sets a password and accepts, then Active; an unaccepted invitation becomes Expired and can be resent. The astrologer can edit name and mobile, suspend, reactivate, resend, revoke an invitation and remove an assistant; removal is permanent, keeps the record as read-only history and blocks the email from reuse. Permissions are set per module (view, create, edit, manage, delete where applicable) starting from the Assistant or Editor preset and can be customised; changes apply immediately on save. Wallet transfers, withdrawals and Super Admin-only approvals can never be granted, and My Assistants and Settings cannot be delegated. Each assistant's details have three tabs: Profile (with the account actions that apply to the current status), Permissions, and Activity (read-only audit history kept after removal). There are no task or financial-access tabs. *(Added 2026-11-27 at the product owner's request.)* | 20 | 08 | ✅ |
 | AD-186 | **Invitation link and Assistant portal:** each invitation, and each resend, has its own invitation link. The astrologer can copy it from the Invitation sent screen and from a Pending assistant's Profile and share it with the assistant; resending replaces the link and the previous one stops working. The assistant pastes the link in a browser to open the invitation (who invited them, role, email, valid-until date) and accepts it in three steps: verify the email address with a 6-digit code sent to it, set a password, accept; the account then turns Active (AD-173). Expired, revoked, replaced, already-used or unknown links explain what happened. After accepting, the assistant opens the Assistant portal, separate from the astrologer's app, and can return later by signing in with their email and password. The portal home shows the assistant's details and only the modules and actions the astrologer granted, and blocks suspended or removed assistants. The invitation stays valid for 7 days (AD-173). The module screens inside the portal wait for AP-20-01. *(Added 2026-11-30 at the product owner's request. Frontend prototype: with no backend yet, the link works only in the browser where the invitation was created, and the verification code is shown on screen instead of being emailed.)* | 20 | — | ✅ |
 | AD-188 | **Installation Dashboard (Assistant portal):** after an assistant signs in or accepts an invitation, the first page is the **Installation Dashboard**. It shows every app module as a card with its available actions, any restriction (for example Earnings: read-only figures), what the signed-in assistant **already has** and what is **still required** (actions the module supports that are not granted, to be granted by the astrologer in My Assistants), and **who has access**: other team members by name, role and access level only, with no contact details; pending, expired and suspended accounts are marked as having no effective access and removed assistants are not listed. It also shows the account requirements (email verified, invitation accepted, status Active), the modules locked to the astrologer (My Assistants, Settings) and filters for All, I have access, Missing access and Locked. Everything comes from the My Assistants records; no other tools, resources or setup are recorded. *(Added 2026-11-30 at the product owner's request.)* | 20 | — | ✅ |
+| AD-189 | **Astrology Feed:** Home shows an Astrology Feed card as the last card, after Quick Actions; the seven sections of AD-02 are unchanged. The card and the Astrology Feed page show only published, Public posts from other astrologers (the astrologer's own posts are not shown); the posts are published by Platform Admin. The feed is read-only for the astrologer, newest first, 5 posts at a time with Load more. *(Added 2026-12-12; resolves AP-01-18.)* | 01 | 03 | ✅ |
+| AD-190 | **Add Link in the answer editor:** only https links are allowed; at most 3 links per answer; links do not count toward the 1,500-character answer limit. *(Added 2026-12-12; resolves AP-02-31.)* | 02 | — | ✅ |
+| AD-191 | **Header controls:** the app header has a Light/Dark theme toggle that uses the same setting as Settings (AD-155), and a profile menu with View Profile and Logout. *(Added 2026-12-12; resolves AP-03-01.)* | 03 | 15 | ✅ |
+| AD-192 | **Refund summary card:** the Appointments page keeps a Refund card that counts every refunded appointment (User cancellation, closed date, no-show) and shows the total amount refunded. *(Added 2026-12-12; resolves AP-05-06.)* | 05 | 08 | ✅ |
+| AD-193 | **Session details panel:** during an Instant Call / Chat the User's birth profile and Rasi chart are shown only if the User agreed to share them when booking; otherwise the panel shows the booking details and the User's question only. *(Added 2026-12-12; resolves AP-06-02.)* | 06 | — | ✅ |
+| AD-194 | **Incoming requests strip:** incoming Instant Call and Chat requests are shown on every page in one waiting list of at most 3 Users, oldest first; only the oldest request can be accepted. *(Added 2026-12-12; resolves AP-06-03.)* | 06 | 03 | ✅ |
+| AD-195 | **Session window:** the active session window stays open across pages (desktop: compact, expanded, minimized; phone: full screen, minimized bar) and asks for confirmation before ending. The Instant Call or Instant Chat switch cannot be turned OFF while a session of that service is active. *(Added 2026-12-12; resolves AP-06-04.)* | 06 | 01, 03 | ✅ |
+| AD-196 | **Live comment moderation:** Remove takes a User out of the current Live only. Block is a separate action that stops the User from joining or commenting in all future Lives of this astrologer. A muted User can still watch the Live. *(Added 2026-12-12; resolves AP-07-01.)* | 07 | — | ✅ |
+| AD-197 | **Post comments:** on Post details the astrologer can reply to a comment, hide a comment and report the User. The astrologer cannot delete a User's comment. *(Added 2026-12-12; resolves AP-12-03.)* | 12 | — | ✅ |
+| AD-198 | **User upload preview:** a User's remedy upload may be JPEG, PNG or PDF, up to 10 MB. If the file is missing or removed, the preview shows "File not available". *(Added 2026-12-12; resolves AP-17-03.)* | 17 | — | ✅ |
 
 ## 4. Open Questions Register
 
@@ -444,7 +454,7 @@ AP-GL-01 was resolved by AD-71.
 | AP-01-15 | Planned Unavailability limits: maximum duration, minimum notice period, or any other limit. Not confirmed; none may be invented. | AD-09 | Open |
 | AP-01-16 | **Flowers received today** was requested for the Home Live Activity ticker (AD-166), but "Flowers" is not defined in any repository source: what a Flower is, who sends it, where it is received, and whether it affects earnings. PENDING DISCUSSION. | AD-166 | Open |
 | AP-01-17 | The ticker was requested to show "Appointments booked today". Appointment records have no booking date in the current data, so the prototype counts appointments **scheduled** for today (same rule as Today's Work). Confirm whether the message means booked today or scheduled today. PENDING DISCUSSION. | AD-166, AD-17 | Open |
-| AP-01-18 | **Astrology Feed:** the prototype shows an Astrology Feed card on Home and a read-only Astrology Feed page (#/feed) with published, Public posts from other astrologers (own posts excluded), newest first, 5 at a time with Load more, described as published through Platform Admin (static sample). Not in the AD-02 Home section list. Confirm whether the Feed is kept, where it sits on Home, which posts qualify, who publishes them (Platform Admin dependency), and whether astrologers may interact with posts. PENDING DISCUSSION. | AD-02 | Open |
+| AP-01-18 | **Astrology Feed:** the prototype shows an Astrology Feed card on Home and a read-only Astrology Feed page (#/feed) with published, Public posts from other astrologers (own posts excluded), newest first, 5 at a time with Load more, described as published through Platform Admin (static sample). Not in the AD-02 Home section list. Confirm whether the Feed is kept, where it sits on Home, which posts qualify, who publishes them (Platform Admin dependency), and whether astrologers may interact with posts. PENDING DISCUSSION. | AD-02 | Resolved — kept as the last Home card; published Public posts of other astrologers; Platform Admin publishes; read-only, 5 at a time (AD-189) |
 
 ### AP-02 — Text-Based Questions (owner: `02_TEXT_BASED_QUESTIONS.md`)
 
@@ -459,13 +469,13 @@ AP-02-22 and AP-02-23 were resolved by AD-73.
 | AP-02-28 | **Scheduled publish date and time** (product-owner reference, 2026-11-26): the Create Campaign popup offers Schedule, with a date-and-time picker, Set Schedule and Discard. Confirm the rules: the chosen date and time become the campaign's start; the campaign stays Scheduled (not Active) until that moment; it counts against the monthly quota while scheduled; it can still be edited before it publishes; whether publishing at that time happens automatically. PENDING DISCUSSION. | AD-26, AD-57, AD-58 | Open |
 | AP-02-29 | **Campaign editor locks** shown in the product-owner reference but not implemented: campaign type locked once slots are sold; question types cannot be removed once sold; start date fixed once a campaign is running; note "Price changes apply to unsold slots only"; slot fields with a minimum equal to the number sold (this conflicts with AD-57, which allows reducing below sold). Confirm which, if any, become rules. PENDING DISCUSSION. | AD-26, AD-55, AD-57 | Open |
 | AP-02-30 | **Offer selector** shown in the product-owner reference: a dropdown of discounts in 5% steps up to 30% "from your discount settings". AD-56 allows a maximum of 99% with an increase/decrease selector and no default. Confirm which applies; the prototype keeps AD-56. PENDING DISCUSSION. | AD-56 | Open |
-| AP-02-31 | **Add Link in the answer editor:** the answer editor (AD-36 – AD-39) lists Add Link without rules. The prototype opens an in-app dialog and accepts only a full link starting with https:// or http://. Confirm allowed link types, the number of links per answer, and whether links count toward the 1,500-character limit. PENDING DISCUSSION. | AD-36 – AD-39 | Open |
+| AP-02-31 | **Add Link in the answer editor:** the answer editor (AD-36 – AD-39) lists Add Link without rules. The prototype opens an in-app dialog and accepts only a full link starting with https:// or http://. Confirm allowed link types, the number of links per answer, and whether links count toward the 1,500-character limit. PENDING DISCUSSION. | AD-36 – AD-39 | Resolved — https only, up to 3 links, not counted in 1,500 characters (AD-190) |
 
 ### AP-03 — Global Navigation (owner: `03_GLOBAL_NAVIGATION.md`)
 
 | ID | Question | Related | Status |
 |----|----------|---------|--------|
-| AP-03-01 | **Header theme toggle and profile menu:** the prototype header has a Light/Dark toggle (same setting as AD-155) and a profile menu with View Profile and Logout on every page. AD-75 confirms only the notification bell. Confirm these header controls. PENDING DISCUSSION. | AD-75, AD-155 | Open |
+| AP-03-01 | **Header theme toggle and profile menu:** the prototype header has a Light/Dark toggle (same setting as AD-155) and a profile menu with View Profile and Logout on every page. AD-75 confirms only the notification bell. Confirm these header controls. PENDING DISCUSSION. | AD-75, AD-155 | Resolved — theme toggle (same setting as AD-155) and profile menu kept (AD-191) |
 
 ### AP-04 — Profile and Verification (owner: `04_PROFILE_AND_VERIFICATION.md`)
 
@@ -483,22 +493,22 @@ AP-02-22 and AP-02-23 were resolved by AD-73.
 | AP-05-03 | **Minimum booking notice:** the Appointment Schedule reference lets the astrologer set a minimum notice per duration (1, 2, 4, 12 or 24 hours; the prototype starts at 4 h for 15-minute and 12 h for 30-minute appointments). No confirmed decision covers a minimum notice, and the User App booking flow doesn't apply it yet. Confirm the rule and the defaults. PENDING DISCUSSION. | AD-187 | Open |
 | AP-05-04 | **Buffer options:** AD-93 allows a 5- or 10-minute buffer, but the Appointment Schedule reference offers None, 5, 10 and 15 minutes. The prototype follows the reference. Confirm the allowed buffer values. PENDING DISCUSSION. | AD-93, AD-187 | Open |
 | AP-05-05 | **Planned unavailability in two places:** Home has a single Planned Unavailability period (AD-09), while the Appointment Schedule keeps its own list of planned-unavailability ranges. The two are not linked yet. Confirm whether they are the same record (one list shown in both places). PENDING DISCUSSION. | AD-09, AD-187 | Open |
-| AP-05-06 | **Refund summary card:** the Appointments page shows a fourth card, Refund, counting appointments whose payment is marked refunded and the total "refunded to Wallet". No decision defines this card. Confirm whether it is kept and what it counts (cancellations, closed dates, no-shows). PENDING DISCUSSION. | AD-94, AD-98 | Open |
+| AP-05-06 | **Refund summary card:** the Appointments page shows a fourth card, Refund, counting appointments whose payment is marked refunded and the total "refunded to Wallet". No decision defines this card. Confirm whether it is kept and what it counts (cancellations, closed dates, no-shows). PENDING DISCUSSION. | AD-94, AD-98 | Resolved — Refund card kept; counts every refunded appointment and total amount (AD-192) |
 
 ### AP-06 — Instant Call and Instant Chat (owner: `06_INSTANT_CALL_AND_CHAT.md`)
 
 | ID | Question | Related | Status |
 |----|----------|---------|--------|
 | AP-06-01 | Instant Call / Instant Chat: refund or remaining-balance handling when reconnection permanently fails after the 5-minute window. Not confirmed. | AD-107, AD-109; X-20 | Open |
-| AP-06-02 | **Session details panel:** during an Instant Call / Chat the prototype shows the User's booking details, horoscope files, birth details, question, previous questions and a South-Indian Rasi chart (sample data). Whether a birth profile is shared in Instant Call / Chat is undecided (User App P-13-09). PENDING DISCUSSION. | AD-105; User App P-13-09 | Open |
-| AP-06-03 | **Incoming requests strip:** the prototype shows requests on every page, Call and Chat in one waiting list of at most 3 Users, oldest first, and only the oldest can be accepted. AD-104 defines only the popup and the 30-second limit. Confirm the waiting-list size, the order, and whether only the oldest can be accepted. PENDING DISCUSSION. | AD-104 | Open |
-| AP-06-04 | **Session window:** the prototype keeps one window across pages (desktop compact / expanded / minimized; phone full screen / bar), asks for confirmation before ending, and hides the window (keeping the session) when that service's switch is turned OFF. Confirm these behaviours, especially what happens to a running session when the switch is turned OFF. PENDING DISCUSSION. | AD-105, AD-106 | Open |
+| AP-06-02 | **Session details panel:** during an Instant Call / Chat the prototype shows the User's booking details, horoscope files, birth details, question, previous questions and a South-Indian Rasi chart (sample data). Whether a birth profile is shared in Instant Call / Chat is undecided (User App P-13-09). PENDING DISCUSSION. | AD-105; User App P-13-09 | Resolved — birth profile and chart shown only with the User's consent at booking (AD-193) |
+| AP-06-03 | **Incoming requests strip:** the prototype shows requests on every page, Call and Chat in one waiting list of at most 3 Users, oldest first, and only the oldest can be accepted. AD-104 defines only the popup and the 30-second limit. Confirm the waiting-list size, the order, and whether only the oldest can be accepted. PENDING DISCUSSION. | AD-104 | Resolved — every page, at most 3 waiting, oldest first, only the oldest acceptable (AD-194) |
+| AP-06-04 | **Session window:** the prototype keeps one window across pages (desktop compact / expanded / minimized; phone full screen / bar), asks for confirmation before ending, and hides the window (keeping the session) when that service's switch is turned OFF. Confirm these behaviours, especially what happens to a running session when the switch is turned OFF. PENDING DISCUSSION. | AD-105, AD-106 | Resolved — window states and end confirmation kept; switch cannot be turned OFF during a session (AD-195) |
 
 ### AP-07 — Live Sessions (owner: `07_LIVE_SESSIONS.md`)
 
 | ID | Question | Related | Status |
 |----|----------|---------|--------|
-| AP-07-01 | **Live comment handling:** on the Live screen the prototype lists pinned comments first, then by comment priority (AD-170), shows Pinned and Muted badges, and its Remove button (shown when Block commenter is on) removes the User from this Live only. Confirm whether Block means this Live only or all future lives, and what a muted User can still see or do. PENDING DISCUSSION. | AD-115, AD-170 | Open |
+| AP-07-01 | **Live comment handling:** on the Live screen the prototype lists pinned comments first, then by comment priority (AD-170), shows Pinned and Muted badges, and its Remove button (shown when Block commenter is on) removes the User from this Live only. Confirm whether Block means this Live only or all future lives, and what a muted User can still see or do. PENDING DISCUSSION. | AD-115, AD-170 | Resolved — Remove = this Live only; separate Block = all future Lives; muted User can watch (AD-196) |
 
 ### AP-08 — Wallet and Earnings (owner: `08_WALLET_AND_EARNINGS.md`)
 
@@ -533,7 +543,7 @@ No open questions.
 |----|----------|---------|--------|
 | AP-12-01 | The Benefits & Offers reference shows benefit types, offer-wise redemptions, an offer calculation with a 20% platform fee, and transactions as sample figures. Confirm the real offer and benefit rules, how the platform fee is calculated, and where these figures come from, together with Offers and Earnings (09, 08). PENDING DISCUSSION. | AD-182, AD-183, AD-56 | Open |
 | AP-12-02 | The reference lets a post have one audience (Public, Followers, Silver, Gold or Platinum), while AD-139 allowed several audiences and a generic Subscribers audience. Existing posts with several audiences or "Subscribers" were shown under their first tier. Confirm whether several audiences per post are still needed. PENDING DISCUSSION. | AD-139, AD-181 | Open |
-| AP-12-03 | **Post details comments:** the prototype shows likes, comments (3 latest, Show all, Newest/Oldest first) and Delete post on Post details; the astrologer can only read comments. Confirm whether the astrologer may reply to, hide or delete comments, or report a User. PENDING DISCUSSION. | AD-139, AD-180 | Open |
+| AP-12-03 | **Post details comments:** the prototype shows likes, comments (3 latest, Show all, Newest/Oldest first) and Delete post on Post details; the astrologer can only read comments. Confirm whether the astrologer may reply to, hide or delete comments, or report a User. PENDING DISCUSSION. | AD-139, AD-180 | Resolved — reply, hide and report allowed; no deleting a User's comment (AD-197) |
 
 ### AP-13 — Analytics and Performance (owner: `13_ANALYTICS_AND_PERFORMANCE.md`)
 
@@ -564,7 +574,7 @@ No open questions.
 |----|----------|---------|--------|
 | AP-17-01 | Platform Templates are shown as provided by Platform Admin and read-only, and Users report daily progress and final completion in the User App, but no Platform Admin or User App decision yet defines who creates, updates or removes templates, whether a template change reaches astrologers' copies, or how a User sees an assignment and sends updates. The Users, assignments and templates shown are illustrative. PENDING DISCUSSION. | AD-174 – AD-177 | Open |
 | AP-17-02 | The Remedy Tracker no longer shows the read-only list of remedies from Text Question answers, Dispute Answers and appointment attachments (the product owner removed that panel from the Overview on 2026-11-28). AD-163 says appointment notes, remedies, recommendations and reports are also available in the Remedy Tracker, linked to the User and the original record. Confirm whether AD-163 is amended or these records appear elsewhere. PENDING DISCUSSION. | AD-163, AD-39, AD-174 | Open |
-| AP-17-03 | **User upload preview:** the astrologer can open a User's uploaded file (AD-22) in a dialog; in the prototype no real file is stored or opened. Confirm allowed file types and size, and what is shown when a file is missing or removed. PENDING DISCUSSION. | AD-22, AD-177 | Open |
+| AP-17-03 | **User upload preview:** the astrologer can open a User's uploaded file (AD-22) in a dialog; in the prototype no real file is stored or opened. Confirm allowed file types and size, and what is shown when a file is missing or removed. PENDING DISCUSSION. | AD-22, AD-177 | Resolved — JPEG, PNG, PDF up to 10 MB; "File not available" when missing (AD-198) |
 
 ---
 
@@ -798,6 +808,7 @@ Run this checklist on each Astrologer App specification file before marking it *
 | 2026-11-30 | `00`, `05` | **AD-187 amended** at the product owner's request: My Work → Appointments now opens the Appointment Schedule page (the former Appointments screen is replaced on that route); appointment details, Join, Cancel and the client profile open over the page. |
 | 2026-11-30 | `00`, `20` | **Installation Dashboard added** at the product owner's request: AD-188 recorded (first page of the Assistant portal; modules, access levels, who has access, available vs still required, locked modules). AP-20-05 opened (tools, resources and setup requirements are not defined). |
 | 2026-12-11 | `00`, `01`, `02`, `03`, `05`, `06`, `07`, `12`, `17`, `18` | **Prototype features not yet in the specifications documented as built**, at the product owner's request: Astrology Feed (01, 03), header theme toggle and profile menu (03), incoming requests strip, session window and session details panel (06), Refund summary card (05), Subscription Questions view and Add Link dialog (02), Live comment handling (07), Post details comments (12), User upload preview (17). No decision added or changed. New open questions AP-01-18, AP-02-31, AP-03-01, AP-05-06, AP-06-02 – AP-06-04, AP-07-01, AP-12-03, AP-17-03. | Product owner | Recorded |
+| 2026-12-12 | `00`, `01`, `02`, `03`, `05`, `06`, `07`, `12`, `17`, `18`, `21` | **Ten open questions resolved:** the product owner accepted the recommendations in file 21. AD-189 – AD-198 added; AP-01-18, AP-02-31, AP-03-01, AP-05-06, AP-06-02, AP-06-03, AP-06-04, AP-07-01, AP-12-03, AP-17-03 set to Resolved (IDs kept). Module files updated with the confirmed rules. The prototype does not yet implement AD-190, AD-195 (switch lock), AD-196 (Block), AD-197 and AD-198. | Product owner | Approved |
 
 **Retired IDs (never reuse):** AP-GL-01, AP-01-02, AP-01-06, AP-01-07, AP-01-08, AP-01-09, AP-01-10, AP-01-11, AP-01-12, AP-02-01, AP-02-02, AP-02-03, AP-02-04, AP-02-05, AP-02-06, AP-02-07, AP-02-08, AP-02-09, AP-02-10, AP-02-11, AP-02-12, AP-02-13, AP-02-14, AP-02-15, AP-02-17, AP-01-13, AP-02-18, AP-02-20, AP-01-01, AP-02-16, AP-02-19, AP-02-21, AP-01-04, AP-02-22, AP-02-23, AP-08-09, AP-20-02.
 
