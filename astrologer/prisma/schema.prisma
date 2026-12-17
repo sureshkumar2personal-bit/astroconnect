@@ -1,6 +1,8 @@
 // Astrologer App - Prisma schema (PostgreSQL)
 // Converted 2026-12-16 from the rough DBML drafts formerly in astrologer/rough/*.dbml (24 files).
 // Draft only: no migration has been run. Status fields stay String where values are PENDING DISCUSSION.
+// Reviewed 2026-12-17 against AD-01 - AD-198: the former files are now one schema, so astrologer_id is a relation to Astrologer and links between
+// the former files are relations. Section notes below that call astrologer_id or such ids "plain keys (no Ref)" describe the old drafts.
 // user_id / *_ref columns that point to the User App or Platform Admin stay plain String keys (no model invented).
 
 generator client {
@@ -10,6 +12,238 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// How each decision is enforced (AD-01 - AD-198, every ID exactly once)
+// ============================================================
+// STORED - models hold everything the decision needs:
+//   AD-13, AD-20, AD-27, AD-34, AD-38, AD-50, AD-53, AD-54, AD-55, AD-65, AD-66, AD-72, AD-79-83, AD-85, AD-86, AD-101, AD-110, AD-119, AD-120 (Pending Balance undefined, AP-08-01),
+//   AD-121-124, AD-128, AD-131, AD-134, AD-138, AD-141-143, AD-145, AD-146, AD-148, AD-152-156, AD-159, AD-160, AD-163, AD-169, AD-170,
+//   AD-180-183, AD-185, AD-192
+// APP - data is stored; the rule itself runs in application code (time windows, counts over several rows, status order, visibility, jobs):
+//   AD-04-12, AD-22, AD-24, AD-25, AD-28-31, AD-35, AD-37, AD-39, AD-41-43, AD-51, AD-52, AD-57-62, AD-68, AD-70, AD-71, AD-73, AD-74, AD-87-89,
+//   AD-91-94, AD-96-100, AD-102-105, AD-107-109, AD-111, AD-112, AD-114-116, AD-118, AD-126, AD-127, AD-130, AD-132, AD-133, AD-139, AD-140,
+//   AD-147, AD-149-151, AD-157, AD-161, AD-162, AD-164, AD-165, AD-171, AD-173, AD-177, AD-186, AD-187, AD-189, AD-193-197
+// SQL - as APP, plus a database constraint Prisma cannot express (list below):
+//   AD-19, AD-26, AD-36, AD-40, AD-44, AD-45, AD-56, AD-69, AD-90, AD-95, AD-106, AD-125, AD-129, AD-172, AD-175, AD-176, AD-178, AD-190, AD-198
+// SCREEN - layout, navigation or a value computed from stored data; no own table or column:
+//   AD-01-3, AD-14-18, AD-21, AD-23, AD-32, AD-33, AD-46-49, AD-63, AD-64, AD-67, AD-75-78, AD-84, AD-113, AD-117, AD-135-137, AD-144, AD-158,
+//   AD-166-168, AD-174, AD-179, AD-184, AD-188, AD-191
+//
+// Constraints for a future migration (NOT applied; each needs approval with the migration):
+//   ALTER TABLE astrologer ADD CHECK (daily_answer_goal IN (5, 10, 15)); -- AD-19
+//   ALTER TABLE campaign ADD CHECK (NOT is_special OR special_label IS NOT NULL); -- AD-26
+//   ALTER TABLE answer ADD CHECK (char_length(body) <= 1500); -- AD-36
+//   ALTER TABLE question_dispute ADD CHECK (char_length(answer_body) <= 1500); -- AD-44
+//   ALTER TABLE text_question ADD CHECK (char_length(question_text) <= 1000); -- AD-69
+//   ALTER TABLE question_review ADD CHECK (rating BETWEEN 1 AND 5); -- AD-40
+//   ALTER TABLE review ADD CHECK (rating BETWEEN 1 AND 5); -- AD-129
+//   ALTER TABLE answer_attachment ADD CHECK (size_bytes <= 10485760 AND mime IN ('image/jpeg', 'application/pdf', 'text/plain')); -- AD-45
+//   ALTER TABLE campaign_type_offer ADD CHECK (discount_pct BETWEEN 1 AND 99); -- AD-56
+//   ALTER TABLE open_question_offer ADD CHECK (discount_pct BETWEEN 1 AND 99); -- AD-56
+//   ALTER TABLE duration_schedule ADD CHECK (duration_min IN (15, 30)); -- AD-90
+//   ALTER TABLE instant_package ADD CHECK (minutes >= 5); -- AD-106
+//   ALTER TABLE withdrawal ADD CHECK (amount >= 500); -- AD-125
+//   ALTER TABLE question_category ADD CHECK (general_price > 0 AND personal_price > 0); -- AD-172
+//   ALTER TABLE remedy_method ADD CHECK (duration_days BETWEEN 1 AND 60); -- AD-175
+//   ALTER TABLE remedy_assignment ADD CHECK (duration_days BETWEEN 1 AND 60 AND start_date >= assigned_on); -- AD-176
+//   ALTER TABLE remedy_assignment ADD CHECK ((stopped_on IS NULL OR stop_reason IS NOT NULL) AND (cancelled_on IS NULL OR cancel_reason IS NOT NULL)); -- AD-176
+//   ALTER TABLE remedy_attention_setting ADD CHECK (consecutive_days BETWEEN 2 AND 4 AND overdue_grace_days BETWEEN 0 AND 2); -- AD-178
+//   ALTER TABLE answer_link ADD CHECK (url LIKE 'https://%'); -- AD-190
+//   ALTER TABLE remedy_record ADD CHECK (user_upload_size_bytes <= 10485760 AND user_upload_mime IN ('image/jpeg', 'image/png', 'application/pdf')); -- AD-198
+//   CREATE EXTENSION IF NOT EXISTS btree_gist; -- needed by the next two
+//   ALTER TABLE slot_lock ADD EXCLUDE USING gist (astrologer_id WITH =, tsrange(slot_start, slot_start + duration_min * interval '1 minute') WITH &&) WHERE (released IS NOT TRUE); -- AD-95
+//   ALTER TABLE appointment ADD EXCLUDE USING gist (astrologer_id WITH =, tsrange(scheduled_at, scheduled_at + duration_min * interval '1 minute') WITH &&) WHERE (status IN ('confirmed', 'under_review')); -- AD-95
+// Also not expressible as a simple CHECK: at most 3 answer files, 3 links and 2 question files per record (AD-45, AD-190), shared quota total (AD-24).
+
+// ============================================================
+// enums - only lists that are confirmed AND closed in the decision register
+// ============================================================
+// Lists that are open (AP-04-01, AP-08-04, AP-16-01, PA-xx) or not formally defined (e.g. Live status) stay String.
+// Database type names start with astrologer_ because the User App already uses names such as appointment_status.
+
+/// AD-04, AD-05
+enum AvailabilityMode {
+  online
+  offline
+
+  @@map("astrologer_availability_mode")
+}
+
+/// Platform Admin PF-02 §7 (01-platform-rules)
+enum AstrologerAccountStatus {
+  active
+  suspended
+  blocked
+
+  @@map("astrologer_account_status")
+}
+
+/// AD-89
+enum AppointmentStatus {
+  confirmed
+  under_review
+  completed
+  cancelled
+  missed_no_show
+
+  @@map("astrologer_appointment_status")
+}
+
+/// AD-53
+enum QuestionType {
+  general
+  personal
+
+  @@map("astrologer_question_type")
+}
+
+/// AD-51
+enum QuestionStatus {
+  new
+  pending
+  correction_requested
+  completed
+  settled
+  disputed
+  dispute_answered
+  expired
+
+  @@map("astrologer_question_status")
+}
+
+/// AD-103, AD-106
+enum InstantService {
+  call
+  chat
+
+  @@map("astrologer_instant_service")
+}
+
+/// AD-104, AD-105
+enum InstantRequestStatus {
+  pending
+  accepted
+  declined
+  expired
+  cancelled
+  busy
+
+  @@map("astrologer_instant_request_status")
+}
+
+/// AD-129, AD-176
+enum ServiceType {
+  text_question
+  appointment
+  instant_call
+  instant_chat
+
+  @@map("astrologer_service_type")
+}
+
+/// AD-131
+enum ReviewStatus {
+  pending_publication
+  published
+  hidden
+
+  @@map("astrologer_review_status")
+}
+
+/// AD-125
+enum PayoutMethod {
+  bank
+  upi
+
+  @@map("astrologer_payout_method")
+}
+
+/// AD-125
+enum WithdrawalStatus {
+  pending
+  processing
+  paid
+  failed
+
+  @@map("astrologer_withdrawal_status")
+}
+
+/// AD-173
+enum AssistantStatus {
+  pending
+  active
+  expired
+  suspended
+  removed
+
+  @@map("astrologer_assistant_status")
+}
+
+/// AD-175
+enum RemedyCategory {
+  Homam
+  Pooja
+  Parihara
+  Mantra
+
+  @@map("astrologer_remedy_category")
+}
+
+/// AD-175
+enum RemedyMethodStatus {
+  active
+  draft
+  archived
+
+  @@map("astrologer_remedy_method_status")
+}
+
+/// AD-177; no row = Pending / No Update
+enum RemedyDayStatus {
+  completed
+  skipped
+
+  @@map("astrologer_remedy_day_status")
+}
+
+/// AD-114
+enum LiveStartMode {
+  schedule
+  start_now
+
+  @@map("astrologer_live_start_mode")
+}
+
+/// AD-114, AD-170
+enum LiveAudience {
+  public
+  followers
+  subscribers
+  tiers
+
+  @@map("astrologer_live_audience")
+}
+
+/// AD-170
+enum LiveCommentPolicy {
+  everyone
+  followers
+  subscribers
+  tiers
+  off
+
+  @@map("astrologer_live_comment_policy")
+}
+
+/// AD-170
+enum LiveCommentPriority {
+  chronological
+  followers_first
+  subscribers_first
+
+  @@map("astrologer_live_comment_priority")
 }
 
 // ============================================================
@@ -72,10 +306,12 @@ model ActivityItem {
   /// event + source record, so the same event never creates two feed items (same principle as notifications, AD-149)
   dedupeKey    String   @map("dedupe_key")
 
-  type ActivityType @relation("activity_item_type_code__activity_type_code", fields: [typeCode], references: [code])
+  type       ActivityType @relation("activity_item_type_code__activity_type_code", fields: [typeCode], references: [code])
+  astrologer Astrologer   @relation("activity_item_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@unique([astrologerId, dedupeKey])
   @@index([astrologerId, occurredAt])
+  @@index([typeCode])
   @@map("activity_item")
 }
 
@@ -112,17 +348,18 @@ model ActivityItem {
 ///  Pending is a status in module 02, Expired is not an AD-145 metric (a question past its deadline is Expired, not Pending).
 model AnalyticsMetric {
   /// e.g. profile_views, tq_received
-  metricKey     String  @id @map("metric_key")
+  metricKey               String                   @id @map("metric_key")
   /// profile | text_questions | appointments | instant | live | content | earnings
-  area          String
-  label         String
+  area                    String
+  label                   String
   /// owning module the count is taken from (AD-147)
-  sourceModule  String  @map("source_module")
+  sourceModule            String                   @map("source_module")
   /// count | minutes | inr. Usage unit is not defined (see below)
-  unit          String  @default("count")
+  unit                    String                   @default("count")
   /// true for Pending, Cancelled, Missed, Declined: a FALL in the previous-period comparison is shown as good (chg(..., invert))
-  lowerIsBetter Boolean @default(false) @map("lower_is_better")
-  note          String?
+  lowerIsBetter           Boolean                  @default(false) @map("lower_is_better")
+  note                    String?
+  analyticsSnapshotValues AnalyticsSnapshotValue[] @relation("analytics_snapshot_value_metric_key__analytics_metric_metric_key")
 
   @@map("analytics_metric")
 }
@@ -137,23 +374,25 @@ model AnalyticsMetric {
 ///             a missing date falls back to the last 14 days; spans of any length across months use the same rules (section 8)
 /// The "monthly = last 28 days" meaning is a PROTOTYPE choice, not confirmed by the docs; the same for the 182-day profile history below.
 model AnalyticsWindow {
-  id           BigInt   @id @default(autoincrement())
-  astrologerId String   @map("astrologer_id")
+  id                      BigInt                   @id @default(autoincrement())
+  astrologerId            String                   @map("astrologer_id")
   /// daily | weekly | monthly | custom (AD-146)
-  periodType   String   @map("period_type")
+  periodType              String                   @map("period_type")
   /// IST calendar day (AD-71, ANL-07)
-  startDay     DateTime @map("start_day") @db.Date
+  startDay                DateTime                 @map("start_day") @db.Date
   /// inclusive
-  endDay       DateTime @map("end_day") @db.Date
+  endDay                  DateTime                 @map("end_day") @db.Date
   /// end_day - start_day + 1
-  lengthDays   Int      @map("length_days")
+  lengthDays              Int                      @map("length_days")
   /// hour | day | week — hour for daily, day when length <= 14, week when longer
-  bucketUnit   String   @map("bucket_unit")
+  bucketUnit              String                   @map("bucket_unit")
   /// PREVIOUS PERIOD of the SAME length, ending the day before start_day (Previous Period Comparison, AD-146). Daily: yesterday
-  prevStartDay DateTime @map("prev_start_day") @db.Date
-  prevEndDay   DateTime @map("prev_end_day") @db.Date
+  prevStartDay            DateTime                 @map("prev_start_day") @db.Date
+  prevEndDay              DateTime                 @map("prev_end_day") @db.Date
   /// e.g. "31 Oct – 20 Nov 2026"
-  label        String?
+  label                   String?
+  analyticsSnapshotValues AnalyticsSnapshotValue[] @relation("analytics_snapshot_value_window_id__analytics_window_id")
+  astrologer              Astrologer               @relation("analytics_window_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@unique([astrologerId, periodType, startDay, endDay])
   @@map("analytics_window")
@@ -165,24 +404,26 @@ model AnalyticsWindow {
 /// KPI card + chart = one total row and the bucket rows; the same data feeds the daily / weekly / monthly graphs (Growth and Trends).
 /// No data for the period = zero values (empty-state wording not defined).
 model AnalyticsSnapshotValue {
-  id             BigInt    @id @default(autoincrement())
-  /// analytics_window.id (plain key)
-  windowId       BigInt    @map("window_id")
+  id             BigInt          @id @default(autoincrement())
+  /// analytics_window.id
+  windowId       BigInt          @map("window_id")
   /// current | previous — the previous-period series uses the same buckets shifted back by the window length
   scope          String
-  /// analytics_metric.metric_key (plain key)
-  metricKey      String    @map("metric_key")
+  /// analytics_metric.metric_key
+  metricKey      String          @map("metric_key")
   /// post id, service (tq|ap|call|chat), live session id, or NULL for a plain total
-  dimensionKey   String?   @map("dimension_key")
+  dimensionKey   String?         @map("dimension_key")
   /// NULL = the TOTAL for the whole scope (the KPI card value); 0.. = the chart bucket
-  bucketIndex    Int?      @map("bucket_index")
-  bucketStartDay DateTime? @map("bucket_start_day") @db.Date
-  bucketEndDay   DateTime? @map("bucket_end_day") @db.Date
+  bucketIndex    Int?            @map("bucket_index")
+  bucketStartDay DateTime?       @map("bucket_start_day") @db.Date
+  bucketEndDay   DateTime?       @map("bucket_end_day") @db.Date
   /// 0-23 for the hourly buckets of a daily window; NULL otherwise
-  bucketHour     Int?      @map("bucket_hour")
+  bucketHour     Int?            @map("bucket_hour")
   /// count (or minutes / INR for those units); never negative
-  value          Decimal   @default(0)
-  generatedAt    DateTime  @map("generated_at") @db.Timestamp(6)
+  value          Decimal         @default(0)
+  generatedAt    DateTime        @map("generated_at") @db.Timestamp(6)
+  window         AnalyticsWindow @relation("analytics_snapshot_value_window_id__analytics_window_id", fields: [windowId], references: [id])
+  metric         AnalyticsMetric @relation("analytics_snapshot_value_metric_key__analytics_metric_metric_key", fields: [metricKey], references: [metricKey])
 
   @@index([windowId, scope, metricKey, bucketIndex])
   @@index([metricKey, dimensionKey])
@@ -203,15 +444,16 @@ model AnalyticsSnapshotValue {
 /// the User App profile-view events. Hour-level values (for the Daily window) would need hourly counters; the prototype spreads each day over 24 hours
 /// with sample weights — a PROTOTYPE shortcut, not a rule. The prototype keeps about 182 days (6 months) of profile history; retention is NOT defined.
 model ProfileDaily {
-  astrologerId      String   @map("astrologer_id")
+  astrologerId      String     @map("astrologer_id")
   /// IST calendar day
-  day               DateTime @db.Date
+  day               DateTime   @db.Date
   /// Profile Views (AD-145)
-  profileViews      Int      @default(0) @map("profile_views")
+  profileViews      Int        @default(0) @map("profile_views")
   /// Followers Growth: new followers that day. Net of unfollows is NOT defined (the prototype shows gained counts, e.g. +148 / week)
-  followersGained   Int      @default(0) @map("followers_gained")
+  followersGained   Int        @default(0) @map("followers_gained")
   /// Subscribers Growth: new subscribers that day (+22 / week in the sample)
-  subscribersGained Int      @default(0) @map("subscribers_gained")
+  subscribersGained Int        @default(0) @map("subscribers_gained")
+  astrologer        Astrologer @relation("profile_daily_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, day])
   @@map("profile_daily")
@@ -221,10 +463,11 @@ model ProfileDaily {
 /// commented_at (Post Engagement schema). "Audience Type" = the post's audience (public / followers / silver / gold / platinum); the audience SPLIT of
 /// views in the prototype is a sample, not defined in the docs.
 model PostDailyViews {
-  /// content_post.id (Content Post schema); plain key
-  postId String   @map("post_id")
-  day    DateTime @db.Date
-  views  Int      @default(0)
+  /// content_post.id
+  postId String      @map("post_id")
+  day    DateTime    @db.Date
+  views  Int         @default(0)
+  post   ContentPost @relation("post_daily_views_post_id__content_post_id", fields: [postId], references: [id])
 
   @@id([postId, day])
   @@map("post_daily_views")
@@ -234,13 +477,14 @@ model PostDailyViews {
 /// The 5-minute concurrent-viewer series is a prototype sample for the session detail chart; the live module does not record it. Peak concurrent
 /// viewers is already derived in History (AD-169).
 model LiveViewerWindow {
-  /// live_session.id (Live Session schema); plain key
-  sessionId   String @map("session_id")
+  /// live_session.id
+  sessionId   String      @map("session_id")
   /// 0.. in 5-minute windows from the start of the live
-  windowIndex Int    @map("window_index")
+  windowIndex Int         @map("window_index")
   /// concurrent viewers
-  viewers     Int    @default(0)
-  comments    Int    @default(0)
+  viewers     Int         @default(0)
+  comments    Int         @default(0)
+  session     LiveSession @relation("live_viewer_window_session_id__live_session_id", fields: [sessionId], references: [id])
 
   @@id([sessionId, windowIndex])
   @@map("live_viewer_window")
@@ -264,18 +508,19 @@ model LiveViewerWindow {
 // Not the Content Management templates (12-Rasi / special templates, module 12): those are a different feature.
 
 model AnswerTemplate {
-  id           String    @id
-  /// owner; plain key, no Ref. Templates are created and managed ONLY by the astrologer (AD-38, BR-02-23). No platform-provided templates are required, so there is no platform/global owner
-  astrologerId String    @map("astrologer_id")
+  id           String     @id
+  /// owner. Templates are created and managed ONLY by the astrologer (AD-38, BR-02-23). No platform-provided templates are required, so there is no platform/global owner
+  astrologerId String     @map("astrologer_id")
   /// shown in the Use Template list, e.g. "Career – General"
   name         String
   /// template text inserted into the answer editor. Combined answer stays within 1,500 characters (AD-36); the prototype appends the template and truncates at 1,500
-  body         String    @db.Text
-  createdAt    DateTime? @map("created_at") @db.Timestamp(6)
+  body         String     @db.Text
+  createdAt    DateTime?  @default(now()) @map("created_at") @db.Timestamp(6)
   /// Edit (AD-38)
-  updatedAt    DateTime? @map("updated_at") @db.Timestamp(6)
+  updatedAt    DateTime?  @updatedAt @map("updated_at") @db.Timestamp(6)
   /// Delete (AD-38). Soft delete is optional; an answer already written from a template is unaffected because the text was copied into the answer
-  deletedAt    DateTime? @map("deleted_at") @db.Timestamp(6)
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamp(6)
+  astrologer   Astrologer @relation("answer_template_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, name])
   @@map("answer_template")
@@ -312,31 +557,41 @@ model AnswerTemplate {
 /// notes if shared (AD-101) — those come from the user/birth-profile modules, not copied here.
 model Appointment {
   /// Appointment ID, e.g. APT-5012
-  id                  String    @id
-  astrologerId        String    @map("astrologer_id")
-  userId              String    @map("user_id")
+  id                  String            @id
+  astrologerId        String            @map("astrologer_id")
+  userId              String            @map("user_id")
   /// confirmed | under_review | completed | cancelled | missed_no_show (AD-89). No Pending stage after payment (AD-88). A reschedule is NOT a status (AD-168)
-  status              String
+  status              AppointmentStatus
   /// current start time; changes when the user reschedules (see appointment_reschedule)
-  scheduledAt         DateTime  @map("scheduled_at") @db.Timestamp(6)
+  scheduledAt         DateTime          @map("scheduled_at") @db.Timestamp(6)
   /// start time first booked
-  originalScheduledAt DateTime  @map("original_scheduled_at") @db.Timestamp(6)
+  originalScheduledAt DateTime          @map("original_scheduled_at") @db.Timestamp(6)
   /// 15 or 30 (AD-90); one voice-only type, no video (AD-88)
-  durationMin         Int       @map("duration_min")
+  durationMin         Int               @map("duration_min")
   /// price at booking time; later price changes do not touch confirmed bookings (AD-90). INR
   price               Decimal
   /// paid | refunded | held ... kept SEPARATE from appointment status (AD-89). Settlement/commission: module 08
-  paymentStatus       String    @map("payment_status")
+  paymentStatus       String            @map("payment_status")
+  /// INR actually refunded to the User Wallet; null = no refund. Needed for the Refund card total (AD-192): a late user cancellation may refund less than the price (AD-99, percentage open AP-05-01)
+  refundAmount        Decimal?          @map("refund_amount")
   /// consultation purpose shown in Appointment Details (AD-101)
-  purpose             String?   @db.Text
+  purpose             String?           @db.Text
   /// payment succeeded -> confirmed immediately, no astrologer approval (AD-88)
-  bookedAt            DateTime  @map("booked_at") @db.Timestamp(6)
+  bookedAt            DateTime          @map("booked_at") @db.Timestamp(6)
   /// astrologer opened the booking details -> under_review. Still joinable (AD-89)
-  reviewedAt          DateTime? @map("reviewed_at") @db.Timestamp(6)
+  reviewedAt          DateTime?         @map("reviewed_at") @db.Timestamp(6)
   /// user may reschedule ONCE (AD-94, AD-98); the astrologer cannot reschedule for the user
-  rescheduleCount     Int       @default(0) @map("reschedule_count")
+  rescheduleCount     Int               @default(0) @map("reschedule_count")
   /// set when the post-call attachment (and remedy where required) is submitted (AD-102)
-  completedAt         DateTime? @map("completed_at") @db.Timestamp(6)
+  completedAt         DateTime?         @map("completed_at") @db.Timestamp(6)
+  /// true ONLY when the user agreed to share birth details for this service (AD-101, User App D-37). Consent itself is owned by the User App
+  birthDetailsShared  Boolean           @default(false) @map("birth_details_shared")
+  /// saved birth profile / horoscope the user selected; plain key into the User App
+  birthProfileId      String?           @map("birth_profile_id")
+  /// horoscope file uploaded for this booking (AD-101)
+  horoscopeFile       String?           @map("horoscope_file")
+  /// the user's private notes, ONLY if the user shared them (AD-101)
+  userSharedNotes     String?           @map("user_shared_notes") @db.Text
 
   appointmentPrivateNote  AppointmentPrivateNote?  @relation("appointment_private_note_appointment_id__appointment_id")
   appointmentCancellation AppointmentCancellation? @relation("appointment_cancellation_appointment_id__appointment_id")
@@ -347,6 +602,7 @@ model Appointment {
   appointmentAttachments  AppointmentAttachment[]  @relation("appointment_attachment_appointment_id__appointment_id")
   appointmentReminders    AppointmentReminder[]    @relation("appointment_reminder_appointment_id__appointment_id")
   appointmentEvents       AppointmentEvent[]       @relation("appointment_event_appointment_id__appointment_id")
+  astrologer              Astrologer               @relation("appointment_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, scheduledAt])
   @@index([astrologerId, status])
@@ -357,7 +613,7 @@ model Appointment {
 model AppointmentPrivateNote {
   appointmentId String    @id @map("appointment_id")
   body          String?   @db.Text
-  updatedAt     DateTime? @map("updated_at") @db.Timestamp(6)
+  updatedAt     DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
 
   appointment Appointment @relation("appointment_private_note_appointment_id__appointment_id", fields: [appointmentId], references: [id])
 
@@ -399,10 +655,11 @@ model AppointmentReschedule {
   reason        String
   fromAt        DateTime @map("from_at") @db.Timestamp(6)
   toAt          DateTime @map("to_at") @db.Timestamp(6)
-  createdAt     DateTime @map("created_at") @db.Timestamp(6)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
 
   appointment Appointment @relation("appointment_reschedule_appointment_id__appointment_id", fields: [appointmentId], references: [id])
 
+  @@index([appointmentId])
   @@map("appointment_reschedule")
 }
 
@@ -472,9 +729,15 @@ model AppointmentAttachment {
   text          String?   @db.Text
   file          String?
   sentAt        DateTime? @map("sent_at") @db.Timestamp(6)
+  fileName      String?   @map("file_name")
+  /// max 10 MB per file (AD-45, AD-102)
+  sizeBytes     Int?      @map("size_bytes")
+  /// JPEG | PDF | TXT only (AD-45, AD-102)
+  mime          String?
 
   appointment Appointment @relation("appointment_attachment_appointment_id__appointment_id", fields: [appointmentId], references: [id])
 
+  @@index([appointmentId])
   @@map("appointment_attachment")
 }
 
@@ -505,6 +768,7 @@ model AppointmentEvent {
 
   appointment Appointment @relation("appointment_event_appointment_id__appointment_id", fields: [appointmentId], references: [id])
 
+  @@index([appointmentId])
   @@map("appointment_event")
 }
 
@@ -528,38 +792,39 @@ model AppointmentEvent {
 // Assistant schema — role presets, per-module permissions, invitation status, 7-day expiry.
 // Separate from the Astrologer core schema: linked only by the plain column astrologer_id (no Ref).
 // Sources: docs/02-astrologer-app/20_ASSISTANTS.md (AD-173, AD-186, AD-188), astrologer/src/data/mockAssistants.js.
-// Open: AP-20-01 (real presets / Editor reach), AP-20-03 (7 days vs 24 hours), AP-20-04 (password rules).
+// Open: AP-20-01 (real presets / Editor reach), AP-20-03 (7 days applies, register entry still to be closed), AP-20-04 (password rules).
 
 model Assistant {
   /// Assistant ID, e.g. AST-AS-0001
-  id              String    @id
-  /// owner astrologer; plain key, no Ref
-  astrologerId    String    @map("astrologer_id")
+  id              String          @id
+  /// owner astrologer
+  astrologerId    String          @map("astrologer_id")
   name            String
-  /// unique per astrologer; kept after removal so the email stays blocked from reuse (AD-173)
-  email           String
+  /// unique across the WHOLE platform, also after removal: one account per email for ever, one assistant works for one astrologer (AD-173; Platform Admin PF-07, assistant-management §2.2, §9.4). Store in lower case
+  email           String          @unique
   /// Indian mobile number; name and mobile are editable (AD-173)
   mobile          String?
   /// assistant | editor (the preset it was started from)
   role            String
   /// pending | active | expired | suspended | removed (AD-173)
-  status          String
+  status          AssistantStatus
   /// when suspended / removed
-  statusSince     DateTime? @map("status_since") @db.Timestamp(6)
+  statusSince     DateTime?       @map("status_since") @db.Timestamp(6)
   /// set at acceptance; rules pending AP-20-04
-  passwordHash    String?   @map("password_hash")
-  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamp(6)
-  invitedAt       DateTime? @map("invited_at") @db.Timestamp(6)
+  passwordHash    String?         @map("password_hash")
+  emailVerifiedAt DateTime?       @map("email_verified_at") @db.Timestamp(6)
+  invitedAt       DateTime?       @map("invited_at") @db.Timestamp(6)
   /// set when the invitation is accepted
-  joinedAt        DateTime? @map("joined_at") @db.Timestamp(6)
+  joinedAt        DateTime?       @map("joined_at") @db.Timestamp(6)
   /// removal is permanent; record kept as read-only history
-  removedAt       DateTime? @map("removed_at") @db.Timestamp(6)
+  removedAt       DateTime?       @map("removed_at") @db.Timestamp(6)
 
   assistantPermissions AssistantPermission[] @relation("assistant_permission_assistant_id__assistant_id")
   assistantInvitations AssistantInvitation[] @relation("assistant_invitation_assistant_id__assistant_id")
   assistantActivitys   AssistantActivity[]   @relation("assistant_activity_assistant_id__assistant_id")
+  astrologer           Astrologer            @relation("assistant_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
-  @@unique([astrologerId, email])
+  @@index([astrologerId])
   @@map("assistant")
 }
 
@@ -595,7 +860,9 @@ model ModuleAction {
   /// view | create | edit | manage | delete — only where applicable to the module
   action   String
 
-  module Module @relation("module_action_module_id__module_id", fields: [moduleId], references: [id])
+  module               Module                @relation("module_action_module_id__module_id", fields: [moduleId], references: [id])
+  assistantPermissions AssistantPermission[] @relation("assistant_permission_module_id_action__module_action_module_id_action")
+  presetPermissions    PresetPermission[]    @relation("preset_permission_module_id_action__module_action_module_id_action")
 
   @@id([moduleId, action])
   @@map("module_action")
@@ -607,9 +874,11 @@ model PresetPermission {
   moduleId String @map("module_id")
   action   String
 
-  roleRel RolePreset @relation("preset_permission_role__role_preset_role", fields: [role], references: [role])
+  roleRel      RolePreset   @relation("preset_permission_role__role_preset_role", fields: [role], references: [role])
+  moduleAction ModuleAction @relation("preset_permission_module_id_action__module_action_module_id_action", fields: [moduleId, action], references: [moduleId, action])
 
   @@id([role, moduleId, action])
+  @@index([moduleId, action])
   @@map("preset_permission")
 }
 
@@ -620,9 +889,11 @@ model AssistantPermission {
   moduleId    String @map("module_id")
   action      String
 
-  assistant Assistant @relation("assistant_permission_assistant_id__assistant_id", fields: [assistantId], references: [id])
+  assistant    Assistant    @relation("assistant_permission_assistant_id__assistant_id", fields: [assistantId], references: [id])
+  moduleAction ModuleAction @relation("assistant_permission_module_id_action__module_action_module_id_action", fields: [moduleId, action], references: [moduleId, action])
 
   @@id([assistantId, moduleId, action])
+  @@index([moduleId, action])
   @@map("assistant_permission")
 }
 
@@ -638,7 +909,7 @@ model AssistantInvitation {
   /// pending | accepted | expired | revoked | replaced
   status               String
   sentAt               DateTime  @map("sent_at") @db.Timestamp(6)
-  /// = sent_at + 7 days (AD-173). A resend creates a new row with a new 7-day window. AP-20-03: Platform Admin draft says 24 hours (open)
+  /// = sent_at + 7 days (AD-173). A resend creates a new row with a new 7-day window. Platform Admin documents say 24 hours, but an application decision is not overridden by them (ruling C10 / PC-10); closing AP-20-03 in the register is still to be done
   expiresAt            DateTime  @map("expires_at") @db.Timestamp(6)
   acceptedAt           DateTime? @map("accepted_at") @db.Timestamp(6)
   revokedAt            DateTime? @map("revoked_at") @db.Timestamp(6)
@@ -649,21 +920,27 @@ model AssistantInvitation {
   replacedBy          AssistantInvitation? @relation("assistant_invitation_replaced_by_id__assistant_invitation_id", fields: [replacedById], references: [id])
   assistantInvitation AssistantInvitation? @relation("assistant_invitation_replaced_by_id__assistant_invitation_id")
 
+  @@index([assistantId])
   @@map("assistant_invitation")
 }
 
 /// Read-only audit history, kept after removal (AD-173). No tasks or financial-access tables (AD-173).
 model AssistantActivity {
-  id          Int      @id @default(autoincrement())
-  assistantId String   @map("assistant_id")
-  occurredAt  DateTime @map("occurred_at") @db.Timestamp(6)
+  id             Int      @id @default(autoincrement())
+  assistantId    String   @map("assistant_id")
+  occurredAt     DateTime @map("occurred_at") @db.Timestamp(6)
   /// e.g. Logged in, Invitation sent, Invitation accepted, Permission changed, Account suspended, Account removed
-  action      String
-  module      String?
-  description String?
+  action         String
+  module         String?
+  description    String?
+  /// record the action touched, and its old / new value where relevant, e.g. a permission before and after (Platform Admin PF-07, assistant-management §4, §6)
+  affectedRecord String?  @map("affected_record")
+  oldValue       String?  @map("old_value") @db.Text
+  newValue       String?  @map("new_value") @db.Text
 
   assistant Assistant @relation("assistant_activity_assistant_id__assistant_id", fields: [assistantId], references: [id])
 
+  @@index([assistantId])
   @@map("assistant_activity")
 }
 
@@ -690,21 +967,22 @@ model AssistantActivity {
 /// A SUCCESSFUL subscription automatically follows the astrologer (D-36): is_following becomes true at subscription start. What happens to
 /// "following" when a subscription expires or the user unfollows while subscribed is NOT stated — not assumed.
 model AudienceMember {
-  astrologerId     String    @map("astrologer_id")
-  userId           String    @map("user_id")
+  astrologerId     String     @map("astrologer_id")
+  userId           String     @map("user_id")
   /// display name from the User App; not owned here
-  userName         String?   @map("user_name")
+  userName         String?    @map("user_name")
   /// shown in the table / filter "Customer since". The docs do not say what starts it (first follow, first purchase, ...) — recorded by the app, not defined here
-  customerSince    DateTime  @map("customer_since") @db.Date
+  customerSince    DateTime   @map("customer_since") @db.Date
   /// Follow is FREE and never subscribes automatically (D-36, AUD-06)
-  isFollowing      Boolean   @default(false) @map("is_following")
-  followedAt       DateTime? @map("followed_at") @db.Timestamp(6)
+  isFollowing      Boolean    @default(false) @map("is_following")
+  followedAt       DateTime?  @map("followed_at") @db.Timestamp(6)
   /// set on unfollow; lastType "unf" in the prototype
-  unfollowedAt     DateTime? @map("unfollowed_at") @db.Timestamp(6)
+  unfollowedAt     DateTime?  @map("unfollowed_at") @db.Timestamp(6)
   /// drives "Recent activity" sort and the last-activity column
-  lastActivityAt   DateTime? @map("last_activity_at") @db.Timestamp(6)
+  lastActivityAt   DateTime?  @map("last_activity_at") @db.Timestamp(6)
   /// chat | call | question | appt | booked | content | sub | follow | unf (LAST_LABEL)
-  lastActivityType String?   @map("last_activity_type")
+  lastActivityType String?    @map("last_activity_type")
+  astrologer       Astrologer @relation("audience_member_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, userId])
   @@index([astrologerId, lastActivityAt])
@@ -720,7 +998,10 @@ model SubscriptionTier {
   /// Silver 1, Gold 3, Platinum 4 (AD-72, D-31)
   benefitQuestions Int    @map("benefit_questions")
 
-  subscriptions Subscription[] @relation("subscription_tier__subscription_tier_tier")
+  subscriptions    Subscription[]    @relation("subscription_tier__subscription_tier_tier")
+  purchasedSlots   PurchasedSlot[]   @relation("purchased_slot_subscription_tier__subscription_tier_tier")
+  liveSessionTiers LiveSessionTier[] @relation("live_session_tier_tier__subscription_tier_tier")
+  liveDefaultTiers LiveDefaultTier[] @relation("live_default_tier_tier__subscription_tier_tier")
 
   @@map("subscription_tier")
 }
@@ -746,10 +1027,12 @@ model Subscription {
   /// new | renewal | upgrade — shown in activity ("Subscription purchased", "Upgraded subscription"). History is oldest first
   changeKind   String?  @map("change_kind")
 
-  tierRel SubscriptionTier @relation("subscription_tier__subscription_tier_tier", fields: [tier], references: [tier])
+  tierRel    SubscriptionTier @relation("subscription_tier__subscription_tier_tier", fields: [tier], references: [tier])
+  astrologer Astrologer       @relation("subscription_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, userId, startedOn])
   @@index([astrologerId, status])
+  @@index([tier])
   @@map("subscription")
 }
 
@@ -757,10 +1040,10 @@ model Subscription {
 /// MOSTLY DERIVED from other modules (text questions, appointments, instant sessions, content, follow / subscription events); stored here only
 /// if a unified feed table is wanted. "Interactions" on the profile (type, record ID, note such as "(Disputed)") are a query over those modules.
 model AudienceActivity {
-  id           BigInt   @id @default(autoincrement())
-  astrologerId String   @map("astrologer_id")
-  userId       String   @map("user_id")
-  occurredAt   DateTime @map("occurred_at") @db.Timestamp(6)
+  id           BigInt     @id @default(autoincrement())
+  astrologerId String     @map("astrologer_id")
+  userId       String     @map("user_id")
+  occurredAt   DateTime   @map("occurred_at") @db.Timestamp(6)
   /// chat | call | question | appt | booked | content | saved | sub | renew | follow | unfollow (LAST_LABEL, event kinds in the prototype)
   kind         String
   /// e.g. "Instant chat session", "Followed you", "Upgraded subscription"
@@ -768,7 +1051,8 @@ model AudienceActivity {
   /// e.g. "9 min · completed", "Gold Quarterly · 3 months"
   detail       String?
   /// related TQ- / APT- / CON- / SQ- / post id when there is one (interactions, AD-137)
-  refId        String?  @map("ref_id")
+  refId        String?    @map("ref_id")
+  astrologer   Astrologer @relation("audience_activity_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, userId, occurredAt])
   @@map("audience_activity")
@@ -778,20 +1062,23 @@ model AudienceActivity {
 /// PA-09 pending: review process, outcomes and effect of an approved block on the user are NOT defined. UI check: a block request does not
 /// itself remove the user from the list.
 model BlockRequest {
-  id            Int       @id @default(autoincrement())
-  astrologerId  String    @map("astrologer_id")
-  userId        String    @map("user_id")
+  id            Int            @id @default(autoincrement())
+  astrologerId  String         @map("astrologer_id")
+  userId        String         @map("user_id")
   /// requested | under_review | approved | rejected — values come from the PROTOTYPE only; AD-161 states just that the request goes to Platform Admin and the astrologer cannot block unilaterally
   status        String
-  requestedAt   DateTime  @map("requested_at") @db.Timestamp(6)
+  requestedAt   DateTime       @map("requested_at") @db.Timestamp(6)
   /// PA-09 PENDING: Platform Admin decision
-  decidedAt     DateTime? @map("decided_at") @db.Timestamp(6)
+  decidedAt     DateTime?      @map("decided_at") @db.Timestamp(6)
   /// Help & Support ticket, e.g. HS-20931 (the request is raised through Help & Support, module 16, AD-161)
-  helpTicketRef String?   @map("help_ticket_ref")
+  helpTicketRef String?        @map("help_ticket_ref")
   /// astrologer-supplied reason, e.g. "Inappropriate messages during a chat session"
-  reason        String?   @db.Text
+  reason        String?        @db.Text
+  helpTicket    SupportTicket? @relation("block_request_help_ticket_ref__support_ticket_id", fields: [helpTicketRef], references: [id])
+  astrologer    Astrologer     @relation("block_request_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, userId])
+  @@index([helpTicketRef])
   @@map("block_request")
 }
 
@@ -829,6 +1116,7 @@ model DurationSchedule {
   schedulePeriods SchedulePeriod[] @relation("schedule_period_schedule_id__duration_schedule_id")
   dateOverrides   DateOverride[]   @relation("date_override_schedule_id__duration_schedule_id")
   weekCloseds     WeekClosed[]     @relation("week_closed_schedule_id__duration_schedule_id")
+  astrologer      Astrologer       @relation("duration_schedule_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@unique([astrologerId, durationMin])
   @@map("duration_schedule")
@@ -838,25 +1126,30 @@ model DurationSchedule {
 /// another period of the same duration; dates cannot start before a live period's last confirmed booking; a live period WITH
 /// confirmed bookings cannot be deleted. Periods of one duration do not overlap.
 model SchedulePeriod {
-  id             String    @id
-  scheduleId     Int       @map("schedule_id")
-  startDate      DateTime  @map("start_date") @db.Date
+  id               String    @id
+  scheduleId       Int       @map("schedule_id")
+  startDate        DateTime  @map("start_date") @db.Date
   /// recurring weekly availability applies inside a rolling 90-day booking horizon (AD-92)
-  endDate        DateTime  @map("end_date") @db.Date
+  endDate          DateTime  @map("end_date") @db.Date
   /// published (Live) | scheduled | draft | unsaved | unscheduled (AD-187)
-  status         String
+  status           String
   /// editing a LIVE period creates a new version; the live version stays until the new one is published (AD-187)
-  version        Int       @default(1)
+  version          Int       @default(1)
   /// Schedule publication; set when status = scheduled. "Publish now" publishes immediately (AD-187)
-  publishAt      DateTime? @map("publish_at") @db.Timestamp(6)
+  publishAt        DateTime? @map("publish_at") @db.Timestamp(6)
   /// same hours Monday-Sunday (applyAll in the prototype)
-  applyToAllDays Boolean?  @default(false) @map("apply_to_all_days")
-  updatedAt      DateTime? @map("updated_at") @db.Timestamp(6)
+  applyToAllDays   Boolean?  @default(false) @map("apply_to_all_days")
+  updatedAt        DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
+  /// the live period this new version will replace when published; NULL = not an edit of a live period (AD-187)
+  replacesPeriodId String?   @map("replaces_period_id")
 
-  schedule   DurationSchedule @relation("schedule_period_schedule_id__duration_schedule_id", fields: [scheduleId], references: [id])
-  periodDays PeriodDay[]      @relation("period_day_period_id__schedule_period_id")
+  schedule           DurationSchedule @relation("schedule_period_schedule_id__duration_schedule_id", fields: [scheduleId], references: [id])
+  periodDays         PeriodDay[]      @relation("period_day_period_id__schedule_period_id")
+  replacesPeriod     SchedulePeriod?  @relation("schedule_period_replaces_period_id__schedule_period_id", fields: [replacesPeriodId], references: [id])
+  replacementPeriods SchedulePeriod[] @relation("schedule_period_replaces_period_id__schedule_period_id")
 
   @@index([scheduleId, startDate, endDate])
+  @@index([replacesPeriodId])
   @@map("schedule_period")
 }
 
@@ -869,7 +1162,8 @@ model PeriodDay {
   /// inserted automatically AFTER appointments. Spec: 5 or 10 (AD-93); prototype also offers None and 15. AP-05-04 open
   bufferMin Int?    @map("buffer_min")
 
-  period SchedulePeriod @relation("period_day_period_id__schedule_period_id", fields: [periodId], references: [id])
+  period          SchedulePeriod   @relation("period_day_period_id__schedule_period_id", fields: [periodId], references: [id])
+  periodDayRanges PeriodDayRange[] @relation("period_day_range_period_id_weekday__period_day_period_id_weekday")
 
   @@id([periodId, weekday])
   @@map("period_day")
@@ -878,18 +1172,20 @@ model PeriodDay {
 /// A slot is NOT offered if the full appointment duration cannot finish before the next break (AD-93). Slots are generated on a
 /// 15-minute step in lib/appointments.js and by duration + buffer in lib/appointmentSchedule.js; the exact step is not a confirmed rule.
 model PeriodDayRange {
-  id       Int     @id @default(autoincrement())
-  periodId String  @map("period_id")
-  weekday  Int
+  id        Int       @id @default(autoincrement())
+  periodId  String    @map("period_id")
+  weekday   Int
   /// work | break. Multiple work ranges and multiple breaks per day (AD-93)
-  kind     String
+  kind      String
   /// HH:MM
-  fromTime String  @map("from_time")
+  fromTime  String    @map("from_time")
   /// HH:MM, after from_time
-  toTime   String  @map("to_time")
+  toTime    String    @map("to_time")
   /// break label; the prototype uses "Break"
-  name     String?
+  name      String?
+  periodDay PeriodDay @relation("period_day_range_period_id_weekday__period_day_period_id_weekday", fields: [periodId, weekday], references: [periodId, weekday])
 
+  @@index([periodId, weekday])
   @@map("period_day_range")
 }
 
@@ -924,6 +1220,7 @@ model DateOverrideRange {
 
   override DateOverride @relation("date_override_range_override_id__date_override_id", fields: [overrideId], references: [id])
 
+  @@index([overrideId])
   @@map("date_override_range")
 }
 
@@ -938,17 +1235,33 @@ model WeekClosed {
   @@map("week_closed")
 }
 
+/// Recent activity shown under My schedules (AD-187). The list of activity kinds is not defined.
+model ScheduleActivity {
+  id           BigInt     @id @default(autoincrement())
+  astrologerId String     @map("astrologer_id")
+  /// 15 | 30; NULL = both schedules (e.g. planned unavailability)
+  durationMin  Int?       @map("duration_min")
+  description  String
+  occurredAt   DateTime   @map("occurred_at") @db.Timestamp(6)
+  astrologer   Astrologer @relation("schedule_activity_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
+
+  @@index([astrologerId, occurredAt])
+  @@map("schedule_activity")
+}
+
 /// Blocks NEW bookings in BOTH schedules (AD-187). Same feature as DND / Planned Unavailability (AD-07, AD-09): editable and
 /// cancellable; no minimum/maximum period is confirmed (AP-01-15). The prototype keeps a separate list here and one period on Home:
 /// whether they are ONE record is AP-05-05 (open) — so link to astrologer_status.dnd_* is NOT decided here.
 /// Existing confirmed appointments stay valid (AD-09).
 model PlannedUnavailability {
-  id           Int      @id @default(autoincrement())
-  astrologerId String   @map("astrologer_id")
-  startDate    DateTime @map("start_date") @db.Date
-  endDate      DateTime @map("end_date") @db.Date
+  id           Int        @id @default(autoincrement())
+  astrologerId String     @map("astrologer_id")
+  startDate    DateTime   @map("start_date") @db.Date
+  endDate      DateTime   @map("end_date") @db.Date
   note         String?
+  astrologer   Astrologer @relation("planned_unavailability_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
+  @@index([astrologerId])
   @@map("planned_unavailability")
 }
 
@@ -982,18 +1295,20 @@ model ReminderScheduleItem {
 // ---- Booking lock (AD-95) ----
 
 model SlotLock {
-  id           Int      @id @default(autoincrement())
-  astrologerId String   @map("astrologer_id")
-  durationMin  Int      @map("duration_min")
-  slotStart    DateTime @map("slot_start") @db.Timestamp(6)
-  userId       String   @map("user_id")
-  lockedAt     DateTime @map("locked_at") @db.Timestamp(6)
+  id           Int        @id @default(autoincrement())
+  astrologerId String     @map("astrologer_id")
+  durationMin  Int        @map("duration_min")
+  slotStart    DateTime   @map("slot_start") @db.Timestamp(6)
+  userId       String     @map("user_id")
+  lockedAt     DateTime   @map("locked_at") @db.Timestamp(6)
   /// locked_at + 10 minutes while the user pays (AD-95)
-  expiresAt    DateTime @map("expires_at") @db.Timestamp(6)
+  expiresAt    DateTime   @map("expires_at") @db.Timestamp(6)
   /// released on payment failure or expiry; success -> appointment is confirmed
-  released     Boolean? @default(false)
+  released     Boolean?   @default(false)
+  astrologer   Astrologer @relation("slot_lock_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
-  // atomic: one active lock per slot, so a slot can never be double-booked (AD-95)
+  // one lock ROW per slot (AD-95): reuse or delete the row after release or expiry, otherwise it keeps blocking the slot.
+  // Overlap between a 15- and a 30-minute slot cannot be expressed here; it needs a database constraint in a future migration.
   @@unique([astrologerId, durationMin, slotStart])
   @@map("slot_lock")
 }
@@ -1017,12 +1332,11 @@ model SlotLock {
 // Sources: docs/02-astrologer-app/02_TEXT_BASED_QUESTIONS.md (AD-24–AD-28, AD-31, AD-54–AD-60),
 // astrologer/src/data/mockTextQuestions.js.
 // Open: AP-02-24 (does the cancellation refund also apply to deletion?), AP-02-27 (Draft status rules).
-// Not here: slot purchases and questions (own module), Open Questions (same shape, no campaign_id),
+// Not here: slot purchases and questions (own module). Open Questions: open_question_offer (no campaign_id),
 // sold counts (derived from purchases), prices/offers shown to users (read from this schema).
 
 model Campaign {
   id                 String    @id
-  /// plain key, no Ref
   astrologerId       String    @map("astrologer_id")
   /// any theme or occasion (AD-26); the only field a Draft needs (AP-02-27)
   name               String
@@ -1042,14 +1356,17 @@ model Campaign {
   publishAt          DateTime? @map("publish_at") @db.Timestamp(6)
   /// = general slots + personal slots (AD-57)
   totalSlots         Int       @default(0) @map("total_slots")
-  createdAt          DateTime? @map("created_at") @db.Timestamp(6)
-  updatedAt          DateTime? @map("updated_at") @db.Timestamp(6)
+  createdAt          DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt          DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
   cancelledAt        DateTime? @map("cancelled_at") @db.Timestamp(6)
   /// soft delete: purchased questions and unused purchased slots must survive (AD-25, AD-31)
   deletedAt          DateTime? @map("deleted_at") @db.Timestamp(6)
 
-  campaignTypeOffers CampaignTypeOffer[] @relation("campaign_type_offer_campaign_id__campaign_id")
-  campaignChanges    CampaignChange[]    @relation("campaign_change_campaign_id__campaign_id")
+  campaignTypeOffers   CampaignTypeOffer[]   @relation("campaign_type_offer_campaign_id__campaign_id")
+  campaignChanges      CampaignChange[]      @relation("campaign_change_campaign_id__campaign_id")
+  purchasedSlots       PurchasedSlot[]       @relation("purchased_slot_campaign_id__campaign_id")
+  earningsCalculations EarningsCalculation[] @relation("earnings_calculation_campaign_id__campaign_id")
+  astrologer           Astrologer            @relation("campaign_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
   @@map("campaign")
@@ -1059,22 +1376,100 @@ model Campaign {
 /// Show original price, discount % and final price; with no discount show "No Offer" (AD-26, AD-56).
 /// A General discount never affects Personal, and vice versa (AD-56).
 model CampaignTypeOffer {
-  campaignId      String  @map("campaign_id")
+  campaignId      String       @map("campaign_id")
   /// general | personal. Astrologer picks general only, personal only, or both; neither is compulsory (AD-26). A type that is not offered has no row
-  questionType    String  @map("question_type")
+  questionType    QuestionType @map("question_type")
   /// allocation for this type (AD-57)
   slots           Int
   /// independent price per type, never shared (AD-55). Currency INR
   price           Decimal
   /// optional, set by the astrologer, not Platform Admin (AD-56)
-  discountEnabled Boolean @default(false) @map("discount_enabled")
+  discountEnabled Boolean      @default(false) @map("discount_enabled")
   /// selector value 1-99; 100 not allowed; NO default percentage. NULL when discount_enabled = false (AD-56)
-  discountPct     Int?    @map("discount_pct")
+  discountPct     Int?         @map("discount_pct")
 
   campaign Campaign @relation("campaign_type_offer_campaign_id__campaign_id", fields: [campaignId], references: [id])
 
   @@id([campaignId, questionType])
   @@map("campaign_type_offer")
+}
+
+/// Open Questions settings: questions submitted WITHOUT a campaign (AD-54). Same offer rules as campaign_type_offer; slots count in the same monthly quota (AD-24, AD-57).
+/// Which page wins when these prices differ from Service Management category prices is AP-19-01 (open).
+model OpenQuestionOffer {
+  astrologerId    String       @map("astrologer_id")
+  /// general | personal
+  questionType    QuestionType @map("question_type")
+  /// allocation for this type (AD-57)
+  slots           Int
+  /// independent price per type (AD-55). INR
+  price           Decimal
+  /// optional, set by the astrologer (AD-54, AD-56)
+  discountEnabled Boolean      @default(false) @map("discount_enabled")
+  /// 1-99; no default percentage. NULL when discount_enabled = false (AD-56)
+  discountPct     Int?         @map("discount_pct")
+  updatedAt       DateTime?    @updatedAt @map("updated_at") @db.Timestamp(6)
+  astrologer      Astrologer   @relation("open_question_offer_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
+
+  @@id([astrologerId, questionType])
+  @@map("open_question_offer")
+}
+
+/// One row per astrologer per IST calendar month (AD-24). Allocated, remaining and answered counts are DERIVED from campaigns, open_question_offer and text_question.
+/// The minimum target that applies in a reduced-quota month is not stated separately (AD-70 says "reduced quota/target"), so the applied value is stored, not assumed.
+model MonthlyQuestionQuota {
+  astrologerId  String     @map("astrologer_id")
+  /// YYYY-MM (IST); resets on the 1st at 12:00 AM IST, no carry-forward (AD-24)
+  month         String
+  /// normally 1,000; pro-rata in the joining month; 900 / 800 after a first / second consecutive miss (AD-24, AD-70)
+  quotaSlots    Int        @map("quota_slots")
+  /// normally 800; pro-rata in the joining month (AD-52)
+  minimumTarget Int        @map("minimum_target")
+  /// 0 | 10 | 20 percent, applied to the month AFTER the miss (AD-70)
+  reductionPct  Int        @default(0) @map("reduction_pct")
+  /// joined mid-month: whole-number rounding by remaining days (AD-24, AD-52)
+  isProRata     Boolean    @default(false) @map("is_pro_rata")
+  /// NULL until the month is closed
+  targetMet     Boolean?   @map("target_met")
+  astrologer    Astrologer @relation("monthly_question_quota_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
+
+  @@id([astrologerId, month])
+  @@map("monthly_question_quota")
+}
+
+/// Suspends ONLY the Text-Based Questions service for three months after three consecutive missed months (AD-73). The account and other services stay active.
+model TextQuestionSuspension {
+  id           Int        @id @default(autoincrement())
+  astrologerId String     @map("astrologer_id")
+  startsOn     DateTime   @map("starts_on") @db.Date
+  /// end of the three months; reopening ALSO needs every outstanding purchased question answered or auto-cancelled (AD-73)
+  endsOn       DateTime   @map("ends_on") @db.Date
+  /// NULL = still unavailable. On reopening the normal 1,000 / 800 apply (AD-73)
+  reopenedAt   DateTime?  @map("reopened_at") @db.Timestamp(6)
+  astrologer   Astrologer @relation("text_question_suspension_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
+
+  @@unique([astrologerId, startsOn])
+  @@map("text_question_suspension")
+}
+
+/// Service Management -> Text-Based Questions categories (AD-172). Platform categories can only be turned on / off; own ones can be added, renamed, turned off and deleted.
+/// Which setting wins when this differs from another section is AP-19-01 (open). Not linked to text_question: a question's own category is not defined (PP-05).
+model QuestionCategory {
+  id                  String     @id
+  astrologerId        String     @map("astrologer_id")
+  /// plain key of the platform category; NULL = the astrologer's own category
+  platformCategoryRef String?    @map("platform_category_ref")
+  /// unique per astrologer (AD-172); compare names case-insensitively in the app
+  name                String
+  isOn                Boolean    @map("is_on")
+  /// INR, above 0; required while the category is on (AD-172)
+  generalPrice        Decimal?   @map("general_price")
+  /// INR, above 0; required while the category is on (AD-172)
+  personalPrice       Decimal?   @map("personal_price")
+  astrologer          Astrologer @relation("question_category_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
+
+  @@unique([astrologerId, name])
+  @@map("question_category")
 }
 
 /// Audit trail for the rules below. Every change here leaves purchased/submitted user questions untouched (AD-25).
@@ -1090,6 +1485,7 @@ model CampaignChange {
 
   campaign Campaign @relation("campaign_change_campaign_id__campaign_id", fields: [campaignId], references: [id])
 
+  @@index([campaignId])
   @@map("campaign_change")
 }
 
@@ -1160,7 +1556,7 @@ model ContentPost {
   contentForTime  String?   @map("content_for_time")
   /// Special Prediction topic text
   specialTopic    String?   @map("special_topic")
-  /// event template used: Guru, Sani, Rahu-Ketu, Chevvai, Surya, Grahanam in the prototype. SPEC AD-142 lists TEN templates (Guru, Sani, Rahu, Ketu, Sevvai, Surya, Sukra, Budha Peyarchi, Surya Grahanam, Chandra Grahanam); the prototype has six events — to be aligned, not decided here
+  /// special template used. TEN templates are approved (AD-142): Guru, Sani, Rahu, Ketu, Sevvai, Surya, Sukra, Budha Peyarchi, Surya Grahanam, Chandra Grahanam. AD-180 extends AD-142 and does not amend it; its six cards are the prototype screen (Rahu-Ketu and the two Grahanams combined; Sukra and Budha not shown)
   templateRef     String?   @map("template_ref")
   /// draft | scheduled | published | unpublished. Spec statuses are Published and Scheduled plus Draft (AD-139); "Unpublish" of a Published post exists in Content Studio (AD-180). Delivery states are separate (post_delivery)
   status          String    @default("draft")
@@ -1173,18 +1569,23 @@ model ContentPost {
   commentPolicy   String?   @map("comment_policy")
   /// performance counter; "views" in History
   viewCount       Int?      @default(0) @map("view_count")
-  createdAt       DateTime  @map("created_at") @db.Timestamp(6)
-  updatedAt       DateTime? @map("updated_at") @db.Timestamp(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt       DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
 
-  postAudiences    PostAudience[]    @relation("post_audience_post_id__content_post_id")
-  postRasiSections PostRasiSection[] @relation("post_rasi_section_post_id__content_post_id")
-  postDeliverys    PostDelivery[]    @relation("post_delivery_post_id__content_post_id")
-  postComments     PostComment[]     @relation("post_comment_post_id__content_post_id")
-  postLikes        PostLike[]        @relation("post_like_post_id__content_post_id")
+  postAudiences         PostAudience[]         @relation("post_audience_post_id__content_post_id")
+  postRasiSections      PostRasiSection[]      @relation("post_rasi_section_post_id__content_post_id")
+  postDeliverys         PostDelivery[]         @relation("post_delivery_post_id__content_post_id")
+  postComments          PostComment[]          @relation("post_comment_post_id__content_post_id")
+  postLikes             PostLike[]             @relation("post_like_post_id__content_post_id")
+  postDailyViews        PostDailyViews[]       @relation("post_daily_views_post_id__content_post_id")
+  postEngagementSummary PostEngagementSummary? @relation("post_engagement_summary_post_id__content_post_id")
+  astrologer            Astrologer             @relation("content_post_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
   @@index([astrologerId, scheduledAt])
   @@index([astrologerId, contentType])
+  // Astrology Feed: published posts, newest first (AD-189)
+  @@index([status, publishedAt])
   @@map("content_post")
 }
 
@@ -1221,14 +1622,17 @@ model PostRasiSection {
 
 /// Daily and Weekly recurring schedules are supported (AD-140). Missed scheduled content is recorded as MISSED (post_delivery).
 model RecurringSchedule {
-  astrologerId String  @map("astrologer_id")
+  astrologerId String     @map("astrologer_id")
   /// daily | weekly (AD-140). Monthly and Special are not recurring
   kind         String
-  enabled      Boolean @default(false)
+  enabled      Boolean    @default(false)
   /// target tier / audience for the generated posts
   audience     String?
   /// HH:MM; the prototype posts at 06:00
-  sendTime     String? @map("send_time")
+  sendTime     String?    @map("send_time")
+  /// day the astrologer picks for the weekly schedule (AD-140); null for daily. Same numbering as period_day.weekday. No default day is defined
+  weekday      Int?
+  astrologer   Astrologer @relation("recurring_schedule_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, kind])
   @@map("recurring_schedule")
@@ -1256,6 +1660,7 @@ model PostDelivery {
 
   post ContentPost @relation("post_delivery_post_id__content_post_id", fields: [postId], references: [id])
 
+  @@index([postId])
   @@map("post_delivery")
 }
 
@@ -1266,16 +1671,17 @@ model PostDelivery {
 /// figures are sample data (AP-12-01 open). Benefit questions per tier remain Silver 1, Gold 3, Platinum 4 (AD-72) — the prototype detail text
 /// ("2 free questions every month") is a SAMPLE and does not override that.
 model TierBenefitConfig {
-  astrologerId String  @map("astrologer_id")
+  astrologerId String     @map("astrologer_id")
   /// followers | silver | gold | platinum
   audience     String
   /// text_question | appointment | instant_call | instant_chat | live | daily | weekly | monthly | special (nine service benefits)
   service      String
-  isOn         Boolean @default(false) @map("is_on")
+  isOn         Boolean    @default(false) @map("is_on")
   /// free_benefit | discount | exclusive_access | subscriber_access | special_benefit | not_set (AD-182)
-  benefitType  String? @map("benefit_type")
+  benefitType  String?    @map("benefit_type")
   /// e.g. "15% off appointments"
   detail       String?
+  astrologer   Astrologer @relation("tier_benefit_config_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, audience, service])
   @@map("tier_benefit_config")
@@ -1297,54 +1703,130 @@ model TierBenefitConfig {
 
 model Astrologer {
   /// Astrologer ID, e.g. AST-1042. Shown, not editable (AD-81)
-  id                String    @id
+  id                 String                  @id
   /// Important change -> may need Admin approval (AP-04-02 open)
-  fullName          String    @map("full_name")
+  fullName           String                  @map("full_name")
   /// file reference (AD-80, AD-83)
-  profilePhoto      String?   @map("profile_photo")
-  dateOfBirth       DateTime? @map("date_of_birth") @db.Date
-  gender            String?
-  mobile            String?
-  email             String?
-  city              String?
-  state             String?
-  country           String?
+  profilePhoto       String?                 @map("profile_photo")
+  dateOfBirth        DateTime?               @map("date_of_birth") @db.Date
+  gender             String?
+  /// login identifier (common login: Email / Phone Number + Password, Platform Admin PF-03), so it must identify one astrologer
+  mobile             String?                 @unique
+  /// login identifier, as mobile. Store in lower case
+  email              String?                 @unique
+  /// salted one-way hash, never the password itself and never shown to an Admin (PF-02 §7). Password rules and the Forgot Password method for astrologers are not defined (PX-03)
+  passwordHash       String?                 @map("password_hash")
+  /// Change Password (AD-152); feeds the Password Changed alert (AD-148)
+  passwordChangedAt  DateTime?               @map("password_changed_at") @db.Timestamp(6)
+  /// set by Platform Admin (PF-02 §7); suspended and blocked accounts cannot log in. Registration needs no approval (PF-03), so it starts active. Reason and history: Platform Admin
+  accountStatus      AstrologerAccountStatus @default(active) @map("account_status")
+  city               String?
+  state              String?
+  country            String?
   /// About Me / Bio
-  bio               String?   @db.Text
-  professionalIntro String?   @map("professional_intro") @db.Text
-  yearsOfExperience Int?      @map("years_of_experience")
-  education         String?
+  bio                String?                 @db.Text
+  professionalIntro  String?                 @map("professional_intro") @db.Text
+  yearsOfExperience  Int?                    @map("years_of_experience")
+  education          String?
   /// optional (AD-83, PRF-05)
-  introVideo        String?   @map("intro_video")
-  createdAt         DateTime? @map("created_at") @db.Timestamp(6)
-  updatedAt         DateTime? @map("updated_at") @db.Timestamp(6)
+  introVideo         String?                 @map("intro_video")
+  createdAt          DateTime?               @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt          DateTime?               @updatedAt @map("updated_at") @db.Timestamp(6)
+  /// Daily Answer Goal: 5, 10 or 15 a day; motivational only, no cap (AD-19)
+  dailyAnswerGoal    Int                     @default(10) @map("daily_answer_goal")
+  /// own Text Question guidelines, shown after the platform guidelines (AD-172)
+  questionGuidelines String?                 @map("question_guidelines") @db.Text
 
-  astrologerStatus         AstrologerStatus?         @relation("astrologer_status_astrologer_id__astrologer_id")
-  astrologerVerification   AstrologerVerification?   @relation("astrologer_verification_astrologer_id__astrologer_id")
-  astrologerDocuments      AstrologerDocument[]      @relation("astrologer_document_astrologer_id__astrologer_id")
-  astrologerLanguages      AstrologerLanguage[]      @relation("astrologer_language_astrologer_id__astrologer_id")
-  astrologerExpertises     AstrologerExpertise[]     @relation("astrologer_expertise_astrologer_id__astrologer_id")
-  astrologerCertifications AstrologerCertification[] @relation("astrologer_certification_astrologer_id__astrologer_id")
-  astrologerProfileChanges AstrologerProfileChange[] @relation("astrologer_profile_change_astrologer_id__astrologer_id")
+  astrologerStatus             AstrologerStatus?             @relation("astrologer_status_astrologer_id__astrologer_id")
+  astrologerVerification       AstrologerVerification?       @relation("astrologer_verification_astrologer_id__astrologer_id")
+  astrologerDocuments          AstrologerDocument[]          @relation("astrologer_document_astrologer_id__astrologer_id")
+  astrologerLanguages          AstrologerLanguage[]          @relation("astrologer_language_astrologer_id__astrologer_id")
+  astrologerExpertises         AstrologerExpertise[]         @relation("astrologer_expertise_astrologer_id__astrologer_id")
+  astrologerCertifications     AstrologerCertification[]     @relation("astrologer_certification_astrologer_id__astrologer_id")
+  astrologerProfileChanges     AstrologerProfileChange[]     @relation("astrologer_profile_change_astrologer_id__astrologer_id")
+  activityItems                ActivityItem[]                @relation("activity_item_astrologer_id__astrologer_id")
+  analyticsWindows             AnalyticsWindow[]             @relation("analytics_window_astrologer_id__astrologer_id")
+  profileDailys                ProfileDaily[]                @relation("profile_daily_astrologer_id__astrologer_id")
+  answerTemplates              AnswerTemplate[]              @relation("answer_template_astrologer_id__astrologer_id")
+  appointments                 Appointment[]                 @relation("appointment_astrologer_id__astrologer_id")
+  assistants                   Assistant[]                   @relation("assistant_astrologer_id__astrologer_id")
+  audienceMembers              AudienceMember[]              @relation("audience_member_astrologer_id__astrologer_id")
+  subscriptions                Subscription[]                @relation("subscription_astrologer_id__astrologer_id")
+  audienceActivitys            AudienceActivity[]            @relation("audience_activity_astrologer_id__astrologer_id")
+  blockRequests                BlockRequest[]                @relation("block_request_astrologer_id__astrologer_id")
+  durationSchedules            DurationSchedule[]            @relation("duration_schedule_astrologer_id__astrologer_id")
+  scheduleActivitys            ScheduleActivity[]            @relation("schedule_activity_astrologer_id__astrologer_id")
+  plannedUnavailabilitys       PlannedUnavailability[]       @relation("planned_unavailability_astrologer_id__astrologer_id")
+  slotLocks                    SlotLock[]                    @relation("slot_lock_astrologer_id__astrologer_id")
+  campaigns                    Campaign[]                    @relation("campaign_astrologer_id__astrologer_id")
+  openQuestionOffers           OpenQuestionOffer[]           @relation("open_question_offer_astrologer_id__astrologer_id")
+  monthlyQuestionQuotas        MonthlyQuestionQuota[]        @relation("monthly_question_quota_astrologer_id__astrologer_id")
+  textQuestionSuspensions      TextQuestionSuspension[]      @relation("text_question_suspension_astrologer_id__astrologer_id")
+  questionCategorys            QuestionCategory[]            @relation("question_category_astrologer_id__astrologer_id")
+  contentPosts                 ContentPost[]                 @relation("content_post_astrologer_id__astrologer_id")
+  recurringSchedules           RecurringSchedule[]           @relation("recurring_schedule_astrologer_id__astrologer_id")
+  tierBenefitConfigs           TierBenefitConfig[]           @relation("tier_benefit_config_astrologer_id__astrologer_id")
+  platformComplaints           PlatformComplaint[]           @relation("platform_complaint_astrologer_id__astrologer_id")
+  earningsCalculations         EarningsCalculation[]         @relation("earnings_calculation_astrologer_id__astrologer_id")
+  offerPerformanceMonths       OfferPerformanceMonth[]       @relation("offer_performance_month_astrologer_id__astrologer_id")
+  serviceEarningsMonths        ServiceEarningsMonth[]        @relation("service_earnings_month_astrologer_id__astrologer_id")
+  instantPackages              InstantPackage[]              @relation("instant_package_astrologer_id__astrologer_id")
+  instantRequests              InstantRequest[]              @relation("instant_request_astrologer_id__astrologer_id")
+  availabilityLock             AvailabilityLock?             @relation("availability_lock_astrologer_id__astrologer_id")
+  instantSessions              InstantSession[]              @relation("instant_session_astrologer_id__astrologer_id")
+  earlyTerminationComplaints   EarlyTerminationComplaint[]   @relation("early_termination_complaint_astrologer_id__astrologer_id")
+  liveSessions                 LiveSession[]                 @relation("live_session_astrologer_id__astrologer_id")
+  liveMonthSlots               LiveMonthSlot[]               @relation("live_month_slot_astrologer_id__astrologer_id")
+  liveBlocks                   LiveBlock[]                   @relation("live_block_astrologer_id__astrologer_id")
+  liveDefaultSettings          LiveDefaultSettings?          @relation("live_default_settings_astrologer_id__astrologer_id")
+  notifications                Notification[]                @relation("notification_astrologer_id__astrologer_id")
+  notificationDeviceSetting    NotificationDeviceSetting?    @relation("notification_device_setting_astrologer_id__astrologer_id")
+  notificationPreferences      NotificationPreference[]      @relation("notification_preference_astrologer_id__astrologer_id")
+  publicProfile                PublicProfile?                @relation("public_profile_astrologer_id__astrologer_id")
+  remedyMethods                RemedyMethod[]                @relation("remedy_method_astrologer_id__astrologer_id")
+  remedyAssignments            RemedyAssignment[]            @relation("remedy_assignment_astrologer_id__astrologer_id")
+  remedyAttentionSetting       RemedyAttentionSetting?       @relation("remedy_attention_setting_astrologer_id__astrologer_id")
+  remedyRecords                RemedyRecord[]                @relation("remedy_record_astrologer_id__astrologer_id")
+  reviews                      Review[]                      @relation("review_astrologer_id__astrologer_id")
+  reviewReplys                 ReviewReply[]                 @relation("review_reply_astrologer_id__astrologer_id")
+  settingNotificationChannel   SettingNotificationChannel?   @relation("setting_notification_channel_astrologer_id__astrologer_id")
+  settingNotificationCategorys SettingNotificationCategory[] @relation("setting_notification_category_astrologer_id__astrologer_id")
+  settingNotificationEvents    SettingNotificationEvent[]    @relation("setting_notification_event_astrologer_id__astrologer_id")
+  settingLanguageRegion        SettingLanguageRegion?        @relation("setting_language_region_astrologer_id__astrologer_id")
+  settingAppPreference         SettingAppPreference?         @relation("setting_app_preference_astrologer_id__astrologer_id")
+  settingLoginActivitys        SettingLoginActivity[]        @relation("setting_login_activity_astrologer_id__astrologer_id")
+  settingLoginSessions         SettingLoginSession[]         @relation("setting_login_session_astrologer_id__astrologer_id")
+  settingAccountRequests       SettingAccountRequest[]       @relation("setting_account_request_astrologer_id__astrologer_id")
+  supportTickets               SupportTicket[]               @relation("support_ticket_astrologer_id__astrologer_id")
+  purchasedSlots               PurchasedSlot[]               @relation("purchased_slot_astrologer_id__astrologer_id")
+  textQuestions                TextQuestion[]                @relation("text_question_astrologer_id__astrologer_id")
+  verificationDocuments        VerificationDocument[]        @relation("verification_document_astrologer_id__astrologer_id")
+  verificationStatus           VerificationStatus?           @relation("verification_status_astrologer_id__astrologer_id")
+  wallet                       Wallet?                       @relation("wallet_astrologer_id__astrologer_id")
+  walletTransactions           WalletTransaction[]           @relation("wallet_transaction_astrologer_id__astrologer_id")
+  payoutAccounts               PayoutAccount[]               @relation("payout_account_astrologer_id__astrologer_id")
+  withdrawals                  Withdrawal[]                  @relation("withdrawal_astrologer_id__astrologer_id")
+  postCommentReports           PostCommentReport[]           @relation("post_comment_report_astrologer_id__astrologer_id")
+  questionDisputes             QuestionDispute[]             @relation("question_dispute_astrologer_id__astrologer_id")
 
   @@map("astrologer")
 }
 
 model AstrologerStatus {
-  astrologerId     String    @id @map("astrologer_id")
+  astrologerId     String            @id @map("astrologer_id")
   /// online | offline | null. Turning DND off does NOT set online (AD-08)
-  availabilityMode String?   @map("availability_mode")
+  availabilityMode AvailabilityMode? @map("availability_mode")
   /// AD-06; only Call and Chat have switches
-  instantCallOn    Boolean?  @default(false) @map("instant_call_on")
+  instantCallOn    Boolean?          @default(false) @map("instant_call_on")
   /// AD-06
-  instantChatOn    Boolean?  @default(false) @map("instant_chat_on")
+  instantChatOn    Boolean?          @default(false) @map("instant_chat_on")
   /// DND = Planned Unavailability, one feature (AD-07, AD-09). Overrides call/chat switches. Hides whole profile from all users (AD-74). Cannot be turned on during an active Instant Call/Chat (AD-74). Confirmed appointments stay valid (AD-09)
-  dndActive        Boolean?  @default(false) @map("dnd_active")
+  dndActive        Boolean?          @default(false) @map("dnd_active")
   /// Planned Unavailability start; editable/cancellable (AD-09)
-  dndFrom          DateTime? @map("dnd_from") @db.Timestamp(6)
+  dndFrom          DateTime?         @map("dnd_from") @db.Timestamp(6)
   /// end of period; no min/max limits defined (AP-01-15 open)
-  dndUntil         DateTime? @map("dnd_until") @db.Timestamp(6)
-  updatedAt        DateTime? @map("updated_at") @db.Timestamp(6)
+  dndUntil         DateTime?         @map("dnd_until") @db.Timestamp(6)
+  updatedAt        DateTime?         @updatedAt @map("updated_at") @db.Timestamp(6)
 
   astrologer Astrologer @relation("astrologer_status_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
@@ -1361,7 +1843,7 @@ model AstrologerVerification {
   certificateStatus String?   @map("certificate_status")
   /// Verified Astrologer; needed to start Live (AD-112). Rule for becoming verified: AP-04-01 open
   isVerified        Boolean?  @default(false) @map("is_verified")
-  updatedAt         DateTime? @map("updated_at") @db.Timestamp(6)
+  updatedAt         DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
 
   astrologer Astrologer @relation("astrologer_verification_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
@@ -1382,6 +1864,7 @@ model AstrologerDocument {
   replaces           AstrologerDocument? @relation("astrologer_document_replaces_id__astrologer_document_id", fields: [replacesId], references: [id])
   astrologerDocument AstrologerDocument? @relation("astrologer_document_replaces_id__astrologer_document_id")
 
+  @@index([astrologerId])
   @@map("astrologer_document")
 }
 
@@ -1422,6 +1905,7 @@ model AstrologerCertification {
 
   astrologer Astrologer @relation("astrologer_certification_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
+  @@index([astrologerId])
   @@map("astrologer_certification")
 }
 
@@ -1440,6 +1924,7 @@ model AstrologerProfileChange {
 
   astrologer Astrologer @relation("astrologer_profile_change_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
+  @@index([astrologerId])
   @@map("astrologer_profile_change")
 }
 
@@ -1469,7 +1954,7 @@ model AstrologerProfileChange {
 /// Repeated-incident monitoring and thresholds: PA-02 PENDING.
 model PlatformComplaint {
   id            Int       @id @default(autoincrement())
-  /// text_question.id (plain key)
+  /// text_question.id
   questionId    String    @map("question_id")
   /// raised AFTER the Dispute Answer (AD-42, D-27). Separate from the dispute, never replaces it
   disputeId     Int       @map("dispute_id")
@@ -1488,9 +1973,13 @@ model PlatformComplaint {
   /// PA-02 PENDING: not defined. If inappropriate conduct is established the Platform MAY decide recovery/refund separately under its own process (AD-42)
   outcome       String?
 
-  dispute QuestionDispute @relation("platform_complaint_dispute_id__question_dispute_id", fields: [disputeId], references: [id])
+  dispute    QuestionDispute @relation("platform_complaint_dispute_id__question_dispute_id", fields: [disputeId], references: [id])
+  question   TextQuestion    @relation("platform_complaint_question_id__text_question_id", fields: [questionId], references: [id])
+  astrologer Astrologer      @relation("platform_complaint_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId])
+  @@index([disputeId])
+  @@index([questionId])
   @@map("platform_complaint")
 }
 
@@ -1529,38 +2018,41 @@ model PlatformComplaint {
 /// E4 Rounding of commission / net to paise is NOT defined in the docs (the prototype shows 16.5, 2.8, 299.6). No rule invented here.
 /// E5 wallet_transaction.gross_amount = amount_paid, commission_amount and net_amount are read from THIS row, never recomputed.
 model EarningsCalculation {
-  id               BigInt   @id @default(autoincrement())
-  astrologerId     String   @map("astrologer_id")
-  /// wallet_transaction.id (Wallet schema): ONE calculation per earning transaction — the single source of the figures
-  transactionId    String   @unique @map("transaction_id")
+  id               BigInt            @id @default(autoincrement())
+  astrologerId     String            @map("astrologer_id")
+  /// wallet_transaction.id: ONE calculation per earning transaction — the single source of the figures
+  transactionId    String            @unique @map("transaction_id")
   /// text_question | appointment | instant_call | instant_chat (AD-121)
   service          String
   /// Question / Appointment / Consultation ID
-  relatedId        String?  @map("related_id")
-  userId           String?  @map("user_id")
+  relatedId        String?           @map("related_id")
+  userId           String?           @map("user_id")
   /// price before any discount, e.g. 100
-  originalPrice    Decimal  @map("original_price")
+  originalPrice    Decimal           @map("original_price")
   /// campaign | open_questions | none. NULL/none = no offer -> "No Offer" shown, full price paid (AD-26, AD-56)
-  offerKind        String?  @map("offer_kind")
+  offerKind        String?           @map("offer_kind")
   /// campaign.id (Campaign schema) when offer_kind = campaign. NULL for Open Questions
-  campaignId       String?  @map("campaign_id")
+  campaignId       String?           @map("campaign_id")
   /// general | personal — General and Personal discounts are independent (AD-56)
-  questionType     String?  @map("question_type")
+  questionType     QuestionType?     @map("question_type")
   /// 1-99 only, 100 not allowed, no default (AD-56). COPIED at purchase time so later edits do not change past results
-  discountPct      Int?     @map("discount_pct")
+  discountPct      Int?              @map("discount_pct")
   /// rate copied from commission_rule at calculation time (AD-124). NULL when the rate is not decided — Text Questions: AP-08-02. No example rate is ever a default (OFR-03)
-  commissionPct    Decimal? @map("commission_pct")
+  commissionPct    Decimal?          @map("commission_pct")
   /// original_price x discount_pct / 100. BORNE BY THE ASTROLOGER (AD-127, OFR-01)
-  discountAmount   Decimal  @default(0) @map("discount_amount")
+  discountAmount   Decimal           @default(0) @map("discount_amount")
   /// what the user actually paid = original_price - discount_amount (User App D-20 shows original, discount %, final price)
-  amountPaid       Decimal  @map("amount_paid")
+  amountPaid       Decimal           @map("amount_paid")
   /// commission_pct x amount_paid — on the amount PAID, never on the original price (AD-127, OFR-02). NULL while the rate is missing
-  commissionAmount Decimal? @map("commission_amount")
+  commissionAmount Decimal?          @map("commission_amount")
   /// amount_paid - commission_amount. NULL while the commission rate is missing. Example: 100, discount 20, paid 80, 10% (illustrative) -> commission 8, net 72
-  netEarnings      Decimal? @map("net_earnings")
+  netEarnings      Decimal?          @map("net_earnings")
   /// active | reversed. reversed = refunded / cancelled (e.g. campaign cancelled with unused purchased slots, AD-31): the figures leave offer performance AND earnings together, so nothing is double-counted (OFR-05)
-  status           String   @default("active")
-  calculatedAt     DateTime @map("calculated_at") @db.Timestamp(6)
+  status           String            @default("active")
+  calculatedAt     DateTime          @map("calculated_at") @db.Timestamp(6)
+  transaction      WalletTransaction @relation("earnings_calculation_transaction_id__wallet_transaction_id", fields: [transactionId], references: [id])
+  campaign         Campaign?         @relation("earnings_calculation_campaign_id__campaign_id", fields: [campaignId], references: [id], onDelete: Restrict)
+  astrologer       Astrologer        @relation("earnings_calculation_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, calculatedAt])
   @@index([astrologerId, service])
@@ -1573,27 +2065,28 @@ model EarningsCalculation {
 /// double-counts revenue or discount (OFR-05, AD-128). Offer USAGE = purchases (count of calculations that used the offer).
 /// Mock offers: "Marriage - General" 10% price 199, 140 sold; "Navaratri Blessings - Personal" 20% price 599, 20 sold.
 model OfferPerformanceMonth {
-  astrologerId     String   @map("astrologer_id")
+  astrologerId     String       @map("astrologer_id")
   /// YYYY-MM (IST), month-wise performance (AD-128)
   month            String
   /// campaign | open_questions
-  offerKind        String   @map("offer_kind")
+  offerKind        String       @map("offer_kind")
   /// campaign.id; '' for Open Questions
-  campaignId       String   @map("campaign_id")
+  campaignId       String       @map("campaign_id")
   /// general | personal
-  questionType     String   @map("question_type")
+  questionType     QuestionType @map("question_type")
   /// number of purchased questions / slots / bookings with the offer applied
   purchases        Int
   /// SUM(original_price)
-  originalRevenue  Decimal  @map("original_revenue")
+  originalRevenue  Decimal      @map("original_revenue")
   /// SUM(discount_amount)
-  discountTotal    Decimal  @map("discount_total")
+  discountTotal    Decimal      @map("discount_total")
   /// SUM(amount_paid)
-  amountCollected  Decimal  @map("amount_collected")
+  amountCollected  Decimal      @map("amount_collected")
   /// SUM(commission_amount); NULL if any row lacks a rate (AP-08-02)
-  commissionTotal  Decimal? @map("commission_total")
+  commissionTotal  Decimal?     @map("commission_total")
   /// SUM(net_earnings); NULL if any row lacks a rate
-  netEarningsTotal Decimal? @map("net_earnings_total")
+  netEarningsTotal Decimal?     @map("net_earnings_total")
+  astrologer       Astrologer   @relation("offer_performance_month_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, month, campaignId, questionType])
   @@map("offer_performance_month")
@@ -1602,14 +2095,15 @@ model OfferPerformanceMonth {
 /// DERIVED service-wise earnings (AD-121) from the same earnings_calculation rows; pending / available split comes from the Wallet
 /// ledger (settlement state), not from this table. Gross here is what users PAID (after the discount). indexes: (astrologer_id, month, service).
 model ServiceEarningsMonth {
-  astrologerId     String   @map("astrologer_id")
+  astrologerId     String     @map("astrologer_id")
   month            String
   service          String
   /// SUM(amount_paid)
-  grossRevenue     Decimal  @map("gross_revenue")
+  grossRevenue     Decimal    @map("gross_revenue")
   /// NULL for Text Questions until AP-08-02 is settled
-  commissionTotal  Decimal? @map("commission_total")
-  netEarningsTotal Decimal? @map("net_earnings_total")
+  commissionTotal  Decimal?   @map("commission_total")
+  netEarningsTotal Decimal?   @map("net_earnings_total")
+  astrologer       Astrologer @relation("service_earnings_month_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   // NOTE: the DBML table had no primary key; its comment lists indexes (astrologer_id, month, service). Prisma needs a unique key, so that combination is the composite id.
   @@id([astrologerId, month, service])
@@ -1630,24 +2124,26 @@ model ServiceEarningsMonth {
 // monitoring. Only placeholders below; nothing the Admin decides is invented.
 // Not here: the Online/Offline, Call/Chat switches and DND (astrologer_status), commission 2% and earnings (module 08/09),
 // ratings (module 10), remedy records (module 17), the wallet.
-// NOT modelled on purpose: (1) the prototype "queue" of up to 3 waiting users — AD-105 allows ONE pending request or active
-// consultation across both services and a second request gets Busy, so the queue conflicts with the confirmed rule; (2) the Call/Chat
+// CONFLICT, NOT DECIDED: (1) AD-194 confirms one waiting list of at most 3 Users, oldest first, while AD-105 (never amended) allows ONE pending request and answers
+// Busy to a second one. Both can be stored (instant_request.status + requested_at; availability_lock). Product owner must decide.
+// NOT modelled: (2) the Call/Chat
 // "offers" in the prototype — the spec defines offers only for Text Question campaigns, Call/Chat offers are not confirmed.
 
 /// Shown on the astrologer's profile to users (AD-106, D-48). Illustrative sample: 5 min = 75.
 /// A later price change must not alter sessions already bought: sessions copy minutes and price (instant_session).
 model InstantPackage {
-  id           Int      @id @default(autoincrement())
-  astrologerId String   @map("astrologer_id")
+  id           Int            @id @default(autoincrement())
+  astrologerId String         @map("astrologer_id")
   /// call | chat. Separate package lists per service
-  service      String
+  service      InstantService
   /// minimum 5 (AD-106). Allowed maximum/step not defined
   minutes      Int
   /// INR; astrologer configures durations and prices (AD-106). Whole amount is paid BEFORE the session starts; no per-minute billing
   price        Decimal
-  isActive     Boolean? @default(true) @map("is_active")
+  isActive     Boolean?       @default(true) @map("is_active")
 
   instantRequests InstantRequest[] @relation("instant_request_package_id__instant_package_id")
+  astrologer      Astrologer       @relation("instant_package_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@unique([astrologerId, service, minutes])
   @@map("instant_package")
@@ -1658,31 +2154,39 @@ model InstantPackage {
 /// Busy: a request arriving while a pending request or active session exists is rejected with Busy (AD-105); optional to store.
 model InstantRequest {
   /// e.g. RQ-9041
-  id             String    @id
-  astrologerId   String    @map("astrologer_id")
-  userId         String    @map("user_id")
+  id                 String               @id
+  astrologerId       String               @map("astrologer_id")
+  userId             String               @map("user_id")
   /// call | chat. Request popup only when that service is ON (AD-104)
-  service        String
-  packageId      Int?      @map("package_id")
+  service            InstantService
+  packageId          Int?                 @map("package_id")
   /// copy at request time
-  packageMinutes Int       @map("package_minutes")
-  packagePrice   Decimal   @map("package_price")
-  topic          String?
+  packageMinutes     Int                  @map("package_minutes")
+  packagePrice       Decimal              @map("package_price")
+  topic              String?
   /// pending | accepted | declined | expired | cancelled | busy (AD-104, AD-105). expired = not accepted within 30 s (prototype: Missed); cancelled = by the user before accepting
-  status         String
-  requestedAt    DateTime  @map("requested_at") @db.Timestamp(6)
+  status             InstantRequestStatus
+  requestedAt        DateTime             @map("requested_at") @db.Timestamp(6)
   /// requested_at + 30 seconds (AD-104)
-  respondBy      DateTime  @map("respond_by") @db.Timestamp(6)
-  respondedAt    DateTime? @map("responded_at") @db.Timestamp(6)
+  respondBy          DateTime             @map("respond_by") @db.Timestamp(6)
+  respondedAt        DateTime?            @map("responded_at") @db.Timestamp(6)
   /// text shown in Request History, e.g. "Joined after 20 s"
-  outcome        String?
+  outcome            String?
+  /// the user's question, always shown in the session details panel (AD-193)
+  question           String?              @db.Text
+  /// true ONLY when the user agreed to share birth details for this service (AD-193, User App D-37). Consent itself is owned by the User App
+  birthDetailsShared Boolean              @default(false) @map("birth_details_shared")
+  /// saved birth profile / horoscope the user selected; plain key into the User App
+  birthProfileId     String?              @map("birth_profile_id")
 
   package          InstantPackage?   @relation("instant_request_package_id__instant_package_id", fields: [packageId], references: [id])
   availabilityLock AvailabilityLock? @relation("availability_lock_request_id__instant_request_id")
   instantSession   InstantSession?   @relation("instant_session_request_id__instant_request_id")
+  astrologer       Astrologer        @relation("instant_request_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
   @@index([astrologerId, requestedAt])
+  @@index([packageId])
   @@map("instant_request")
 }
 
@@ -1694,49 +2198,51 @@ model AvailabilityLock {
   /// pending request holding the lock
   requestId    String?  @unique @map("request_id")
   /// active consultation holding it. After acceptance the other service stays unavailable until the session ends
-  sessionId    String?  @map("session_id")
+  sessionId    String?  @unique @map("session_id")
   lockedAt     DateTime @map("locked_at") @db.Timestamp(6)
 
-  request InstantRequest? @relation("availability_lock_request_id__instant_request_id", fields: [requestId], references: [id])
+  request    InstantRequest? @relation("availability_lock_request_id__instant_request_id", fields: [requestId], references: [id])
+  session    InstantSession? @relation("availability_lock_session_id__instant_session_id", fields: [sessionId], references: [id])
+  astrologer Astrologer      @relation("availability_lock_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("availability_lock")
 }
 
 model InstantSession {
   /// Consultation ID, e.g. CON-7781
-  id               String    @id
-  requestId        String    @unique @map("request_id")
-  astrologerId     String    @map("astrologer_id")
-  userId           String    @map("user_id")
+  id               String         @id
+  requestId        String         @unique @map("request_id")
+  astrologerId     String         @map("astrologer_id")
+  userId           String         @map("user_id")
   /// call | chat
-  service          String
+  service          InstantService
   /// active | completed | cancelled. cancelled = never started, paid amount refunded (prototype: Cancelled + "Refunded")
   status           String
   /// paid time (AD-106, AD-107)
-  packageMinutes   Int       @map("package_minutes")
-  packagePrice     Decimal   @map("package_price")
+  packageMinutes   Int            @map("package_minutes")
+  packagePrice     Decimal        @map("package_price")
   /// total paid incl. extensions; commission 2% and net: module 08/09
-  amountPaid       Decimal   @map("amount_paid")
+  amountPaid       Decimal        @map("amount_paid")
   /// Wallet | UPI | Card ... as shown in history (AD-110)
-  paymentMethod    String?   @map("payment_method")
+  paymentMethod    String?        @map("payment_method")
   /// paid | refunded
-  paymentStatus    String?   @map("payment_status")
-  startedAt        DateTime? @map("started_at") @db.Timestamp(6)
-  endedAt          DateTime? @map("ended_at") @db.Timestamp(6)
+  paymentStatus    String?        @map("payment_status")
+  startedAt        DateTime?      @map("started_at") @db.Timestamp(6)
+  endedAt          DateTime?      @map("ended_at") @db.Timestamp(6)
   /// user | astrologer | timeout (package expired) | technical. Either party may end early (AD-107)
-  endedBy          String?   @map("ended_by")
+  endedBy          String?        @map("ended_by")
   /// actual duration shown in history (AD-110); billing timer stops at session end (AD-107)
-  actualSeconds    Int?      @map("actual_seconds")
+  actualSeconds    Int?           @map("actual_seconds")
   /// ended before the package time. NO refund for early termination by either party (AD-107)
-  endedEarly       Boolean?  @default(false) @map("ended_early")
+  endedEarly       Boolean?       @default(false) @map("ended_early")
   /// paid time left; PRESERVED while a call reconnects (AD-109)
-  remainingSeconds Int?      @map("remaining_seconds")
+  remainingSeconds Int?           @map("remaining_seconds")
   /// Call: automatic reconnection attempted for 5 minutes (AD-109). Chat messages are saved and available after reconnection
-  reconnectUntil   DateTime? @map("reconnect_until") @db.Timestamp(6)
+  reconnectUntil   DateTime?      @map("reconnect_until") @db.Timestamp(6)
   /// reconnection failed after 5 minutes: refund / remaining balance NOT defined — AP-06-01 open
-  reconnectFailed  Boolean?  @default(false) @map("reconnect_failed")
+  reconnectFailed  Boolean?       @default(false) @map("reconnect_failed")
   /// Chat only: end of the 24-hour window (AD-111). START OF THE 24 HOURS (session end vs. each message) is NOT stated in the docs; set by the implementation once confirmed
-  chatVisibleUntil DateTime? @map("chat_visible_until") @db.Timestamp(6)
+  chatVisibleUntil DateTime?      @map("chat_visible_until") @db.Timestamp(6)
   /// mandatory user rating after the session lives in module 10 (AD-129)
   rated            Boolean?
 
@@ -1746,6 +2252,8 @@ model InstantSession {
   chatDownloads              ChatDownload[]              @relation("chat_download_session_id__instant_session_id")
   sessionAttachments         SessionAttachment[]         @relation("session_attachment_session_id__instant_session_id")
   earlyTerminationComplaints EarlyTerminationComplaint[] @relation("early_termination_complaint_session_id__instant_session_id")
+  availabilityLock           AvailabilityLock?           @relation("availability_lock_session_id__instant_session_id")
+  astrologer                 Astrologer                  @relation("instant_session_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, startedAt])
   @@index([astrologerId, service, status])
@@ -1765,6 +2273,7 @@ model SessionExtension {
 
   session InstantSession @relation("session_extension_session_id__instant_session_id", fields: [sessionId], references: [id])
 
+  @@index([sessionId])
   @@map("session_extension")
 }
 
@@ -1794,6 +2303,7 @@ model ChatDownload {
 
   session InstantSession @relation("chat_download_session_id__instant_session_id", fields: [sessionId], references: [id])
 
+  @@index([sessionId])
   @@map("chat_download")
 }
 
@@ -1808,6 +2318,7 @@ model SessionAttachment {
 
   session InstantSession @relation("session_attachment_session_id__instant_session_id", fields: [sessionId], references: [id])
 
+  @@index([sessionId])
   @@map("session_attachment")
 }
 
@@ -1827,8 +2338,11 @@ model EarlyTerminationComplaint {
   /// PA-02 PENDING: warning notification issued when astrologer fault is confirmed
   warningSentAt DateTime? @map("warning_sent_at") @db.Timestamp(6)
 
-  session InstantSession @relation("early_termination_complaint_session_id__instant_session_id", fields: [sessionId], references: [id])
+  session    InstantSession @relation("early_termination_complaint_session_id__instant_session_id", fields: [sessionId], references: [id])
+  astrologer Astrologer     @relation("early_termination_complaint_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
+  @@index([sessionId])
+  @@index([astrologerId])
   @@map("early_termination_complaint")
 }
 
@@ -1858,41 +2372,41 @@ model EarlyTerminationComplaint {
 /// Free: no price, no payment (AD-113). No recording or replay (AD-117). No participant capacity limit (AD-119).
 model LiveSession {
   /// e.g. LV-2610-018
-  id              String    @id
-  astrologerId    String    @map("astrologer_id")
+  id              String              @id
+  astrologerId    String              @map("astrologer_id")
   /// required (AD-114)
   topic           String
   /// optional (AD-114, amended 2026-11-27)
-  description     String?   @db.Text
+  description     String?             @db.Text
   /// optional (AD-114)
   thumbnail       String?
   /// schedule | start_now (AD-114)
-  mode            String
+  mode            LiveStartMode
   /// public | followers | subscribers | tiers (AD-114). Only the selected audience gets notifications
-  audience        String
+  audience        LiveAudience
   /// everyone | followers | subscribers | tiers | off (AD-170). Comments only for the selected audience (AD-115)
-  commentPolicy   String    @map("comment_policy")
+  commentPolicy   LiveCommentPolicy   @map("comment_policy")
   /// chronological | followers_first | subscribers_first (AD-170)
-  commentPriority String    @map("comment_priority")
+  commentPriority LiveCommentPriority @map("comment_priority")
   /// one comment per viewer every 10 seconds (AD-170)
-  slowMode        Boolean?  @default(false) @map("slow_mode")
+  slowMode        Boolean?            @default(false) @map("slow_mode")
   /// comment tools available in the live (AD-170)
-  toolPin         Boolean?  @default(true) @map("tool_pin")
-  toolMute        Boolean?  @default(true) @map("tool_mute")
-  toolBlock       Boolean?  @default(true) @map("tool_block")
+  toolPin         Boolean?            @default(true) @map("tool_pin")
+  toolMute        Boolean?            @default(true) @map("tool_mute")
+  toolBlock       Boolean?            @default(true) @map("tool_block")
   /// scheduled | live | paused | completed | ended_early | cancelled | no_show. History shows Completed or Ended early (AD-169); Cancelled / Astrologer-no-show notify users (AD-118)
   status          String
   /// Schedule Live only
-  scheduledStart  DateTime? @map("scheduled_start") @db.Timestamp(6)
-  startedAt       DateTime? @map("started_at") @db.Timestamp(6)
-  endedAt         DateTime? @map("ended_at") @db.Timestamp(6)
+  scheduledStart  DateTime?           @map("scheduled_start") @db.Timestamp(6)
+  startedAt       DateTime?           @map("started_at") @db.Timestamp(6)
+  endedAt         DateTime?           @map("ended_at") @db.Timestamp(6)
   /// astrologer_ended | pause_timeout | technical | cancelled | no_show
-  endReason       String?   @map("end_reason")
+  endReason       String?             @map("end_reason")
   /// shown in History / post-Live summary (AD-119, AD-169)
-  durationSeconds Int?      @map("duration_seconds")
+  durationSeconds Int?                @map("duration_seconds")
   /// Preview/Test before starting (AD-115, AD-171)
-  previewDone     Boolean?  @default(false) @map("preview_done")
-  createdAt       DateTime? @map("created_at") @db.Timestamp(6)
+  previewDone     Boolean?            @default(false) @map("preview_done")
+  createdAt       DateTime?           @default(now()) @map("created_at") @db.Timestamp(6)
 
   liveSessionTiers  LiveSessionTier[]  @relation("live_session_tier_session_id__live_session_id")
   liveMonthSlot     LiveMonthSlot?     @relation("live_month_slot_session_id__live_session_id")
@@ -1902,6 +2416,8 @@ model LiveSession {
   liveViewers       LiveViewer[]       @relation("live_viewer_session_id__live_session_id")
   liveComments      LiveComment[]      @relation("live_comment_session_id__live_session_id")
   liveBlocks        LiveBlock[]        @relation("live_block_session_id__live_session_id")
+  liveViewerWindows LiveViewerWindow[] @relation("live_viewer_window_session_id__live_session_id")
+  astrologer        Astrologer         @relation("live_session_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
   @@index([astrologerId, scheduledStart])
@@ -1915,9 +2431,11 @@ model LiveSessionTier {
   /// watch | comment
   purpose   String
 
-  session LiveSession @relation("live_session_tier_session_id__live_session_id", fields: [sessionId], references: [id])
+  session LiveSession      @relation("live_session_tier_session_id__live_session_id", fields: [sessionId], references: [id])
+  tierRel SubscriptionTier @relation("live_session_tier_tier__subscription_tier_tier", fields: [tier], references: [tier])
 
   @@id([sessionId, tier, purpose])
+  @@index([tier])
   @@map("live_session_tier")
 }
 
@@ -1933,7 +2451,8 @@ model LiveMonthSlot {
   /// the live using the month. NULL = month free
   sessionId    String? @unique @map("session_id")
 
-  session LiveSession? @relation("live_month_slot_session_id__live_session_id", fields: [sessionId], references: [id])
+  session    LiveSession? @relation("live_month_slot_session_id__live_session_id", fields: [sessionId], references: [id])
+  astrologer Astrologer   @relation("live_month_slot_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, month])
   @@map("live_month_slot")
@@ -1950,6 +2469,7 @@ model LivePause {
 
   session LiveSession @relation("live_pause_session_id__live_session_id", fields: [sessionId], references: [id])
 
+  @@index([sessionId])
   @@map("live_pause")
 }
 
@@ -1965,6 +2485,7 @@ model LiveInterruption {
 
   session LiveSession @relation("live_interruption_session_id__live_session_id", fields: [sessionId], references: [id])
 
+  @@index([sessionId])
   @@map("live_interruption")
 }
 
@@ -1978,6 +2499,7 @@ model LiveReminder {
 
   session LiveSession @relation("live_reminder_session_id__live_session_id", fields: [sessionId], references: [id])
 
+  @@index([sessionId])
   @@map("live_reminder")
 }
 
@@ -2033,11 +2555,12 @@ model LiveComment {
 
   @@index([sessionId, sentAt])
   @@index([sessionId, isPinned])
+  @@index([viewerId])
   @@map("live_comment")
 }
 
-/// "Block commenter" (AD-170). Whether a block lasts beyond one live, and its relation to blocking a User via Platform Admin
-/// review (AD-161, PA-09 pending), is NOT defined — kept as a placeholder, no rule invented.
+/// "Block commenter" (AD-170): stops the User from joining or commenting in ALL future lives of this astrologer; Remove affects the current live only (AD-196).
+/// Separate from blocking a User on the platform, which needs Platform Admin review (AD-161).
 model LiveBlock {
   astrologerId String   @map("astrologer_id")
   userId       String   @map("user_id")
@@ -2045,25 +2568,43 @@ model LiveBlock {
   /// live where it happened
   sessionId    String?  @map("session_id")
 
-  session LiveSession? @relation("live_block_session_id__live_session_id", fields: [sessionId], references: [id])
+  session    LiveSession? @relation("live_block_session_id__live_session_id", fields: [sessionId], references: [id])
+  astrologer Astrologer   @relation("live_block_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, userId])
+  @@index([sessionId])
   @@map("live_block")
 }
 
 /// Applies to the NEXT live, not one in progress (AD-170); each live copies these values into live_session.
 model LiveDefaultSettings {
-  astrologerId    String   @id @map("astrologer_id")
+  astrologerId     String              @id @map("astrologer_id")
   /// public | followers | subscribers | tiers — prefills Create Live (AD-170)
-  defaultWatch    String   @map("default_watch")
-  commentPolicy   String   @map("comment_policy")
-  commentPriority String   @map("comment_priority")
-  slowMode        Boolean? @default(false) @map("slow_mode")
-  toolPin         Boolean? @default(true) @map("tool_pin")
-  toolMute        Boolean? @default(true) @map("tool_mute")
-  toolBlock       Boolean? @default(true) @map("tool_block")
+  defaultWatch     LiveAudience        @map("default_watch")
+  commentPolicy    LiveCommentPolicy   @map("comment_policy")
+  commentPriority  LiveCommentPriority @map("comment_priority")
+  slowMode         Boolean?            @default(false) @map("slow_mode")
+  toolPin          Boolean?            @default(true) @map("tool_pin")
+  toolMute         Boolean?            @default(true) @map("tool_mute")
+  toolBlock        Boolean?            @default(true) @map("tool_block")
+  liveDefaultTiers LiveDefaultTier[]   @relation("live_default_tier_astrologer_id__live_default_settings_astrologer_id")
+  astrologer       Astrologer          @relation("live_default_settings_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("live_default_settings")
+}
+
+/// Tiers chosen in Live Settings when default_watch or comment_policy = tiers (AD-170); copied to live_session_tier for the next live.
+model LiveDefaultTier {
+  astrologerId String              @map("astrologer_id")
+  tier         String
+  /// watch | comment
+  purpose      String
+  tierRel      SubscriptionTier    @relation("live_default_tier_tier__subscription_tier_tier", fields: [tier], references: [tier])
+  settings     LiveDefaultSettings @relation("live_default_tier_astrologer_id__live_default_settings_astrologer_id", fields: [astrologerId], references: [astrologerId])
+
+  @@id([astrologerId, tier, purpose])
+  @@index([tier])
+  @@map("live_default_tier")
 }
 
 // ============================================================
@@ -2119,7 +2660,8 @@ model NotificationEvent {
   /// sent as push because it is an "important alert" (AD-149). Which non-security events qualify is NOT defined: NULL = undecided
   isPushImportant Boolean? @map("is_push_important")
 
-  notifications Notification[] @relation("notification_event_code__notification_event_event_code")
+  notifications             Notification[]             @relation("notification_event_code__notification_event_event_code")
+  settingNotificationEvents SettingNotificationEvent[] @relation("setting_notification_event_event_code__notification_event_event_code")
 
   @@index([category])
   @@map("notification_event")
@@ -2139,7 +2681,7 @@ model Notification {
   /// short message, e.g. "Rahul K. raised a dispute on TQ-97790. Answer within 3 days."
   body         String?  @db.Text
   /// date and time shown in the centre (AD-149)
-  createdAt    DateTime @map("created_at") @db.Timestamp(6)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
   /// copied from the event; "security alerts clearly identified" (AD-149)
   isSecurity   Boolean  @default(false) @map("is_security")
   /// MANDATORY = cannot be disabled (AD-150). Today only Important Security Alerts are confirmed mandatory — see header note. Not the User App "critical" list
@@ -2156,10 +2698,12 @@ model Notification {
   event                 NotificationEvent      @relation("notification_event_code__notification_event_event_code", fields: [eventCode], references: [eventCode])
   notificationReadState NotificationReadState? @relation("notification_read_state_notification_id__notification_id")
   notificationDeliverys NotificationDelivery[] @relation("notification_delivery_notification_id__notification_id")
+  astrologer            Astrologer             @relation("notification_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@unique([astrologerId, dedupeKey])
   @@index([astrologerId, createdAt])
   @@index([astrologerId, category, createdAt])
+  @@index([eventCode])
   @@map("notification")
 }
 
@@ -2207,11 +2751,12 @@ model NotificationDelivery {
 // ---- Preferences (Settings, AD-153) ----
 
 model NotificationDeviceSetting {
-  astrologerId     String  @id @map("astrologer_id")
+  astrologerId     String     @id @map("astrologer_id")
   /// push notifications On / Off (AD-153). Turning it off still keeps mandatory security alerts (AD-150) — how that is delivered when push is off is not defined
-  pushEnabled      Boolean @default(true) @map("push_enabled")
-  soundEnabled     Boolean @default(true) @map("sound_enabled")
-  vibrationEnabled Boolean @default(true) @map("vibration_enabled")
+  pushEnabled      Boolean    @default(true) @map("push_enabled")
+  soundEnabled     Boolean    @default(true) @map("sound_enabled")
+  vibrationEnabled Boolean    @default(true) @map("vibration_enabled")
+  astrologer       Astrologer @relation("notification_device_setting_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("notification_device_setting")
 }
@@ -2219,13 +2764,14 @@ model NotificationDeviceSetting {
 /// Rules: Important Security Alerts are MANDATORY: a row for them cannot be set to false (AD-150, NOT-05). A category turned off blocks the OPTIONAL
 /// notifications of that category only; security alerts still arrive (section 8). Defaults for each event are not defined (all On assumed only as a UI default).
 model NotificationPreference {
-  astrologerId String  @map("astrologer_id")
+  astrologerId String     @map("astrologer_id")
   /// A-I
   category     String
   // NOTE: not null in DBML was missing; required because it is part of the primary key (PostgreSQL makes PK columns NOT NULL).
-  /// NULL = the whole category; a code = event-specific preference (AD-150: category-wise AND event-specific On/Off)
-  eventCode    String  @map("event_code")
-  isEnabled    Boolean @default(true) @map("is_enabled")
+  /// event-specific preference (AD-150). Part of the key, so never NULL; the category-wise On/Off is setting_notification_category
+  eventCode    String     @map("event_code")
+  isEnabled    Boolean    @default(true) @map("is_enabled")
+  astrologer   Astrologer @relation("notification_preference_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, category, eventCode])
   @@map("notification_preference")
@@ -2255,15 +2801,16 @@ model NotificationPreference {
 /// published". A live post with no comments shows "No comments yet." Engagement / performance history of published posts is a requirement of
 /// AD-139; its exact shape (per-day trend etc.) is not defined here — query liked_at / commented_at if a trend is needed.
 model PostEngagementSummary {
-  /// content_post.id (Content Post schema); plain key, no Ref
-  postId        String    @id @map("post_id")
+  /// content_post.id
+  postId        String      @id @map("post_id")
   /// COUNT(post_like)
-  likesCount    Int       @default(0) @map("likes_count")
+  likesCount    Int         @default(0) @map("likes_count")
   /// COUNT(post_comment)
-  commentsCount Int       @default(0) @map("comments_count")
+  commentsCount Int         @default(0) @map("comments_count")
   /// shown as "views" in Delivery / History and the details stats; same figure as content_post.view_count
-  viewsCount    Int       @default(0) @map("views_count")
-  updatedAt     DateTime? @map("updated_at") @db.Timestamp(6)
+  viewsCount    Int         @default(0) @map("views_count")
+  updatedAt     DateTime?   @updatedAt @map("updated_at") @db.Timestamp(6)
+  post          ContentPost @relation("post_engagement_summary_post_id__content_post_id", fields: [postId], references: [id])
 
   @@map("post_engagement_summary")
 }
@@ -2278,7 +2825,7 @@ model PostEngagementSummary {
 //    cannot see the post; subscriber-only posts need an ACTIVE subscription of the tier. The docs do not state a separate commenting restriction for posts.
 // G3 One like per user per post (the key), any number of comments per user.
 // G4 Notifications to the astrologer: "New Likes/Comments" under category E Content (AD-148, module 14). Not stored here.
-// G5 The astrologer cannot like, reply to, or edit a user's comment on the post details page in the current spec/prototype.
+// G5 The astrologer can reply to a comment, hide it and report the User, but cannot delete a User's comment (AD-197).
 // Astrologer PUBLIC PROFILE schema — what users see in the User App.
 // Separate from the Astrologer core schema: linked only by the plain column astrologer_id (no Ref).
 // Sources: 04_PROFILE_AND_VERIFICATION.md (AD-80–AD-87), mockProfile.js (VISIBILITY_DEFAULTS),
@@ -2286,7 +2833,6 @@ model PostEngagementSummary {
 // so only fields already confirmed or used by the prototype are modelled.
 
 model PublicProfile {
-  /// plain key into the Astrologer schema, no Ref
   astrologerId      String    @id @map("astrologer_id")
   /// always shown
   displayName       String    @map("display_name")
@@ -2304,6 +2850,7 @@ model PublicProfile {
 
   publicProfileItems       PublicProfileItem[]       @relation("public_profile_item_astrologer_id__public_profile_astrologer_id")
   publicProfileVisibilitys PublicProfileVisibility[] @relation("public_profile_visibility_astrologer_id__public_profile_astrologer_id")
+  astrologer               Astrologer                @relation("public_profile_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("public_profile")
 }
@@ -2317,6 +2864,7 @@ model PublicProfileItem {
 
   astrologer PublicProfile @relation("public_profile_item_astrologer_id__public_profile_astrologer_id", fields: [astrologerId], references: [astrologerId])
 
+  @@index([astrologerId])
   @@map("public_profile_item")
 }
 
@@ -2358,20 +2906,20 @@ model PublicProfileVisibility {
 /// Read-only for the astrologer: preview, or "Use Template" which creates the astrologer's own editable copy (remedy_method.template_id).
 model RemedyPlatformTemplate {
   /// e.g. t1
-  id               String  @id
+  id               String         @id
   name             String
   /// Homam | Pooja | Parihara | Mantra
-  category         String
+  category         RemedyCategory
   /// recommended duration
-  durationDays     Int     @map("duration_days")
-  shortDescription String? @map("short_description")
-  description      String? @db.Text
+  durationDays     Int            @map("duration_days")
+  shortDescription String?        @map("short_description")
+  description      String?        @db.Text
   /// list of {name, qty}
   materials        Json?
   /// ordered list of {title, detail}
   steps            Json?
   /// PA PENDING (AP-17-01): Platform Admin record
-  platformRef      String? @map("platform_ref")
+  platformRef      String?        @map("platform_ref")
 
   remedyMethods RemedyMethod[] @relation("remedy_method_template_id__remedy_platform_template_id")
 
@@ -2383,37 +2931,39 @@ model RemedyPlatformTemplate {
 /// Edits apply to FUTURE assignments only (REM-08). Delete allowed only for a method NEVER assigned; otherwise archive (restorable from History). Duplicate = new row.
 model RemedyMethod {
   /// e.g. m1
-  id               String    @id
-  astrologerId     String    @map("astrologer_id")
+  id               String             @id
+  astrologerId     String             @map("astrologer_id")
   /// required (REM-07)
   name             String
   /// Homam | Pooja | Parihara | Mantra
-  category         String
+  category         RemedyCategory
   /// recommended duration, 1-60 (required, REM-07)
-  durationDays     Int       @map("duration_days")
-  shortDescription String?   @map("short_description")
+  durationDays     Int                @map("duration_days")
+  shortDescription String?            @map("short_description")
   /// detailed description; also the default instructions of an assignment
-  description      String?   @db.Text
+  description      String?            @db.Text
   /// optional image chosen from the astrologer's device
   image            String?
   /// optional notes
-  notes            String?   @db.Text
+  notes            String?            @db.Text
   /// template | me (copy of a Platform Template, or own)
-  source           String    @default("me")
+  source           String             @default("me")
   /// set when source = template
-  templateId       String?   @map("template_id")
+  templateId       String?            @map("template_id")
   /// active | draft | archived (AD-175). Only ACTIVE methods can be assigned (REM-06)
-  status           String    @default("active")
-  createdOn        DateTime  @map("created_on") @db.Date
-  editedOn         DateTime? @map("edited_on") @db.Date
-  archivedOn       DateTime? @map("archived_on") @db.Date
+  status           RemedyMethodStatus @default(active)
+  createdOn        DateTime           @map("created_on") @db.Date
+  editedOn         DateTime?          @map("edited_on") @db.Date
+  archivedOn       DateTime?          @map("archived_on") @db.Date
 
   template          RemedyPlatformTemplate? @relation("remedy_method_template_id__remedy_platform_template_id", fields: [templateId], references: [id])
   methodMaterials   MethodMaterial[]        @relation("method_material_method_id__remedy_method_id")
   methodSteps       MethodStep[]            @relation("method_step_method_id__remedy_method_id")
   remedyAssignments RemedyAssignment[]      @relation("remedy_assignment_method_id__remedy_method_id")
+  astrologer        Astrologer              @relation("remedy_method_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
+  @@index([templateId])
   @@map("remedy_method")
 }
 
@@ -2427,6 +2977,7 @@ model MethodMaterial {
 
   method RemedyMethod @relation("method_material_method_id__remedy_method_id", fields: [methodId], references: [id])
 
+  @@index([methodId])
   @@map("method_material")
 }
 
@@ -2446,44 +2997,46 @@ model MethodStep {
 
 // ---- Prescription: assignment to a User (AD-176) ----
 
+/// Edit and Stop after the start follow AD-176. The Platform Admin rule "no edit or cancel after the start" (PF-15, 08-remedy-management §6) does not override an
+/// application decision (ruling C10 / PC-10); aligning that document is PX-01.
 /// NEVER deleted (AD-176, REM-09). Assign Again = a new row. Stopped and cancelled are mutually exclusive.
 /// Derived (not stored): end date = start_date + duration_days - 1; status Scheduled / Started / Ongoing / Completed / Completed with Skipped Days /
 ///   Stopped / Cancelled; Overdue = active and past end date (stays active, NEVER auto-completed, REM-10, AD-177); progress = completed days / duration.
 /// The astrologer has NO action that sets a day status or the completion (AD-22, REM-05).
 model RemedyAssignment {
   /// own ID per assignment, e.g. AS-2041. The same User may hold several of the same method (warning shown)
-  id                  String    @id
-  astrologerId        String    @map("astrologer_id")
+  id                  String      @id
+  astrologerId        String      @map("astrologer_id")
   /// User App id (plain key)
-  userId              String    @map("user_id")
+  userId              String      @map("user_id")
   /// must be ACTIVE at assignment time (REM-06)
-  methodId            String    @map("method_id")
+  methodId            String      @map("method_id")
   /// LINKED SERVICE: text_question | appointment | instant_chat | instant_call (AD-176)
-  serviceType         String    @map("service_type")
+  serviceType         ServiceType @map("service_type")
   /// the originating record id (TQ-… / APT-… / CON-…), plain key into that module; navigation opens it (AD-163, AD-78). Whether it is mandatory is not stated: the prototype stores only the service type
-  serviceRefId        String?   @map("service_ref_id")
+  serviceRefId        String?     @map("service_ref_id")
   /// assignment date
-  assignedOn          DateTime  @map("assigned_on") @db.Date
+  assignedOn          DateTime    @map("assigned_on") @db.Date
   /// not before assigned_on (REM-07)
-  startDate           DateTime  @map("start_date") @db.Date
+  startDate           DateTime    @map("start_date") @db.Date
   /// 1-60; default = the method's; NOT below the number of days that already have a User status (REM-11)
-  durationDays        Int       @map("duration_days")
+  durationDays        Int         @map("duration_days")
   /// set when the duration was later changed (activity log keeps "changed from X to Y")
-  initialDurationDays Int?      @map("initial_duration_days")
+  initialDurationDays Int?        @map("initial_duration_days")
   /// customised instructions (default = method description)
-  instructions        String?   @db.Text
+  instructions        String?     @db.Text
   /// optional note shown to the User
-  userNote            String?   @map("user_note") @db.Text
+  userNote            String?     @map("user_note") @db.Text
   /// mark / remove follow-up (AD-176); feeds Needs Attention
-  followUp            Boolean   @default(false) @map("follow_up")
+  followUp            Boolean     @default(false) @map("follow_up")
   /// Stop Remedy — only once started (REM-09)
-  stoppedOn           DateTime? @map("stopped_on") @db.Date
+  stoppedOn           DateTime?   @map("stopped_on") @db.Date
   /// required when stopped
-  stopReason          String?   @map("stop_reason") @db.Text
+  stopReason          String?     @map("stop_reason") @db.Text
   /// Cancel Assignment — only before it starts (REM-09)
-  cancelledOn         DateTime? @map("cancelled_on") @db.Date
+  cancelledOn         DateTime?   @map("cancelled_on") @db.Date
   /// required when cancelled
-  cancelReason        String?   @map("cancel_reason") @db.Text
+  cancelReason        String?     @map("cancel_reason") @db.Text
 
   method                    RemedyMethod               @relation("remedy_assignment_method_id__remedy_method_id", fields: [methodId], references: [id])
   assignmentSnapshot        AssignmentSnapshot?        @relation("assignment_snapshot_assignment_id__remedy_assignment_id")
@@ -2491,28 +3044,30 @@ model RemedyAssignment {
   assignmentFinalCompletion AssignmentFinalCompletion? @relation("assignment_final_completion_assignment_id__remedy_assignment_id")
   assignmentPrivateNotes    AssignmentPrivateNote[]    @relation("assignment_private_note_assignment_id__remedy_assignment_id")
   assignmentActivitys       AssignmentActivity[]       @relation("assignment_activity_assignment_id__remedy_assignment_id")
+  astrologer                Astrologer                 @relation("remedy_assignment_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, userId])
   @@index([astrologerId, methodId])
   @@index([serviceType, serviceRefId])
+  @@index([methodId])
   @@map("remedy_assignment")
 }
 
 // SNAPSHOT of the method at assignment time (REM-08): later method edits never change an assignment.
 
 model AssignmentSnapshot {
-  assignmentId        String   @id @map("assignment_id")
+  assignmentId        String         @id @map("assignment_id")
   name                String
-  category            String
-  shortDescription    String?  @map("short_description")
-  description         String?  @db.Text
-  defaultDurationDays Int?     @map("default_duration_days")
+  category            RemedyCategory
+  shortDescription    String?        @map("short_description")
+  description         String?        @db.Text
+  defaultDurationDays Int?           @map("default_duration_days")
   /// list of {name, qty} copied from the method
   materials           Json?
   /// ordered list of {title, detail} copied from the method
   steps               Json?
   /// the assignment date
-  takenOn             DateTime @map("taken_on") @db.Date
+  takenOn             DateTime       @map("taken_on") @db.Date
 
   assignment RemedyAssignment @relation("assignment_snapshot_assignment_id__remedy_assignment_id", fields: [assignmentId], references: [id])
 
@@ -2523,14 +3078,14 @@ model AssignmentSnapshot {
 
 /// The calendar date of a day = start_date + (day_no - 1). Set only by the User; no astrologer approval step (AD-177).
 model AssignmentDayLog {
-  assignmentId String   @map("assignment_id")
+  assignmentId String          @map("assignment_id")
   /// 1..duration_days
-  dayNo        Int      @map("day_no")
+  dayNo        Int             @map("day_no")
   /// completed | skipped. NO row = "Pending / No Update" — never turned into Skipped automatically (REM-10)
-  status       String
-  reportedOn   DateTime @map("reported_on") @db.Date
+  status       RemedyDayStatus
+  reportedOn   DateTime        @map("reported_on") @db.Date
   /// HH:MM
-  reportedTime String?  @map("reported_time")
+  reportedTime String?         @map("reported_time")
 
   assignment RemedyAssignment @relation("assignment_day_log_assignment_id__remedy_assignment_id", fields: [assignmentId], references: [id])
 
@@ -2553,7 +3108,7 @@ model AssignmentFinalCompletion {
   @@map("assignment_final_completion")
 }
 
-/// Optional photos from the User App. Limits on count / size are not defined — none invented.
+/// Optional uploads from the User App: JPEG, PNG or PDF, up to 10 MB (AD-198). A limit on the number of files is not defined.
 model FinalCompletionPhoto {
   /// e.g. AS-2038-p0
   id           String  @id
@@ -2561,9 +3116,15 @@ model FinalCompletionPhoto {
   file         String
   caption      String?
   sortOrder    Int?    @map("sort_order")
+  fileName     String? @map("file_name")
+  /// max 10 MB (AD-198)
+  sizeBytes    Int?    @map("size_bytes")
+  /// JPEG | PNG | PDF (AD-198)
+  mime         String?
 
   assignment AssignmentFinalCompletion @relation("final_completion_photo_assignment_id__assignment_final_completion_assignment_id", fields: [assignmentId], references: [assignmentId])
 
+  @@index([assignmentId])
   @@map("final_completion_photo")
 }
 
@@ -2580,6 +3141,7 @@ model AssignmentPrivateNote {
 
   assignment RemedyAssignment @relation("assignment_private_note_assignment_id__remedy_assignment_id", fields: [assignmentId], references: [id])
 
+  @@index([assignmentId])
   @@map("assignment_private_note")
 }
 
@@ -2604,11 +3166,12 @@ model AssignmentActivity {
 
 /// Other reasons are DERIVED: pending days, skipped days, a recent stop (the prototype uses 30 days — a prototype choice), a follow-up flag.
 model RemedyAttentionSetting {
-  astrologerId     String @id @map("astrologer_id")
+  astrologerId     String     @id @map("astrologer_id")
   /// days without an update: 2, 3 or 4 (astrologer's choice; default 2)
-  consecutiveDays  Int    @default(2) @map("consecutive_days")
+  consecutiveDays  Int        @default(2) @map("consecutive_days")
   /// overdue = right after (0), or 1 or 2 days after the end date, without final completion
-  overdueGraceDays Int    @default(0) @map("overdue_grace_days")
+  overdueGraceDays Int        @default(0) @map("overdue_grace_days")
+  astrologer       Astrologer @relation("remedy_attention_setting_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("remedy_attention_setting")
 }
@@ -2619,20 +3182,31 @@ model RemedyAttentionSetting {
 /// Fields beyond those listed are not defined (User App P-16-01). Completion of such a remedy is by the User only (AD-22).
 /// May overlap with the answer / appointment attachment tables of the Text Question and Appointment schemas — keep one source of truth when merging.
 model RemedyRecord {
-  id           String   @id
-  astrologerId String   @map("astrologer_id")
-  userId       String   @map("user_id")
+  id                  String     @id
+  astrologerId        String     @map("astrologer_id")
+  userId              String     @map("user_id")
   /// text_question_answer | dispute_answer (AD-39) | appointment (AD-102, AD-163)
-  sourceType   String   @map("source_type")
+  sourceType          String     @map("source_type")
   /// originating record id (plain key); navigation opens it (REM-03)
-  sourceRefId  String   @map("source_ref_id")
+  sourceRefId         String     @map("source_ref_id")
   /// note | remedy | recommendation | report (AD-163)
-  kind         String?
-  detail       String?  @db.Text
-  attachment   String?
-  createdAt    DateTime @map("created_at") @db.Timestamp(6)
+  kind                String?
+  detail              String?    @db.Text
+  attachment          String?
+  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
+  /// set ONLY when the User marks the remedy Completed; the astrologer cannot (AD-22)
+  userCompletedAt     DateTime?  @map("user_completed_at") @db.Timestamp(6)
+  /// optional supporting photo / document uploaded by the User, viewable by the astrologer (AD-22)
+  userUploadFile      String?    @map("user_upload_file")
+  userUploadFileName  String?    @map("user_upload_file_name")
+  /// max 10 MB (AD-198)
+  userUploadSizeBytes Int?       @map("user_upload_size_bytes")
+  /// JPEG | PNG | PDF (AD-198)
+  userUploadMime      String?    @map("user_upload_mime")
+  astrologer          Astrologer @relation("remedy_record_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([sourceType, sourceRefId, astrologerId, userId])
+  @@index([astrologerId])
   @@map("remedy_record")
 }
 
@@ -2659,34 +3233,35 @@ model RemedyRecord {
 /// Reply state (Replied / Not Replied, AD-131) is DERIVED from the existence of review_reply.
 model Review {
   /// Review ID, e.g. RV-301
-  id           String    @id
-  astrologerId String    @map("astrologer_id")
-  userId       String    @map("user_id")
+  id           String       @id
+  astrologerId String       @map("astrologer_id")
+  userId       String       @map("user_id")
   /// text_question | appointment | instant_call | instant_chat (AD-129, AD-134). Live Sessions are NOT reviewed
-  service      String
+  service      ServiceType
   /// the completed record being reviewed: question TQ-..., appointment APT-..., consultation CON-... (REV-01). The prototype has some samples with no reference; real data should always have one
-  serviceRefId String    @map("service_ref_id")
+  serviceRefId String       @map("service_ref_id")
   /// MANDATORY 1-5 stars (AD-129, REV-01). Enforcement in the app is AP-10-01 (open); this NOT NULL / CHECK 1-5 is only the data rule
   rating       Int
   /// OPTIONAL written feedback (AD-129). Empty is valid; length limit not defined, none invented
-  text         String?   @db.Text
+  text         String?      @db.Text
   /// pending_publication | published | hidden (AD-131). New reviews start as Pending Publication (flow 5.1)
-  status       String    @default("pending_publication")
+  status       ReviewStatus @default(pending_publication)
   /// astrologer | admin when status = hidden. Hidden reviews are not shown in the User App but stay FULLY visible to Platform Admin (AD-130, REV-04, D-49)
-  hiddenBy     String?   @map("hidden_by")
+  hiddenBy     String?      @map("hidden_by")
   /// reason given when Admin hides / removes; the astrologer is notified with it (AD-133, REV-07)
-  statusReason String?   @map("status_reason")
+  statusReason String?      @map("status_reason")
   /// Admin removes a review for policy violation -> removed from view (AD-133). "Removed" is an Admin ACTION, not one of the three statuses of AD-131
-  removedAt    DateTime? @map("removed_at") @db.Timestamp(6)
-  submittedAt  DateTime  @map("submitted_at") @db.Timestamp(6)
-  publishedAt  DateTime? @map("published_at") @db.Timestamp(6)
+  removedAt    DateTime?    @map("removed_at") @db.Timestamp(6)
+  submittedAt  DateTime     @map("submitted_at") @db.Timestamp(6)
+  publishedAt  DateTime?    @map("published_at") @db.Timestamp(6)
   /// PA-03 PENDING: Admin flag / investigation. Workflow not defined
-  flaggedAt    DateTime? @map("flagged_at") @db.Timestamp(6)
+  flaggedAt    DateTime?    @map("flagged_at") @db.Timestamp(6)
   /// PA-03 PENDING: link to a Platform Admin investigation or negative-pattern monitoring
-  adminCaseRef String?   @map("admin_case_ref")
+  adminCaseRef String?      @map("admin_case_ref")
 
   reviewReply  ReviewReply?  @relation("review_reply_review_id__review_id")
   reviewEvents ReviewEvent[] @relation("review_event_review_id__review_id")
+  astrologer   Astrologer    @relation("review_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   // one review per completed service record — implied by "after completion ... rating is mandatory", NOT stated as a rule
   @@unique([service, serviceRefId])
@@ -2703,9 +3278,9 @@ model ReviewReply {
   reviewId      String    @id @map("review_id")
   astrologerId  String    @map("astrologer_id")
   body          String    @db.Text
-  createdAt     DateTime  @map("created_at") @db.Timestamp(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
   /// the astrologer may EDIT; an edit replaces the single current reply (AD-130)
-  updatedAt     DateTime? @map("updated_at") @db.Timestamp(6)
+  updatedAt     DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
   /// active | removed_by_admin | hidden_by_admin. Astrologer DELETE removes the row (-> Not Replied) or is logged in review_event
   status        String    @default("active")
   /// reason when Admin hides / removes the reply, shown to the astrologer, e.g. "Reply removed by Platform Admin: contained a phone number (policy)" (AD-133)
@@ -2713,8 +3288,10 @@ model ReviewReply {
   /// PA-03 PENDING: Admin hide/remove of a reply
   adminActionAt DateTime? @map("admin_action_at") @db.Timestamp(6)
 
-  review Review @relation("review_reply_review_id__review_id", fields: [reviewId], references: [id])
+  review     Review     @relation("review_reply_review_id__review_id", fields: [reviewId], references: [id])
+  astrologer Astrologer @relation("review_reply_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
+  @@index([astrologerId])
   @@map("review_reply")
 }
 
@@ -2733,6 +3310,7 @@ model ReviewEvent {
 
   review Review @relation("review_event_review_id__review_id", fields: [reviewId], references: [id])
 
+  @@index([reviewId])
   @@map("review_event")
 }
 
@@ -2773,14 +3351,15 @@ model ReviewEvent {
 /// delivered when push is off is not defined.
 model SettingNotificationChannel {
   /// one row per astrologer
-  astrologerId     String    @id @map("astrologer_id")
+  astrologerId     String     @id @map("astrologer_id")
   /// Push notifications On / Off (AD-153). Alerts on this device even when the app is closed
-  pushEnabled      Boolean   @default(true) @map("push_enabled")
+  pushEnabled      Boolean    @default(true) @map("push_enabled")
   /// Sound: play a tone when an alert arrives
-  soundEnabled     Boolean   @default(true) @map("sound_enabled")
+  soundEnabled     Boolean    @default(true) @map("sound_enabled")
   /// Vibration. The prototype starts with vibration OFF (vib: false), so the default is a UI choice, not a rule
-  vibrationEnabled Boolean   @default(true) @map("vibration_enabled")
-  updatedAt        DateTime? @map("updated_at") @db.Timestamp(6)
+  vibrationEnabled Boolean    @default(true) @map("vibration_enabled")
+  updatedAt        DateTime?  @updatedAt @map("updated_at") @db.Timestamp(6)
+  astrologer       Astrologer @relation("setting_notification_channel_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("setting_notification_channel")
 }
@@ -2790,11 +3369,12 @@ model SettingNotificationChannel {
 /// A category OFF blocks only the OPTIONAL notifications of that category; Important Security Alerts (category H) are MANDATORY and stay On even if the
 /// category row is false (SET-01, AD-150). The UI shows them as mandatory and cannot turn them off.
 model SettingNotificationCategory {
-  astrologerId String  @map("astrologer_id")
+  astrologerId String     @map("astrologer_id")
   /// A | B | C | D | E | F | G | H | I (AD-148): A New Activity & Customers, B Written Guidance (Text Questions), C Appointments, D Instant Call & Chat, E Content, F Live, G Wallet & Earnings, H Account & Security, I Platform & Support
   category     String
   /// category-wise On / Off. Prototype sample: F (Live) is OFF, the others ON
-  isEnabled    Boolean @default(true) @map("is_enabled")
+  isEnabled    Boolean    @default(true) @map("is_enabled")
+  astrologer   Astrologer @relation("setting_notification_category_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, category])
   @@map("setting_notification_category")
@@ -2805,26 +3385,30 @@ model SettingNotificationCategory {
 /// when its category is on AND its event row (if any) is on. NOT a confirmed rule.
 /// No quiet hours, no per-channel-per-event matrix, and no default-per-event list exist in the docs — none invented.
 model SettingNotificationEvent {
-  astrologerId String  @map("astrologer_id")
+  astrologerId String            @map("astrologer_id")
   /// event inside a category, matching notification_event.event_code in the Notification schema (e.g. B_NEW_QUESTION). Prototype events: New Question Received, Answer Pending Reminder (B); Upcoming Reminder (C); New Likes / Comments (E)
-  eventCode    String  @map("event_code")
+  eventCode    String            @map("event_code")
   /// event-specific On / Off (AD-150, AD-153). Sample: New Likes / Comments OFF
-  isEnabled    Boolean @default(true) @map("is_enabled")
+  isEnabled    Boolean           @default(true) @map("is_enabled")
+  event        NotificationEvent @relation("setting_notification_event_event_code__notification_event_event_code", fields: [eventCode], references: [eventCode])
+  astrologer   Astrologer        @relation("setting_notification_event_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@id([astrologerId, eventCode])
+  @@index([eventCode])
   @@map("setting_notification_event")
 }
 
 // ---- Language and regional (AD-154) ----
 
 model SettingLanguageRegion {
-  astrologerId String @id @map("astrologer_id")
+  astrologerId String     @id @map("astrologer_id")
   /// en | ta in the prototype (English, Tamil). "Other supported languages" are NOT defined (section 6)
-  language     String @default("en")
+  language     String     @default("en")
   /// dmy = DD/MM/YYYY, dmmmy = DD MMM YYYY (the two the prototype shows; available formats are not defined in the docs)
-  dateFormat   String @default("dmmmy") @map("date_format")
+  dateFormat   String     @default("dmmmy") @map("date_format")
   /// IST by default (AD-154, SET-03). The prototype shows it read-only because the effect of changing it is undecided (AP-15-01). All calendar-day business rules use IST regardless (AD-71)
-  timeZone     String @default("Asia/Kolkata") @map("time_zone")
+  timeZone     String     @default("Asia/Kolkata") @map("time_zone")
+  astrologer   Astrologer @relation("setting_language_region_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("setting_language_region")
 }
@@ -2834,9 +3418,10 @@ model SettingLanguageRegion {
 /// Camera, microphone and Photos/Files permissions are DEVICE settings: the app cannot change them and shows the status (allowed / not allowed /
 /// not yet requested). Statuses in the prototype are illustrative, so they are NOT stored here. Impact of a denied permission on calls / Live is not defined.
 model SettingAppPreference {
-  astrologerId String @id @map("astrologer_id")
+  astrologerId String     @id @map("astrologer_id")
   /// light | dark — the app's own theme (Light Mode / Dark Mode)
-  appearance   String @default("light")
+  appearance   String     @default("light")
+  astrologer   Astrologer @relation("setting_app_preference_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("setting_app_preference")
 }
@@ -2846,13 +3431,14 @@ model SettingAppPreference {
 /// Login / Security Activity list (AD-152). Each kind has a matching category H notification (New Login, New Device Login, Password Changed, ...).
 /// Retention is not defined.
 model SettingLoginActivity {
-  id           BigInt   @id @default(autoincrement())
-  astrologerId String   @map("astrologer_id")
+  id           BigInt     @id @default(autoincrement())
+  astrologerId String     @map("astrologer_id")
   /// login | new_device | password_changed (the three kinds in the prototype); also Email/Mobile Changed per AD-148
   kind         String
   /// e.g. "Chrome on Windows", "Android app"
   detail       String?
-  occurredAt   DateTime @map("occurred_at") @db.Timestamp(6)
+  occurredAt   DateTime   @map("occurred_at") @db.Timestamp(6)
+  astrologer   Astrologer @relation("setting_login_activity_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, occurredAt])
   @@map("setting_login_activity")
@@ -2861,19 +3447,20 @@ model SettingLoginActivity {
 /// Active Login Sessions (AD-156): Log out per session and Log out from other devices, each after a confirmation. "Logout from other devices ends the
 /// other active sessions listed" (SET-05); the current session stays. Password hashes are NOT in this file (credential storage is outside Settings).
 model SettingLoginSession {
-  id           String    @id
-  astrologerId String    @map("astrologer_id")
+  id           String     @id
+  astrologerId String     @map("astrologer_id")
   /// e.g. "Chrome on Windows", "Android app · Pixel 7", "Safari on iPad"
-  deviceName   String    @map("device_name")
+  deviceName   String     @map("device_name")
   /// approximate place, e.g. Chennai
   place        String?
   /// monitor | smartphone | tablet (icon)
-  deviceKind   String?   @map("device_kind")
-  startedAt    DateTime  @map("started_at") @db.Timestamp(6)
-  lastActiveAt DateTime? @map("last_active_at") @db.Timestamp(6)
-  isCurrent    Boolean   @default(false) @map("is_current")
+  deviceKind   String?    @map("device_kind")
+  startedAt    DateTime   @map("started_at") @db.Timestamp(6)
+  lastActiveAt DateTime?  @map("last_active_at") @db.Timestamp(6)
+  isCurrent    Boolean    @default(false) @map("is_current")
   /// set by Log out of that session or Log out from other devices; NULL = active
-  endedAt      DateTime? @map("ended_at") @db.Timestamp(6)
+  endedAt      DateTime?  @map("ended_at") @db.Timestamp(6)
+  astrologer   Astrologer @relation("setting_login_session_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, endedAt])
   @@map("setting_login_session")
@@ -2885,19 +3472,20 @@ model SettingLoginSession {
 /// Whether a second request can be filed while one is pending is not defined (the prototype keeps one flag per kind: deactReq, delReq).
 model SettingAccountRequest {
   /// reference number shown on the "submitted" screen
-  id                       String    @id
-  astrologerId             String    @map("astrologer_id")
+  id                       String     @id
+  astrologerId             String     @map("astrologer_id")
   /// deactivation | deletion
   kind                     String
-  requestedAt              DateTime  @map("requested_at") @db.Timestamp(6)
+  requestedAt              DateTime   @map("requested_at") @db.Timestamp(6)
   /// prototype: "Pending admin review". Statuses beyond pending are NOT defined; PA-08 pending
-  status                   String    @default("pending_admin_review")
+  status                   String     @default("pending_admin_review")
   /// deletion only: the astrologer ticked that it cannot be undone (prototype)
-  acknowledgedIrreversible Boolean?  @map("acknowledged_irreversible")
+  acknowledgedIrreversible Boolean?   @map("acknowledged_irreversible")
   /// PA-08 PENDING: link to the Platform Admin approval workflow
-  adminRef                 String?   @map("admin_ref")
+  adminRef                 String?    @map("admin_ref")
   /// PA-08 PENDING
-  decidedAt                DateTime? @map("decided_at") @db.Timestamp(6)
+  decidedAt                DateTime?  @map("decided_at") @db.Timestamp(6)
+  astrologer               Astrologer @relation("setting_account_request_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, kind, status])
   @@map("setting_account_request")
@@ -2968,8 +3556,8 @@ model SupportTicket {
   relatedUserId       String?   @map("related_user_id")
   /// open | under_review | awaiting_astrologer_response | resolved | closed (AD-160). "Suggested" list — confirmation AP-16-01 open; transitions not defined
   status              String    @default("open")
-  createdAt           DateTime  @map("created_at") @db.Timestamp(6)
-  updatedAt           DateTime? @map("updated_at") @db.Timestamp(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime? @updatedAt @map("updated_at") @db.Timestamp(6)
   /// drives "Platform replied" / the Support Ticket Updates notification (AD-148 category I)
   lastPlatformReplyAt DateTime? @map("last_platform_reply_at") @db.Timestamp(6)
   /// Resolved / Closed raises the "Ticket Resolved/Closed" notification (AD-148)
@@ -2983,6 +3571,8 @@ model SupportTicket {
   category          SupportCategory    @relation("support_ticket_category_code__support_category_code", fields: [categoryCode], references: [code])
   ticketAttachments TicketAttachment[] @relation("ticket_attachment_ticket_id__support_ticket_id")
   ticketEntrys      TicketEntry[]      @relation("ticket_entry_ticket_id__support_ticket_id")
+  blockRequests     BlockRequest[]     @relation("block_request_help_ticket_ref__support_ticket_id")
+  astrologer        Astrologer         @relation("support_ticket_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
   @@index([astrologerId, createdAt])
@@ -3008,6 +3598,8 @@ model TicketAttachment {
   ticket SupportTicket @relation("ticket_attachment_ticket_id__support_ticket_id", fields: [ticketId], references: [id])
   entry  TicketEntry?  @relation("ticket_attachment_entry_id__ticket_entry_id", fields: [entryId], references: [id])
 
+  @@index([ticketId])
+  @@index([entryId])
   @@map("ticket_attachment")
 }
 
@@ -3060,29 +3652,37 @@ model TicketEntry {
 // Not here: campaigns (campaign schema), answer templates (template schema), remedies (module 17), settlement amounts (module 08).
 
 model PurchasedSlot {
-  id               String    @id
-  astrologerId     String    @map("astrologer_id")
-  userId           String    @map("user_id")
+  id               String       @id
+  astrologerId     String       @map("astrologer_id")
+  userId           String       @map("user_id")
   /// campaign it was bought from (campaign.id). NULL = Open Questions (AD-54) or a subscription benefit
-  campaignId       String?   @map("campaign_id")
+  campaignId       String?      @map("campaign_id")
   /// campaign | open | subscription. Subscription benefit questions: Silver 1, Gold 3, Platinum 4 (AD-72, D-31)
   source           String
   /// Silver | Gold | Platinum when source = subscription
-  subscriptionTier String?   @map("subscription_tier")
+  subscriptionTier String?      @map("subscription_tier")
   /// general | personal — the type that was PAID for (AD-55). Can differ from the type of the question submitted into it (see Request Correction)
-  slotType         String    @map("slot_type")
+  slotType         QuestionType @map("slot_type")
   /// final payable price after discount, INR (AD-56)
-  pricePaid        Decimal?  @map("price_paid")
-  purchasedAt      DateTime  @map("purchased_at") @db.Timestamp(6)
+  pricePaid        Decimal?     @map("price_paid")
+  purchasedAt      DateTime     @map("purchased_at") @db.Timestamp(6)
   /// earlier of purchased_at + 7 days and the campaign expiry; for a deleted campaign use its ORIGINAL expiry (AD-28, AD-31, D-07). Moves with an extension of the campaign (AD-58)
-  submitBy         DateTime  @map("submit_by") @db.Date
+  submitBy         DateTime     @map("submit_by") @db.Date
   /// unused | used | expired | refunded. Unused slots expire at submit_by with NO refund (AD-60). Refund of unused slots only when the campaign is cancelled (AD-31). Deleted: AP-02-24 open
   status           String
-  usedAt           DateTime? @map("used_at") @db.Timestamp(6)
+  usedAt           DateTime?    @map("used_at") @db.Timestamp(6)
+  /// groups slots bought in ONE purchase; number of slots purchased (AD-34) = rows with the same value. Plain key into the User App
+  purchaseRef      String?      @map("purchase_ref")
 
-  textQuestion TextQuestion? @relation("text_question_slot_id__purchased_slot_id")
+  textQuestion        TextQuestion?     @relation("text_question_slot_id__purchased_slot_id")
+  campaign            Campaign?         @relation("purchased_slot_campaign_id__campaign_id", fields: [campaignId], references: [id], onDelete: Restrict)
+  subscriptionTierRel SubscriptionTier? @relation("purchased_slot_subscription_tier__subscription_tier_tier", fields: [subscriptionTier], references: [tier], onDelete: Restrict)
+  astrologer          Astrologer        @relation("purchased_slot_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([campaignId, status])
+  @@index([purchaseRef])
+  @@index([subscriptionTier])
+  @@index([astrologerId])
   @@map("purchased_slot")
 }
 
@@ -3091,34 +3691,38 @@ model PurchasedSlot {
 /// Corner case: question_type = personal while slot_type = general -> astrologer may Request Correction (AD-35).
 model TextQuestion {
   /// Question ID, e.g. TQ-98241 (Subscription Questions: SQ-2981)
-  id             String    @id
-  astrologerId   String    @map("astrologer_id")
-  userId         String    @map("user_id")
+  id                 String         @id
+  astrologerId       String         @map("astrologer_id")
+  userId             String         @map("user_id")
   /// exactly one slot per question; a slot holds at most one active question
-  slotId         String    @unique @map("slot_id")
+  slotId             String         @unique @map("slot_id")
   /// text | sub — Text-Based vs Subscription Questions, shown separately, never merged (AD-72)
-  category       String
+  category           String
   /// general | personal — General answered without the Birth Chart, Personal with it (AD-53)
-  questionType   String    @map("question_type")
+  questionType       QuestionType   @map("question_type")
   /// max 1,000 characters (AD-69, D-22). Cannot be edited after submission (D-34)
-  questionText   String    @map("question_text") @db.Text
+  questionText       String         @map("question_text") @db.Text
   /// new | pending | correction_requested | completed | settled | disputed | dispute_answered | expired (AD-51). Users see only New/Received, Pending, Completed (D-25); Settled is internal
-  status         String
-  purchasedAt    DateTime  @map("purchased_at") @db.Timestamp(6)
+  status             QuestionStatus
+  purchasedAt        DateTime       @map("purchased_at") @db.Timestamp(6)
   /// moment of submission. The 30-day answer clock starts HERE, not at purchase (AD-30)
-  receivedAt     DateTime  @map("received_at") @db.Timestamp(6)
+  receivedAt         DateTime       @map("received_at") @db.Timestamp(6)
   /// first time the astrologer opens it: new -> pending. Never before it is opened (AD-51)
-  openedAt       DateTime? @map("opened_at") @db.Timestamp(6)
+  openedAt           DateTime?      @map("opened_at") @db.Timestamp(6)
   /// received date + 30 calendar days; can answer until the end of that day (AD-30). Derived but stored. NOT restarted by correction cycles (AD-35), NOT paused by DND (AD-11)
-  answerDeadline DateTime  @map("answer_deadline") @db.Date
-  answeredAt     DateTime? @map("answered_at") @db.Timestamp(6)
+  answerDeadline     DateTime       @map("answer_deadline") @db.Date
+  answeredAt         DateTime?      @map("answered_at") @db.Timestamp(6)
   /// 7-day dispute window ended with no dispute and amount eligible for settlement (AD-43, AD-51)
-  settledAt      DateTime? @map("settled_at") @db.Timestamp(6)
+  settledAt          DateTime?      @map("settled_at") @db.Timestamp(6)
   /// auto-cancelled after the deadline day passes; user refunded (AD-30, AD-47). No manual cancel by user or astrologer (AD-62, D-24)
-  expiredAt      DateTime? @map("expired_at") @db.Timestamp(6)
-  amountPaid     Decimal?  @map("amount_paid")
+  expiredAt          DateTime?      @map("expired_at") @db.Timestamp(6)
+  amountPaid         Decimal?       @map("amount_paid")
   /// unsent answer draft; "Drafts" tab = open questions with a draft (AD-46). Auto Save (AD-36)
-  draftText      String?   @map("draft_text") @db.Text
+  draftText          String?        @map("draft_text") @db.Text
+  /// true ONLY when the user agreed to share birth details for this service (D-35, User App D-37). Consent itself is owned by the User App
+  birthDetailsShared Boolean        @default(false) @map("birth_details_shared")
+  /// saved birth profile / horoscope the user selected; plain key into the User App
+  birthProfileId     String?        @map("birth_profile_id")
 
   slot                PurchasedSlot        @relation("text_question_slot_id__purchased_slot_id", fields: [slotId], references: [id])
   questionAttachments QuestionAttachment[] @relation("question_attachment_question_id__text_question_id")
@@ -3126,6 +3730,8 @@ model TextQuestion {
   questionReview      QuestionReview?      @relation("question_review_question_id__text_question_id")
   questionEvents      QuestionEvent[]      @relation("question_event_question_id__text_question_id")
   questionDispute     QuestionDispute?     @relation("question_dispute_question_id__text_question_id")
+  platformComplaints  PlatformComplaint[]  @relation("platform_complaint_question_id__text_question_id")
+  astrologer          Astrologer           @relation("text_question_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
   @@index([astrologerId, answerDeadline])
@@ -3142,9 +3748,12 @@ model QuestionAttachment {
   fileName   String?   @map("file_name")
   sizeBytes  Int?      @map("size_bytes")
   uploadedAt DateTime? @map("uploaded_at") @db.Timestamp(6)
+  /// PDF | JPEG (User App D-35)
+  mime       String?
 
   question TextQuestion @relation("question_attachment_question_id__text_question_id", fields: [questionId], references: [id])
 
+  @@index([questionId])
   @@map("question_attachment")
 }
 
@@ -3177,10 +3786,11 @@ model AnswerAttachment {
 
   question Answer @relation("answer_attachment_question_id__answer_question_id", fields: [questionId], references: [questionId])
 
+  @@index([questionId])
   @@map("answer_attachment")
 }
 
-/// "Add Link" to support the answer or recommendations (AD-36). Number/format limits are not defined, none invented.
+/// "Add Link" to support the answer or recommendations (AD-36): https links only, at most 3 per answer, not counted in the 1,500 characters (AD-190).
 model AnswerLink {
   id         Int    @id @default(autoincrement())
   questionId String @map("question_id")
@@ -3188,6 +3798,7 @@ model AnswerLink {
 
   question Answer @relation("answer_link_question_id__answer_question_id", fields: [questionId], references: [questionId])
 
+  @@index([questionId])
   @@map("answer_link")
 }
 
@@ -3199,7 +3810,7 @@ model QuestionReview {
   rating     Int
   /// optional written review
   reviewText String?   @map("review_text") @db.Text
-  createdAt  DateTime? @map("created_at") @db.Timestamp(6)
+  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
 
   question TextQuestion @relation("question_review_question_id__text_question_id", fields: [questionId], references: [id])
 
@@ -3217,6 +3828,7 @@ model QuestionEvent {
 
   question TextQuestion @relation("question_event_question_id__text_question_id", fields: [questionId], references: [id])
 
+  @@index([questionId])
   @@map("question_event")
 }
 
@@ -3242,7 +3854,6 @@ model QuestionEvent {
 /// Rejection reason: not confirmed in the docs, so not modelled (AD-148 only notifies KYC Submitted/Approved/Rejected).
 model VerificationDocument {
   id                 Int       @id @default(autoincrement())
-  /// plain key into the Astrologer schema, no Ref
   astrologerId       String    @map("astrologer_id")
   /// kyc | identity | certificate (the three statuses of AD-85). Which documents belong to KYC/identity: AP-04-01 open
   verificationType   String    @map("verification_type")
@@ -3261,20 +3872,22 @@ model VerificationDocument {
 
   replacesDocument     VerificationDocument? @relation("verification_document_replaces_document_id__verification_document_id", fields: [replacesDocumentId], references: [id])
   verificationDocument VerificationDocument? @relation("verification_document_replaces_document_id__verification_document_id")
+  astrologer           Astrologer            @relation("verification_document_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
+  @@index([astrologerId])
   @@map("verification_document")
 }
 
 /// Same three statuses as astrologer_verification in the core schema; keep ONE of them when merged.
 model VerificationStatus {
-  /// plain key into the Astrologer schema, no Ref
-  astrologerId      String  @id @map("astrologer_id")
+  astrologerId      String     @id @map("astrologer_id")
   /// AP-04-01
-  kycStatus         String? @map("kyc_status")
+  kycStatus         String?    @map("kyc_status")
   /// AP-04-01
-  identityStatus    String? @map("identity_status")
+  identityStatus    String?    @map("identity_status")
   /// AP-04-01
-  certificateStatus String? @map("certificate_status")
+  certificateStatus String?    @map("certificate_status")
+  astrologer        Astrologer @relation("verification_status_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("verification_status")
 }
@@ -3298,17 +3911,18 @@ model VerificationStatus {
 /// Completed-but-not-yet-released earnings exist in the data (eligible_at / released_at below), but whether they are called
 /// "Pending Balance" is the open question.
 model Wallet {
-  /// plain key, no Ref. One wallet per astrologer
-  astrologerId     String    @id @map("astrologer_id")
+  /// One wallet per astrologer
+  astrologerId     String     @id @map("astrologer_id")
   /// released earnings minus withdrawals; a failed payout returns here (AD-125). Cached from the ledger; the ledger is the source of truth
-  availableBalance Decimal   @default(0) @map("available_balance")
+  availableBalance Decimal    @default(0) @map("available_balance")
   /// ONLY earnings of services NOT yet completed (AD-126). A complaint or review does not move earnings to Held (AD-126, WAL-10)
-  heldBalance      Decimal   @default(0) @map("held_balance")
+  heldBalance      Decimal    @default(0) @map("held_balance")
   /// sum of net earnings
-  totalEarnings    Decimal   @default(0) @map("total_earnings")
+  totalEarnings    Decimal    @default(0) @map("total_earnings")
   /// sum of PAID withdrawals
-  totalWithdrawn   Decimal   @default(0) @map("total_withdrawn")
-  updatedAt        DateTime? @map("updated_at") @db.Timestamp(6)
+  totalWithdrawn   Decimal    @default(0) @map("total_withdrawn")
+  updatedAt        DateTime?  @updatedAt @map("updated_at") @db.Timestamp(6)
+  astrologer       Astrologer @relation("wallet_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@map("wallet")
 }
@@ -3322,6 +3936,8 @@ model CommissionRule {
   commissionPct Decimal? @map("commission_pct")
   effectiveFrom DateTime @map("effective_from") @db.Date
 
+  // one rate per service and start date
+  @@unique([service, effectiveFrom])
   @@map("commission_rule")
 }
 
@@ -3385,40 +4001,44 @@ model WalletTransaction {
   /// gateway reference, e.g. pay_ / rfnd_ / pout_
   paymentRef         String?   @map("payment_ref")
 
-  settlementRun SettlementRun? @relation("wallet_transaction_settlement_run_id__settlement_run_id", fields: [settlementRunId], references: [id])
+  settlementRun       SettlementRun?       @relation("wallet_transaction_settlement_run_id__settlement_run_id", fields: [settlementRunId], references: [id])
+  earningsCalculation EarningsCalculation? @relation("earnings_calculation_transaction_id__wallet_transaction_id")
+  astrologer          Astrologer           @relation("wallet_transaction_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, occurredAt])
   @@index([astrologerId, service])
   @@index([astrologerId, status])
   @@index([relatedId])
+  @@index([settlementRunId])
   @@map("wallet_transaction")
 }
 
 /// The prototype keeps up to 3 UPI IDs and several banks in localStorage — a prototype limit, not a confirmed rule.
 /// Payout account verification is also listed under module 04 as out of scope (AD-125).
 model PayoutAccount {
-  id                 Int       @id @default(autoincrement())
-  astrologerId       String    @map("astrologer_id")
+  id                 Int          @id @default(autoincrement())
+  astrologerId       String       @map("astrologer_id")
   /// bank | upi (AD-125)
-  method             String
+  method             PayoutMethod
   /// bank
-  holderName         String?   @map("holder_name")
-  bankName           String?   @map("bank_name")
+  holderName         String?      @map("holder_name")
+  bankName           String?      @map("bank_name")
   /// bank; store encrypted / tokenised. Prototype validation: 9-18 digits, entered twice
-  accountNumberEnc   String?   @map("account_number_enc")
+  accountNumberEnc   String?      @map("account_number_enc")
   /// bank; 11 chars e.g. HDFC0001234
   ifsc               String?
   /// savings | current
-  accountType        String?   @map("account_type")
+  accountType        String?      @map("account_type")
   /// upi; entered twice, format name@bank
-  upiId              String?   @map("upi_id")
+  upiId              String?      @map("upi_id")
   /// ACCOUNT verification is REQUIRED before payout, then Platform verification (AD-125, WAL-06). Status values are not defined; PA-05 pending
-  verificationStatus String?   @map("verification_status")
-  verifiedAt         DateTime? @map("verified_at") @db.Timestamp(6)
-  isDefault          Boolean?  @default(false) @map("is_default")
-  createdAt          DateTime? @map("created_at") @db.Timestamp(6)
+  verificationStatus String?      @map("verification_status")
+  verifiedAt         DateTime?    @map("verified_at") @db.Timestamp(6)
+  isDefault          Boolean?     @default(false) @map("is_default")
+  createdAt          DateTime?    @default(now()) @map("created_at") @db.Timestamp(6)
 
   withdrawals Withdrawal[] @relation("withdrawal_payout_account_id__payout_account_id")
+  astrologer  Astrologer   @relation("payout_account_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, method])
   @@map("payout_account")
@@ -3428,30 +4048,32 @@ model PayoutAccount {
 /// concurrency rule beyond "duplicates are prevented" is not defined. Every withdrawal also writes a wallet_transaction row.
 model Withdrawal {
   /// e.g. WD-2301
-  id              String    @id
-  astrologerId    String    @map("astrologer_id")
-  payoutAccountId Int       @map("payout_account_id")
+  id              String           @id
+  astrologerId    String           @map("astrologer_id")
+  payoutAccountId Int              @map("payout_account_id")
   /// minimum 500, never more than Available Balance (AD-125). Requests allowed at ANY time; separate from the Tuesday/Friday release (AD-126). NOT the User App 500 retained-balance rule
   amount          Decimal
   /// pending | processing | paid | failed (AD-125). Pending -> Processing after Platform verification -> Paid; Failed returns the amount to Available Balance
-  status          String
-  requestedAt     DateTime  @map("requested_at") @db.Timestamp(6)
+  status          WithdrawalStatus
+  requestedAt     DateTime         @map("requested_at") @db.Timestamp(6)
   /// after Platform verification (PA-05 pending)
-  processingAt    DateTime? @map("processing_at") @db.Timestamp(6)
+  processingAt    DateTime?        @map("processing_at") @db.Timestamp(6)
   /// target: within 3 working days (AD-125) — a target, not a guarantee
-  dueBy           DateTime? @map("due_by") @db.Timestamp(6)
-  paidAt          DateTime? @map("paid_at") @db.Timestamp(6)
-  failedAt        DateTime? @map("failed_at") @db.Timestamp(6)
+  dueBy           DateTime?        @map("due_by") @db.Timestamp(6)
+  paidAt          DateTime?        @map("paid_at") @db.Timestamp(6)
+  failedAt        DateTime?        @map("failed_at") @db.Timestamp(6)
   /// e.g. UPI ID could not be credited by the bank
-  failureReason   String?   @map("failure_reason")
+  failureReason   String?          @map("failure_reason")
   /// duplicate withdrawal requests / payments are PREVENTED (AD-125, WAL-08)
-  idempotencyKey  String?   @unique @map("idempotency_key")
+  idempotencyKey  String?          @unique @map("idempotency_key")
   /// gateway payout id (pout_)
-  payoutRef       String?   @map("payout_ref")
+  payoutRef       String?          @map("payout_ref")
 
   payoutAccount PayoutAccount @relation("withdrawal_payout_account_id__payout_account_id", fields: [payoutAccountId], references: [id])
+  astrologer    Astrologer    @relation("withdrawal_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
+  @@index([payoutAccountId])
   @@map("withdrawal")
 }
 
@@ -3468,25 +4090,56 @@ model Withdrawal {
 // W4 Home shows NO refund figures (AD-14); refunds and refund accounting only here.
 // W5 Live is free (AD-113): no earning rows. If Paid Live is introduced later its earnings are shown separately in Wallet.
 
-/// Merged from content_post + post_engagement drafts. Users can Comment on General Posts (AD-139, CNT-04). Astrologer reads them on post details (Newest/Oldest first, first 3 then Show all). Reply / hide / report: AD-197 (2026-12-12) - not modelled in the draft.
+/// Merged from content_post + post_engagement drafts. Users can Comment on General Posts (AD-139, CNT-04). Astrologer reads them on post details (Newest/Oldest first, first 3 then Show all). Reply, hide and report: AD-197.
 model PostComment {
   /// e.g. k0, p4a in the prototype
-  id          String   @id
-  postId      String   @map("post_id")
+  id          String    @id
+  postId      String    @map("post_id")
   /// plain key into the User App
-  userId      String   @map("user_id")
+  userId      String    @map("user_id")
   /// display name snapshot, e.g. "Meena K."; initials (MK) are derived for the avatar
-  userName    String   @map("user_name")
+  userName    String    @map("user_name")
   /// comment text. Length limit and content rules are not defined, none invented
-  body        String   @db.Text
+  body        String    @db.Text
   /// IST; the "when" label (e.g. "18 Nov, 8:12 AM") is derived
-  commentedAt DateTime @map("commented_at") @db.Timestamp(6)
+  commentedAt DateTime  @map("commented_at") @db.Timestamp(6)
+  /// hidden by the astrologer; a User's comment is never deleted by the astrologer (AD-197)
+  isHidden    Boolean   @default(false) @map("is_hidden")
+  hiddenAt    DateTime? @map("hidden_at") @db.Timestamp(6)
 
-  post ContentPost @relation("post_comment_post_id__content_post_id", fields: [postId], references: [id])
+  post    ContentPost         @relation("post_comment_post_id__content_post_id", fields: [postId], references: [id])
+  replies PostCommentReply[]  @relation("post_comment_reply_comment_id__post_comment_id")
+  reports PostCommentReport[] @relation("post_comment_report_comment_id__post_comment_id")
 
   @@index([postId, commentedAt])
   @@index([userId])
   @@map("post_comment")
+}
+
+/// The astrologer's reply to a comment (AD-197). A limit on replies is not defined, none invented.
+model PostCommentReply {
+  id        BigInt      @id @default(autoincrement())
+  commentId String      @map("comment_id")
+  body      String      @db.Text
+  repliedAt DateTime    @map("replied_at") @db.Timestamp(6)
+  comment   PostComment @relation("post_comment_reply_comment_id__post_comment_id", fields: [commentId], references: [id])
+
+  @@index([commentId, repliedAt])
+  @@map("post_comment_reply")
+}
+
+/// The astrologer reports the User who wrote a comment (AD-197). The reported User is post_comment.user_id. Review process and outcomes are not defined.
+model PostCommentReport {
+  id           BigInt      @id @default(autoincrement())
+  commentId    String      @map("comment_id")
+  astrologerId String      @map("astrologer_id")
+  reportedAt   DateTime    @map("reported_at") @db.Timestamp(6)
+  comment      PostComment @relation("post_comment_report_comment_id__post_comment_id", fields: [commentId], references: [id])
+  astrologer   Astrologer  @relation("post_comment_report_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
+
+  @@index([commentId])
+  @@index([astrologerId])
+  @@map("post_comment_report")
 }
 
 /// Merged from content_post + post_engagement drafts. Users can Like General Posts (AD-139, CNT-04). Whether a like can be removed is NOT defined.
@@ -3536,6 +4189,7 @@ model QuestionDispute {
 
   platformComplaints PlatformComplaint[] @relation("platform_complaint_dispute_id__question_dispute_id")
   question           TextQuestion        @relation("question_dispute_question_id__text_question_id", fields: [questionId], references: [id])
+  astrologer         Astrologer          @relation("question_dispute_astrologer_id__astrologer_id", fields: [astrologerId], references: [id])
 
   @@index([astrologerId, status])
   @@index([answerDueAt])
