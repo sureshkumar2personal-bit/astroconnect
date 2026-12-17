@@ -1,10 +1,13 @@
 // AstroConnect — User App database schema (Prisma)
-// Converted from user/rough/01-user.dbml … 26-support-ticket.dbml (PostgreSQL).
+// Converted from user/rough/01-user.dbml … 32-faq.dbml (PostgreSQL).
 // Table, column, enum and constraint names are kept exactly via @@map / @map / map:.
 // Foreign keys use NO ACTION on delete/update (PostgreSQL default; the DBML sets no actions).
 // Lines marked "CHANGED from DBML" are deliberate business-flow decisions:
 //   - NOT NULL added to foreign keys the flow always needs (they had no `not null` in DBML);
 //   - UNIQUE added where DBML declares a one-to-one ref (`ref: -`) without `unique`.
+// Rules Prisma cannot express (add as raw SQL in the first migration):
+//   CREATE UNIQUE INDEX horoscope_profiles_one_self ON horoscope_profiles (user_id) WHERE type = 'self';
+//   CREATE UNIQUE INDEX subscriptions_one_active ON subscriptions (user_id, astrologer_id) WHERE status = 'active';
 
 generator client {
   provider = "prisma-client"
@@ -34,11 +37,14 @@ model User {
   status                  AccountStatus?           @default(active)
   deactivatedAt           DateTime?                @map("deactivated_at") @db.Timestamp(6)
   deleteRequestedAt       DateTime?                @map("delete_requested_at") @db.Timestamp(6)
+  /// I no longer need the service | Privacy concerns | Switching to another app | Other
+  deleteReason            String?                  @map("delete_reason") @db.VarChar
   createdAt               DateTime?                @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt               DateTime?                @updatedAt @map("updated_at") @db.Timestamp(6)
   userLoginMethods        UserLoginMethod[]
   userSessions            UserSession[]
   userSettings            UserSettings?
+  userProfileAudiences    UserProfileAudience[]
   notificationPreferences NotificationPreference[]
   reminderPreferences     ReminderPreference[]
   privacySettings         PrivacySetting[]
@@ -54,6 +60,7 @@ model User {
   disputes                Dispute[]
   appointments            Appointment[]
   instantSessions         InstantSession[]
+  waitingListEntries      WaitingListEntry[]
   sessionReviews          SessionReview[]
   liveViewers             LiveViewer[]
   liveReminders           LiveReminder[]
@@ -64,20 +71,29 @@ model User {
   remedies                Remedy[]
   wallet                  Wallet?
   walletTransactions      WalletTransaction[]
-  bankAccounts            BankAccount[]
+  payoutMethods           PayoutMethod[]
   notifications           Notification[]
   supportTickets          SupportTicket[]
+  verificationCodes       VerificationCode[]
+  blockedAccounts         BlockedAccount[]
+  accountRecoveryRequests AccountRecoveryRequest[]
+  platformComplaints      PlatformComplaint[]
+  consultationNotes       ConsultationNote[]
 
   @@map("users")
 }
 
 // ---------- user_login_methods  (01-user.dbml)
 model UserLoginMethod {
-  id      String       @id @db.VarChar
-  userId  String       @map("user_id") @db.VarChar
-  method  LoginMethod?
-  enabled Boolean?     @default(true) @db.Boolean
-  user    User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id            String       @id @db.VarChar
+  userId        String       @map("user_id") @db.VarChar
+  method        LoginMethod?
+  enabled       Boolean?     @default(true) @db.Boolean
+  /// Social account ID (google)
+  providerUid   String?      @map("provider_uid") @db.VarChar
+  providerEmail String?      @map("provider_email") @db.VarChar
+  linkedAt      DateTime?    @map("linked_at") @db.Timestamp(6)
+  user          User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([userId, method], map: "user_login_methods_user_id_method_idx")
   @@map("user_login_methods")
@@ -103,16 +119,42 @@ model UserSession {
 
 // ---------- user_settings  (02-user-settings.dbml)
 model UserSettings {
-  userId           String            @id @map("user_id") @db.VarChar
+  userId                   String            @id @map("user_id") @db.VarChar
   /// English, Tamil, Hindi, Malayalam, Telugu, Marathi
-  defaultLanguage  String?           @map("default_language") @db.VarChar
+  defaultLanguage          String?           @map("default_language") @db.VarChar
   /// Light | Dark
-  theme            String?           @db.VarChar
-  dataExportStatus DataExportStatus? @default(not_requested) @map("data_export_status")
-  updatedAt        DateTime?         @updatedAt @map("updated_at") @db.Timestamp(6)
-  user             User              @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  theme                    String?           @db.VarChar
+  dataExportStatus         DataExportStatus? @default(not_requested) @map("data_export_status")
+  dataExportRequestedAt    DateTime?         @map("data_export_requested_at") @db.Timestamp(6)
+  dataExportReadyAt        DateTime?         @map("data_export_ready_at") @db.Timestamp(6)
+  dataExportUrl            String?           @map("data_export_url") @db.VarChar
+  dataExportExpiresAt      DateTime?         @map("data_export_expires_at") @db.Timestamp(6)
+  showFirstNameOnly        Boolean?          @default(false) @map("show_first_name_only") @db.Boolean
+  usageAnalytics           Boolean?          @default(true) @map("usage_analytics") @db.Boolean
+  personalisedRecs         Boolean?          @default(true) @map("personalised_recs") @db.Boolean
+  marketingComms           Boolean?          @default(false) @map("marketing_comms") @db.Boolean
+  /// Master switch for push notifications
+  pushEnabled              Boolean?          @default(true) @map("push_enabled") @db.Boolean
+  /// Master switch for in-app notifications
+  inAppEnabled             Boolean?          @default(true) @map("in_app_enabled") @db.Boolean
+  kundliShareConsent       Boolean?          @default(false) @map("kundli_share_consent") @db.Boolean
+  kundliConsentAt          DateTime?         @map("kundli_consent_at") @db.Timestamp(6)
+  kundliConsentWithdrawnAt DateTime?         @map("kundli_consent_withdrawn_at") @db.Timestamp(6)
+  updatedAt                DateTime?         @updatedAt @map("updated_at") @db.Timestamp(6)
+  user                     User              @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("user_settings")
+}
+
+// ---------- user_profile_audiences  (02-user-settings.dbml)
+/// Who can view your profile (multi-select: Public, Followers, Subscribers)
+model UserProfileAudience {
+  userId   String   @map("user_id") @db.VarChar
+  audience Audience
+  user     User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([userId, audience])
+  @@map("user_profile_audiences")
 }
 
 // ---------- notification_preferences  (02-user-settings.dbml)
@@ -120,7 +162,7 @@ model NotificationPreference {
   id         String   @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
   userId     String   @map("user_id") @db.VarChar
-  /// appt, text, call, live, subs, posts, remedy, pay, security, account
+  /// appt, text, call, live, subs, posts, remedy, pay, security, account, offers
   category   String?  @db.VarChar
   push       Boolean? @default(true) @db.Boolean
   email      Boolean? @default(false) @db.Boolean
@@ -135,14 +177,17 @@ model NotificationPreference {
 
 // ---------- reminder_preferences  (02-user-settings.dbml)
 model ReminderPreference {
-  id            String   @id @db.VarChar
+  id            String    @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  userId        String   @map("user_id") @db.VarChar
-  /// appointment, remedy, slot expiry, subscription renewal
-  kind          String?  @db.VarChar
-  minutesBefore Int?     @map("minutes_before") @db.Integer
-  enabled       Boolean? @default(true) @db.Boolean
-  user          User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId        String    @map("user_id") @db.VarChar
+  /// appointment, remedy, slot expiry, subscription renewal, daily_insight
+  kind          String?   @db.VarChar
+  /// For reminders before an event
+  minutesBefore Int?      @map("minutes_before") @db.Integer
+  /// For daily reminders at a time of day (daily insight, remedy)
+  reminderTime  DateTime? @map("reminder_time") @db.Time(6)
+  enabled       Boolean?  @default(true) @db.Boolean
+  user          User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("reminder_preferences")
 }
@@ -166,6 +211,9 @@ model Place {
   id                String             @id @db.VarChar
   city              String?            @db.VarChar
   state             String?            @db.VarChar
+  country           String?            @db.VarChar
+  /// e.g. Asia/Kolkata
+  timezone          String?            @db.VarChar
   latitude          Decimal?           @db.Decimal
   longitude         Decimal?           @db.Decimal
   horoscopeProfiles HoroscopeProfile[]
@@ -174,7 +222,7 @@ model Place {
 }
 
 // ---------- horoscope_profiles  (03-horoscope-profile.dbml)
-/// Only one profile per user can be type = self. Charts: Rasi, Navamsa, Hora, Drekkana, Chandra are computed.
+/// Only one profile per user can be type = self (enforce in the first migration with raw SQL: CREATE UNIQUE INDEX horoscope_profiles_one_self ON horoscope_profiles (user_id) WHERE type = self). Charts: Rasi, Navamsa, Hora, Drekkana, Chandra are computed.
 model HoroscopeProfile {
   id                  String               @id @db.VarChar
   userId              String               @map("user_id") @db.VarChar
@@ -196,6 +244,7 @@ model HoroscopeProfile {
   textQuestions       TextQuestion[]
   questionAttachments QuestionAttachment[]
   appointments        Appointment[]
+  instantSessions     InstantSession[]
 
   @@map("horoscope_profiles")
 }
@@ -236,45 +285,83 @@ model HoroscopeShare {
 
 // ---------- astrologers  (06-astrologer.dbml)
 model Astrologer {
-  id                    String               @id @db.VarChar
-  name                  String?              @db.VarChar
-  photoUrl              String?              @map("photo_url") @db.VarChar
+  id                          String                   @id @db.VarChar
+  name                        String?                  @db.VarChar
+  photoUrl                    String?                  @map("photo_url") @db.VarChar
   /// e.g. Vedic · Marriage & Family
-  speciality            String?              @db.VarChar
-  bio                   String?              @db.Text
-  /// Tamil, English
-  languages             String?              @db.VarChar
-  experienceYears       Int?                 @map("experience_years") @db.Integer
-  rating                Decimal?             @db.Decimal
-  reviewsCount          Int?                 @map("reviews_count") @db.Integer
-  isOnline              Boolean?             @map("is_online") @db.Boolean
-  isVerified            Boolean?             @map("is_verified") @db.Boolean
-  callRatePerMin        Int?                 @map("call_rate_per_min") @db.Integer
-  chatRatePerMin        Int?                 @map("chat_rate_per_min") @db.Integer
-  apptPrice15           Int?                 @map("appt_price_15") @db.Integer
-  apptPrice30           Int?                 @map("appt_price_30") @db.Integer
-  questionPriceGeneral  Int?                 @map("question_price_general") @db.Integer
-  questionPricePersonal Int?                 @map("question_price_personal") @db.Integer
-  horoscopeShares       HoroscopeShare[]
-  astrologerCategories  AstrologerCategory[]
-  follows               Follow[]
-  savedAstrologers      SavedAstrologer[]
-  astrologerPosts       AstrologerPost[]
-  campaigns             Campaign[]
-  slotPurchases         SlotPurchase[]
-  textQuestions         TextQuestion[]
-  appointments          Appointment[]
-  instantSessions       InstantSession[]
-  sessionReviews        SessionReview[]
-  liveSessions          LiveSession[]
-  subscriptionPlans     SubscriptionPlan[]
-  subscriptions         Subscription[]
-  perkOffers            PerkOffer[]
-  perkPurchases         PerkPurchase[]
-  benefitQuestions      BenefitQuestion[]
-  remedies              Remedy[]
+  speciality                  String?                  @db.VarChar
+  bio                         String?                  @db.Text
+  experienceYears             Int?                     @map("experience_years") @db.Integer
+  rating                      Decimal?                 @db.Decimal
+  reviewsCount                Int?                     @map("reviews_count") @db.Integer
+  availability                AvailabilityStatus?      @default(offline)
+  isVerified                  Boolean?                 @map("is_verified") @db.Boolean
+  /// New badge: joined 45 days ago or less
+  joinedAt                    DateTime?                @map("joined_at") @db.Timestamp(6)
+  callRatePerMin              Int?                     @map("call_rate_per_min") @db.Integer
+  chatRatePerMin              Int?                     @map("chat_rate_per_min") @db.Integer
+  apptPrice15                 Int?                     @map("appt_price_15") @db.Integer
+  apptPrice30                 Int?                     @map("appt_price_30") @db.Integer
+  questionPriceGeneral        Int?                     @map("question_price_general") @db.Integer
+  questionPricePersonal       Int?                     @map("question_price_personal") @db.Integer
+  /// Ask Anything offer
+  questionDiscountGeneralPct  Int?                     @default(0) @map("question_discount_general_pct") @db.Integer
+  questionDiscountPersonalPct Int?                     @default(0) @map("question_discount_personal_pct") @db.Integer
+  /// New slots cannot be bought
+  textQuestionsSuspended      Boolean?                 @default(false) @map("text_questions_suspended") @db.Boolean
+  textQuestionsSuspendedAt    DateTime?                @map("text_questions_suspended_at") @db.Timestamp(6)
+  horoscopeShares             HoroscopeShare[]
+  astrologerLanguages         AstrologerLanguage[]
+  astrologerTags              AstrologerTag[]
+  astrologerCategories        AstrologerCategory[]
+  follows                     Follow[]
+  savedAstrologers            SavedAstrologer[]
+  astrologerPosts             AstrologerPost[]
+  campaigns                   Campaign[]
+  slotPurchases               SlotPurchase[]
+  textQuestions               TextQuestion[]
+  appointments                Appointment[]
+  astrologerAvailability      AstrologerAvailability[]
+  instantSessions             InstantSession[]
+  waitingListEntries          WaitingListEntry[]
+  sessionReviews              SessionReview[]
+  liveSessions                LiveSession[]
+  subscriptionPlans           SubscriptionPlan[]
+  subscriptions               Subscription[]
+  perkOffers                  PerkOffer[]
+  perkPurchases               PerkPurchase[]
+  benefitQuestions            BenefitQuestion[]
+  remedies                    Remedy[]
+  blockedAccounts             BlockedAccount[]
+  consultationNotes           ConsultationNote[]
 
   @@map("astrologers")
+}
+
+// ---------- astrologer_languages  (06-astrologer.dbml)
+model AstrologerLanguage {
+  astrologerId String     @map("astrologer_id") @db.VarChar
+  /// Tamil, English, Hindi …
+  language     String     @db.VarChar
+  astrologer   Astrologer @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([astrologerId, language])
+  @@map("astrologer_languages")
+}
+
+// ---------- astrologer_tags  (06-astrologer.dbml)
+model AstrologerTag {
+  id           String     @id @db.VarChar
+  astrologerId String     @map("astrologer_id") @db.VarChar
+  kind         TagKind?
+  /// e.g. Marriage, Career
+  value        String     @db.VarChar
+  /// Extra search words
+  keywords     String?    @db.VarChar
+  astrologer   Astrologer @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([astrologerId, kind, value], map: "astrologer_tags_astrologer_id_kind_value_idx")
+  @@map("astrologer_tags")
 }
 
 // ---------- categories  (06-astrologer.dbml)
@@ -324,25 +411,42 @@ model SavedAstrologer {
 
 // ---------- astrologer_posts  (09-astrologer-post.dbml)
 model AstrologerPost {
-  id            String          @id @db.VarChar
+  id              String          @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  astrologerId  String          @map("astrologer_id") @db.VarChar
+  astrologerId    String          @map("astrologer_id") @db.VarChar
   /// Daily, Weekly, Monthly Predictions, Special Events
-  category      String?         @db.VarChar
-  visibility    PostVisibility?
-  title         String?         @db.VarChar
-  preview       String?         @db.Text
-  body          String?         @db.Text
-  imageUrl      String?         @map("image_url") @db.VarChar
-  likesCount    Int?            @default(0) @map("likes_count") @db.Integer
-  commentsCount Int?            @default(0) @map("comments_count") @db.Integer
-  publishedAt   DateTime?       @map("published_at") @db.Timestamp(6)
-  astrologer    Astrologer      @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  postLikes     PostLike[]
-  postComments  PostComment[]
-  savedJournals SavedJournal[]
+  category        String?         @db.VarChar
+  visibility      PostVisibility?
+  title           String?         @db.VarChar
+  preview         String?         @db.Text
+  body            String?         @db.Text
+  imageUrl        String?         @map("image_url") @db.VarChar
+  /// Event box (📅)
+  eventAt         DateTime?       @map("event_at") @db.Timestamp(6)
+  eventText       String?         @map("event_text") @db.Text
+  /// 12 Rasis with one line each
+  rasiPredictions Json?           @map("rasi_predictions") @db.Json
+  likesCount      Int?            @default(0) @map("likes_count") @db.Integer
+  commentsCount   Int?            @default(0) @map("comments_count") @db.Integer
+  publishedAt     DateTime?       @map("published_at") @db.Timestamp(6)
+  astrologer      Astrologer      @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  postTiers       PostTier[]
+  postLikes       PostLike[]
+  postComments    PostComment[]
+  savedJournals   SavedJournal[]
 
   @@map("astrologer_posts")
+}
+
+// ---------- post_tiers  (09-astrologer-post.dbml)
+/// Tiers that can read a subscribers-only post
+model PostTier {
+  postId String         @map("post_id") @db.VarChar
+  tier   Tier
+  post   AstrologerPost @relation(fields: [postId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([postId, tier])
+  @@map("post_tiers")
 }
 
 // ---------- post_likes  (09-astrologer-post.dbml)
@@ -470,21 +574,48 @@ model TextQuestion {
   amount              Int?                 @db.Integer
   status              QuestionStatus?      @default(waiting)
   submittedAt         DateTime?            @map("submitted_at") @db.Timestamp(6)
+  /// Astrologer opened the question
+  openedAt            DateTime?            @map("opened_at") @db.Timestamp(6)
   answer              String?              @db.Text
+  /// Links added to the answer
+  answerLinks         Json?                @map("answer_links") @db.Json
   answeredAt          DateTime?            @map("answered_at") @db.Timestamp(6)
+  /// User read the answer
+  answerReadAt        DateTime?            @map("answer_read_at") @db.Timestamp(6)
   autoCompletedAt     DateTime?            @map("auto_completed_at") @db.Timestamp(6)
+  cancelledAt         DateTime?            @map("cancelled_at") @db.Timestamp(6)
+  refundTransactionId String?              @map("refund_transaction_id") @db.VarChar
+  refundStartedAt     DateTime?            @map("refund_started_at") @db.Timestamp(6)
+  refundedAt          DateTime?            @map("refunded_at") @db.Timestamp(6)
   user                User                 @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   astrologer          Astrologer           @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   campaign            Campaign?            @relation(fields: [campaignId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   slotPurchase        SlotPurchase?        @relation(fields: [slotPurchaseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   profile             HoroscopeProfile?    @relation(fields: [profileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refundTransaction   WalletTransaction?   @relation(fields: [refundTransactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  questionCorrections QuestionCorrection[]
   questionAttachments QuestionAttachment[]
   questionReview      QuestionReview?
   dispute             Dispute?
   benefitQuestion     BenefitQuestion?
   remedies            Remedy[]
+  platformComplaints  PlatformComplaint[]
+  consultationNotes   ConsultationNote[]
 
   @@map("text_questions")
+}
+
+// ---------- question_corrections  (13-text-question.dbml)
+model QuestionCorrection {
+  id              String       @id @db.VarChar
+  questionId      String       @map("question_id") @db.VarChar
+  originalText    String?      @map("original_text") @db.Text
+  replacementText String?      @map("replacement_text") @db.Text
+  requestedAt     DateTime?    @map("requested_at") @db.Timestamp(6)
+  resubmittedAt   DateTime?    @map("resubmitted_at") @db.Timestamp(6)
+  question        TextQuestion @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("question_corrections")
 }
 
 // ---------- question_attachments  (13-text-question.dbml)
@@ -494,6 +625,10 @@ model QuestionAttachment {
   questionId      String            @map("question_id") @db.VarChar
   fileName        String?           @map("file_name") @db.VarChar
   fileUrl         String?           @map("file_url") @db.VarChar
+  mimeType        String?           @map("mime_type") @db.VarChar
+  sizeBytes       Int?              @map("size_bytes") @db.Integer
+  /// user | astrologer
+  uploadedBy      String?           @map("uploaded_by") @db.VarChar
   linkedProfileId String?           @map("linked_profile_id") @db.VarChar
   question        TextQuestion      @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   linkedProfile   HoroscopeProfile? @relation(fields: [linkedProfileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -504,17 +639,20 @@ model QuestionAttachment {
 // ---------- question_reviews  (14-question-review.dbml)
 /// Allowed only while answered and within 7 days
 model QuestionReview {
-  id         String       @id @db.VarChar
+  id         String        @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  questionId String       @unique @map("question_id") @db.VarChar
+  questionId String        @unique @map("question_id") @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  userId     String       @map("user_id") @db.VarChar
+  userId     String        @map("user_id") @db.VarChar
   /// 1 to 5
-  stars      Int?         @db.Integer
-  text       String?      @db.Text
-  createdAt  DateTime?    @map("created_at") @db.Timestamp(6)
-  question   TextQuestion @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  user       User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  stars      Int?          @db.Integer
+  text       String?       @db.Text
+  /// Only published reviews count
+  status     ReviewStatus? @default(published)
+  hiddenAt   DateTime?     @map("hidden_at") @db.Timestamp(6)
+  createdAt  DateTime?     @map("created_at") @db.Timestamp(6)
+  question   TextQuestion  @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user       User          @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("question_reviews")
 }
@@ -537,6 +675,7 @@ model Dispute {
   adminDecision String?        @map("admin_decision") @db.Text
   question      TextQuestion   @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user          User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  remedies      Remedy[]
 
   @@map("disputes")
 }
@@ -549,6 +688,16 @@ model Appointment {
   // CHANGED from DBML: NOT NULL added (business-flow decision)
   astrologerId           String                  @map("astrologer_id") @db.VarChar
   profileId              String?                 @map("profile_id") @db.VarChar
+  /// Name, DOB, birth time and place at booking
+  personSnapshot         Json?                   @map("person_snapshot") @db.Json
+  /// Consultation purpose
+  purpose                String?                 @db.VarChar
+  /// What would you like to discuss?
+  discussionNote         String?                 @map("discussion_note") @db.Text
+  /// Consultation booked from a perk offer
+  perkPurchaseId         String?                 @map("perk_purchase_id") @db.VarChar
+  /// Replaces …
+  replacesAppointmentId  String?                 @unique @map("replaces_appointment_id") @db.VarChar
   /// Voice | Video
   mode                   String?                 @db.VarChar
   startAt                DateTime?               @map("start_at") @db.Timestamp(6)
@@ -561,16 +710,63 @@ model Appointment {
   payVia                 String?                 @map("pay_via") @db.VarChar
   transactionId          String?                 @map("transaction_id") @db.VarChar
   bookedAt               DateTime?               @map("booked_at") @db.Timestamp(6)
+  joinedAt               DateTime?               @map("joined_at") @db.Timestamp(6)
+  callStartedAt          DateTime?               @map("call_started_at") @db.Timestamp(6)
+  callEndedAt            DateTime?               @map("call_ended_at") @db.Timestamp(6)
+  endReason              String?                 @map("end_reason") @db.VarChar
   cancelledAt            DateTime?               @map("cancelled_at") @db.Timestamp(6)
+  /// user | astrologer
+  cancelledBy            String?                 @map("cancelled_by") @db.VarChar
+  cancelReason           String?                 @map("cancel_reason") @db.Text
+  refundStatus           RefundStatus?           @map("refund_status")
+  refundAmount           Int?                    @map("refund_amount") @db.Integer
+  refundTransactionId    String?                 @map("refund_transaction_id") @db.VarChar
+  refundedAt             DateTime?               @map("refunded_at") @db.Timestamp(6)
   user                   User                    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   astrologer             Astrologer              @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   profile                HoroscopeProfile?       @relation(fields: [profileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  transaction            WalletTransaction?      @relation(fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  perkPurchase           PerkPurchase?           @relation(fields: [perkPurchaseId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replacesAppointment    Appointment?            @relation("AppointmentReplacesappointment", fields: [replacesAppointmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  transaction            WalletTransaction?      @relation("AppointmentTransaction", fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refundTransaction      WalletTransaction?      @relation("AppointmentRefundtransaction", fields: [refundTransactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replacedBy             Appointment?            @relation("AppointmentReplacesappointment")
+  appointmentReschedules AppointmentReschedule[]
   appointmentAttachments AppointmentAttachment[]
-  sessionReviews         SessionReview[]
+  sessionReview          SessionReview?
   remedies               Remedy[]
+  platformComplaints     PlatformComplaint[]
+  consultationNotes      ConsultationNote[]
 
   @@map("appointments")
+}
+
+// ---------- appointment_reschedules  (16-appointment.dbml)
+model AppointmentReschedule {
+  id            String      @id @db.VarChar
+  appointmentId String      @map("appointment_id") @db.VarChar
+  fromStartAt   DateTime?   @map("from_start_at") @db.Timestamp(6)
+  toStartAt     DateTime?   @map("to_start_at") @db.Timestamp(6)
+  /// user | astrologer
+  rescheduledBy String?     @map("rescheduled_by") @db.VarChar
+  reason        String?     @db.Text
+  createdAt     DateTime?   @map("created_at") @db.Timestamp(6)
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("appointment_reschedules")
+}
+
+// ---------- astrologer_availability  (16-appointment.dbml)
+model AstrologerAvailability {
+  id           String     @id @db.VarChar
+  astrologerId String     @map("astrologer_id") @db.VarChar
+  startsAt     DateTime   @map("starts_at") @db.Timestamp(6)
+  /// 15 | 30
+  durationMin  Int?       @map("duration_min") @db.Integer
+  isBooked     Boolean?   @default(false) @map("is_booked") @db.Boolean
+  astrologer   Astrologer @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([astrologerId, startsAt], map: "astrologer_availability_astrologer_id_starts_at_idx")
+  @@map("astrologer_availability")
 }
 
 // ---------- appointment_attachments  (16-appointment.dbml)
@@ -580,6 +776,10 @@ model AppointmentAttachment {
   appointmentId String      @map("appointment_id") @db.VarChar
   fileName      String?     @map("file_name") @db.VarChar
   fileUrl       String?     @map("file_url") @db.VarChar
+  mimeType      String?     @map("mime_type") @db.VarChar
+  sizeBytes     Int?        @map("size_bytes") @db.Integer
+  /// user | astrologer
+  uploadedBy    String?     @map("uploaded_by") @db.VarChar
   appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("appointment_attachments")
@@ -588,59 +788,112 @@ model AppointmentAttachment {
 // ---------- instant_sessions  (17-instant-session.dbml)
 model InstantSession {
   /// CL-xxxxx / CH-xxxxx
-  id                 String              @id @db.VarChar
+  id                  String              @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  userId             String              @map("user_id") @db.VarChar
+  userId              String              @map("user_id") @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  astrologerId       String              @map("astrologer_id") @db.VarChar
-  kind               SessionKind?
+  astrologerId        String              @map("astrologer_id") @db.VarChar
+  kind                SessionKind?
+  profileId           String?             @map("profile_id") @db.VarChar
+  /// Birth details sent with the request
+  personSnapshot      Json?               @map("person_snapshot") @db.Json
   /// 5 | 10 | 15
-  packageMin         Int?                @map("package_min") @db.Integer
-  ratePerMin         Int?                @map("rate_per_min") @db.Integer
-  prepaidAmount      Int?                @map("prepaid_amount") @db.Integer
-  usedMin            Int?                @map("used_min") @db.Integer
-  refundAmount       Int?                @default(0) @map("refund_amount") @db.Integer
-  status             SessionStatus?
-  bookedAt           DateTime?           @map("booked_at") @db.Timestamp(6)
-  startAt            DateTime?           @map("start_at") @db.Timestamp(6)
-  endAt              DateTime?           @map("end_at") @db.Timestamp(6)
-  payVia             String?             @map("pay_via") @db.VarChar
-  transactionId      String?             @map("transaction_id") @db.VarChar
-  note               String?             @db.Text
-  user               User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  astrologer         Astrologer          @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  transaction        WalletTransaction?  @relation(fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  chatMessages       ChatMessage[]
-  sessionAttachments SessionAttachment[]
-  sessionReviews     SessionReview[]
-  remedies           Remedy[]
+  packageMin          Int?                @map("package_min") @db.Integer
+  ratePerMin          Int?                @map("rate_per_min") @db.Integer
+  prepaidAmount       Int?                @map("prepaid_amount") @db.Integer
+  usedMin             Int?                @map("used_min") @db.Integer
+  refundAmount        Int?                @default(0) @map("refund_amount") @db.Integer
+  status              SessionStatus?
+  bookedAt            DateTime?           @map("booked_at") @db.Timestamp(6)
+  requestedAt         DateTime?           @map("requested_at") @db.Timestamp(6)
+  /// Accepted / declined time
+  respondedAt         DateTime?           @map("responded_at") @db.Timestamp(6)
+  startAt             DateTime?           @map("start_at") @db.Timestamp(6)
+  endAt               DateTime?           @map("end_at") @db.Timestamp(6)
+  endReason           SessionEndReason?   @map("end_reason")
+  payVia              String?             @map("pay_via") @db.VarChar
+  transactionId       String?             @map("transaction_id") @db.VarChar
+  refundTransactionId String?             @map("refund_transaction_id") @db.VarChar
+  refundedAt          DateTime?           @map("refunded_at") @db.Timestamp(6)
+  note                String?             @db.Text
+  user                User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  astrologer          Astrologer          @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  profile             HoroscopeProfile?   @relation(fields: [profileId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  transaction         WalletTransaction?  @relation("InstantSessionTransaction", fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refundTransaction   WalletTransaction?  @relation("InstantSessionRefundtransaction", fields: [refundTransactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessionExtensions   SessionExtension[]
+  chatMessages        ChatMessage[]
+  sessionAttachments  SessionAttachment[]
+  sessionReview       SessionReview?
+  remedies            Remedy[]
+  platformComplaints  PlatformComplaint[]
+  consultationNotes   ConsultationNote[]
 
   @@map("instant_sessions")
+}
+
+// ---------- session_extensions  (17-instant-session.dbml)
+model SessionExtension {
+  id            String             @id @db.VarChar
+  sessionId     String             @map("session_id") @db.VarChar
+  /// 5 | 10 | 15
+  minutes       Int?               @db.Integer
+  amount        Int?               @db.Integer
+  transactionId String?            @map("transaction_id") @db.VarChar
+  createdAt     DateTime?          @map("created_at") @db.Timestamp(6)
+  session       InstantSession     @relation(fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  transaction   WalletTransaction? @relation(fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("session_extensions")
+}
+
+// ---------- waiting_list_entries  (17-instant-session.dbml)
+/// At most one active entry per user and 3 per astrologer (checked by the app)
+model WaitingListEntry {
+  id           String          @id @db.VarChar
+  userId       String          @map("user_id") @db.VarChar
+  astrologerId String          @map("astrologer_id") @db.VarChar
+  kind         SessionKind?
+  position     Int?            @db.Integer
+  status       WaitlistStatus? @default(waiting)
+  joinedAt     DateTime?       @map("joined_at") @db.Timestamp(6)
+  offeredAt    DateTime?       @map("offered_at") @db.Timestamp(6)
+  user         User            @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  astrologer   Astrologer      @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("waiting_list_entries")
 }
 
 // ---------- chat_messages  (17-instant-session.dbml)
 /// Transcript visible for 24 hours after end_at
 model ChatMessage {
-  id        String         @id @db.VarChar
+  id           String             @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  sessionId String         @map("session_id") @db.VarChar
-  /// user | astrologer
-  sender    String?        @db.VarChar
-  text      String?        @db.Text
-  sentAt    DateTime?      @map("sent_at") @db.Timestamp(6)
-  session   InstantSession @relation(fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessionId    String             @map("session_id") @db.VarChar
+  /// user | astrologer | system
+  sender       String?            @db.VarChar
+  text         String?            @db.Text
+  attachmentId String?            @map("attachment_id") @db.VarChar
+  sentAt       DateTime?          @map("sent_at") @db.Timestamp(6)
+  session      InstantSession     @relation(fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  attachment   SessionAttachment? @relation(fields: [attachmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("chat_messages")
 }
 
 // ---------- session_attachments  (17-instant-session.dbml)
 model SessionAttachment {
-  id        String         @id @db.VarChar
+  id           String         @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  sessionId String         @map("session_id") @db.VarChar
-  fileName  String?        @map("file_name") @db.VarChar
-  fileUrl   String?        @map("file_url") @db.VarChar
-  session   InstantSession @relation(fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessionId    String         @map("session_id") @db.VarChar
+  fileName     String?        @map("file_name") @db.VarChar
+  fileUrl      String?        @map("file_url") @db.VarChar
+  mimeType     String?        @map("mime_type") @db.VarChar
+  sizeBytes    Int?           @map("size_bytes") @db.Integer
+  /// user | astrologer
+  uploadedBy   String?        @map("uploaded_by") @db.VarChar
+  session      InstantSession @relation(fields: [sessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  chatMessages ChatMessage[]
 
   @@map("session_attachments")
 }
@@ -654,11 +907,16 @@ model SessionReview {
   astrologerId     String          @map("astrologer_id") @db.VarChar
   /// Appointment | Instant Call | Instant Chat
   source           String?         @db.VarChar
-  appointmentId    String?         @map("appointment_id") @db.VarChar
-  instantSessionId String?         @map("instant_session_id") @db.VarChar
+  /// One review per appointment
+  appointmentId    String?         @unique @map("appointment_id") @db.VarChar
+  /// One review per session
+  instantSessionId String?         @unique @map("instant_session_id") @db.VarChar
   /// 1 to 5
   stars            Int?            @db.Integer
   text             String?         @db.Text
+  /// Only published reviews count
+  status           ReviewStatus?   @default(published)
+  hiddenAt         DateTime?       @map("hidden_at") @db.Timestamp(6)
   createdAt        DateTime?       @map("created_at") @db.Timestamp(6)
   user             User            @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   astrologer       Astrologer      @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -675,12 +933,13 @@ model LiveSession {
   astrologerId  String         @map("astrologer_id") @db.VarChar
   topic         String?        @db.VarChar
   audience      LiveAudience?
-  minTier       String?        @map("min_tier") @db.VarChar
+  minTier       Tier?          @map("min_tier")
   status        LiveStatus?
   scheduledAt   DateTime?      @map("scheduled_at") @db.Timestamp(6)
   startedAt     DateTime?      @map("started_at") @db.Timestamp(6)
   endedAt       DateTime?      @map("ended_at") @db.Timestamp(6)
   viewersCount  Int?           @default(0) @map("viewers_count") @db.Integer
+  isFeatured    Boolean?       @default(false) @map("is_featured") @db.Boolean
   astrologer    Astrologer     @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   liveViewers   LiveViewer[]
   liveReminders LiveReminder[]
@@ -705,6 +964,8 @@ model LiveViewer {
 model LiveReminder {
   liveId    String      @map("live_id") @db.VarChar
   userId    String      @map("user_id") @db.VarChar
+  remind1h  Boolean?    @default(false) @map("remind_1h") @db.Boolean
+  remind24h Boolean?    @default(false) @map("remind_24h") @db.Boolean
   createdAt DateTime?   @map("created_at") @db.Timestamp(6)
   live      LiveSession @relation(fields: [liveId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user      User        @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -731,30 +992,66 @@ model SubscriptionPlan {
 }
 
 // ---------- subscriptions  (20-subscription.dbml)
-/// One live plan per astrologer; a new plan replaces the old one
+/// One live plan per astrologer; a new plan replaces the old one (enforce in the first migration with raw SQL: CREATE UNIQUE INDEX subscriptions_one_active ON subscriptions (user_id, astrologer_id) WHERE status = active)
 model Subscription {
   /// SUB-xxxxx
-  id                   String              @id @db.VarChar
+  id                    String                    @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  userId               String              @map("user_id") @db.VarChar
+  userId                String                    @map("user_id") @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  planId               String              @map("plan_id") @db.VarChar
+  planId                String                    @map("plan_id") @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  astrologerId         String              @map("astrologer_id") @db.VarChar
-  pricePaid            Int?                @map("price_paid") @db.Integer
-  startsAt             DateTime?           @map("starts_at") @db.Timestamp(6)
-  endsAt               DateTime?           @map("ends_at") @db.Timestamp(6)
-  autoRenew            Boolean?            @default(false) @map("auto_renew") @db.Boolean
-  status               SubscriptionStatus?
-  benefitQuestionsUsed Int?                @default(0) @map("benefit_questions_used") @db.Integer
-  transactionId        String?             @map("transaction_id") @db.VarChar
-  user                 User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  plan                 SubscriptionPlan    @relation(fields: [planId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  astrologer           Astrologer          @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  transaction          WalletTransaction?  @relation(fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  benefitQuestions     BenefitQuestion[]
+  astrologerId          String                    @map("astrologer_id") @db.VarChar
+  pricePaid             Int?                      @map("price_paid") @db.Integer
+  startsAt              DateTime?                 @map("starts_at") @db.Timestamp(6)
+  endsAt                DateTime?                 @map("ends_at") @db.Timestamp(6)
+  autoRenew             Boolean?                  @default(false) @map("auto_renew") @db.Boolean
+  status                SubscriptionStatus?
+  cancelledAt           DateTime?                 @map("cancelled_at") @db.Timestamp(6)
+  cancelReason          SubscriptionCancelReason? @map("cancel_reason")
+  replacedById          String?                   @map("replaced_by_id") @db.VarChar
+  /// First payment; renewals in subscription_payments
+  transactionId         String?                   @map("transaction_id") @db.VarChar
+  user                  User                      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  plan                  SubscriptionPlan          @relation(fields: [planId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  astrologer            Astrologer                @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replacedBy            Subscription?             @relation("SubscriptionReplacedby", fields: [replacedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  transaction           WalletTransaction?        @relation(fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replacedSubscriptions Subscription[]            @relation("SubscriptionReplacedby")
+  benefitGrants         BenefitGrant[]
+  subscriptionPayments  SubscriptionPayment[]
+  benefitQuestions      BenefitQuestion[]
 
   @@map("subscriptions")
+}
+
+// ---------- benefit_grants  (20-subscription.dbml)
+model BenefitGrant {
+  id             String       @id @db.VarChar
+  subscriptionId String       @map("subscription_id") @db.VarChar
+  total          Int?         @db.Integer
+  used           Int?         @default(0) @db.Integer
+  grantedAt      DateTime?    @map("granted_at") @db.Timestamp(6)
+  /// granted_at + 7 days
+  expiresAt      DateTime?    @map("expires_at") @db.Timestamp(6)
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("benefit_grants")
+}
+
+// ---------- subscription_payments  (20-subscription.dbml)
+model SubscriptionPayment {
+  id             String             @id @db.VarChar
+  subscriptionId String             @map("subscription_id") @db.VarChar
+  transactionId  String?            @map("transaction_id") @db.VarChar
+  amount         Int?               @db.Integer
+  periodStart    DateTime?          @map("period_start") @db.Timestamp(6)
+  periodEnd      DateTime?          @map("period_end") @db.Timestamp(6)
+  paidAt         DateTime?          @map("paid_at") @db.Timestamp(6)
+  subscription   Subscription       @relation(fields: [subscriptionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  transaction    WalletTransaction? @relation(fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("subscription_payments")
 }
 
 // ---------- plus_memberships  (21-astroconnect-plus.dbml)
@@ -816,21 +1113,24 @@ model PlusPerkUsage {
 
 // ---------- perk_offers  (22-perk-benefit.dbml)
 model PerkOffer {
-  id            String         @id @db.VarChar
+  id             String         @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  astrologerId  String         @map("astrologer_id") @db.VarChar
-  title         String?        @db.VarChar
-  kind          OfferKind?
-  description   String?        @db.Text
-  includes      String?        @db.VarChar
-  questions     Int?           @default(0) @db.Integer
-  originalPrice Int?           @map("original_price") @db.Integer
-  price         Int?           @db.Integer
-  validDays     Int?           @map("valid_days") @db.Integer
+  astrologerId   String         @map("astrologer_id") @db.VarChar
+  title          String?        @db.VarChar
+  kind           OfferKind?
+  description    String?        @db.Text
+  includes       String?        @db.VarChar
+  questions      Int?           @default(0) @db.Integer
+  originalPrice  Int?           @map("original_price") @db.Integer
+  price          Int?           @db.Integer
+  validDays      Int?           @map("valid_days") @db.Integer
   /// Popular, Limited offer
-  badge         String?        @db.VarChar
-  astrologer    Astrologer     @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  perkPurchases PerkPurchase[]
+  badge          String?        @db.VarChar
+  /// Offer end time
+  availableUntil DateTime?      @map("available_until") @db.Timestamp(6)
+  isActive       Boolean?       @default(true) @map("is_active") @db.Boolean
+  astrologer     Astrologer     @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  perkPurchases  PerkPurchase[]
 
   @@map("perk_offers")
 }
@@ -855,6 +1155,7 @@ model PerkPurchase {
   offer            PerkOffer          @relation(fields: [offerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   astrologer       Astrologer         @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   transaction      WalletTransaction? @relation(fields: [transactionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointments     Appointment[]
   benefitQuestions BenefitQuestion[]
 
   @@map("perk_purchases")
@@ -891,11 +1192,12 @@ model Remedy {
   userId           String          @map("user_id") @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
   astrologerId     String          @map("astrologer_id") @db.VarChar
-  /// Appointment | Instant session | Text question
+  /// Appointment | Instant session | Text question | Dispute
   source           String?         @db.VarChar
   appointmentId    String?         @map("appointment_id") @db.VarChar
   instantSessionId String?         @map("instant_session_id") @db.VarChar
   questionId       String?         @map("question_id") @db.VarChar
+  disputeId        String?         @map("dispute_id") @db.VarChar
   title            String?         @db.VarChar
   instructions     String?         @db.Text
   days             Int?            @db.Integer
@@ -908,6 +1210,7 @@ model Remedy {
   appointment      Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   instantSession   InstantSession? @relation(fields: [instantSessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   question         TextQuestion?   @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  dispute          Dispute?        @relation(fields: [disputeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   remedyDays       RemedyDay[]
 
   @@map("remedies")
@@ -942,44 +1245,73 @@ model Wallet {
 // ---------- wallet_transactions  (24-wallet-transaction.dbml)
 model WalletTransaction {
   /// TXN-xxxxxx
-  id              String           @id @db.VarChar
+  id                    String                @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  userId          String           @map("user_id") @db.VarChar
-  type            TxnType?
-  method          PayMethod?
-  amount          Int?             @db.Integer
+  userId                String                @map("user_id") @db.VarChar
+  type                  TxnType?
+  method                PayMethod?
+  amount                Int?                  @db.Integer
   /// +1 credit, -1 debit, 0 paid directly
-  direction       Int?             @db.Integer
+  direction             Int?                  @db.Integer
   /// e.g. Refund · appointment cancelled · Arvind Nair
-  label           String?          @db.VarChar
-  /// appointment, instant_session, slot_purchase, subscription, perk, plus, withdrawal
-  refType         String?          @map("ref_type") @db.VarChar
-  refId           String?          @map("ref_id") @db.VarChar
-  status          TxnStatus?
-  createdAt       DateTime?        @map("created_at") @db.Timestamp(6)
-  user            User             @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  slotPurchases   SlotPurchase[]
-  appointments    Appointment[]
-  instantSessions InstantSession[]
-  subscriptions   Subscription[]
-  plusPayments    PlusPayment[]
-  perkPurchases   PerkPurchase[]
+  label                 String?               @db.VarChar
+  /// appointment, instant_session, session_extension, slot_purchase, text_question, subscription, perk, plus, withdrawal
+  refType               String?               @map("ref_type") @db.VarChar
+  refId                 String?               @map("ref_id") @db.VarChar
+  /// To/From party
+  partyName             String?               @map("party_name") @db.VarChar
+  purpose               String?               @db.VarChar
+  /// e.g. UPI ••42
+  instrumentMasked      String?               @map("instrument_masked") @db.VarChar
+  /// Refund for (the original reference)
+  refundOfTxnId         String?               @map("refund_of_txn_id") @db.VarChar
+  /// Where a withdrawal went
+  payoutMethodId        String?               @map("payout_method_id") @db.VarChar
+  status                TxnStatus?
+  createdAt             DateTime?             @map("created_at") @db.Timestamp(6)
+  /// Pending -> Successful / Failed time
+  completedAt           DateTime?             @map("completed_at") @db.Timestamp(6)
+  user                  User                  @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  refundOfTxn           WalletTransaction?    @relation("WalletTransactionRefundoftxn", fields: [refundOfTxnId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payoutMethod          PayoutMethod?         @relation(fields: [payoutMethodId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  slotPurchases         SlotPurchase[]
+  textQuestionRefunds   TextQuestion[]
+  appointments          Appointment[]         @relation("AppointmentTransaction")
+  appointmentRefunds    Appointment[]         @relation("AppointmentRefundtransaction")
+  instantSessions       InstantSession[]      @relation("InstantSessionTransaction")
+  instantSessionRefunds InstantSession[]      @relation("InstantSessionRefundtransaction")
+  sessionExtensions     SessionExtension[]
+  subscriptions         Subscription[]
+  subscriptionPayments  SubscriptionPayment[]
+  plusPayments          PlusPayment[]
+  perkPurchases         PerkPurchase[]
+  refunds               WalletTransaction[]   @relation("WalletTransactionRefundoftxn")
 
   @@map("wallet_transactions")
 }
 
-// ---------- bank_accounts  (24-wallet-transaction.dbml)
-model BankAccount {
-  id            String   @id @db.VarChar
+// ---------- payout_methods  (24-wallet-transaction.dbml)
+model PayoutMethod {
+  id                 String              @id @db.VarChar
   // CHANGED from DBML: NOT NULL added (business-flow decision)
-  userId        String   @map("user_id") @db.VarChar
-  holderName    String?  @map("holder_name") @db.VarChar
-  accountMasked String?  @map("account_masked") @db.VarChar
-  ifsc          String?  @db.VarChar
-  isDefault     Boolean? @map("is_default") @db.Boolean
-  user          User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId             String              @map("user_id") @db.VarChar
+  kind               PayoutKind?
+  holderName         String?             @map("holder_name") @db.VarChar
+  bankName           String?             @map("bank_name") @db.VarChar
+  accountMasked      String?             @map("account_masked") @db.VarChar
+  /// For the duplicate check
+  accountHash        String?             @map("account_hash") @db.VarChar
+  ifsc               String?             @db.VarChar
+  upiId              String?             @map("upi_id") @db.VarChar
+  isVerified         Boolean?            @default(false) @map("is_verified") @db.Boolean
+  isDefault          Boolean?            @map("is_default") @db.Boolean
+  createdAt          DateTime?           @map("created_at") @db.Timestamp(6)
+  user               User                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  walletTransactions WalletTransaction[]
 
-  @@map("bank_accounts")
+  @@unique([userId, accountHash], map: "payout_methods_user_id_account_hash_idx")
+  @@unique([userId, upiId], map: "payout_methods_user_id_upi_id_idx")
+  @@map("payout_methods")
 }
 
 // ---------- notifications  (25-notification.dbml)
@@ -995,7 +1327,11 @@ model Notification {
   summary   Json?          @db.Json
   /// e.g. /wallet, /perks/plans
   link      String?        @db.VarChar
+  /// Source record type (avoids duplicates)
+  refType   String?        @map("ref_type") @db.VarChar
+  refId     String?        @map("ref_id") @db.VarChar
   isRead    Boolean?       @default(false) @map("is_read") @db.Boolean
+  readAt    DateTime?      @map("read_at") @db.Timestamp(6)
   createdAt DateTime?      @map("created_at") @db.Timestamp(6)
   user      User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
@@ -1015,6 +1351,8 @@ model SupportTicket {
   relatedId           String?               @map("related_id") @db.VarChar
   status              TicketStatus?         @default(open)
   reopened            Boolean?              @default(false) @db.Boolean
+  /// Reopen allowed only once
+  reopenRequestedAt   DateTime?             @map("reopen_requested_at") @db.Timestamp(6)
   createdAt           DateTime?             @map("created_at") @db.Timestamp(6)
   updatedAt           DateTime?             @updatedAt @map("updated_at") @db.Timestamp(6)
   user                User                  @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -1033,6 +1371,7 @@ model TicketMessage {
   /// user | support
   sender            String?            @db.VarChar
   text              String?            @db.Text
+  isReopenRequest   Boolean?           @default(false) @map("is_reopen_request") @db.Boolean
   sentAt            DateTime?          @map("sent_at") @db.Timestamp(6)
   ticket            SupportTicket      @relation(fields: [ticketId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   ticketAttachments TicketAttachment[]
@@ -1066,6 +1405,102 @@ model TicketStatusHistory {
   @@map("ticket_status_history")
 }
 
+// ---------- verification_codes  (27-verification-code.dbml)
+model VerificationCode {
+  id         String               @id @db.VarChar
+  /// Null for a login before the account is known
+  userId     String?              @map("user_id") @db.VarChar
+  channel    VerificationChannel?
+  /// Mobile number or email the code was sent to
+  target     String               @db.VarChar
+  purpose    VerificationPurpose?
+  codeHash   String               @map("code_hash") @db.VarChar
+  attempts   Int?                 @default(0) @db.Integer
+  expiresAt  DateTime?            @map("expires_at") @db.Timestamp(6)
+  consumedAt DateTime?            @map("consumed_at") @db.Timestamp(6)
+  createdAt  DateTime?            @default(now()) @map("created_at") @db.Timestamp(6)
+  user       User?                @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("verification_codes")
+}
+
+// ---------- blocked_accounts  (28-blocked-account.dbml)
+model BlockedAccount {
+  userId       String     @map("user_id") @db.VarChar
+  astrologerId String     @map("astrologer_id") @db.VarChar
+  blockedAt    DateTime?  @map("blocked_at") @db.Timestamp(6)
+  user         User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  astrologer   Astrologer @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([userId, astrologerId])
+  @@map("blocked_accounts")
+}
+
+// ---------- account_recovery_requests  (29-account-recovery.dbml)
+model AccountRecoveryRequest {
+  id         String          @id @db.VarChar
+  userId     String          @map("user_id") @db.VarChar
+  status     RecoveryStatus? @default(open)
+  note       String?         @db.Text
+  createdAt  DateTime?       @map("created_at") @db.Timestamp(6)
+  resolvedAt DateTime?       @map("resolved_at") @db.Timestamp(6)
+  user       User            @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("account_recovery_requests")
+}
+
+// ---------- platform_complaints  (30-platform-complaint.dbml)
+/// Within 7 days of the dispute answer, or for a session the astrologer ended early
+model PlatformComplaint {
+  id               String           @id @db.VarChar
+  userId           String           @map("user_id") @db.VarChar
+  questionId       String?          @map("question_id") @db.VarChar
+  appointmentId    String?          @map("appointment_id") @db.VarChar
+  instantSessionId String?          @map("instant_session_id") @db.VarChar
+  text             String?          @db.Text
+  status           ComplaintStatus? @default(open)
+  createdAt        DateTime?        @map("created_at") @db.Timestamp(6)
+  resolvedAt       DateTime?        @map("resolved_at") @db.Timestamp(6)
+  user             User             @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question         TextQuestion?    @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointment      Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instantSession   InstantSession?  @relation(fields: [instantSessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("platform_complaints")
+}
+
+// ---------- consultation_notes  (31-consultation-note.dbml)
+/// Shown in the Remedy tracker and on the appointment after completion
+model ConsultationNote {
+  id               String          @id @db.VarChar
+  userId           String          @map("user_id") @db.VarChar
+  astrologerId     String          @map("astrologer_id") @db.VarChar
+  kind             NoteKind?
+  text             String?         @db.Text
+  appointmentId    String?         @map("appointment_id") @db.VarChar
+  instantSessionId String?         @map("instant_session_id") @db.VarChar
+  questionId       String?         @map("question_id") @db.VarChar
+  createdAt        DateTime?       @map("created_at") @db.Timestamp(6)
+  user             User            @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  astrologer       Astrologer      @relation(fields: [astrologerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  appointment      Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  instantSession   InstantSession? @relation(fields: [instantSessionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  question         TextQuestion?   @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("consultation_notes")
+}
+
+// ---------- faqs  (32-faq.dbml)
+model Faq {
+  id        String   @id @db.VarChar
+  question  String   @db.VarChar
+  answer    String   @db.Text
+  sortOrder Int?     @default(0) @map("sort_order") @db.Integer
+  isActive  Boolean? @default(true) @map("is_active") @db.Boolean
+
+  @@map("faqs")
+}
+
 enum AccountStatus {
   active
   deactivated
@@ -1079,6 +1514,7 @@ enum LoginMethod {
   password
   otp_mobile
   otp_email
+  google
 
   @@map("login_method")
 }
@@ -1118,6 +1554,22 @@ enum ShareStatus {
   @@map("share_status")
 }
 
+enum AvailabilityStatus {
+  online
+  busy
+  offline
+  dnd
+
+  @@map("availability_status")
+}
+
+enum TagKind {
+  expertise
+  topic
+
+  @@map("tag_kind")
+}
+
 enum PostVisibility {
   public
   followers_only
@@ -1127,6 +1579,14 @@ enum PostVisibility {
   platinum
 
   @@map("post_visibility")
+}
+
+enum Tier {
+  silver
+  gold
+  platinum
+
+  @@map("tier")
 }
 
 enum CampaignKind {
@@ -1163,6 +1623,7 @@ enum PaymentStatus {
 
 enum QuestionStatus {
   waiting
+  correction_requested
   answered
   completed
   disputed
@@ -1173,6 +1634,13 @@ enum QuestionStatus {
   cancelled
 
   @@map("question_status")
+}
+
+enum ReviewStatus {
+  published
+  hidden
+
+  @@map("review_status")
 }
 
 enum DisputeStatus {
@@ -1188,12 +1656,24 @@ enum AppointmentStatus {
   upcoming
   ongoing
   completed
+  cancelled_by_user
   cancelled_by_user_refunded
+  cancelled_by_astrologer_awaiting
   cancelled_by_astrologer_refunded
   astrologer_no_show_refunded
   user_no_show
 
   @@map("appointment_status")
+}
+
+enum RefundStatus {
+  refunded
+  processing
+  available
+  to_be_confirmed
+  no_refund
+
+  @@map("refund_status")
 }
 
 enum SessionKind {
@@ -1206,14 +1686,34 @@ enum SessionKind {
 enum SessionStatus {
   requested
   waiting
+  accepted
   ongoing
   completed
   cancelled
   missed
   declined
+  not_connected
   refunded
 
   @@map("session_status")
+}
+
+enum SessionEndReason {
+  time
+  user
+  astrologer
+
+  @@map("session_end_reason")
+}
+
+enum WaitlistStatus {
+  waiting
+  offered
+  accepted
+  passed
+  left
+
+  @@map("waitlist_status")
 }
 
 enum LiveAudience {
@@ -1233,20 +1733,19 @@ enum LiveStatus {
   @@map("live_status")
 }
 
-enum Tier {
-  silver
-  gold
-  platinum
-
-  @@map("tier")
-}
-
 enum SubscriptionStatus {
   active
   expired
   cancelled
 
   @@map("subscription_status")
+}
+
+enum SubscriptionCancelReason {
+  user
+  replaced
+
+  @@map("subscription_cancel_reason")
 }
 
 enum OfferKind {
@@ -1259,7 +1758,7 @@ enum OfferKind {
 }
 
 enum RemedyStatus {
-  active
+  in_progress
   pending
   successfully_completed
 
@@ -1296,8 +1795,16 @@ enum TxnStatus {
   pending
   success
   failed
+  refunded
 
   @@map("txn_status")
+}
+
+enum PayoutKind {
+  bank
+  upi
+
+  @@map("payout_kind")
 }
 
 enum NotifCategory {
@@ -1309,6 +1816,10 @@ enum NotifCategory {
   subscriptions
   remedies
   security
+  live
+  posts
+  offers
+  account
   general
 
   @@map("notif_category")
@@ -1340,4 +1851,46 @@ enum TicketStatus {
   closed
 
   @@map("ticket_status")
+}
+
+enum VerificationChannel {
+  mobile
+  email
+
+  @@map("verification_channel")
+}
+
+enum VerificationPurpose {
+  login
+  contact_change
+  password_reset
+  recovery
+
+  @@map("verification_purpose")
+}
+
+enum RecoveryStatus {
+  open
+  in_review
+  resolved
+  rejected
+
+  @@map("recovery_status")
+}
+
+enum ComplaintStatus {
+  open
+  in_review
+  resolved
+  rejected
+
+  @@map("complaint_status")
+}
+
+enum NoteKind {
+  note
+  recommendation
+  report
+
+  @@map("note_kind")
 }

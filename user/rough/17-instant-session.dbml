@@ -22,6 +22,11 @@ Table wallet_transactions [headercolor: #8a8a8a] {
   Note: 'Defined in 24-wallet-transaction.dbml'
 }
 
+Table horoscope_profiles [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 03-horoscope-profile.dbml'
+}
+
 Enum session_kind {
   call
   chat
@@ -30,12 +35,28 @@ Enum session_kind {
 Enum session_status {
   requested
   waiting
+  accepted
   ongoing
   completed
   cancelled [note: 'By user before start, no charge']
   missed [note: 'Astrologer did not accept in 30s']
   declined
+  not_connected
   refunded
+}
+
+Enum session_end_reason {
+  time
+  user
+  astrologer
+}
+
+Enum waitlist_status {
+  waiting
+  offered
+  accepted
+  passed
+  left
 }
 
 Table instant_sessions {
@@ -43,6 +64,8 @@ Table instant_sessions {
   user_id varchar [ref: > users.id]
   astrologer_id varchar [ref: > astrologers.id]
   kind session_kind
+  profile_id varchar [null, ref: > horoscope_profiles.id]
+  person_snapshot json [null, note: 'Birth details sent with the request']
   package_min int [note: '5 | 10 | 15']
   rate_per_min int
   prepaid_amount int
@@ -50,18 +73,45 @@ Table instant_sessions {
   refund_amount int [default: 0]
   status session_status
   booked_at timestamp
+  requested_at timestamp [null]
+  responded_at timestamp [null, note: 'Accepted / declined time']
   start_at timestamp [null]
   end_at timestamp [null]
+  end_reason session_end_reason [null]
   pay_via varchar
   transaction_id varchar [ref: > wallet_transactions.id]
+  refund_transaction_id varchar [null, ref: > wallet_transactions.id]
+  refunded_at timestamp [null]
   note text [null]
+}
+
+Table session_extensions {
+  id varchar [pk]
+  session_id varchar [not null, ref: > instant_sessions.id]
+  minutes int [note: '5 | 10 | 15']
+  amount int
+  transaction_id varchar [null, ref: > wallet_transactions.id]
+  created_at timestamp
+}
+
+Table waiting_list_entries {
+  id varchar [pk]
+  user_id varchar [not null, ref: > users.id]
+  astrologer_id varchar [not null, ref: > astrologers.id]
+  kind session_kind
+  position int
+  status waitlist_status [default: 'waiting']
+  joined_at timestamp
+  offered_at timestamp [null]
+  Note: 'At most one active entry per user and 3 per astrologer (checked by the app)'
 }
 
 Table chat_messages {
   id varchar [pk]
   session_id varchar [ref: > instant_sessions.id]
-  sender varchar [note: 'user | astrologer']
+  sender varchar [note: 'user | astrologer | system']
   text text
+  attachment_id varchar [null, ref: > session_attachments.id]
   sent_at timestamp
   Note: 'Transcript visible for 24 hours after end_at'
 }
@@ -71,4 +121,7 @@ Table session_attachments {
   session_id varchar [ref: > instant_sessions.id]
   file_name varchar
   file_url varchar
+  mime_type varchar [null]
+  size_bytes int [null]
+  uploaded_by varchar [note: 'user | astrologer']
 }

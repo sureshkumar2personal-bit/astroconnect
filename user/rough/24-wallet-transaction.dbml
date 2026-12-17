@@ -29,6 +29,12 @@ Enum txn_status {
   pending
   success
   failed
+  refunded
+}
+
+Enum payout_kind {
+  bank
+  upi
 }
 
 Table wallets {
@@ -46,17 +52,34 @@ Table wallet_transactions {
   amount int
   direction int [note: '+1 credit, -1 debit, 0 paid directly']
   label varchar [note: 'e.g. Refund · appointment cancelled · Arvind Nair']
-  ref_type varchar [note: 'appointment, instant_session, slot_purchase, subscription, perk, plus, withdrawal']
+  ref_type varchar [note: 'appointment, instant_session, session_extension, slot_purchase, text_question, subscription, perk, plus, withdrawal']
   ref_id varchar
+  party_name varchar [null, note: 'To/From party']
+  purpose varchar [null]
+  instrument_masked varchar [null, note: 'e.g. UPI ••42']
+  refund_of_txn_id varchar [null, ref: > wallet_transactions.id, note: 'Refund for (the original reference)']
+  payout_method_id varchar [null, ref: > payout_methods.id, note: 'Where a withdrawal went']
   status txn_status
   created_at timestamp
+  completed_at timestamp [null, note: 'Pending -> Successful / Failed time']
 }
 
-Table bank_accounts {
+Table payout_methods {
   id varchar [pk]
   user_id varchar [ref: > users.id]
-  holder_name varchar
-  account_masked varchar
-  ifsc varchar
+  kind payout_kind
+  holder_name varchar [null]
+  bank_name varchar [null]
+  account_masked varchar [null]
+  account_hash varchar [null, note: 'For the duplicate check']
+  ifsc varchar [null]
+  upi_id varchar [null]
+  is_verified boolean [default: false]
   is_default boolean
+  created_at timestamp
+
+  indexes {
+    (user_id, account_hash) [unique]
+    (user_id, upi_id) [unique]
+  }
 }

@@ -34,6 +34,11 @@ Enum subscription_status {
   cancelled
 }
 
+Enum subscription_cancel_reason {
+  user
+  replaced [note: 'A new plan with the same astrologer replaced it']
+}
+
 Table subscription_plans {
   id varchar [pk]
   astrologer_id varchar [ref: > astrologers.id]
@@ -53,7 +58,28 @@ Table subscriptions {
   ends_at timestamp
   auto_renew boolean [default: false]
   status subscription_status
-  benefit_questions_used int [default: 0]
-  transaction_id varchar [ref: > wallet_transactions.id]
-  Note: 'One live plan per astrologer; a new plan replaces the old one'
+  cancelled_at timestamp [null]
+  cancel_reason subscription_cancel_reason [null]
+  replaced_by_id varchar [null, ref: > subscriptions.id]
+  transaction_id varchar [ref: > wallet_transactions.id, note: 'First payment; renewals in subscription_payments']
+  Note: 'One live plan per astrologer; a new plan replaces the old one (enforce in the first migration with raw SQL: CREATE UNIQUE INDEX subscriptions_one_active ON subscriptions (user_id, astrologer_id) WHERE status = active)'
+}
+
+Table benefit_grants {
+  id varchar [pk]
+  subscription_id varchar [not null, ref: > subscriptions.id]
+  total int
+  used int [default: 0]
+  granted_at timestamp
+  expires_at timestamp [note: 'granted_at + 7 days']
+}
+
+Table subscription_payments {
+  id varchar [pk]
+  subscription_id varchar [not null, ref: > subscriptions.id]
+  transaction_id varchar [null, ref: > wallet_transactions.id]
+  amount int
+  period_start timestamp
+  period_end timestamp
+  paid_at timestamp
 }

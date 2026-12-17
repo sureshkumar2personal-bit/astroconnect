@@ -1,0 +1,29 @@
+// AstroConnect — User App schema 29: Account Recovery Request
+// Request to Platform Support when both mobile and email are lost
+// Grey tables are links to schemas defined in other files.
+
+Project user_account_recovery {
+  database_type: 'PostgreSQL'
+  Note: '29. Account Recovery Request: Request to Platform Support when both mobile and email are lost'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum recovery_status {
+  open
+  in_review
+  resolved
+  rejected
+}
+
+Table account_recovery_requests {
+  id varchar [pk]
+  user_id varchar [not null, ref: > users.id]
+  status recovery_status [default: 'open']
+  note text [null]
+  created_at timestamp
+  resolved_at timestamp [null]
+}

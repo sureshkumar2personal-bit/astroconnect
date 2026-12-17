@@ -26,6 +26,12 @@ Enum post_visibility {
   platinum
 }
 
+Enum tier {
+  silver
+  gold
+  platinum
+}
+
 Table astrologer_posts {
   id varchar [pk]
   astrologer_id varchar [ref: > astrologers.id]
@@ -35,9 +41,22 @@ Table astrologer_posts {
   preview text
   body text
   image_url varchar [null]
+  event_at timestamp [null, note: 'Event box (📅)']
+  event_text text [null]
+  rasi_predictions json [null, note: '12 Rasis with one line each']
   likes_count int [default: 0]
   comments_count int [default: 0]
   published_at timestamp
+}
+
+Table post_tiers {
+  post_id varchar [ref: > astrologer_posts.id]
+  tier tier
+  Note: 'Tiers that can read a subscribers-only post'
+
+  indexes {
+    (post_id, tier) [pk]
+  }
 }
 
 Table post_likes {

@@ -22,6 +22,7 @@ Enum login_method {
   password
   otp_mobile
   otp_email
+  google [note: 'Linked Google account (Profile › Security)']
 }
 
 Table users {
@@ -38,6 +39,7 @@ Table users {
   status account_status [default: 'active']
   deactivated_at timestamp [null]
   delete_requested_at timestamp [null]
+  delete_reason varchar [null, note: 'I no longer need the service | Privacy concerns | Switching to another app | Other']
   created_at timestamp [default: `now()`]
   updated_at timestamp
 }
@@ -47,6 +49,9 @@ Table user_login_methods {
   user_id varchar [not null, ref: > users.id]
   method login_method
   enabled boolean [default: true]
+  provider_uid varchar [null, note: 'Social account ID (google)']
+  provider_email varchar [null]
+  linked_at timestamp [null]
 
   indexes {
     (user_id, method) [unique]

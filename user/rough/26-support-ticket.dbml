@@ -37,6 +37,7 @@ Table support_tickets {
   related_id varchar [null, note: 'TXN / booking / session ID']
   status ticket_status [default: 'open']
   reopened boolean [default: false]
+  reopen_requested_at timestamp [null, note: 'Reopen allowed only once']
   created_at timestamp
   updated_at timestamp
 }
@@ -46,6 +47,7 @@ Table ticket_messages {
   ticket_id varchar [ref: > support_tickets.id]
   sender varchar [note: 'user | support']
   text text
+  is_reopen_request boolean [default: false]
   sent_at timestamp
 }
 

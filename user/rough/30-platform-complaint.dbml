@@ -1,0 +1,48 @@
+// AstroConnect — User App schema 30: Platform Complaint
+// Complaint to the platform about a dispute answer or a session ended early
+// Grey tables are links to schemas defined in other files.
+
+Project user_platform_complaint {
+  database_type: 'PostgreSQL'
+  Note: '30. Platform Complaint: Complaint to the platform about a dispute answer or a session ended early'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table text_questions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 13-text-question.dbml'
+}
+
+Table appointments [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 16-appointment.dbml'
+}
+
+Table instant_sessions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 17-instant-session.dbml'
+}
+
+Enum complaint_status {
+  open
+  in_review
+  resolved
+  rejected
+}
+
+Table platform_complaints {
+  id varchar [pk]
+  user_id varchar [not null, ref: > users.id]
+  question_id varchar [null, ref: > text_questions.id]
+  appointment_id varchar [null, ref: > appointments.id]
+  instant_session_id varchar [null, ref: > instant_sessions.id]
+  text text
+  status complaint_status [default: 'open']
+  created_at timestamp
+  resolved_at timestamp [null]
+  Note: 'Within 7 days of the dispute answer, or for a session the astrologer ended early'
+}

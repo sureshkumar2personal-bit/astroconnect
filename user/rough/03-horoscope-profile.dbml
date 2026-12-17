@@ -22,6 +22,8 @@ Table places {
   id varchar [pk]
   city varchar
   state varchar
+  country varchar
+  timezone varchar [note: 'e.g. Asia/Kolkata']
   latitude decimal
   longitude decimal
 }
@@ -39,5 +41,5 @@ Table horoscope_profiles {
   place_id varchar [ref: > places.id]
   created_at timestamp
   updated_at timestamp
-  Note: 'Only one profile per user can be type = self. Charts: Rasi, Navamsa, Hora, Drekkana, Chandra are computed.'
+  Note: 'Only one profile per user can be type = self (enforce in the first migration with raw SQL: CREATE UNIQUE INDEX horoscope_profiles_one_self ON horoscope_profiles (user_id) WHERE type = self). Charts: Rasi, Navamsa, Hora, Drekkana, Chandra are computed.'
 }

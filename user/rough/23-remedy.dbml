@@ -32,8 +32,13 @@ Table text_questions [headercolor: #8a8a8a] {
   Note: 'Defined in 13-text-question.dbml'
 }
 
+Table disputes [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 15-dispute.dbml'
+}
+
 Enum remedy_status {
-  active
+  in_progress
   pending
   successfully_completed
 }
@@ -49,10 +54,11 @@ Table remedies {
   id varchar [pk]
   user_id varchar [ref: > users.id]
   astrologer_id varchar [ref: > astrologers.id]
-  source varchar [note: 'Appointment | Instant session | Text question']
+  source varchar [note: 'Appointment | Instant session | Text question | Dispute']
   appointment_id varchar [null, ref: > appointments.id]
   instant_session_id varchar [null, ref: > instant_sessions.id]
   question_id varchar [null, ref: > text_questions.id]
+  dispute_id varchar [null, ref: > disputes.id]
   title varchar
   instructions text
   days int

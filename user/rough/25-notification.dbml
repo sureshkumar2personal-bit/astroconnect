@@ -21,6 +21,10 @@ Enum notif_category {
   subscriptions
   remedies
   security
+  live
+  posts
+  offers
+  account
   general
 }
 
@@ -39,6 +43,9 @@ Table notifications {
   text text
   summary json [note: 'Key/value rows shown when expanded']
   link varchar [null, note: 'e.g. /wallet, /perks/plans']
+  ref_type varchar [null, note: 'Source record type (avoids duplicates)']
+  ref_id varchar [null]
   is_read boolean [default: false]
+  read_at timestamp [null]
   created_at timestamp
 }

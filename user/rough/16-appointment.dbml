@@ -27,14 +27,29 @@ Table wallet_transactions [headercolor: #8a8a8a] {
   Note: 'Defined in 24-wallet-transaction.dbml'
 }
 
+Table perk_purchases [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 22-perk-benefit.dbml'
+}
+
 Enum appointment_status {
   upcoming
   ongoing
   completed
+  cancelled_by_user [note: 'Refund to be confirmed']
   cancelled_by_user_refunded
+  cancelled_by_astrologer_awaiting [note: 'Awaiting the user decision']
   cancelled_by_astrologer_refunded
   astrologer_no_show_refunded
   user_no_show
+}
+
+Enum refund_status {
+  refunded
+  processing
+  available
+  to_be_confirmed
+  no_refund
 }
 
 Table appointments {
@@ -42,6 +57,11 @@ Table appointments {
   user_id varchar [ref: > users.id]
   astrologer_id varchar [ref: > astrologers.id]
   profile_id varchar [null, ref: > horoscope_profiles.id]
+  person_snapshot json [null, note: 'Name, DOB, birth time and place at booking']
+  purpose varchar [null, note: 'Consultation purpose']
+  discussion_note text [null, note: 'What would you like to discuss?']
+  perk_purchase_id varchar [null, ref: > perk_purchases.id, note: 'Consultation booked from a perk offer']
+  replaces_appointment_id varchar [null, unique, ref: - appointments.id, note: 'Replaces …']
   mode varchar [note: 'Voice | Video']
   start_at timestamp
   duration_min int [note: '15 | 30']
@@ -51,7 +71,39 @@ Table appointments {
   pay_via varchar [note: 'Wallet | UPI | Bank / card']
   transaction_id varchar [ref: > wallet_transactions.id]
   booked_at timestamp
+  joined_at timestamp [null]
+  call_started_at timestamp [null]
+  call_ended_at timestamp [null]
+  end_reason varchar [null]
   cancelled_at timestamp [null]
+  cancelled_by varchar [null, note: 'user | astrologer']
+  cancel_reason text [null]
+  refund_status refund_status [null]
+  refund_amount int [null]
+  refund_transaction_id varchar [null, ref: > wallet_transactions.id]
+  refunded_at timestamp [null]
+}
+
+Table appointment_reschedules {
+  id varchar [pk]
+  appointment_id varchar [not null, ref: > appointments.id]
+  from_start_at timestamp
+  to_start_at timestamp
+  rescheduled_by varchar [note: 'user | astrologer']
+  reason text [null]
+  created_at timestamp
+}
+
+Table astrologer_availability {
+  id varchar [pk]
+  astrologer_id varchar [not null, ref: > astrologers.id]
+  starts_at timestamp [not null]
+  duration_min int [note: '15 | 30']
+  is_booked boolean [default: false]
+
+  indexes {
+    (astrologer_id, starts_at) [unique]
+  }
 }
 
 Table appointment_attachments {
@@ -59,4 +111,7 @@ Table appointment_attachments {
   appointment_id varchar [ref: > appointments.id]
   file_name varchar
   file_url varchar
+  mime_type varchar [null]
+  size_bytes int [null]
+  uploaded_by varchar [note: 'user | astrologer']
 }
