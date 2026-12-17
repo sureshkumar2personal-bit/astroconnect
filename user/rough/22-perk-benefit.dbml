@@ -51,6 +51,8 @@ Table perk_offers {
   price int
   valid_days int
   badge varchar [null, note: 'Popular, Limited offer']
+  available_until timestamp [null, note: 'Offer end time']
+  is_active boolean [default: true]
 }
 
 Table perk_purchases {

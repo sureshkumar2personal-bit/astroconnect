@@ -24,6 +24,12 @@ Enum live_audience {
   tier [note: 'Silver / Gold / Platinum only']
 }
 
+Enum tier {
+  silver
+  gold
+  platinum
+}
+
 Enum live_status {
   scheduled
   live
@@ -35,12 +41,13 @@ Table live_sessions {
   astrologer_id varchar [ref: > astrologers.id]
   topic varchar
   audience live_audience
-  min_tier varchar [null]
+  min_tier tier [null]
   status live_status
   scheduled_at timestamp
   started_at timestamp [null]
   ended_at timestamp [null]
   viewers_count int [default: 0]
+  is_featured boolean [default: false]
 }
 
 Table live_viewers {
@@ -57,6 +64,8 @@ Table live_viewers {
 Table live_reminders {
   live_id varchar [ref: > live_sessions.id]
   user_id varchar [ref: > users.id]
+  remind_1h boolean [default: false]
+  remind_24h boolean [default: false]
   created_at timestamp
 
   indexes {

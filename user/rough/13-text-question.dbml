@@ -32,6 +32,11 @@ Table horoscope_profiles [headercolor: #8a8a8a] {
   Note: 'Defined in 03-horoscope-profile.dbml'
 }
 
+Table wallet_transactions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 24-wallet-transaction.dbml'
+}
+
 Enum question_type {
   general
   personal
@@ -39,6 +44,7 @@ Enum question_type {
 
 Enum question_status {
   waiting
+  correction_requested [note: 'Astrologer asked the user to replace the question']
   answered
   completed [note: 'After rating, or automatically 7 days after answer']
   disputed
@@ -65,9 +71,25 @@ Table text_questions {
   amount int
   status question_status [default: 'waiting']
   submitted_at timestamp
+  opened_at timestamp [null, note: 'Astrologer opened the question']
   answer text [null]
+  answer_links json [null, note: 'Links added to the answer']
   answered_at timestamp [null]
+  answer_read_at timestamp [null, note: 'User read the answer']
   auto_completed_at timestamp [null]
+  cancelled_at timestamp [null]
+  refund_transaction_id varchar [null, ref: > wallet_transactions.id]
+  refund_started_at timestamp [null]
+  refunded_at timestamp [null]
+}
+
+Table question_corrections {
+  id varchar [pk]
+  question_id varchar [not null, ref: > text_questions.id]
+  original_text text
+  replacement_text text [null]
+  requested_at timestamp
+  resubmitted_at timestamp [null]
 }
 
 Table question_attachments {
@@ -75,5 +97,8 @@ Table question_attachments {
   question_id varchar [ref: > text_questions.id]
   file_name varchar
   file_url varchar [null]
+  mime_type varchar [null]
+  size_bytes int [null]
+  uploaded_by varchar [note: 'user | astrologer']
   linked_profile_id varchar [null, ref: > horoscope_profiles.id]
 }

@@ -1,0 +1,52 @@
+// AstroConnect — User App schema 31: Consultation Note
+// Notes, recommendations and reports from astrologers
+// Grey tables are links to schemas defined in other files.
+
+Project user_consultation_note {
+  database_type: 'PostgreSQL'
+  Note: '31. Consultation Note: Notes, recommendations and reports from astrologers'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table text_questions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 13-text-question.dbml'
+}
+
+Table appointments [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 16-appointment.dbml'
+}
+
+Table instant_sessions [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 17-instant-session.dbml'
+}
+
+Enum note_kind {
+  note
+  recommendation
+  report
+}
+
+Table consultation_notes {
+  id varchar [pk]
+  user_id varchar [not null, ref: > users.id]
+  astrologer_id varchar [not null, ref: > astrologers.id]
+  kind note_kind
+  text text
+  appointment_id varchar [null, ref: > appointments.id]
+  instant_session_id varchar [null, ref: > instant_sessions.id]
+  question_id varchar [null, ref: > text_questions.id]
+  created_at timestamp
+  Note: 'Shown in the Remedy tracker and on the appointment after completion'
+}

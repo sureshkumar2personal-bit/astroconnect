@@ -7,24 +7,61 @@ Project user_astrologer {
   Note: '6. Astrologer (user view): What the user sees about an astrologer: profile, online status, prices'
 }
 
+Enum availability_status {
+  online
+  busy [note: 'Online but in a session']
+  offline
+  dnd [note: 'Do Not Disturb: hidden from lists and profile']
+}
+
+Enum tag_kind {
+  expertise
+  topic
+}
+
 Table astrologers {
   id varchar [pk]
   name varchar
   photo_url varchar
   speciality varchar [note: 'e.g. Vedic · Marriage & Family']
   bio text
-  languages varchar [note: 'Tamil, English']
   experience_years int
   rating decimal
   reviews_count int
-  is_online boolean
+  availability availability_status [default: 'offline']
   is_verified boolean
+  joined_at timestamp [note: 'New badge: joined 45 days ago or less']
   call_rate_per_min int
   chat_rate_per_min int
   appt_price_15 int
   appt_price_30 int
   question_price_general int
   question_price_personal int
+  question_discount_general_pct int [default: 0, note: 'Ask Anything offer']
+  question_discount_personal_pct int [default: 0]
+  text_questions_suspended boolean [default: false, note: 'New slots cannot be bought']
+  text_questions_suspended_at timestamp [null]
+}
+
+Table astrologer_languages {
+  astrologer_id varchar [ref: > astrologers.id]
+  language varchar [note: 'Tamil, English, Hindi …']
+
+  indexes {
+    (astrologer_id, language) [pk]
+  }
+}
+
+Table astrologer_tags {
+  id varchar [pk]
+  astrologer_id varchar [not null, ref: > astrologers.id]
+  kind tag_kind
+  value varchar [not null, note: 'e.g. Marriage, Career']
+  keywords varchar [null, note: 'Extra search words']
+
+  indexes {
+    (astrologer_id, kind, value) [unique]
+  }
 }
 
 Table categories {
