@@ -18,6 +18,7 @@ import {
   sortAssistants,
 } from '../../data/assistantsStore.js';
 import Pagination from '../Users/components/Pagination.jsx';
+import NameHover from './components/NameHover.jsx';
 import DirectoryExport from '../Users/components/DirectoryExport.jsx';
 import FilterToggle from '../../components/FilterToggle.jsx';
 import ActionsMenu from '../Users/components/ActionsMenu.jsx';
@@ -28,6 +29,10 @@ import '../Users/UsersPage.css';
 import '../Astrologers/AstrologersPage.css';
 import './AssistantsPage.css';
 
+
+// Names in the table show at most 15 characters; longer ones end with "…" and show in full in a hover popup.
+const NAME_MAX = 15;
+const shortName = (n = '') => (n.length > NAME_MAX ? n.slice(0, NAME_MAX).trimEnd() + '…' : n);
 
 const EMPTY = { query: '', status: 'all', role: 'all', type: 'all', astrologer: 'all' };
 const CARDS = [
@@ -254,7 +259,6 @@ export default function AssistantsPage({ session }) {
                 <th scope="col" className="c-photo">Photo</th>
                 {sortHead('name', 'Name', 'c-name')}
                 {sortHead('id', 'Assistant ID', 'c-id')}
-                <th scope="col" className="c-email">Email</th>
                 <th scope="col">Role</th>
                 <th scope="col">Assistant Type</th>
                 <th scope="col">Assigned Astrologer</th>
@@ -279,23 +283,26 @@ export default function AssistantsPage({ session }) {
                       <Avatar user={a} size={34} />
                     </td>
                     <td className="c-name">
-                      <a className="u-name" href={profile}>
-                        {a.name}
-                      </a>
+                      {a.name.length > NAME_MAX ? (
+                        <NameHover full={a.name}>
+                          <a className="u-name" href={profile} aria-label={a.name}>
+                            {shortName(a.name)}
+                          </a>
+                        </NameHover>
+                      ) : (
+                        <a className="u-name" href={profile}>
+                          {a.name}
+                        </a>
+                      )}
                     </td>
                     <td className="c-id">{a.id}</td>
-                    <td className="c-email">
-                      <span className="u-email" title={a.email}>
-                        {a.email}
-                      </span>
-                    </td>
                     <td>
                       <RoleTag role={a.role} />
                     </td>
                     <td>
                       <TypeTag type={a.type} />
                     </td>
-                    <td>{a.astrologer ? <span className="p-desc"><span>{a.astrologer.name}</span><span className="p-small">{a.astrologer.id}</span></span> : <span className="p-small">Not applicable</span>}</td>
+                    <td>{a.astrologer ? <span className="p-desc">{a.astrologer.name.length > NAME_MAX ? <NameHover full={a.astrologer.name}><span tabIndex={0} aria-label={a.astrologer.name}>{shortName(a.astrologer.name)}</span></NameHover> : <span>{a.astrologer.name}</span>}<span className="p-small">{a.astrologer.id}</span></span> : <span className="p-small">Not applicable</span>}</td>
                     <td>
                       <AssistantStatus status={a.status} />
                     </td>
