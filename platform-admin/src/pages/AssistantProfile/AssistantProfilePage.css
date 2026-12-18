@@ -52,3 +52,23 @@
 .sp-priority.is-high { background: var(--danger-soft); color: var(--danger); }
 .sp-priority.is-medium { background: var(--gold-soft); color: var(--gold-ink); }
 .sp-priority.is-low { background: var(--ivory-deep); color: var(--text-soft); }
+
+/* Summary facts: a 2 x 2 grid so a long Departments list cannot squeeze the email
+   into one letter per line (the shared User Profile layout sizes the first fact to its text). */
+.as-profile .p-summary__facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+.as-profile .p-summary__facts dd { overflow-wrap: break-word; }
+.as-profile .p-summary__facts dd.p-break { overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .as-profile .p-summary__facts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Tabs row: no visible scrollbar. The active-tab underline sat 1px outside the row, which
+   made the browser show scroll arrows; tabs can still be swiped sideways on narrow screens. */
+.as-profile .p-tabs {
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.as-profile .p-tabs::-webkit-scrollbar { display: none; }
