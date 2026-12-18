@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from '../../../components/icons.jsx';
 import { href } from '../../../router/useHashRoute.js';
 import { userProfilePath } from '../../../router/navigation.js';
@@ -12,11 +13,13 @@ const ACTION_ICONS = {
 };
 
 // Row actions: View Profile plus only the status actions valid for the
-// user's current status. The menu is positioned "fixed" so a scrolling
-// table never clips it.
+// user's current status. The menu is rendered (portal) into the page root that
+// holds the colour tokens, outside the table, and positioned "fixed", so neither
+// a scrolling table nor the sticky Actions cells of other rows can clip or cover it.
 export default function ActionsMenu({ user, onAction, profileHref, actionList, showProfileLink = true, variant = 'more' }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(null);
+  const [host, setHost] = useState(null);
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
   const menuId = useId();
@@ -91,11 +94,21 @@ export default function ActionsMenu({ user, onAction, profileHref, actionList, s
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          // Top-most ancestor that still defines the page colour tokens (e.g. .users).
+          let el = buttonRef.current;
+          let found = null;
+          while (el && el !== document.body) {
+            if (getComputedStyle(el).getPropertyValue('--surface').trim()) found = el;
+            el = el.parentElement;
+          }
+          setHost(found || document.body);
+          setOpen((v) => !v);
+        }}
       >
         {manage ? 'Manage' : <Icon name="more" size={18} />}
       </button>
-      {open && (
+      {open && createPortal(
         <div
           ref={menuRef}
           id={menuId}
@@ -126,7 +139,8 @@ export default function ActionsMenu({ user, onAction, profileHref, actionList, s
               {label}
             </button>
           ))}
-        </div>
+        </div>,
+        host || document.body
       )}
     </>
   );
