@@ -67,6 +67,7 @@ export function buildPosts(index, seed) {
       log,
       history,
       replies: s?.replies?.length ?? 0,
+      replyList: (s?.replies ?? []).map((r) => ({ at: ms(r.at), from: r.from, text: r.text })).sort((a, b) => b.at - a.at),
       updated: history[0]?.at ?? row.createdAt,
       modState: hidden ? 'Hidden' : last?.action ?? null,
       lastMod: last ? { at: ms(last.at), action: last.action, reason: last.reason, by: last.by?.name ?? '' } : null,

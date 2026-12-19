@@ -71,42 +71,6 @@
   .assistants .u-head__row { flex-wrap: wrap; }
 }
 
-/* Full-name popup for shortened names (NameHover). Colours come from the theme tokens. */
-.nh { display: inline-block; max-width: 100%; }
-.nh > span[tabindex] { cursor: default; border-bottom: 1px dotted currentColor; }
-.nh > span[tabindex]:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 3px; }
-.nh-tip {
-  position: fixed;
-  z-index: 90;
-  transform: translate(-50%, calc(-100% - 10px));
-  max-width: 280px;
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line-strong);
-  background: var(--chart-tooltip-bg);
-  color: var(--chart-tooltip-text);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.35;
-  white-space: nowrap;
-  box-shadow: var(--shadow-elev);
-  pointer-events: none;
-  animation: nh-in 0.16s ease-out;
-}
-.nh-tip::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  margin-left: -6px;
-  border: 6px solid transparent;
-  border-top-color: var(--chart-tooltip-bg);
-}
-@keyframes nh-in {
-  from { opacity: 0; transform: translate(-50%, calc(-100% - 4px)); }
-  to { opacity: 1; transform: translate(-50%, calc(-100% - 10px)); }
-}
-@media (prefers-reduced-motion: reduce) { .nh-tip { animation: none; } }
 
 
 
