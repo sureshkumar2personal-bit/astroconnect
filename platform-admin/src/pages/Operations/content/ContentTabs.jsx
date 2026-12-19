@@ -1,13 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AUDIENCES, DAY, KINDS, STATUS_PARTS, buckets, dayKey, fmtD, fmtDT, isFlagged, now, num, recentActivity } from './contentModel.js';
-import { Columns, HBars, KindLabel, Legend, Pager, Pill, PostCell, StatusTags, Stats, Timeline, profileHref } from './ContentParts.jsx';
+import { Columns, HBars, KindLabel, Legend, Pager, Pill, PostCell, StatusIcons, StatusTags, Stats, SummaryCards, Timeline, profileHref } from './ContentParts.jsx';
 
 const opt = (list) => list.map(([k, l]) => (
   <option key={k} value={k}>
     {l}
   </option>
 ));
-const eng = (p) => (p.status === 'Published' ? `${num(p.likes)} · ${num(p.comments)}` : '—');
+// Likes and comments with a heart and a speech-bubble icon (published posts only).
+const eng = (p) =>
+  p.status === 'Published' ? (
+    <span className="cm-eng-cell">
+      <span aria-label={`${num(p.likes)} likes`}>
+        <svg className="cm-heart" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
+        {num(p.likes)}
+      </span>
+      <span aria-label={`${num(p.comments)} comments`}>
+        <svg className="cm-bubble" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>
+        {num(p.comments)}
+      </span>
+    </span>
+  ) : (
+    '—'
+  );
 
 function PostRow({ p, selected, onOpen, children }) {
   return (
@@ -26,6 +41,19 @@ function PostRow({ p, selected, onOpen, children }) {
     </tr>
   );
 }
+
+// Short date line for the Directory: "PST-… · 18 Dec" plus "· edited 19 Dec" only when edited on a later day.
+// The year is shown only when it is not the current year.
+const shortD = (ts) => {
+  const d = new Date(ts);
+  const sameYear = d.getFullYear() === new Date(now()).getFullYear();
+  return d.toLocaleDateString('en-IN', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+};
+const postDates = (p) => {
+  const up = shortD(p.createdAt);
+  const ed = p.updated ? shortD(p.updated) : up;
+  return `${p.id} · ${up}${ed !== up ? ` · edited ${ed}` : ''}`;
+};
 
 // ---------------------------------------------------------------- Overview
 export function OverviewTab({ posts, onOpen, onGo, onFilter, onAstro }) {
@@ -75,15 +103,12 @@ export function OverviewTab({ posts, onOpen, onGo, onFilter, onAstro }) {
   ];
   return (
     <>
-      <Stats
+      <SummaryCards
         items={[
-          ['Total posts', c.total, 'All astrologers'],
-          ['Uploaded · last 7 days', c.recent, `Created since ${fmtD(t - 7 * DAY)}`],
-          ['Published', c.pub, `${num(c.vis)} visible · ${num(c.hid)} hidden`],
-          ['Scheduled', c.sch, 'Publishes at its set time'],
-          ['Drafts', c.dr, 'Not visible to users'],
-          ['Hidden by Admin', c.hid, 'Included in Published'],
-          ['Flagged · not reviewed', c.fl, 'Open in Moderation', () => onGo('moderation')],
+          { label: 'Total posts', value: c.total, note: `+${num(c.recent)} this week`, icon: 'document' },
+          { label: 'Live', value: c.vis, note: 'Visible to users', icon: 'eye', tone: 'ok' },
+          { label: 'Coming up', value: c.sch + c.dr, note: `${num(c.sch)} scheduled · ${num(c.dr)} drafts`, icon: 'calendar' },
+          { label: 'Needs review', value: c.fl, note: `${num(c.hid)} hidden · Open moderation`, icon: 'alert', tone: c.fl ? 'warn' : undefined, onClick: () => onGo('moderation') },
         ]}
       />
       <div className="cm-grid2">
@@ -248,11 +273,7 @@ export function DirectoryTab({ posts, rows, f, setF, astrologers, selected, onOp
               <tr>
                 <th>Post</th>
                 <th>Astrologer</th>
-                <th className="cm-hs">Type</th>
                 <th className="cm-hs cm-wo">Audience</th>
-                <th>Status</th>
-                <th className="cm-hs">Uploaded</th>
-                <th className="cm-hs cm-wo">Last updated</th>
                 <th className="cm-num cm-hs cm-wo">Likes · Comments</th>
               </tr>
             </thead>
@@ -260,7 +281,7 @@ export function DirectoryTab({ posts, rows, f, setF, astrologers, selected, onOp
               {shown.map((p) => (
                 <PostRow key={p.id} p={p} selected={selected === p.id} onOpen={onOpen}>
                   <td className="cm-ttl">
-                    <PostCell p={p} />
+                    <PostCell p={p} plainSub lead={<StatusIcons p={p} />} sub={postDates(p)} />
                   </td>
                   <td>
                     <div className="cm-t2">
@@ -268,21 +289,13 @@ export function DirectoryTab({ posts, rows, f, setF, astrologers, selected, onOp
                       <small>{p.astroId}</small>
                     </div>
                   </td>
-                  <td className="cm-hs">
-                    <KindLabel kind={p.kind} />
-                  </td>
                   <td className="cm-hs cm-wo">{p.audience}</td>
-                  <td>
-                    <StatusTags p={p} />
-                  </td>
-                  <td className="cm-hs cm-nowrap">{fmtD(p.createdAt)}</td>
-                  <td className="cm-hs cm-nowrap cm-wo">{fmtD(p.updated)}</td>
                   <td className="cm-num cm-hs cm-wo">{eng(p)}</td>
                 </PostRow>
               ))}
               {!shown.length && (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={4}>
                     <div className="cm-empty">
                       No posts match these filters.{' '}
                       <button type="button" className="cm-link" onClick={() => setF({ ...EMPTY_FILTERS, sort: f.sort })}>
@@ -337,71 +350,67 @@ export function AstrologersTab({ posts, predictions, astroId, setAstroId, onOpen
   const per = 10;
   const pages = Math.max(1, Math.ceil(detail.ps.length / per));
   const pg = Math.min(page, pages);
+  const cnt = (f) => detail.ps.filter(f).length;
+  const pub = cnt((p) => p.status === 'Published');
+  const sch = cnt((p) => p.status === 'Scheduled');
+  const dr = cnt((p) => p.status === 'Draft');
+  const hid = cnt((p) => p.hidden);
   return (
-    <div className="cm-agrid">
-      <section className="cm-sec">
+    <div className="cm-agrid cm-agrid--v2">
+      <section className="cm-sec cm-afind">
         <div className="cm-f cm-mb">
           <label htmlFor="cm-aq">Find astrologer</label>
           <input id="cm-aq" className="cm-in cm-in--q" value={aq} onChange={(e) => setAq(e.target.value)} placeholder="Name or ID" />
         </div>
-        <p className="cm-muted cm-sm cm-lead">{num(list.length)} astrologers · sorted by posts</p>
+        <p className="cm-muted cm-sm cm-lead">{num(list.length)} astrologers · most posts first</p>
         <div className="cm-alist">
           {list.map((x) => (
             <button key={x.id} type="button" className={`cm-arow${x.id === g.id ? ' is-on' : ''}`} onClick={() => setAstroId(x.id)}>
               <span className="cm-av">{x.ini}</span>
               <span className="cm-t2">
-                <span>{x.name}</span>
-                <small>
-                  {x.id} · last upload {fmtD(x.last)}
-                </small>
+                <span className="cm-arow__name">{x.name}</span>
+                <small>{x.id} · last {shortD(x.last)}</small>
               </span>
-              <span className="cm-num">
+              <span className="cm-arow__n">
                 <b>{num(x.list.length)}</b>
-                {x.fl && <> <Pill value="Flagged" /></>}
+                {x.fl && <Pill value="Flagged" />}
               </span>
             </button>
           ))}
           {!list.length && <p className="cm-empty">No astrologer matches.</p>}
         </div>
       </section>
-      <div>
+      <div className="cm-aright">
         <section className="cm-sec">
-          <div className="cm-sec__h">
-            <div className="cm-cell">
-              <span className="cm-av cm-av--l">{g.ini}</span>
-              <div>
-                <h2>{g.name}</h2>
-                <span className="cm-mono">{g.id}</span>
-              </div>
+          <div className="cm-ahead">
+            <span className="cm-av cm-av--l">{g.ini}</span>
+            <div className="cm-ahead__who">
+              <h2>{g.name}</h2>
+              <small>{g.id}</small>
             </div>
-            <a className="cm-btn" href={profileHref(g.id)}>
-              Astrologer Profile → Content ↗
-            </a>
+            <a className="cm-chipbtn" href={profileHref(g.id)}>Profile ↗</a>
           </div>
-          <Stats
-            className="cm-stats--inner"
+          <SummaryCards
             items={[
-              ['Total posts', detail.ps.length],
-              ['Published', detail.ps.filter((p) => p.status === 'Published').length],
-              ['Scheduled', detail.ps.filter((p) => p.status === 'Scheduled').length],
-              ['Drafts', detail.ps.filter((p) => p.status === 'Draft').length],
-              ['Hidden by Admin', detail.ps.filter((p) => p.hidden).length],
-              ['Predictions missed · 14 days', detail.missed],
+              { label: 'Total posts', value: detail.ps.length, note: `${num(pub)} published`, icon: 'document' },
+              { label: 'Coming up', value: sch + dr, note: `${num(sch)} scheduled · ${num(dr)} drafts`, icon: 'calendar' },
+              { label: 'Hidden', value: hid, note: 'By Admin', icon: 'eye', tone: hid ? 'warn' : undefined },
+              { label: 'Predictions missed', value: detail.missed, note: 'Last 14 days', icon: 'alert', tone: detail.missed ? 'warn' : undefined },
             ]}
           />
-          <div className="cm-grid2 cm-grid2--flat">
-            <div>
-              <h3 className="cm-h3">Post type</h3>
-              <HBars rows={detail.kinds} />
-              <h3 className="cm-h3 cm-mt">Audience</h3>
-              {detail.auds.length ? <HBars rows={detail.auds} /> : <p className="cm-muted">No posts yet.</p>}
-            </div>
-            <div>
-              <h3 className="cm-h3">Recent activity</h3>
-              <Timeline items={detail.activity} withPost onOpen={onOpen} />
-            </div>
-          </div>
         </section>
+        <div className="cm-ains">
+          <section className="cm-sec">
+            <h3 className="cm-box__h">Post type</h3>
+            <HBars rows={detail.kinds} />
+            <h3 className="cm-box__h cm-mt">Audience</h3>
+            {detail.auds.length ? <HBars rows={detail.auds} /> : <p className="cm-muted">No posts yet.</p>}
+          </section>
+          <section className="cm-sec">
+            <h3 className="cm-box__h">Recent activity</h3>
+            <Timeline items={detail.activity} withPost onOpen={onOpen} />
+          </section>
+        </div>
         <section className="cm-sec">
           <div className="cm-sec__h">
             <h2>Posts</h2>
@@ -414,10 +423,7 @@ export function AstrologersTab({ posts, predictions, astroId, setAstroId, onOpen
               <thead>
                 <tr>
                   <th>Post</th>
-                  <th className="cm-hs">Type</th>
                   <th className="cm-hs">Audience</th>
-                  <th>Status</th>
-                  <th className="cm-hs">Uploaded</th>
                   <th className="cm-num cm-hs">Likes · Comments</th>
                 </tr>
               </thead>
@@ -425,16 +431,9 @@ export function AstrologersTab({ posts, predictions, astroId, setAstroId, onOpen
                 {detail.ps.slice((pg - 1) * per, pg * per).map((p) => (
                   <PostRow key={p.id} p={p} onOpen={onOpen}>
                     <td className="cm-ttl">
-                      <PostCell p={p} />
-                    </td>
-                    <td className="cm-hs">
-                      <KindLabel kind={p.kind} />
+                      <PostCell p={p} plainSub lead={<StatusIcons p={p} />} sub={postDates(p)} />
                     </td>
                     <td className="cm-hs">{p.audience}</td>
-                    <td>
-                      <StatusTags p={p} />
-                    </td>
-                    <td className="cm-hs cm-nowrap">{fmtD(p.createdAt)}</td>
                     <td className="cm-num cm-hs">{eng(p)}</td>
                   </PostRow>
                 ))}
