@@ -1,0 +1,1189 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Instant Call and Instant Chat — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "User App: Instant Call / Chat",
+      "sublabel": "AD-103",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 250,
+          "label": "AD-103"
+        }
+      ],
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "Available astrologers for that service",
+      "sublabel": "AD-103",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 250,
+          "label": "AD-103"
+        }
+      ],
+      "pos": [
+        555,
+        30
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "Astrologer profile",
+      "sublabel": "AD-106 · X-24",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 253,
+          "label": "AD-106"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 629,
+          "label": "X-24"
+        }
+      ],
+      "pos": [
+        30,
+        122
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "Prepaid packages",
+      "sublabel": "AD-106 · X-24",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 253,
+          "label": "AD-106"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 629,
+          "label": "X-24"
+        }
+      ],
+      "pos": [
+        555,
+        122
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Home availability",
+      "sublabel": "AD-06 · AD-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 111,
+          "label": "AD-06"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 109,
+          "label": "AD-04"
+        }
+      ],
+      "pos": [
+        30,
+        214
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Individual Call and Chat switches",
+      "sublabel": "AD-06 · AD-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 111,
+          "label": "AD-06"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 109,
+          "label": "AD-04"
+        }
+      ],
+      "pos": [
+        555,
+        214
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "DND / Planned Unavailability",
+      "sublabel": "AD-74 · X-12",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 192,
+          "label": "AD-74"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 617,
+          "label": "X-12"
+        }
+      ],
+      "pos": [
+        30,
+        306
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "New Instant Call and Chat requests",
+      "sublabel": "AD-74 · X-12",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 192,
+          "label": "AD-74"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 617,
+          "label": "X-12"
+        }
+      ],
+      "pos": [
+        555,
+        306
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "New request for an enabled service",
+      "sublabel": "AD-104",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 251,
+          "label": "AD-104"
+        }
+      ],
+      "pos": [
+        30,
+        398
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "Request popup",
+      "sublabel": "AD-104",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 251,
+          "label": "AD-104"
+        }
+      ],
+      "pos": [
+        555,
+        398
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "Incoming Call and Chat requests",
+      "sublabel": "AD-194",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 426,
+          "label": "AD-194"
+        }
+      ],
+      "pos": [
+        30,
+        490
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "Incoming requests strip",
+      "sublabel": "AD-194",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 426,
+          "label": "AD-194"
+        }
+      ],
+      "pos": [
+        555,
+        490
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "Call and Chat requests",
+      "sublabel": "AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "pos": [
+        30,
+        582
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Shared availability lock",
+      "sublabel": "AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "pos": [
+        555,
+        582
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-7",
+      "type": "frontend",
+      "label": "Active Call or Chat",
+      "sublabel": "AD-195",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 427,
+          "label": "AD-195"
+        }
+      ],
+      "pos": [
+        30,
+        674
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "frontend",
+      "label": "Session window",
+      "sublabel": "AD-195",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 427,
+          "label": "AD-195"
+        }
+      ],
+      "pos": [
+        555,
+        674
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-8",
+      "type": "frontend",
+      "label": "Session window",
+      "sublabel": "AD-193",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 425,
+          "label": "AD-193"
+        }
+      ],
+      "pos": [
+        30,
+        766
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "frontend",
+      "label": "Session details panel",
+      "sublabel": "AD-193",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 425,
+          "label": "AD-193"
+        }
+      ],
+      "pos": [
+        555,
+        766
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-9",
+      "type": "frontend",
+      "label": "Instant Call record",
+      "sublabel": "AD-110",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 257,
+          "label": "AD-110"
+        }
+      ],
+      "pos": [
+        30,
+        858
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "frontend",
+      "label": "Call History",
+      "sublabel": "AD-110",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 257,
+          "label": "AD-110"
+        }
+      ],
+      "pos": [
+        555,
+        858
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-10",
+      "type": "frontend",
+      "label": "Instant Chat record",
+      "sublabel": "AD-111",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 258,
+          "label": "AD-111"
+        }
+      ],
+      "pos": [
+        30,
+        950
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "frontend",
+      "label": "Chat History",
+      "sublabel": "AD-111",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 258,
+          "label": "AD-111"
+        }
+      ],
+      "pos": [
+        555,
+        950
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-11",
+      "type": "frontend",
+      "label": "Call / Chat history row",
+      "sublabel": "AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "pos": [
+        30,
+        1042
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "frontend",
+      "label": "Exact Consultation Details",
+      "sublabel": "AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "pos": [
+        555,
+        1042
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-12",
+      "type": "frontend",
+      "label": "Requests and sessions",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "pos": [
+        30,
+        1134
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-12",
+      "type": "frontend",
+      "label": "Notifications and Reminders",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "pos": [
+        555,
+        1134
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-13",
+      "type": "frontend",
+      "label": "Instant Call and Chat earnings",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        1226
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-13",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        555,
+        1226
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-14",
+      "type": "frontend",
+      "label": "Instant Call and Chat activity",
+      "sublabel": "AD-145",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "pos": [
+        30,
+        1318
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-14",
+      "type": "frontend",
+      "label": "Analytics",
+      "sublabel": "AD-145",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "pos": [
+        555,
+        1318
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-15",
+      "type": "frontend",
+      "label": "Completed session",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ],
+      "pos": [
+        30,
+        1410
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-15",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ],
+      "pos": [
+        555,
+        1410
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-16",
+      "type": "frontend",
+      "label": "Deliberate early termination",
+      "sublabel": "AD-108",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        }
+      ],
+      "pos": [
+        30,
+        1502
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-16",
+      "type": "frontend",
+      "label": "Platform complaint or review",
+      "sublabel": "AD-108",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        }
+      ],
+      "pos": [
+        555,
+        1502
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-17",
+      "type": "security",
+      "label": "Permanent reconnection failure",
+      "sublabel": "AD-107 · AD-109",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 254,
+          "label": "AD-107"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 256,
+          "label": "AD-109"
+        }
+      ],
+      "pos": [
+        30,
+        1594
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-17",
+      "type": "external",
+      "label": "Refund or balance outcome",
+      "sublabel": "AP-06-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 502,
+          "label": "AP-06-01"
+        }
+      ],
+      "pos": [
+        555,
+        1594
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The refund or remaining-balance outcome when reconnection permanently fails after the five-minute window is undecided. This is separate from the confirmed no-refund rule for early termination."
+    },
+    {
+      "id": "entry-18",
+      "type": "security",
+      "label": "Instant Call / Chat earnings",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        1686
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-18",
+      "type": "external",
+      "label": "Settlement eligibility period",
+      "sublabel": "AP-08-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 519,
+          "label": "AP-08-03"
+        }
+      ],
+      "pos": [
+        555,
+        1686
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The eligibility period for Instant Call and Instant Chat is undocumented."
+    },
+    {
+      "id": "entry-19",
+      "type": "security",
+      "label": "Early termination complaint",
+      "sublabel": "AD-108",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        }
+      ],
+      "pos": [
+        30,
+        1778
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-19",
+      "type": "external",
+      "label": "Platform investigation",
+      "sublabel": "PA-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 675,
+          "label": "PA-02"
+        }
+      ],
+      "pos": [
+        555,
+        1778
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin dependency for investigating complaints, warning on confirmed fault and monitoring repeated incidents."
+    },
+    {
+      "id": "entry-20",
+      "type": "security",
+      "label": "Eligible service earnings",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        1870
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-20",
+      "type": "external",
+      "label": "Platform settlement release",
+      "sublabel": "PA-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 678,
+          "label": "PA-05"
+        }
+      ],
+      "pos": [
+        555,
+        1870
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin dependency for the scheduled release of eligible earnings. The Instant Call and Chat eligibility period remains open."
+    },
+    {
+      "id": "entry-21",
+      "type": "security",
+      "label": "Instant Call / Chat earnings",
+      "sublabel": "AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        1962
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-21",
+      "type": "external",
+      "label": "Apply service commission",
+      "sublabel": "PA-11",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 684,
+          "label": "PA-11"
+        }
+      ],
+      "pos": [
+        555,
+        1962
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin dependency for applying the confirmed service commission rates consistently."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Filters by chosen service · AD-103"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Shows duration and price · AD-106"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Controls service availability · AD-06"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Blocks while active · AD-74"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Shows to astrologer · AD-104"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Every page, oldest first · AD-194"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "One pending or active · AD-105"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "Stays open across pages · AD-195"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "Birth profile only with consent · AD-193"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "Shows consultation record · AD-110"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "Messages accessible for 24 hours · AD-111"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "Opens matching record · AD-78"
+    },
+    {
+      "id": "entry-12-to-target-12",
+      "from": "entry-12",
+      "to": "target-12",
+      "label": "Alerts and reminders · AD-148"
+    },
+    {
+      "id": "entry-13-to-target-13",
+      "from": "entry-13",
+      "to": "target-13",
+      "label": "Reported separately · AD-121"
+    },
+    {
+      "id": "entry-14-to-target-14",
+      "from": "entry-14",
+      "to": "target-14",
+      "label": "Counts requests and sessions · AD-145"
+    },
+    {
+      "id": "entry-15-to-target-15",
+      "from": "entry-15",
+      "to": "target-15",
+      "label": "User rates the service · AD-129"
+    },
+    {
+      "id": "entry-16-to-target-16",
+      "from": "entry-16",
+      "to": "target-16",
+      "label": "User may report if unanswered · AD-108"
+    },
+    {
+      "id": "entry-17-to-target-17",
+      "from": "entry-17",
+      "to": "target-17",
+      "label": "PENDING DISCUSSION AP-06-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-18-to-target-18",
+      "from": "entry-18",
+      "to": "target-18",
+      "label": "PENDING DISCUSSION AP-08-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-19-to-target-19",
+      "from": "entry-19",
+      "to": "target-19",
+      "label": "PENDING DISCUSSION PA-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-20-to-target-20",
+      "from": "entry-20",
+      "to": "target-20",
+      "label": "PENDING DISCUSSION PA-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-21-to-target-21",
+      "from": "entry-21",
+      "to": "target-21",
+      "label": "PENDING DISCUSSION PA-11",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "How to read the map",
+      "items": [
+        "Read each row from left to right. Solid links show confirmed behavior or navigation. Dashed links show open decisions or pending Platform Admin dependencies.",
+        "AD-105 sets the shared lock for processing requests and consultations. AD-194 sets the display and acceptance order in the request strip."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.6 decisions",
+      "items": [
+        "AD-103 — The User selects Call or Chat, sees astrologers available for that service and chooses whom to request. No automatic rerouting.",
+        "AD-104 — Only the corresponding enabled service shows a popup. The astrologer has 30 seconds to accept. They can decline, and the User may cancel before acceptance.",
+        "AD-105 — Both services share one atomic lock for a pending request or active consultation. A simultaneous second request receives Busy. Decline, expiry and cancellation release the lock, and an accepted session holds it until the session ends.",
+        "AD-106 — The astrologer sets package duration and price. The User sees packages on the profile and pays in full before the session. The minimum duration is five minutes.",
+        "AD-107 — The extension offer appears one minute before expiry. Paying for the next package before expiry continues the same session. Either party can end early without a refund, and the billing timer stops at session end.",
+        "AD-108 — If an astrologer deliberately ends early without answering, the User can submit a complaint or review identifying the astrologer and incident. The Platform investigates, warns on confirmed fault and monitors repeated incidents. No automatic refund applies.",
+        "AD-109 — A disconnected Call tries to reconnect automatically for five minutes and keeps remaining paid time. Chat messages are available after reconnection. The session ends when package time expires.",
+        "AD-110 — Call History shows the Consultation ID, astrologer, date/time, duration, package, amount, payment details and any recommended attachments.",
+        "AD-111 — Both parties can read full Chat History for 24 hours. The astrologer can save it as text during that window. Afterward, messages are inaccessible while the consultation and payment records remain visible."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Related decisions registered elsewhere",
+      "items": [
+        "AD-193 — Session details show birth profile and Rasi chart only with booking consent. Otherwise, they show the booking details and the User’s question.",
+        "AD-194 — A shared incoming-request strip appears on every page. It lists at most three Users, oldest first, and only the oldest request can be accepted.",
+        "AD-195 — The session window stays open across pages and asks for confirmation before ending. The active service switch cannot be turned off during the session."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Resolved User App references",
+      "items": [
+        "X-12 — DND hides the profile and prevents new calls and chats (AD-74).",
+        "X-18 — A rating is mandatory and written feedback optional after a completed Instant Call or Chat (AD-129).",
+        "X-20 — Instant service rules and 24-hour chat history are aligned across the apps. Permanent reconnection failure handling remains open under AP-06-01.",
+        "X-24 — Users see prepaid call and chat packages on the astrologer’s profile (AD-106)."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-06-01 — The refund or remaining-balance outcome when reconnection permanently fails after the five-minute window is undecided. This is separate from the confirmed no-refund rule for early termination.",
+        "AP-08-03 — The eligibility period for Instant Call and Instant Chat is undocumented.",
+        "PA-02 — Platform Admin dependency for investigating complaints, warning on confirmed fault and monitoring repeated incidents.",
+        "PA-05 — Platform Admin dependency for the scheduled release of eligible earnings. The Instant Call and Chat eligibility period remains open.",
+        "PA-11 — Platform Admin dependency for applying the confirmed service commission rates consistently."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

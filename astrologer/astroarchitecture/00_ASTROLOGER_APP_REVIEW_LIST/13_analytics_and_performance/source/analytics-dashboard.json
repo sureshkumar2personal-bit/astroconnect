@@ -1,0 +1,183 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Using the Analytics dashboard",
+    "output": "diagrams/analytics-dashboard.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "analytics-data-flow.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "dashboard",
+      "label": "Analytics dashboard"
+    },
+    {
+      "id": "navigation",
+      "label": "App navigation"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "filter",
+      "lane": "dashboard",
+      "col": 0,
+      "type": "frontend",
+      "label": "Choose a date range",
+      "sublabel": "AD-146",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 349,
+          "label": "AD-146"
+        }
+      ],
+      "explanation": "The filters are Daily, Weekly, Monthly and Custom Date Range."
+    },
+    {
+      "id": "overview",
+      "lane": "dashboard",
+      "col": 1,
+      "type": "frontend",
+      "label": "Read KPI cards & graphs",
+      "sublabel": "AD-145 · AD-146",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 349,
+          "label": "AD-146"
+        }
+      ],
+      "explanation": "The overall dashboard shows key metrics and graphs. Growth and Trends shows daily, weekly and monthly graphs."
+    },
+    {
+      "id": "compare",
+      "lane": "dashboard",
+      "col": 2,
+      "type": "frontend",
+      "label": "Compare previous period",
+      "sublabel": "AD-146",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 349,
+          "label": "AD-146"
+        }
+      ],
+      "explanation": "The dashboard offers Previous Period Comparison."
+    },
+    {
+      "id": "details",
+      "lane": "navigation",
+      "col": 1,
+      "type": "frontend",
+      "label": "Open service details",
+      "sublabel": "AD-146",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 349,
+          "label": "AD-146"
+        }
+      ],
+      "explanation": "Click a service to open its details."
+    },
+    {
+      "id": "tabs",
+      "lane": "navigation",
+      "col": 2,
+      "type": "frontend",
+      "label": "Five bottom tabs",
+      "sublabel": "AD-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        }
+      ],
+      "explanation": "The tabs are Home, My Work, Live, Earnings and Profile."
+    },
+    {
+      "id": "placement",
+      "lane": "navigation",
+      "col": 3,
+      "type": "frontend",
+      "label": "Analytics placement",
+      "sublabel": "AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        }
+      ],
+      "explanation": "The review list does not record which bottom tab contains Analytics."
+    }
+  ],
+  "edges": [
+    {
+      "id": "filter-results",
+      "from": "filter",
+      "to": "overview",
+      "label": "Filter view · AD-146"
+    },
+    {
+      "id": "compare-periods",
+      "from": "overview",
+      "to": "compare",
+      "label": "Compare · AD-146"
+    },
+    {
+      "id": "open-service",
+      "from": "overview",
+      "to": "details",
+      "label": "Select a service · AD-146"
+    },
+    {
+      "id": "placement-pending",
+      "from": "tabs",
+      "to": "placement",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two dashboard actions",
+      "items": [
+        "AD-146: Compare with the previous period or select a service to open its details."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Earnings and Wallet",
+      "items": [
+        "AD-145: The dashboard shows service-wise earnings. Detailed transactions are in Wallet. The register specifies no dashboard shortcut to Wallet."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Open navigation question",
+      "items": [
+        "AP-GL-02: The dashed link marks missing documentation for the Analytics tab placement."
+      ]
+    }
+  ]
+}

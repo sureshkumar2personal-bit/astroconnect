@@ -1,0 +1,190 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Opening notifications and changing preferences",
+    "output": "diagrams/notification-actions.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "reading",
+      "label": "Find and open an alert"
+    },
+    {
+      "id": "preferences",
+      "label": "Change notification preferences"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bell",
+      "type": "frontend",
+      "label": "Notification bell",
+      "sublabel": "AD-66 · AD-75",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 130,
+          "label": "AD-66"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 200,
+          "label": "AD-75"
+        }
+      ],
+      "explanation": "Use the bell to open Notifications.",
+      "lane": "reading",
+      "col": 0
+    },
+    {
+      "id": "centre",
+      "type": "frontend",
+      "label": "Browse the Centre",
+      "sublabel": "AD-149",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        }
+      ],
+      "explanation": "Use category filters or see notification history, date and time and unread count.",
+      "lane": "reading",
+      "col": 1
+    },
+    {
+      "id": "record",
+      "type": "frontend",
+      "label": "Exact related record",
+      "sublabel": "AD-149 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "explanation": "For example, an appointment notification opens the exact appointment's details over the schedule.",
+      "lane": "reading",
+      "col": 2
+    },
+    {
+      "id": "settings",
+      "type": "frontend",
+      "label": "Notification Preferences",
+      "sublabel": "AD-150 · AD-153",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 360,
+          "label": "AD-150"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 370,
+          "label": "AD-153"
+        }
+      ],
+      "explanation": "Use Notification Preferences in Settings.",
+      "lane": "preferences",
+      "col": 0
+    },
+    {
+      "id": "toggle",
+      "type": "frontend",
+      "label": "Set optional alerts On/Off",
+      "sublabel": "AD-150 · AD-151",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 360,
+          "label": "AD-150"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 361,
+          "label": "AD-151"
+        }
+      ],
+      "explanation": "Set preferences by category or event. Important security alerts cannot be disabled.",
+      "lane": "preferences",
+      "col": 1
+    },
+    {
+      "id": "optional",
+      "type": "frontend",
+      "label": "Optional alert receipt",
+      "sublabel": "AD-151",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 361,
+          "label": "AD-151"
+        }
+      ],
+      "explanation": "Notification Preferences change whether optional notifications arrive. Service Availability still controls whether the astrologer accepts new work, and going Offline does not change notification preferences.",
+      "lane": "preferences",
+      "col": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "bell-to-centre",
+      "from": "bell",
+      "to": "centre",
+      "label": "Open Centre · AD-66"
+    },
+    {
+      "id": "centre-to-record",
+      "from": "centre",
+      "to": "record",
+      "label": "Select alert · AD-149"
+    },
+    {
+      "id": "settings-to-toggle",
+      "from": "settings",
+      "to": "toggle",
+      "label": "Set preference · AD-150"
+    },
+    {
+      "id": "toggle-to-optional",
+      "from": "toggle",
+      "to": "optional",
+      "label": "Controls receipt · AD-151"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Mandatory security alerts",
+      "items": [
+        "AD-150: The astrologer cannot turn off important security alerts."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Service availability is independent",
+      "items": [
+        "AD-151: Changing notification preferences leaves service availability in place. Going Offline leaves notification preferences in place."
+      ]
+    }
+  ]
+}

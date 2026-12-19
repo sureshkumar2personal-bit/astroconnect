@@ -1,0 +1,181 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Global Navigation — Open a record and go Back",
+    "output": "diagrams/record-navigation.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "select",
+      "label": "Select a record"
+    },
+    {
+      "id": "details",
+      "label": "Show details"
+    },
+    {
+      "id": "back",
+      "label": "Go Back"
+    },
+    {
+      "id": "restore",
+      "label": "Previous page"
+    }
+  ],
+  "mainPath": [
+    "select",
+    "open",
+    "back",
+    "restore"
+  ],
+  "nodes": [
+    {
+      "id": "select",
+      "type": "frontend",
+      "label": "Select the record action",
+      "sublabel": "AD-76",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 201,
+          "label": "AD-76"
+        }
+      ],
+      "lane": "select",
+      "col": 0,
+      "width": 190,
+      "explanation": "Cards, buttons, list rows, history records and actions open the corresponding record."
+    },
+    {
+      "id": "open",
+      "type": "frontend",
+      "label": "Open exact record details",
+      "sublabel": "AD-76 · AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 201,
+          "label": "AD-76"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "lane": "details",
+      "col": 0,
+      "width": 190
+    },
+    {
+      "id": "inline",
+      "type": "frontend",
+      "label": "Expand appointment row",
+      "sublabel": "AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "lane": "details",
+      "col": 1,
+      "width": 190,
+      "explanation": "The list or history row expands in place using its arrow. Only one row is open at a time. Expanding it counts as opening Appointment Details."
+    },
+    {
+      "id": "back",
+      "type": "frontend",
+      "label": "Choose Back",
+      "sublabel": "AD-77",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 202,
+          "label": "AD-77"
+        }
+      ],
+      "lane": "back",
+      "col": 0,
+      "width": 190
+    },
+    {
+      "id": "restore",
+      "type": "frontend",
+      "label": "Restore exact previous page",
+      "sublabel": "AD-77",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 202,
+          "label": "AD-77"
+        }
+      ],
+      "lane": "restore",
+      "col": 0,
+      "width": 190,
+      "explanation": "Keep the applicable filters, search, sorting and selected tabs."
+    }
+  ],
+  "edges": [
+    {
+      "id": "select-to-open",
+      "from": "select",
+      "to": "open",
+      "label": "Correct ID and deep link · AD-76"
+    },
+    {
+      "id": "select-to-inline",
+      "from": "select",
+      "to": "inline",
+      "label": "Appointment list or history · AD-78",
+      "role": "branch"
+    },
+    {
+      "id": "open-to-back",
+      "from": "open",
+      "to": "back",
+      "label": "Return from details · AD-77"
+    },
+    {
+      "id": "back-to-restore",
+      "from": "back",
+      "to": "restore",
+      "label": "Keep applicable page state · AD-77"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Exact destinations · AD-78",
+      "items": [
+        "Text Question dispute → Dispute Details for that exact question",
+        "Appointment list or history row → Expand that row in place. Only one row stays open at a time.",
+        "Appointment link from Home or Calendar → Appointment Details page for that appointment",
+        "Call/Chat history row → Consultation Details for that session",
+        "Wallet transaction → Transaction Details for that transaction",
+        "Audience user → User Profile for that exact user",
+        "Review → Details for that review",
+        "Content post → Content Details/Edit for that post"
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Back · AD-77",
+      "items": [
+        "Return to the exact previous page and preserve filters, search, sorting and selected tabs where applicable. The inline appointment branch stays on its current page."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

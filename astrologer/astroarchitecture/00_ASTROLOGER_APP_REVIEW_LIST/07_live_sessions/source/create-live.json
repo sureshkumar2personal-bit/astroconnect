@@ -1,0 +1,259 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Live Sessions — Create and confirm a Live",
+    "output": "diagrams/create-live.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "eligibility",
+      "label": "Eligibility"
+    },
+    {
+      "id": "setup",
+      "label": "Set up the Live"
+    },
+    {
+      "id": "preview",
+      "label": "Preview and confirm"
+    },
+    {
+      "id": "outcomes",
+      "label": "Selected mode"
+    },
+    {
+      "id": "alerts",
+      "label": "Notify the selected audience"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "check",
+      "type": "security",
+      "label": "Verified astrologer",
+      "sublabel": "AD-112",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        }
+      ],
+      "lane": "eligibility",
+      "col": 0,
+      "width": 195,
+      "explanation": "One Live per calendar month. A Verified Astrologer does not need Admin approval to start."
+    },
+    {
+      "id": "disabled",
+      "type": "frontend",
+      "label": "Create Live disabled",
+      "sublabel": "AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "lane": "eligibility",
+      "col": 1,
+      "width": 195,
+      "explanation": "If a Live is already scheduled or the month’s Live has been used, the form is disabled and shows the next availability. Cancelling a scheduled Live frees the month."
+    },
+    {
+      "id": "form",
+      "type": "frontend",
+      "label": "Set mode, topic and audience",
+      "sublabel": "AD-114 · AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 268,
+          "label": "AD-114"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "lane": "setup",
+      "col": 0,
+      "width": 195,
+      "explanation": "Choose Schedule Live or Start Now, enter a topic and choose the audience. Description and thumbnail are optional. Date, time and tiers are validated as applicable."
+    },
+    {
+      "id": "preview",
+      "type": "frontend",
+      "label": "Preview, Edit or Confirm",
+      "sublabel": "AD-115 · AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 269,
+          "label": "AD-115"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "lane": "preview",
+      "col": 0,
+      "width": 195,
+      "explanation": "Preview the Live before scheduling or starting. Confirm with valid topic, date/time and tiers where applicable, or return to edit."
+    },
+    {
+      "id": "schedule",
+      "type": "frontend",
+      "label": "Schedule Live",
+      "sublabel": "AD-114 · AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 268,
+          "label": "AD-114"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "lane": "outcomes",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "start",
+      "type": "frontend",
+      "label": "Start Now",
+      "sublabel": "AD-114 · AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 268,
+          "label": "AD-114"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "lane": "outcomes",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "schedule-notices",
+      "type": "messagebus",
+      "label": "Schedule notice and reminders",
+      "sublabel": "AD-118",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 272,
+          "label": "AD-118"
+        }
+      ],
+      "lane": "alerts",
+      "col": 0,
+      "width": 195,
+      "explanation": "Notify the selected audience when scheduled and send reminders 1 day, 1 hour and 15 minutes before. Send Live Started when the scheduled Live starts."
+    },
+    {
+      "id": "started-notice",
+      "type": "messagebus",
+      "label": "Live Started notice",
+      "sublabel": "AD-118",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 272,
+          "label": "AD-118"
+        }
+      ],
+      "lane": "alerts",
+      "col": 1,
+      "width": 195
+    }
+  ],
+  "edges": [
+    {
+      "id": "check-to-disabled",
+      "from": "check",
+      "to": "disabled",
+      "label": "Scheduled or used this month · AD-171",
+      "role": "branch"
+    },
+    {
+      "id": "check-to-form",
+      "from": "check",
+      "to": "form",
+      "label": "Monthly Live available · AD-112"
+    },
+    {
+      "id": "form-to-preview",
+      "from": "form",
+      "to": "preview",
+      "label": "Validate inputs · AD-171"
+    },
+    {
+      "id": "preview-to-schedule",
+      "from": "preview",
+      "to": "schedule",
+      "label": "Confirm Schedule Live · AD-171"
+    },
+    {
+      "id": "preview-to-start",
+      "from": "preview",
+      "to": "start",
+      "label": "Confirm Start Now · AD-171",
+      "role": "branch"
+    },
+    {
+      "id": "schedule-to-schedule-notices",
+      "from": "schedule",
+      "to": "schedule-notices",
+      "label": "Notify selected audience · AD-118"
+    },
+    {
+      "id": "start-to-started-notice",
+      "from": "start",
+      "to": "started-notice",
+      "label": "Notify selected audience · AD-118"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Eligibility and choices",
+      "items": [
+        "AD-112 — Verified astrologers may start without Admin approval. The limit is one Live per calendar month.",
+        "AD-171 — Cancelling a scheduled Live frees the month. Paid Live is disabled.",
+        "AD-114 — Audiences are Public, Followers, Subscribers or specific subscription tiers. Only the selected audience receives notifications."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Preview and timing",
+      "items": [
+        "AD-115 / AD-171 — Preview before Schedule Live or Start Now. Edit to change inputs, or Confirm to proceed. Validate topic, date/time and tiers where applicable.",
+        "AD-118 — Send reminders 1 day, 1 hour and 15 minutes before a scheduled Live and a Live Started notice when it starts. Notify users of cancellation or no-show."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

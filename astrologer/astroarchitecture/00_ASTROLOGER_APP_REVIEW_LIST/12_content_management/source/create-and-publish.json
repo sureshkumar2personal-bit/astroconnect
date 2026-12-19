@@ -1,0 +1,207 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Create and publish a post",
+    "output": "diagrams/create-and-publish.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "studio",
+      "label": "Content Studio and editor"
+    },
+    {
+      "id": "choices",
+      "label": "Publishing choices"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "lane": "studio",
+      "col": 0,
+      "type": "frontend",
+      "label": "Choose a starting point",
+      "sublabel": "AD-140–143 · AD-180",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 330,
+          "label": "AD-140"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 333,
+          "label": "AD-143"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 336,
+          "label": "AD-180"
+        }
+      ],
+      "explanation": "Start a Text or Image post, Daily, Weekly, Monthly or Special Prediction, or use a template. Templates pre-fill the same editor. AD-141 describes the default 12-Rasi prediction template. AD-142 lists optional astrology event templates, and AD-143 allows custom content."
+    },
+    {
+      "id": "edit",
+      "lane": "studio",
+      "col": 1,
+      "type": "frontend",
+      "label": "Edit and choose audience",
+      "sublabel": "AD-143 · AD-181 · AD-184",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 333,
+          "label": "AD-143"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 337,
+          "label": "AD-181"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 340,
+          "label": "AD-184"
+        }
+      ],
+      "explanation": "Choose one of Public, Followers, Silver, Gold and Platinum. Format as Text, Image or Text + Image and use device or sample artwork. A title is required for publishing and scheduling. Predictions may use Rasi & Nakshatra sections or one general prediction."
+    },
+    {
+      "id": "preview",
+      "lane": "studio",
+      "col": 2,
+      "type": "frontend",
+      "label": "Preview the User App",
+      "sublabel": "AD-144 · AD-184",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 334,
+          "label": "AD-144"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 337,
+          "label": "AD-181"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 340,
+          "label": "AD-184"
+        }
+      ],
+      "explanation": "Live preview updates while editing. Full preview is available. Back from a preview opened in the editor preserves unsaved changes and the image. Back from a preview opened from Your content returns to Content Studio."
+    },
+    {
+      "id": "draft",
+      "lane": "choices",
+      "col": 0,
+      "type": "frontend",
+      "label": "Save draft",
+      "sublabel": "AD-181",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 337,
+          "label": "AD-181"
+        }
+      ],
+      "explanation": "Keeps the post in Draft."
+    },
+    {
+      "id": "publish",
+      "lane": "choices",
+      "col": 1,
+      "type": "frontend",
+      "label": "Publish now",
+      "sublabel": "AD-181",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 337,
+          "label": "AD-181"
+        }
+      ],
+      "explanation": "Requires a title."
+    },
+    {
+      "id": "schedule",
+      "lane": "choices",
+      "col": 2,
+      "type": "frontend",
+      "label": "Schedule",
+      "sublabel": "AD-181",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 337,
+          "label": "AD-181"
+        }
+      ],
+      "explanation": "Requires a title and a scheduled date and time. The date and time shown on the post is optional."
+    }
+  ],
+  "edges": [
+    {
+      "id": "start-to-edit",
+      "from": "start",
+      "to": "edit",
+      "label": "Open editor · AD-180"
+    },
+    {
+      "id": "edit-to-preview",
+      "from": "edit",
+      "to": "preview",
+      "label": "See preview · AD-144"
+    },
+    {
+      "id": "edit-to-draft",
+      "from": "edit",
+      "to": "draft",
+      "label": "Keep draft · AD-181"
+    },
+    {
+      "id": "edit-to-publish",
+      "from": "edit",
+      "to": "publish",
+      "label": "With title · AD-181"
+    },
+    {
+      "id": "edit-to-schedule",
+      "from": "edit",
+      "to": "schedule",
+      "label": "With title + time · AD-181"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Preview and Back",
+      "items": [
+        "AD-144: Preview works before publishing, scheduling or saving a draft. On phones the editor and preview can use tabs.",
+        "AD-184: Back from the editor opens Content Studio."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Recurring predictions",
+      "items": [
+        "AD-140: Daily and Weekly predictions support recurring schedules."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1846 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Text-Based Questions — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "row-0-left",
+      "type": "frontend",
+      "label": "My Work",
+      "sublabel": "AD-46",
+      "pos": [
+        30,
+        32
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-0-right",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-46",
+      "pos": [
+        565,
+        32
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-1-left",
+      "type": "frontend",
+      "label": "Home Quick Action",
+      "sublabel": "AD-21",
+      "pos": [
+        30,
+        126
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 124,
+          "label": "AD-21"
+        }
+      ]
+    },
+    {
+      "id": "row-1-right",
+      "type": "frontend",
+      "label": "Campaign Questions",
+      "sublabel": "AD-21",
+      "pos": [
+        565,
+        126
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 124,
+          "label": "AD-21"
+        }
+      ]
+    },
+    {
+      "id": "row-2-left",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-46",
+      "pos": [
+        30,
+        220
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-2-right",
+      "type": "frontend",
+      "label": "Received / Answered Questions",
+      "sublabel": "AD-46",
+      "pos": [
+        565,
+        220
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-3-left",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-46",
+      "pos": [
+        30,
+        314
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-3-right",
+      "type": "frontend",
+      "label": "Dispute Questions / Dispute Solved",
+      "sublabel": "AD-46",
+      "pos": [
+        565,
+        314
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-4-left",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-46",
+      "pos": [
+        30,
+        408
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-4-right",
+      "type": "frontend",
+      "label": "Drafts / Expired",
+      "sublabel": "AD-46",
+      "pos": [
+        565,
+        408
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-5-left",
+      "type": "frontend",
+      "label": "Received Questions",
+      "sublabel": "AD-32 · AD-46",
+      "pos": [
+        30,
+        502
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 156,
+          "label": "AD-32"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-5-right",
+      "type": "frontend",
+      "label": "Priority 1 / Priority 2",
+      "sublabel": "AD-32 · AD-46",
+      "pos": [
+        565,
+        502
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 156,
+          "label": "AD-32"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 170,
+          "label": "AD-46"
+        }
+      ]
+    },
+    {
+      "id": "row-6-left",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-72",
+      "pos": [
+        30,
+        596
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 190,
+          "label": "AD-72"
+        }
+      ]
+    },
+    {
+      "id": "row-6-right",
+      "type": "frontend",
+      "label": "Subscription Questions",
+      "sublabel": "AD-72",
+      "pos": [
+        565,
+        596
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 190,
+          "label": "AD-72"
+        }
+      ]
+    },
+    {
+      "id": "row-7-left",
+      "type": "frontend",
+      "label": "Question list",
+      "sublabel": "AD-34 · AD-167",
+      "pos": [
+        30,
+        690
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 158,
+          "label": "AD-34"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 136,
+          "label": "AD-167"
+        }
+      ]
+    },
+    {
+      "id": "row-7-right",
+      "type": "frontend",
+      "label": "Question details",
+      "sublabel": "AD-34 · AD-167",
+      "pos": [
+        565,
+        690
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 158,
+          "label": "AD-34"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 136,
+          "label": "AD-167"
+        }
+      ]
+    },
+    {
+      "id": "row-8-left",
+      "type": "frontend",
+      "label": "Question details",
+      "sublabel": "AD-36 · AD-167",
+      "pos": [
+        30,
+        784
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 160,
+          "label": "AD-36"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 136,
+          "label": "AD-167"
+        }
+      ]
+    },
+    {
+      "id": "row-8-right",
+      "type": "frontend",
+      "label": "Answer Editor",
+      "sublabel": "AD-36 · AD-167",
+      "pos": [
+        565,
+        784
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 160,
+          "label": "AD-36"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 136,
+          "label": "AD-167"
+        }
+      ]
+    },
+    {
+      "id": "row-9-left",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-47 · AD-50",
+      "pos": [
+        30,
+        878
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 171,
+          "label": "AD-47"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 174,
+          "label": "AD-50"
+        }
+      ]
+    },
+    {
+      "id": "row-9-right",
+      "type": "frontend",
+      "label": "Question History",
+      "sublabel": "AD-47 · AD-50",
+      "pos": [
+        565,
+        878
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 171,
+          "label": "AD-47"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 174,
+          "label": "AD-50"
+        }
+      ]
+    },
+    {
+      "id": "row-10-left",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-27",
+      "pos": [
+        30,
+        972
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 151,
+          "label": "AD-27"
+        }
+      ]
+    },
+    {
+      "id": "row-10-right",
+      "type": "frontend",
+      "label": "Campaign Management",
+      "sublabel": "AD-27",
+      "pos": [
+        565,
+        972
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 151,
+          "label": "AD-27"
+        }
+      ]
+    },
+    {
+      "id": "row-11-left",
+      "type": "frontend",
+      "label": "Campaign Management",
+      "sublabel": "AD-26",
+      "pos": [
+        30,
+        1066
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 150,
+          "label": "AD-26"
+        }
+      ]
+    },
+    {
+      "id": "row-11-right",
+      "type": "frontend",
+      "label": "Campaign Editor",
+      "sublabel": "AD-26",
+      "pos": [
+        565,
+        1066
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 150,
+          "label": "AD-26"
+        }
+      ]
+    },
+    {
+      "id": "row-12-left",
+      "type": "frontend",
+      "label": "Campaign / Open Questions",
+      "sublabel": "AD-24 · AD-54",
+      "pos": [
+        30,
+        1160
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 148,
+          "label": "AD-24"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 178,
+          "label": "AD-54"
+        }
+      ]
+    },
+    {
+      "id": "row-12-right",
+      "type": "frontend",
+      "label": "Shared monthly quota",
+      "sublabel": "AD-24 · AD-54",
+      "pos": [
+        565,
+        1160
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 148,
+          "label": "AD-24"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 178,
+          "label": "AD-54"
+        }
+      ]
+    },
+    {
+      "id": "row-13-left",
+      "type": "frontend",
+      "label": "Campaign / Open Questions",
+      "sublabel": "AD-55 · AD-56",
+      "pos": [
+        30,
+        1254
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 179,
+          "label": "AD-55"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 180,
+          "label": "AD-56"
+        }
+      ]
+    },
+    {
+      "id": "row-13-right",
+      "type": "frontend",
+      "label": "Offers & Earnings Calculations",
+      "sublabel": "AD-55 · AD-56",
+      "pos": [
+        565,
+        1254
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 179,
+          "label": "AD-55"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 180,
+          "label": "AD-56"
+        }
+      ]
+    },
+    {
+      "id": "row-14-left",
+      "type": "frontend",
+      "label": "Answer delivery",
+      "sublabel": "AD-40",
+      "pos": [
+        30,
+        1348
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        }
+      ]
+    },
+    {
+      "id": "row-14-right",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-40",
+      "pos": [
+        565,
+        1348
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        }
+      ]
+    },
+    {
+      "id": "row-15-left",
+      "type": "frontend",
+      "label": "Answer / Dispute Answer",
+      "sublabel": "AD-39",
+      "pos": [
+        30,
+        1442
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 163,
+          "label": "AD-39"
+        }
+      ]
+    },
+    {
+      "id": "row-15-right",
+      "type": "frontend",
+      "label": "User Remedy Tracker",
+      "sublabel": "AD-39",
+      "pos": [
+        565,
+        1442
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 163,
+          "label": "AD-39"
+        }
+      ]
+    },
+    {
+      "id": "row-16-left",
+      "type": "frontend",
+      "label": "Dispute without a reply",
+      "sublabel": "AD-41",
+      "pos": [
+        30,
+        1536
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        }
+      ]
+    },
+    {
+      "id": "row-16-right",
+      "type": "frontend",
+      "label": "Admin Review",
+      "sublabel": "AD-41",
+      "pos": [
+        565,
+        1536
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        }
+      ]
+    },
+    {
+      "id": "row-17-left",
+      "type": "frontend",
+      "label": "Dispute Answer",
+      "sublabel": "AD-42",
+      "pos": [
+        30,
+        1630
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 166,
+          "label": "AD-42"
+        }
+      ]
+    },
+    {
+      "id": "row-17-right",
+      "type": "frontend",
+      "label": "Platform Complaint",
+      "sublabel": "AD-42",
+      "pos": [
+        565,
+        1630
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 166,
+          "label": "AD-42"
+        }
+      ]
+    },
+    {
+      "id": "row-18-left",
+      "type": "frontend",
+      "label": "Eligible Text Question earnings",
+      "sublabel": "AD-43",
+      "pos": [
+        30,
+        1724
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        }
+      ]
+    },
+    {
+      "id": "row-18-right",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-43",
+      "pos": [
+        565,
+        1724
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        }
+      ]
+    },
+    {
+      "id": "row-19-left",
+      "type": "frontend",
+      "label": "DND / Planned Unavailability",
+      "sublabel": "AD-10 · AD-74",
+      "pos": [
+        30,
+        1818
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 146,
+          "label": "AD-10"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 192,
+          "label": "AD-74"
+        }
+      ]
+    },
+    {
+      "id": "row-19-right",
+      "type": "frontend",
+      "label": "New slot purchases / submissions",
+      "sublabel": "AD-10 · AD-74",
+      "pos": [
+        565,
+        1818
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 146,
+          "label": "AD-10"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 192,
+          "label": "AD-74"
+        }
+      ]
+    },
+    {
+      "id": "row-20-left",
+      "type": "security",
+      "label": "Campaign Management",
+      "sublabel": "AD-31",
+      "pos": [
+        30,
+        1912
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 465,
+          "label": "AP-02-24"
+        }
+      ]
+    },
+    {
+      "id": "row-20-right",
+      "type": "external",
+      "label": "Refund on deletion",
+      "sublabel": "AP-02-24",
+      "pos": [
+        565,
+        1912
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 465,
+          "label": "AP-02-24"
+        }
+      ],
+      "explanation": "Should deleting a campaign refund purchased unused slots, as cancellation does? AD-31 retains the existing deletion rule while this is open."
+    },
+    {
+      "id": "row-21-left",
+      "type": "security",
+      "label": "Question details",
+      "sublabel": "AD-34 · AD-167",
+      "pos": [
+        30,
+        2006
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 467,
+          "label": "AP-02-26"
+        }
+      ]
+    },
+    {
+      "id": "row-21-right",
+      "type": "external",
+      "label": "Fields removed from the pane",
+      "sublabel": "AP-02-26",
+      "pos": [
+        565,
+        2006
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 467,
+          "label": "AP-02-26"
+        }
+      ],
+      "explanation": "Should AD-34 change, or should the removed user, payment and received-date details remain visible elsewhere?"
+    },
+    {
+      "id": "row-22-left",
+      "type": "security",
+      "label": "Campaign Editor",
+      "sublabel": "AD-26 · AD-57",
+      "pos": [
+        30,
+        2100
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 468,
+          "label": "AP-02-27"
+        }
+      ]
+    },
+    {
+      "id": "row-22-right",
+      "type": "external",
+      "label": "Campaign draft rules",
+      "sublabel": "AP-02-27",
+      "pos": [
+        565,
+        2100
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 468,
+          "label": "AP-02-27"
+        }
+      ],
+      "explanation": "Confirm draft fields, slot reservation, visibility and available actions."
+    },
+    {
+      "id": "row-23-left",
+      "type": "security",
+      "label": "Campaign Editor",
+      "sublabel": "AD-26 · AD-57 · AD-58",
+      "pos": [
+        30,
+        2194
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 469,
+          "label": "AP-02-28"
+        }
+      ]
+    },
+    {
+      "id": "row-23-right",
+      "type": "external",
+      "label": "Scheduled publishing",
+      "sublabel": "AP-02-28",
+      "pos": [
+        565,
+        2194
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 469,
+          "label": "AP-02-28"
+        }
+      ],
+      "explanation": "Confirm when scheduled campaigns start, reserve quota, can be edited and publish automatically."
+    },
+    {
+      "id": "row-24-left",
+      "type": "security",
+      "label": "Campaign Editor",
+      "sublabel": "AD-26 · AD-55 · AD-57",
+      "pos": [
+        30,
+        2288
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 470,
+          "label": "AP-02-29"
+        }
+      ]
+    },
+    {
+      "id": "row-24-right",
+      "type": "external",
+      "label": "Editor locks after sale",
+      "sublabel": "AP-02-29",
+      "pos": [
+        565,
+        2288
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 470,
+          "label": "AP-02-29"
+        }
+      ],
+      "explanation": "Confirm which fields lock once a campaign is running or has sold slots, including a proposed floor that conflicts with AD-57."
+    },
+    {
+      "id": "row-25-left",
+      "type": "security",
+      "label": "Campaign Editor",
+      "sublabel": "AD-56",
+      "pos": [
+        30,
+        2382
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 471,
+          "label": "AP-02-30"
+        }
+      ]
+    },
+    {
+      "id": "row-25-right",
+      "type": "external",
+      "label": "Offer selector options",
+      "sublabel": "AP-02-30",
+      "pos": [
+        565,
+        2382
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 471,
+          "label": "AP-02-30"
+        }
+      ],
+      "explanation": "Confirm whether the proposed 5% steps up to 30% replace the current AD-56 selector."
+    },
+    {
+      "id": "row-26-left",
+      "type": "security",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-43",
+      "pos": [
+        30,
+        2476
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 518,
+          "label": "AP-08-02"
+        }
+      ]
+    },
+    {
+      "id": "row-26-right",
+      "type": "external",
+      "label": "Text Question commission rate",
+      "sublabel": "AP-08-02",
+      "pos": [
+        565,
+        2476
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 518,
+          "label": "AP-08-02"
+        }
+      ],
+      "explanation": "The commission rate for Text Questions is missing."
+    },
+    {
+      "id": "row-27-left",
+      "type": "security",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-40",
+      "pos": [
+        30,
+        2570
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 534,
+          "label": "AP-10-01"
+        }
+      ]
+    },
+    {
+      "id": "row-27-right",
+      "type": "external",
+      "label": "Rating enforcement",
+      "sublabel": "AP-10-01",
+      "pos": [
+        565,
+        2570
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 534,
+          "label": "AP-10-01"
+        }
+      ],
+      "explanation": "How the mandatory rating is enforced remains open. Rating and review do not block disputes."
+    },
+    {
+      "id": "row-28-left",
+      "type": "security",
+      "label": "Text Questions",
+      "sublabel": "AD-41",
+      "pos": [
+        30,
+        2664
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 674,
+          "label": "PA-01"
+        }
+      ]
+    },
+    {
+      "id": "row-28-right",
+      "type": "external",
+      "label": "Platform Admin escalation",
+      "sublabel": "PA-01",
+      "pos": [
+        565,
+        2664
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 674,
+          "label": "PA-01"
+        }
+      ],
+      "explanation": "The platform admin dependency covers escalated Text Question disputes."
+    },
+    {
+      "id": "row-29-left",
+      "type": "security",
+      "label": "Platform Complaint",
+      "sublabel": "AD-42",
+      "pos": [
+        30,
+        2758
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 675,
+          "label": "PA-02"
+        }
+      ]
+    },
+    {
+      "id": "row-29-right",
+      "type": "external",
+      "label": "Platform Admin handling",
+      "sublabel": "PA-02",
+      "pos": [
+        565,
+        2758
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 675,
+          "label": "PA-02"
+        }
+      ],
+      "explanation": "Platform Admin must handle separate complaints. A complaint does not hold settlement."
+    },
+    {
+      "id": "row-30-left",
+      "type": "security",
+      "label": "Text Questions quota",
+      "sublabel": "AD-24 · AD-70 · AD-73",
+      "pos": [
+        30,
+        2852
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 680,
+          "label": "PA-07"
+        }
+      ]
+    },
+    {
+      "id": "row-30-right",
+      "type": "external",
+      "label": "Platform Admin quota rules",
+      "sublabel": "PA-07",
+      "pos": [
+        565,
+        2852
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 680,
+          "label": "PA-07"
+        }
+      ],
+      "explanation": "Platform Admin dependency for quota allocation, quota reductions and service suspension."
+    },
+    {
+      "id": "row-31-left",
+      "type": "security",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-43 · AD-124",
+      "pos": [
+        30,
+        2946
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 684,
+          "label": "PA-11"
+        }
+      ]
+    },
+    {
+      "id": "row-31-right",
+      "type": "external",
+      "label": "Platform Admin commission",
+      "sublabel": "PA-11",
+      "pos": [
+        565,
+        2946
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 684,
+          "label": "PA-11"
+        }
+      ],
+      "explanation": "Platform Admin dependency for applying commission rates. The Text Question rate is missing (AP-08-02)."
+    },
+    {
+      "id": "row-32-left",
+      "type": "security",
+      "label": "Subscription Questions",
+      "sublabel": "AD-72",
+      "pos": [
+        30,
+        3040
+      ],
+      "size": [
+        260,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 619,
+          "label": "X-14"
+        }
+      ]
+    },
+    {
+      "id": "row-32-right",
+      "type": "external",
+      "label": "User App subscription terms",
+      "sublabel": "X-14",
+      "pos": [
+        565,
+        3040
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 619,
+          "label": "X-14"
+        }
+      ],
+      "explanation": "Subscription price, term options, renewal details and cancellation/refund rules are on hold."
+    }
+  ],
+  "connections": [
+    {
+      "id": "row-0-left-to-row-0-right",
+      "from": "row-0-left",
+      "to": "row-0-right",
+      "label": "Opens section · AD-46"
+    },
+    {
+      "id": "row-1-left-to-row-1-right",
+      "from": "row-1-left",
+      "to": "row-1-right",
+      "label": "Opens received questions · AD-21"
+    },
+    {
+      "id": "row-2-left-to-row-2-right",
+      "from": "row-2-left",
+      "to": "row-2-right",
+      "label": "Main tabs · AD-46"
+    },
+    {
+      "id": "row-3-left-to-row-3-right",
+      "from": "row-3-left",
+      "to": "row-3-right",
+      "label": "Main tabs · AD-46"
+    },
+    {
+      "id": "row-4-left-to-row-4-right",
+      "from": "row-4-left",
+      "to": "row-4-right",
+      "label": "Secondary tabs or filters · AD-46"
+    },
+    {
+      "id": "row-5-left-to-row-5-right",
+      "from": "row-5-left",
+      "to": "row-5-right",
+      "label": "Urgency filters · AD-32"
+    },
+    {
+      "id": "row-6-left-to-row-6-right",
+      "from": "row-6-left",
+      "to": "row-6-right",
+      "label": "Shown separately · AD-72"
+    },
+    {
+      "id": "row-7-left-to-row-7-right",
+      "from": "row-7-left",
+      "to": "row-7-right",
+      "label": "Select a question · AD-34"
+    },
+    {
+      "id": "row-8-left-to-row-8-right",
+      "from": "row-8-left",
+      "to": "row-8-right",
+      "label": "Write, preview and submit · AD-36"
+    },
+    {
+      "id": "row-9-left-to-row-9-right",
+      "from": "row-9-left",
+      "to": "row-9-right",
+      "label": "Find older records · AD-47"
+    },
+    {
+      "id": "row-10-left-to-row-10-right",
+      "from": "row-10-left",
+      "to": "row-10-right",
+      "label": "Create and manage campaigns · AD-27"
+    },
+    {
+      "id": "row-11-left-to-row-11-right",
+      "from": "row-11-left",
+      "to": "row-11-right",
+      "label": "Regular and Special share editor · AD-26"
+    },
+    {
+      "id": "row-12-left-to-row-12-right",
+      "from": "row-12-left",
+      "to": "row-12-right",
+      "label": "Draw from same quota · AD-24"
+    },
+    {
+      "id": "row-13-left-to-row-13-right",
+      "from": "row-13-left",
+      "to": "row-13-right",
+      "label": "Set optional discounts by type · AD-55"
+    },
+    {
+      "id": "row-14-left-to-row-14-right",
+      "from": "row-14-left",
+      "to": "row-14-right",
+      "label": "User rating required · AD-40"
+    },
+    {
+      "id": "row-15-left-to-row-15-right",
+      "from": "row-15-left",
+      "to": "row-15-right",
+      "label": "Prescribed remedies appear · AD-39"
+    },
+    {
+      "id": "row-16-left-to-row-16-right",
+      "from": "row-16-left",
+      "to": "row-16-right",
+      "label": "Escalates after 3 days · AD-41"
+    },
+    {
+      "id": "row-17-left-to-row-17-right",
+      "from": "row-17-left",
+      "to": "row-17-right",
+      "label": "Separate User option · AD-42"
+    },
+    {
+      "id": "row-18-left-to-row-18-right",
+      "from": "row-18-left",
+      "to": "row-18-right",
+      "label": "Net after commission · AD-43"
+    },
+    {
+      "id": "row-19-left-to-row-19-right",
+      "from": "row-19-left",
+      "to": "row-19-right",
+      "label": "Blocked while active · AD-10"
+    },
+    {
+      "id": "row-20-left-to-row-20-right",
+      "from": "row-20-left",
+      "to": "row-20-right",
+      "label": "PENDING DISCUSSION AP-02-24",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-21-left-to-row-21-right",
+      "from": "row-21-left",
+      "to": "row-21-right",
+      "label": "PENDING DISCUSSION AP-02-26",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-22-left-to-row-22-right",
+      "from": "row-22-left",
+      "to": "row-22-right",
+      "label": "PENDING DISCUSSION AP-02-27",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-23-left-to-row-23-right",
+      "from": "row-23-left",
+      "to": "row-23-right",
+      "label": "PENDING DISCUSSION AP-02-28",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-24-left-to-row-24-right",
+      "from": "row-24-left",
+      "to": "row-24-right",
+      "label": "PENDING DISCUSSION AP-02-29",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-25-left-to-row-25-right",
+      "from": "row-25-left",
+      "to": "row-25-right",
+      "label": "PENDING DISCUSSION AP-02-30",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-26-left-to-row-26-right",
+      "from": "row-26-left",
+      "to": "row-26-right",
+      "label": "PENDING DISCUSSION AP-08-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-27-left-to-row-27-right",
+      "from": "row-27-left",
+      "to": "row-27-right",
+      "label": "PENDING DISCUSSION AP-10-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-28-left-to-row-28-right",
+      "from": "row-28-left",
+      "to": "row-28-right",
+      "label": "PENDING DISCUSSION PA-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-29-left-to-row-29-right",
+      "from": "row-29-left",
+      "to": "row-29-right",
+      "label": "PENDING DISCUSSION PA-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-30-left-to-row-30-right",
+      "from": "row-30-left",
+      "to": "row-30-right",
+      "label": "PENDING DISCUSSION PA-07",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-31-left-to-row-31-right",
+      "from": "row-31-left",
+      "to": "row-31-right",
+      "label": "PENDING DISCUSSION PA-11",
+      "variant": "dashed"
+    },
+    {
+      "id": "row-32-left-to-row-32-right",
+      "from": "row-32-left",
+      "to": "row-32-right",
+      "label": "PENDING DISCUSSION X-14",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Reading this map",
+      "items": [
+        "Each row shows a screen relationship, module connection or pending item. Open the other diagrams for the question states and the timing of answer, dispute and settlement.",
+        "Dashed arrows identify open issues or Platform Admin dependencies. They do not represent confirmed steps."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.2 decisions 1–8",
+      "items": [
+        "AD-10 — DND blocks new Text Question slot purchases and submissions.",
+        "AD-11 — Purchased slots and submitted-question deadlines keep running during DND.",
+        "AD-24 — Campaign and Open Questions share a monthly 1,000-slot quota before adjustments. Slots do not carry forward.",
+        "AD-25 — Create and edit campaigns, change prices and slots, and reallocate unsold slots while protecting purchases.",
+        "AD-26 — Regular and Special Campaigns share an editor. A Special Campaign needs its label, and question types are selectable.",
+        "AD-27 — Open Campaign Management from My Work → Text Questions to create, edit, adjust slots, cancel or delete campaigns.",
+        "AD-28 — Submit by the earlier of seven days after purchase or campaign expiry.",
+        "AD-29 — Campaign expiry does not affect questions already submitted."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.2 decisions 9–16",
+      "items": [
+        "AD-30 — An answer is due by the end of the received date plus 30 IST calendar days. Unanswered questions are cancelled and refunded automatically.",
+        "AD-31 — Cancellation refunds unused purchased slots. Deletion keeps their original validity and no-refund rule pending AP-02-24.",
+        "AD-32 — Priority 2 covers pending days 1–19. Priority 1 covers days 20–30.",
+        "AD-33 — Priority is a view. The question stays New / Received until the astrologer opens it.",
+        "AD-34 — The workspace shows question and user context and offers Request Correction where applicable. AP-02-26 covers removed fields.",
+        "AD-35 — A Personal Question on a General slot may be replaced by a General Question using the same slot and original deadline.",
+        "AD-36 — The editor supports text or voice-to-text, drafts, templates, preview, attachments, links and remedies. The answer limit is 1,500 characters.",
+        "AD-37 — The user can view the answer immediately after submission. The astrologer cannot edit it afterward."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.2 decisions 17–24",
+      "items": [
+        "AD-38 — Astrologers save, edit, delete and reuse their own answer templates.",
+        "AD-39 — Prescribed remedies, including those in dispute replies, appear in the User’s Remedy Tracker.",
+        "AD-40 — After delivery, a 1–5 star rating is mandatory and written review optional. Rating does not gate disputes.",
+        "AD-41 — Users can dispute once within seven days. The astrologer replies once within three days or the case escalates.",
+        "AD-42 — A separate Platform Complaint can be raised within seven days of a Dispute Answer and does not hold settlement.",
+        "AD-43 — Without a dispute, net earnings become eligible after seven days. With a dispute, commission and net credit follow the Dispute Answer after seven days.",
+        "AD-44 — Dispute replies are text up to 1,500 characters, with an optional remedy and no attachments or templates.",
+        "AD-45 — General questions allow no user attachments, Personal questions allow two, and astrologer answers allow three under the separate file rules."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.2 decisions 25–32",
+      "items": [
+        "AD-46 — My Work → Text Questions has four main tabs, Drafts and Expired as secondary views, and urgency filters inside Received Questions.",
+        "AD-47 — Expired contains unanswered questions automatically cancelled and refunded after the 30-day deadline. Older records remain in History.",
+        "AD-48 — Cards show identifiers, campaign, question type, timing, priority, attachment indicators, status and actions.",
+        "AD-49 — Search by User or Question ID and filter by date, month, campaign, type, priority and status.",
+        "AD-50 — History keeps monthly summaries, older records, search, filters and a question timeline.",
+        "AD-51 — The main status path is New / Received → Pending → Completed → Settled, with correction, dispute and expiry branches.",
+        "AD-52 — The normal minimum is 800 answers out of 1,000 slots, with a prorated target for mid-month joins.",
+        "AD-53 — Personal answers use the User’s horoscope or birth chart. General answers do not."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.2 decisions 33–40",
+      "items": [
+        "AD-54 — Open Questions use the same quota and optional discounts without needing a campaign title.",
+        "AD-55 — General and Personal questions are priced independently.",
+        "AD-56 — The astrologer controls optional discounts separately by type. The maximum is 99% and there is no default.",
+        "AD-57 — Split campaign capacity between types. Reducing or reallocating slots preserves purchased and submitted work.",
+        "AD-58 — Campaign extensions apply to unused purchased slots. Reactivation does not restore expired slots.",
+        "AD-59 — Warn before purchase near campaign expiry and send reminders three, two and one day before expiry.",
+        "AD-60 — Unused purchased slots expire without refund when the campaign expires.",
+        "AD-61 — Personal questions may include up to two horoscope or birth-chart attachments. General questions allow none."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.2 decisions 41–47",
+      "items": [
+        "AD-62 — Neither party can manually cancel a submitted paid question. Deadline expiry triggers automatic cancellation and refund.",
+        "AD-69 — User question text is limited to 1,000 characters.",
+        "AD-70 — Consecutive misses reduce the following month’s quota to 900, then 800. Recovery can restore 1,000, and a third miss triggers AD-73.",
+        "AD-71 — Use IST calendar days for deadlines, priority, disputes, quotas and related daily counts.",
+        "AD-72 — Show normal questions separately from subscription benefit questions. Silver, Gold and Platinum include one, three and four benefit questions respectively.",
+        "AD-73 — After three consecutive misses, suspend only this service for three months and reopen after outstanding work is resolved.",
+        "AD-74 — DND hides the entire profile and blocks new services. It cannot start during an active Instant Call or Chat."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Source decisions",
+      "items": [
+        "AD-21 — Exactly four Quick Actions: 1. Campaign Questions; 2. Go Live; 3. Content Creation; 4. Remedy Tracker. Vacation and Campaign Management are not added to Home Quick Actions. Campaign Questions opens the received Campaign Questions screen. Content Creation opens the \"Benefits & Content\" section, where content creation facilities are available. *(Amended 2026-11-19.)*",
+        "AD-167 — Question list and details layout: the question list shows compact rows (user, User ID, Question ID, campaign, received time, priority and pending days); the selected row opens in place to show the question, pending days, answer deadline, type, source, attachments, and payment. On desktop the first question is shown by default without marking it opened (AD-51); a question is opened when the astrologer selects it. The details pane shows the question header and the tabs Question and Previous questions; the Question tab shows a short preview with Show More, and when expanded it shows the full question text with the user's attachments below it (a General question has none, AD-45), each attachment opening for viewing, and Show Less folds both back; for an open question the answer editor is inline in the pane (AD-36, AD-45) with Voice to Text, Use Template, Add Link, Attach File, and Attach Remedy, Auto Save, Save Draft, Preview, and Submit. Attach Remedy goes to the existing optional remedy field (AD-39). The separate Write Answer screen remains available. On phones the details card is shown under the question list (stacked, the same width and height as the list card), and selecting a row shows that question's details there; the row's chevron still opens it in place. No business rule from AD-36, AD-39, AD-45, AD-46, AD-48, or AD-51 is changed. The pane no longer shows the user's age, gender, location, the amount paid and slots, or the received date that AD-34 lists; whether AD-34 should be amended is open (AP-02-26).",
+        "AD-190 — Add Link in the answer editor: only https links are allowed; at most 3 links per answer; links do not count toward the 1,500-character answer limit. *(Added 2026-12-12; resolves AP-02-31.)*"
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-02-24 — Should deleting a campaign refund purchased unused slots, as cancellation does? AD-31 retains the existing deletion rule while this is open.",
+        "AP-02-26 — Should AD-34 change, or should the removed user, payment and received-date details remain visible elsewhere?",
+        "AP-02-27 — Confirm draft fields, slot reservation, visibility and available actions.",
+        "AP-02-28 — Confirm when scheduled campaigns start, reserve quota, can be edited and publish automatically.",
+        "AP-02-29 — Confirm which fields lock once a campaign is running or has sold slots, including a proposed floor that conflicts with AD-57.",
+        "AP-02-30 — Confirm whether the proposed 5% steps up to 30% replace the current AD-56 selector.",
+        "AP-08-02 — The commission rate for Text Questions is missing.",
+        "AP-10-01 — How the mandatory rating is enforced remains open. Rating and review do not block disputes.",
+        "PA-01 — The platform admin dependency covers escalated Text Question disputes.",
+        "PA-02 — Platform Admin must handle separate complaints. A complaint does not hold settlement.",
+        "PA-07 — Platform Admin dependency for quota allocation, quota reductions and service suspension.",
+        "PA-11 — Platform Admin dependency for applying commission rates. The Text Question rate is missing (AP-08-02).",
+        "X-14 — Subscription price, term options, renewal details and cancellation/refund rules are on hold."
+      ],
+      "dot": "amber"
+    },
+    {
+      "title": "Resolved User App dependencies",
+      "items": [
+        "X-01 — Submission deadline is the earlier of purchase + 7 days and campaign expiry; extension applies to unused purchased slots; unused slots expire without refund; campaign cancellation, deletion, or slot reduction does not cancel purchased questions. Aligned 2026-11-19: User App D-07 amended; D-21 and D-26 added. Residual Astrologer question: submission window after cancellation or deletion (AP-02-18).",
+        "X-02 — 30-day deadline with automatic cancellation and refund, and no manual cancellation, are aligned (User App D-18, D-24). Aligned 2026-11-19: all user refunds go to the in-app Wallet (User App D-32; P-10-05 resolved).",
+        "X-03 — One Dispute per question within 7 days; astrologer answers once within 3 days, otherwise Admin Review. Aligned 2026-11-19: User App D-19 added; P-06-09 and P-06-10 retired.",
+        "X-04 — Users can rate and review Text Question answers immediately, without blocking a Dispute. Aligned 2026-11-19: User App D-17 added; P-06-05 retired.",
+        "X-05 — User App decisions (2026-11-19): Preview before final submission, no editing after submission (D-34; P-06-14 resolved); Wallet or direct UPI/bank payment (D-33; P-10-04 resolved); no General-to-Personal conversion or upgrade in the User App (D-34). Resolved 2026-11-19: product owner confirmed that General-to-Personal conversion or upgrade is not supported; AD-35 amended (option (2) removed; replacement with another General Question retained).",
+        "X-06 — Platform Complaint after the Dispute Answer, separate from disputes and not a payment hold. Aligned 2026-11-19: User App D-27 added. How support relates to disputes and complaints stays open in the User App (P-17-04, P-17-05).",
+        "X-07 — General/Personal types, separate prices, optional discounts, original price / discount percentage / final payable price, special label on a normal campaign, protection of purchases on campaign changes. Aligned 2026-11-19: User App D-20, D-21 added; P-06-04 retired. Per-user purchase limit stays open in the User App (P-06-13).",
+        "X-08 — Only the User marks a remedy Completed and may upload a file; remedies from Dispute Answers appear in the User Remedy Tracker. Aligned 2026-11-19: User App D-11 amended, D-29 added; P-16-02 retired. Remedy fields stay open in the User App (P-16-01).",
+        "X-10 — Pre-purchase warning within 3 days of expiry; reminders 3, 2, and 1 day before expiry. Aligned 2026-11-19: User App D-26 added. Full notification event list stays open in the User App (P-15-03).",
+        "X-11 — The astrologer sees User ID, name, photo, user details, and previous questions. Aligned 2026-11-19: birth details and horoscope information are shared only with the user's consent for the relevant paid service (User App D-37). Data retention remains open in the User App (P-GL-03).",
+        "X-12 — Final (2026-11-19): during DND / Planned Unavailability the astrologer's profile is hidden and users cannot purchase or submit Text-Based Questions (AD-10, AD-74). The purchased-slot validity rule — the earlier of purchase + 7 days or campaign expiry (AD-28) — is unchanged: it is not paused, extended, or reset by DND, and no refund is introduced for slots that expire unused. The 30-day answer deadline also continues during DND (AD-11). User App aligned 2026-11-19 (User App D-38: profile hidden; no purchases, submissions, bookings, or calls/chats; slots keep their validity).",
+        "X-13 — User question limit (1,000 characters) and attachment counts are aligned (User App D-22). Aligned 2026-11-19: user horoscope attachments are PDF or JPEG, at most 2 files of 10 MB each, or saved birth details (User App D-35; P-06-06 resolved). Astrologer answer attachment rules (AD-45) are separate.",
+        "X-15 — IST calendar-day counting for all calendar-day rules. Aligned 2026-11-19: User App D-28 added; P-06-17 retired; Astrologer AP-GL-01 retired.",
+        "X-16 — Campaign cancellation (ruling C1): purchased unused slots refunded on cancellation; submitted paid questions still answered. Aligned 2026-11-20: User App D-21 amended. Deletion question open (AP-02-24).",
+        "X-18 — Mandatory rating (ruling C4); optional written feedback; no user edit/delete; hidden reviews not shown; public rating from Published reviews. Aligned 2026-11-20: User App D-10, D-17 amended; D-49 added. Enforcement open (AP-10-01).",
+        "X-25 — Special Campaign label (AP-02-25): mandatory Special Campaign label/type. Aligned 2026-11-20: User App D-20 amended."
+      ],
+      "dot": "emerald"
+    }
+  ]
+}

@@ -1,0 +1,873 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Audience — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "Audience page",
+      "sublabel": "AD-135",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 317,
+          "label": "AD-135"
+        }
+      ],
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "One customer list",
+      "sublabel": "AD-135",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 317,
+          "label": "AD-135"
+        }
+      ],
+      "pos": [
+        555,
+        30
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "All Users / Followers / Subscribers",
+      "sublabel": "AD-135 · AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 317,
+          "label": "AD-135"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        30,
+        120
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "Same customer list",
+      "sublabel": "AD-135 · AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 317,
+          "label": "AD-135"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        555,
+        120
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Audience summary",
+      "sublabel": "AD-185 · AD-72",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 190,
+          "label": "AD-72"
+        }
+      ],
+      "pos": [
+        30,
+        210
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Active subscribers by tier",
+      "sublabel": "AD-185 · AD-72",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 190,
+          "label": "AD-72"
+        }
+      ],
+      "pos": [
+        555,
+        210
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "Search, filters and sort",
+      "sublabel": "AD-185 · AD-137",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 319,
+          "label": "AD-137"
+        }
+      ],
+      "pos": [
+        30,
+        300
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "Customer table / mobile cards",
+      "sublabel": "AD-185 · AD-137",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 319,
+          "label": "AD-137"
+        }
+      ],
+      "pos": [
+        555,
+        300
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "Subscribers view",
+      "sublabel": "AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        30,
+        390
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "All / Active / Expired chips",
+      "sublabel": "AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        555,
+        390
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "Customer row or card",
+      "sublabel": "AD-136 · AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 318,
+          "label": "AD-136"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        30,
+        480
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "View Profile",
+      "sublabel": "AD-136 · AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 318,
+          "label": "AD-136"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        555,
+        480
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "View Profile",
+      "sublabel": "AD-185 · AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "pos": [
+        30,
+        570
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Exact customer profile",
+      "sublabel": "AD-185 · AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "pos": [
+        555,
+        570
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-7",
+      "type": "frontend",
+      "label": "Customer profile",
+      "sublabel": "AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        30,
+        660
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "frontend",
+      "label": "Subscription and activity history",
+      "sublabel": "AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        555,
+        660
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-8",
+      "type": "frontend",
+      "label": "Close profile",
+      "sublabel": "AD-185 · AD-77",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 202,
+          "label": "AD-77"
+        }
+      ],
+      "pos": [
+        30,
+        750
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "frontend",
+      "label": "Previous customer list",
+      "sublabel": "AD-185 · AD-77",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 202,
+          "label": "AD-77"
+        }
+      ],
+      "pos": [
+        555,
+        750
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-9",
+      "type": "frontend",
+      "label": "Customer profile",
+      "sublabel": "AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        30,
+        840
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "frontend",
+      "label": "Help & Support",
+      "sublabel": "AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        555,
+        840
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-10",
+      "type": "frontend",
+      "label": "Help & Support",
+      "sublabel": "AD-161",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        }
+      ],
+      "pos": [
+        30,
+        930
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "frontend",
+      "label": "Platform Admin review",
+      "sublabel": "AD-161",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        }
+      ],
+      "pos": [
+        555,
+        930
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-11",
+      "type": "frontend",
+      "label": "Follower and subscriber activity",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "pos": [
+        30,
+        1020
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "frontend",
+      "label": "Activity & Notification Centre",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "pos": [
+        555,
+        1020
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-12",
+      "type": "security",
+      "label": "Main tabs",
+      "sublabel": "AD-03 · AD-135",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 317,
+          "label": "AD-135"
+        }
+      ],
+      "pos": [
+        30,
+        1110
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-12",
+      "type": "external",
+      "label": "Audience tab placement",
+      "sublabel": "AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        }
+      ],
+      "pos": [
+        555,
+        1110
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The register does not show under which of the five main tabs Audience is placed."
+    },
+    {
+      "id": "entry-13",
+      "type": "security",
+      "label": "Help & Support",
+      "sublabel": "AD-161 · AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "pos": [
+        30,
+        1200
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-13",
+      "type": "external",
+      "label": "Platform Admin block review",
+      "sublabel": "PA-09",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 682,
+          "label": "PA-09"
+        }
+      ],
+      "pos": [
+        555,
+        1200
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The request goes to Platform Admin for review under AD-161. The Platform Admin documentation for this dependency is pending."
+    },
+    {
+      "id": "entry-14",
+      "type": "security",
+      "label": "Subscriber relationship",
+      "sublabel": "AD-72",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 190,
+          "label": "AD-72"
+        }
+      ],
+      "pos": [
+        30,
+        1290
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-14",
+      "type": "external",
+      "label": "Subscription terms on hold",
+      "sublabel": "X-14",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 619,
+          "label": "X-14"
+        }
+      ],
+      "pos": [
+        555,
+        1290
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Subscription price, duration options, detailed renewal rules and cancellation or refund rules remain open in the User App alignment."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Shows · AD-135"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Changes the view · AD-135"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Shows counts · AD-185"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Finds matching customers · AD-185"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Filters subscribers · AD-185"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Offers the action · AD-136"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "Opens side panel or phone sheet · AD-185"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "Shows history and consent note · AD-185"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "Keeps tab, search, filters and page · AD-185"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "Request a block if needed · AD-185"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "Routes block request for review · AD-161"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "Shows customer updates · AD-148"
+    },
+    {
+      "id": "entry-12-to-target-12",
+      "from": "entry-12",
+      "to": "target-12",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-13-to-target-13",
+      "from": "entry-13",
+      "to": "target-13",
+      "label": "PENDING DISCUSSION PA-09",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-14-to-target-14",
+      "from": "entry-14",
+      "to": "target-14",
+      "label": "PENDING DISCUSSION X-14",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "One list, three views",
+      "items": [
+        "AD-135 / AD-185 — All Users, Followers and Subscribers are views of the same list. Summary counts cover total users, current followers, active subscribers by tier and expired subscribers.",
+        "AD-72 names Silver, Gold and Platinum. AD-185 shows active subscriber counts by tier and includes active and expired users on the Subscribers tab. Sample counts are illustrative."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Finding a customer · AD-185",
+      "items": [
+        "Search by name or User ID. Subscription filters: All, Active, Expired, No subscription. Follow filters: All, Following, Not following.",
+        "Customer since presets: Last 30 days, Last 90 days, This year, Before this year. Sort by recent activity, name or customer since. The list shows 10 customers per page.",
+        "Subscribers chips: All, Active, Expired."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Inside a customer profile · AD-185",
+      "items": [
+        "The profile opens in a side panel on desktop and a full-screen sheet on phones. It shows customer information, subscription details and history, a birth-details consent note, and blocked-user context.",
+        "Activity history covers the last 12 months. It shows seven entries first, with Show all available. Closing the profile keeps the same tab, search, filters and page."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.11 decisions",
+      "items": [
+        "AD-135 — Audience uses one customer list with All Users, Followers and Subscribers views. Followers and Subscribers are not separate lists.",
+        "AD-136 — A customer card may show the name, User ID, follow and subscription status, relevant dates and View Profile.",
+        "AD-137 — Search, sort and filter the list. Open the exact User Profile for the customer and preserve the previous search and filters on return. Sample counts are illustrative.",
+        "AD-185 — Audience shows summary counts and filters, a paged customer list, and an exact customer profile in a side panel or full-screen phone sheet. Closing the profile preserves the list view. The profile shows subscription and activity history and block-request context."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Resolved User App references",
+      "items": [
+        "X-09 — Following is free. Subscribing is paid and automatically follows.",
+        "X-22 — User-side Live Sessions and posts are aligned. That cross-app item does not assign a destination in the Audience page."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-GL-02 — The register does not show under which of the five main tabs Audience is placed.",
+        "PA-09 — The request goes to Platform Admin for review under AD-161. The Platform Admin documentation for this dependency is pending.",
+        "X-14 — Subscription price, duration options, detailed renewal rules and cancellation or refund rules remain open in the User App alignment."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

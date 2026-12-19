@@ -1,0 +1,123 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Wallet and Earnings — Withdrawal statuses",
+    "output": "diagrams/withdrawal-lifecycle.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "mainPath": [
+    "pending",
+    "processing",
+    "paid"
+  ],
+  "states": [
+    {
+      "id": "pending",
+      "type": "start",
+      "label": "Pending",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "explanation": "Withdrawal requires sufficient Available Balance and a minimum request of ₹500."
+    },
+    {
+      "id": "processing",
+      "type": "active",
+      "label": "Processing",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "explanation": "Platform verification of the selected Bank Account or UPI details is completed before payout processing. The target is three working days."
+    },
+    {
+      "id": "paid",
+      "type": "success",
+      "label": "Paid",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "Failed",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "explanation": "The amount returns to Available Balance. Available Balance is a wallet balance, not a withdrawal status."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "pending-to-processing",
+      "from": "pending",
+      "to": "processing",
+      "label": "After verification · AD-125"
+    },
+    {
+      "id": "processing-to-paid",
+      "from": "processing",
+      "to": "paid",
+      "label": "Payout succeeds · AD-125"
+    },
+    {
+      "id": "processing-to-failed",
+      "from": "processing",
+      "to": "failed",
+      "label": "Payout fails · AD-125",
+      "note": "Amount returns to Available Balance (AD-125)."
+    }
+  ],
+  "cards": [
+    {
+      "title": "Before processing · AD-125",
+      "items": [
+        "The astrologer may request a withdrawal at any time with sufficient Available Balance. Minimum request: ₹500. The Platform verifies the Bank Account or UPI details before processing, prevents duplicate requests and payments, and targets payout processing within three working days."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "If payout fails · AD-125",
+      "items": [
+        "Return the amount to Available Balance. The failed withdrawal remains a Failed withdrawal. The balance itself is not a withdrawal status."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Keep the clocks separate",
+      "items": [
+        "AD-126 — Settlement runs Tuesday and Friday. Withdrawal requests can be made at any time against Available Balance under AD-125."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

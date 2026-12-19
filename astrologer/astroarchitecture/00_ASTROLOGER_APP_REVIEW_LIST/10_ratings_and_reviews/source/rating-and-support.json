@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Ratings and Reviews — Rating, optional reply and Support",
+    "output": "diagrams/rating-and-support.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ]
+    },
+    {
+      "id": "reviews",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-129 · AD-130",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        }
+      ]
+    },
+    {
+      "id": "astrologer",
+      "type": "external",
+      "label": "Astrologer",
+      "sublabel": "AD-130",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "type": "external",
+      "label": "Platform Support",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "submit-stars",
+      "from": "user",
+      "to": "reviews",
+      "y": 180,
+      "label": "Submit required 1–5 stars · AD-129",
+      "note": "After a rated service completes. Written feedback is optional."
+    },
+    {
+      "id": "view-review",
+      "from": "astrologer",
+      "to": "reviews",
+      "y": 275,
+      "label": "View incoming review · AD-130",
+      "note": "If the User left a written review."
+    },
+    {
+      "id": "reply",
+      "from": "astrologer",
+      "to": "reviews",
+      "y": 366,
+      "label": "Optional reply · AD-130",
+      "note": "One current reply per review. The astrologer can edit or delete their own reply."
+    },
+    {
+      "id": "change-request",
+      "from": "user",
+      "to": "support",
+      "y": 480,
+      "label": "Request review change · AD-129",
+      "note": "Optional and independent of an astrologer reply. The User cannot directly edit or delete the submitted review."
+    }
+  ],
+  "cards": [
+    {
+      "title": "PENDING DISCUSSION AP-10-01",
+      "items": [
+        "AD-129 confirms the rating is mandatory. The register does not define how it is enforced. The Architecture diagram marks this with a separate dashed link."
+      ],
+      "dot": "amber"
+    },
+    {
+      "title": "Text Question Disputes",
+      "items": [
+        "AD-40 / X-04 — Rating and review do not prevent a User from raising a Text Question Dispute within seven days."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

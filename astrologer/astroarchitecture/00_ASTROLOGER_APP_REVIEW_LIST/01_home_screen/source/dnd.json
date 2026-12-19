@@ -1,0 +1,130 @@
+{
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Home Screen — Turning on Planned Unavailability",
+    "output": "dnd.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "cards": [
+    {
+      "title": "Decision details",
+      "items": [
+        "AD-165 — DND confirmation and indicator: turning DND on first shows a confirmation, and DND takes effect only when the astrologer confirms. The message shown is: \"DND Mode is ON. You will not appear online, receive new appointments, or receive any consultation requests.\" While DND is ON the app clearly indicates DND Mode is ON on Home, and the astrologer can turn DND OFF at any time. Turning DND OFF restores the ability to receive new requests; the astrologer then chooses Online or Offline (AD-08). Existing confirmed appointments remain valid (AD-07, AD-09). Activation restriction during an ongoing Instant Call/Chat stays (AD-74)."
+      ],
+      "dot": "cyan"
+    }
+  ],
+  "schema_version": 2,
+  "lanes": [
+    {
+      "id": "lane-0",
+      "label": "Step 1"
+    },
+    {
+      "id": "lane-1",
+      "label": "Step 2"
+    },
+    {
+      "id": "lane-2",
+      "label": "Step 3"
+    },
+    {
+      "id": "lane-3",
+      "label": "Step 4"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-0",
+      "label": "Choose DND",
+      "sublabel": "AD-165",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 134,
+          "label": "AD-165"
+        }
+      ],
+      "type": "frontend",
+      "lane": "lane-0",
+      "col": 0,
+      "width": 200
+    },
+    {
+      "id": "step-1",
+      "label": "Read confirmation",
+      "sublabel": "AD-165",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 134,
+          "label": "AD-165"
+        }
+      ],
+      "type": "frontend",
+      "lane": "lane-1",
+      "col": 0,
+      "width": 200
+    },
+    {
+      "id": "step-2",
+      "label": "Confirm DND",
+      "sublabel": "AD-165",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 134,
+          "label": "AD-165"
+        }
+      ],
+      "type": "frontend",
+      "lane": "lane-2",
+      "col": 0,
+      "width": 200
+    },
+    {
+      "id": "step-3",
+      "label": "Home shows DND",
+      "sublabel": "AD-165",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 134,
+          "label": "AD-165"
+        }
+      ],
+      "type": "frontend",
+      "lane": "lane-3",
+      "col": 0,
+      "width": 200
+    }
+  ],
+  "edges": [
+    {
+      "id": "step-0-to-step-1",
+      "from": "step-0",
+      "to": "step-1",
+      "label": "Select · AD-165"
+    },
+    {
+      "id": "step-1-to-step-2",
+      "from": "step-1",
+      "to": "step-2",
+      "label": "Review · AD-165"
+    },
+    {
+      "id": "step-2-to-step-3",
+      "from": "step-2",
+      "to": "step-3",
+      "label": "Turn on · AD-165"
+    }
+  ]
+}

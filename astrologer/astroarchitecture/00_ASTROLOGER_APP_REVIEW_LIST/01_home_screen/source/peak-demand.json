@@ -1,0 +1,103 @@
+{
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Home Screen — How Home gets peak demand",
+    "output": "peak-demand.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "cards": [
+    {
+      "title": "Decision details",
+      "items": [
+        "AD-16 — Peak Demand Hours: calculated from the last 7 days of incoming Text-Based Question and Appointment booking data, identifying the peak-demand hours; no unspecified or unlimited historical period is used. The chart is divided into four IST time ranges: Morning 5:00 AM–11:00 AM, Afternoon 11:00 AM–4:00 PM, Evening 4:00 PM–8:00 PM, and Night 8:00 PM–5:00 AM. The highest-demand period is highlighted in gold, with a label such as \"Peak Time: Evening\". It remains a compact Home widget, not a large analytics dashboard. *(Amended 2026-11-19.)*"
+      ],
+      "dot": "cyan"
+    }
+  ],
+  "schema_version": 1,
+  "stages": [
+    {
+      "label": "Source"
+    },
+    {
+      "label": "Processing"
+    },
+    {
+      "label": "Destination"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step-0",
+      "label": "Questions & bookings",
+      "sublabel": "AD-16",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 119,
+          "label": "AD-16"
+        }
+      ],
+      "type": "external",
+      "stage": 0,
+      "row": 0,
+      "width": 144
+    },
+    {
+      "id": "step-1",
+      "label": "Peak hours calculation",
+      "sublabel": "AD-16",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 119,
+          "label": "AD-16"
+        }
+      ],
+      "type": "backend",
+      "stage": 1,
+      "row": 0,
+      "width": 150
+    },
+    {
+      "id": "step-2",
+      "label": "Home demand chart",
+      "sublabel": "AD-16",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 119,
+          "label": "AD-16"
+        }
+      ],
+      "type": "backend",
+      "stage": 2,
+      "row": 0,
+      "width": 125
+    }
+  ],
+  "flows": [
+    {
+      "id": "step-0-to-step-1",
+      "from": "step-0",
+      "to": "step-1",
+      "label": "Last 7 days · AD-16",
+      "labelDy": -32
+    },
+    {
+      "id": "step-1-to-step-2",
+      "from": "step-1",
+      "to": "step-2",
+      "label": "Peak time · AD-16",
+      "labelDy": -32
+    }
+  ]
+}

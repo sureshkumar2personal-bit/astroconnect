@@ -1,0 +1,112 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Saved method states",
+    "output": "diagrams/saved-method-status.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "mainPath": [
+    "active",
+    "archived"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "neutral",
+      "label": "Draft",
+      "sublabel": "AD-175",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 396,
+          "label": "AD-175"
+        }
+      ],
+      "explanation": "A method can be saved as a Draft. Only Active methods can be assigned."
+    },
+    {
+      "id": "active",
+      "type": "active",
+      "label": "Active",
+      "sublabel": "AD-175",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 396,
+          "label": "AD-175"
+        }
+      ],
+      "explanation": "A method can be saved as Active. Only Active methods can be assigned."
+    },
+    {
+      "id": "archived",
+      "type": "neutral",
+      "label": "Archived",
+      "sublabel": "AD-175 · AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 396,
+          "label": "AD-175"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "An archived method can no longer be assigned. It can be restored from History."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "active-to-archived",
+      "from": "active",
+      "to": "archived",
+      "label": "Archive · AD-175"
+    },
+    {
+      "id": "draft-to-archived",
+      "from": "draft",
+      "to": "archived",
+      "label": "Archive · AD-175"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Saving and editing methods",
+      "items": [
+        "AD-175: Save as Active or Draft. Methods can be edited or duplicated. Only Active methods can be assigned. Edits apply only to future assignments.",
+        "AD-175: Start with your own method or make an editable copy of a read-only Platform Template."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Fields and limits",
+      "items": [
+        "AD-175: Name and recommended duration of 1–60 days are required. Categories are Homam, Pooja, Parihara or Mantra. Add short and detailed descriptions, an optional image, materials, ordered instructions and optional notes."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Archive and delete",
+      "items": [
+        "AD-175 and AD-178: Restore archived methods from History. The register leaves the restored state unspecified.",
+        "AD-175: Deletion is allowed only for a method never assigned."
+      ]
+    }
+  ]
+}

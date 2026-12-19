@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Accepted recommendations by topic",
+    "locale": "en",
+    "output": "diagrams/accepted-recommendations.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "gapX": 50,
+    "gapY": 28,
+    "nodeW": 160,
+    "nodeMaxW": 235
+  },
+  "nodes": [
+    {
+      "id": "accepted",
+      "label": "Recommendations",
+      "sublabel": "Accepted 2026-12-12",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 10,
+          "label": "Acceptance update"
+        }
+      ]
+    },
+    {
+      "id": "AP-01-18",
+      "label": "Astrology Feed",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-01-18",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 18,
+          "label": "AP-01-18"
+        }
+      ]
+    },
+    {
+      "id": "AP-02-31",
+      "label": "Add Link",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-02-31",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 19,
+          "label": "AP-02-31"
+        }
+      ]
+    },
+    {
+      "id": "AP-03-01",
+      "label": "Header controls",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-03-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 20,
+          "label": "AP-03-01"
+        }
+      ]
+    },
+    {
+      "id": "AP-05-06",
+      "label": "Refund summary",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-05-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 21,
+          "label": "AP-05-06"
+        }
+      ]
+    },
+    {
+      "id": "AP-06-02",
+      "label": "Birth profile and Rasi chart",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-06-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 22,
+          "label": "AP-06-02"
+        }
+      ]
+    },
+    {
+      "id": "AP-06-03",
+      "label": "Incoming requests strip",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-06-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 23,
+          "label": "AP-06-03"
+        }
+      ]
+    },
+    {
+      "id": "AP-06-04",
+      "label": "Session window",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-06-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 24,
+          "label": "AP-06-04"
+        }
+      ]
+    },
+    {
+      "id": "AP-07-01",
+      "label": "Live comment controls",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-07-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 25,
+          "label": "AP-07-01"
+        }
+      ]
+    },
+    {
+      "id": "AP-12-03",
+      "label": "Post comment moderation",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-12-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 26,
+          "label": "AP-12-03"
+        }
+      ]
+    },
+    {
+      "id": "AP-17-03",
+      "label": "User upload preview",
+      "parent": "accepted",
+      "sublabel": "Accepted · AP-17-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/21_OPEN_QUESTION_RECOMMENDATIONS.md",
+          "line": 27,
+          "label": "AP-17-03"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "All ten recommendations accepted",
+      "items": [
+        "Written for review on 2026-12-11. Accepted 2026-12-12 as AD-189–AD-198. The report is kept as history and points to the review list for confirmed wording."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-01-18 · Astrology Feed",
+      "items": [
+        "Keep it as the last Home card, after Quick Actions. Show only published, Public posts from other astrologers; Platform Admin publishes them. Read-only, 5 posts at a time with Load more.",
+        "Reason in the report: Useful and low risk; does not change the seven confirmed Home sections (AD-02)."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-02-31 · Add Link in the answer editor",
+      "items": [
+        "Allow https links only, up to 3 links per answer, not counted toward the 1,500-character limit.",
+        "Reason in the report: Safe links; matches the limit of 3 answer attachments."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-03-01 · Header theme toggle and profile menu",
+      "items": [
+        "Keep both. The toggle uses the same setting as Settings (AD-155); the menu has View Profile and Logout.",
+        "Reason in the report: Standard header controls with no business risk."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-05-06 · Refund summary card",
+      "items": [
+        "Keep it. Count every refunded appointment (cancellation, closed date, no-show) and show the total amount refunded.",
+        "Reason in the report: Astrologers need to see lost earnings."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-06-02 · Birth profile and Rasi chart in the session panel",
+      "items": [
+        "Show only when the User agrees to share it at booking; otherwise show booking details and the question only.",
+        "Reason in the report: Privacy; must align with User App P-13-09."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-06-03 · Incoming requests strip",
+      "items": [
+        "Keep: shown on every page, at most 3 waiting, oldest first, only the oldest can be accepted.",
+        "Reason in the report: Fair to Users; prevents selective picking."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-06-04 · Session window",
+      "items": [
+        "Keep the window sizes and the end confirmation. Change one thing: the service switch cannot be turned OFF during an active session.",
+        "Reason in the report: A hidden but running session is confusing and risky."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-07-01 · Live comments: Remove vs Block",
+      "items": [
+        "Remove = out of this Live only. Add a separate Block = all future Lives. A muted User can still watch.",
+        "Reason in the report: Two clear, separate actions."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-12-03 · Post comments",
+      "items": [
+        "Allow the astrologer to reply, hide a comment and report the User. Do not allow deleting a User's comment.",
+        "Reason in the report: Some moderation is needed while keeping the record fair."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "AP-17-03 · User upload preview",
+      "items": [
+        "Allow JPEG, PNG and PDF up to 10 MB. Show \"File not available\" when a file is missing.",
+        "Reason in the report: Same limits as answer attachments (AD-45)."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1261 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Astrologer App questions in the report snapshot",
+    "locale": "en",
+    "output": "diagrams/pending-questions.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Area or topic"
+        },
+        "external": {
+          "label": "Pending item"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "area-AP-GL-02",
+      "type": "frontend",
+      "label": "Global Navigation",
+      "sublabel": "Missing source",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 37,
+          "label": "AP-GL-02"
+        }
+      ],
+      "pos": [
+        30,
+        28
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-GL-02",
+      "type": "external",
+      "label": "Module and Wallet placement",
+      "sublabel": "Open · AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 37,
+          "label": "AP-GL-02"
+        }
+      ],
+      "explanation": "Placement of Audience, Ratings & Reviews, Analytics, Content Management, Settings, Help & Support and Remedy Tracker under the five tabs, plus exact Wallet placement within Earnings.",
+      "pos": [
+        392,
+        28
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-05-01",
+      "type": "frontend",
+      "label": "Appointments",
+      "sublabel": "Missing source",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 38,
+          "label": "AP-05-01"
+        }
+      ],
+      "pos": [
+        30,
+        104
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-05-01",
+      "type": "external",
+      "label": "Late-cancel calculation",
+      "sublabel": "Open · AP-05-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 38,
+          "label": "AP-05-01"
+        }
+      ],
+      "explanation": "User late-cancellation percentage and calculation, also used for User no-shows. The 12-hour policy is recorded in AD-99.",
+      "pos": [
+        392,
+        104
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-08-01",
+      "type": "frontend",
+      "label": "Wallet and Earnings",
+      "sublabel": "Missing source",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 39,
+          "label": "AP-08-01"
+        }
+      ],
+      "pos": [
+        30,
+        180
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-08-01",
+      "type": "external",
+      "label": "Pending Balance",
+      "sublabel": "Open · AP-08-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 39,
+          "label": "AP-08-01"
+        }
+      ],
+      "explanation": "Definition of Pending Balance.",
+      "pos": [
+        392,
+        180
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-08-02",
+      "type": "frontend",
+      "label": "Wallet and Earnings",
+      "sublabel": "Missing source",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 40,
+          "label": "AP-08-02"
+        }
+      ],
+      "pos": [
+        30,
+        256
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-08-02",
+      "type": "external",
+      "label": "Text Questions commission",
+      "sublabel": "Open · AP-08-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 40,
+          "label": "AP-08-02"
+        }
+      ],
+      "explanation": "Text Questions commission rate.",
+      "pos": [
+        392,
+        256
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-08-03",
+      "type": "frontend",
+      "label": "Wallet and Earnings",
+      "sublabel": "Missing source",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 41,
+          "label": "AP-08-03"
+        }
+      ],
+      "pos": [
+        30,
+        332
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-08-03",
+      "type": "external",
+      "label": "Instant settlement period",
+      "sublabel": "Open · AP-08-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 41,
+          "label": "AP-08-03"
+        }
+      ],
+      "explanation": "Instant Call/Chat settlement eligibility period. AD-126 already records seven days for Text Questions and three for Appointments.",
+      "pos": [
+        392,
+        332
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-01-15",
+      "type": "frontend",
+      "label": "Home Screen",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 47,
+          "label": "AP-01-15"
+        }
+      ],
+      "pos": [
+        605,
+        28
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-01-15",
+      "type": "external",
+      "label": "Unavailability limits",
+      "sublabel": "Open · AP-01-15",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 47,
+          "label": "AP-01-15"
+        }
+      ],
+      "explanation": "Maximum Planned Unavailability duration and notice period.",
+      "pos": [
+        967,
+        28
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-02-24",
+      "type": "frontend",
+      "label": "Text-Based Questions",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 48,
+          "label": "AP-02-24"
+        }
+      ],
+      "pos": [
+        605,
+        104
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-02-24",
+      "type": "external",
+      "label": "Campaign deletion refund",
+      "sublabel": "Open · AP-02-24",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 48,
+          "label": "AP-02-24"
+        }
+      ],
+      "explanation": "Whether the campaign cancellation refund also applies to campaign deletion.",
+      "pos": [
+        967,
+        104
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-04-01",
+      "type": "frontend",
+      "label": "Profile and Verification",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 49,
+          "label": "AP-04-01"
+        }
+      ],
+      "pos": [
+        605,
+        180
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-04-01",
+      "type": "external",
+      "label": "Verification steps",
+      "sublabel": "Open · AP-04-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 49,
+          "label": "AP-04-01"
+        }
+      ],
+      "explanation": "KYC/verification steps and status values.",
+      "pos": [
+        967,
+        180
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-04-02",
+      "type": "frontend",
+      "label": "Profile and Verification",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 50,
+          "label": "AP-04-02"
+        }
+      ],
+      "pos": [
+        605,
+        256
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-04-02",
+      "type": "external",
+      "label": "Approval-required changes",
+      "sublabel": "Open · AP-04-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 50,
+          "label": "AP-04-02"
+        }
+      ],
+      "explanation": "Which profile changes require Platform Admin approval.",
+      "pos": [
+        967,
+        256
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-06-01",
+      "type": "frontend",
+      "label": "Instant Call and Chat",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 51,
+          "label": "AP-06-01"
+        }
+      ],
+      "pos": [
+        605,
+        332
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-06-01",
+      "type": "external",
+      "label": "Failed reconnection",
+      "sublabel": "Open · AP-06-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 51,
+          "label": "AP-06-01"
+        }
+      ],
+      "explanation": "Handling when Call/Chat reconnection permanently fails.",
+      "pos": [
+        967,
+        332
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-10-01",
+      "type": "frontend",
+      "label": "Ratings and Reviews",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 52,
+          "label": "AP-10-01"
+        }
+      ],
+      "pos": [
+        605,
+        408
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-10-01",
+      "type": "external",
+      "label": "Rating enforcement",
+      "sublabel": "Open · AP-10-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 52,
+          "label": "AP-10-01"
+        }
+      ],
+      "explanation": "Mechanism for enforcing mandatory ratings.",
+      "pos": [
+        967,
+        408
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-15-01",
+      "type": "frontend",
+      "label": "Settings and Preferences",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 53,
+          "label": "AP-15-01"
+        }
+      ],
+      "pos": [
+        605,
+        484
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-15-01",
+      "type": "external",
+      "label": "Time-zone changes",
+      "sublabel": "Open · AP-15-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 53,
+          "label": "AP-15-01"
+        }
+      ],
+      "explanation": "Effect of changing the time zone from the IST default.",
+      "pos": [
+        967,
+        484
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-16-01",
+      "type": "frontend",
+      "label": "Help and Support",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 54,
+          "label": "AP-16-01"
+        }
+      ],
+      "pos": [
+        605,
+        560
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-16-01",
+      "type": "external",
+      "label": "Ticket statuses",
+      "sublabel": "Open · AP-16-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 54,
+          "label": "AP-16-01"
+        }
+      ],
+      "explanation": "Confirm the suggested support ticket statuses.",
+      "pos": [
+        967,
+        560
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-AP-16-02",
+      "type": "frontend",
+      "label": "Help and Support",
+      "sublabel": "Unresolved",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 55,
+          "label": "AP-16-02"
+        }
+      ],
+      "pos": [
+        605,
+        636
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-AP-16-02",
+      "type": "external",
+      "label": "Ticket reopening",
+      "sublabel": "Open · AP-16-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 55,
+          "label": "AP-16-02"
+        }
+      ],
+      "explanation": "Define conditions for reopening a ticket.",
+      "pos": [
+        967,
+        636
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "f-AP-01-18",
+      "type": "frontend",
+      "label": "AP-01-18",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        30,
+        742
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Astrology Feed: kept or not, place on Home, eligible posts, publisher",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 85,
+          "label": "AP-01-18"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-189",
+      "type": "frontend",
+      "label": "AD-189",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        392,
+        742
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Astrology Feed: kept or not, place on Home, eligible posts, publisher",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-189"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-02-31",
+      "type": "frontend",
+      "label": "AP-02-31",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        30,
+        818
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Add Link dialog: link types and limits",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 86,
+          "label": "AP-02-31"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-190",
+      "type": "frontend",
+      "label": "AD-190",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        392,
+        818
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Add Link dialog: link types and limits",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-190"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-03-01",
+      "type": "frontend",
+      "label": "AP-03-01",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        30,
+        894
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Header theme toggle and profile menu",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 87,
+          "label": "AP-03-01"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-191",
+      "type": "frontend",
+      "label": "AD-191",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        392,
+        894
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Header theme toggle and profile menu",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-191"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-05-06",
+      "type": "frontend",
+      "label": "AP-05-06",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        30,
+        970
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Refund summary card on Appointments",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 88,
+          "label": "AP-05-06"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-192",
+      "type": "frontend",
+      "label": "AD-192",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        392,
+        970
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Refund summary card on Appointments",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-192"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-06-02",
+      "type": "frontend",
+      "label": "AP-06-02",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        30,
+        1046
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Birth profile and Rasi chart in the session details panel",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 89,
+          "label": "AP-06-02"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-193",
+      "type": "frontend",
+      "label": "AD-193",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        392,
+        1046
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Birth profile and Rasi chart in the session details panel",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-193"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-06-03",
+      "type": "frontend",
+      "label": "AP-06-03",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        605,
+        742
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Incoming requests strip and waiting list",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 90,
+          "label": "AP-06-03"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-194",
+      "type": "frontend",
+      "label": "AD-194",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        967,
+        742
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Incoming requests strip and waiting list",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-194"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-06-04",
+      "type": "frontend",
+      "label": "AP-06-04",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        605,
+        818
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Session window behaviour",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 91,
+          "label": "AP-06-04"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-195",
+      "type": "frontend",
+      "label": "AD-195",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        967,
+        818
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Session window behaviour",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-195"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-07-01",
+      "type": "frontend",
+      "label": "AP-07-01",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        605,
+        894
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Live comment handling (Remove vs Block)",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 92,
+          "label": "AP-07-01"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-196",
+      "type": "frontend",
+      "label": "AD-196",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        967,
+        894
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Live comment handling (Remove vs Block)",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-196"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-12-03",
+      "type": "frontend",
+      "label": "AP-12-03",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        605,
+        970
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "Replying to or moderating post comments",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 93,
+          "label": "AP-12-03"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-197",
+      "type": "frontend",
+      "label": "AD-197",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        967,
+        970
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "Replying to or moderating post comments",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-197"
+        }
+      ]
+    },
+    {
+      "id": "f-AP-17-03",
+      "type": "frontend",
+      "label": "AP-17-03",
+      "sublabel": "F · Prototype question",
+      "pos": [
+        605,
+        1046
+      ],
+      "size": [
+        164,
+        54
+      ],
+      "explanation": "User upload preview",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 94,
+          "label": "AP-17-03"
+        }
+      ]
+    },
+    {
+      "id": "f-AD-198",
+      "type": "frontend",
+      "label": "AD-198",
+      "sublabel": "Resolved · 2026-12-12",
+      "pos": [
+        967,
+        1046
+      ],
+      "size": [
+        175,
+        54
+      ],
+      "explanation": "User upload preview",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 81,
+          "label": "AD-198"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-AP-GL-02",
+      "from": "area-AP-GL-02",
+      "to": "item-AP-GL-02",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-05-01",
+      "from": "area-AP-05-01",
+      "to": "item-AP-05-01",
+      "label": "PENDING DISCUSSION AP-05-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-08-01",
+      "from": "area-AP-08-01",
+      "to": "item-AP-08-01",
+      "label": "PENDING DISCUSSION AP-08-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-08-02",
+      "from": "area-AP-08-02",
+      "to": "item-AP-08-02",
+      "label": "PENDING DISCUSSION AP-08-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-08-03",
+      "from": "area-AP-08-03",
+      "to": "item-AP-08-03",
+      "label": "PENDING DISCUSSION AP-08-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-01-15",
+      "from": "area-AP-01-15",
+      "to": "item-AP-01-15",
+      "label": "PENDING DISCUSSION AP-01-15",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-02-24",
+      "from": "area-AP-02-24",
+      "to": "item-AP-02-24",
+      "label": "PENDING DISCUSSION AP-02-24",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-04-01",
+      "from": "area-AP-04-01",
+      "to": "item-AP-04-01",
+      "label": "PENDING DISCUSSION AP-04-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-04-02",
+      "from": "area-AP-04-02",
+      "to": "item-AP-04-02",
+      "label": "PENDING DISCUSSION AP-04-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-06-01",
+      "from": "area-AP-06-01",
+      "to": "item-AP-06-01",
+      "label": "PENDING DISCUSSION AP-06-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-10-01",
+      "from": "area-AP-10-01",
+      "to": "item-AP-10-01",
+      "label": "PENDING DISCUSSION AP-10-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-15-01",
+      "from": "area-AP-15-01",
+      "to": "item-AP-15-01",
+      "label": "PENDING DISCUSSION AP-15-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-16-01",
+      "from": "area-AP-16-01",
+      "to": "item-AP-16-01",
+      "label": "PENDING DISCUSSION AP-16-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-AP-16-02",
+      "from": "area-AP-16-02",
+      "to": "item-AP-16-02",
+      "label": "PENDING DISCUSSION AP-16-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "resolved-AP-01-18",
+      "from": "f-AP-01-18",
+      "to": "f-AD-189",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-02-31",
+      "from": "f-AP-02-31",
+      "to": "f-AD-190",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-03-01",
+      "from": "f-AP-03-01",
+      "to": "f-AD-191",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-05-06",
+      "from": "f-AP-05-06",
+      "to": "f-AD-192",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-06-02",
+      "from": "f-AP-06-02",
+      "to": "f-AD-193",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-06-03",
+      "from": "f-AP-06-03",
+      "to": "f-AD-194",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-06-04",
+      "from": "f-AP-06-04",
+      "to": "f-AD-195",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-07-01",
+      "from": "f-AP-07-01",
+      "to": "f-AD-196",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-12-03",
+      "from": "f-AP-12-03",
+      "to": "f-AD-197",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    },
+    {
+      "id": "resolved-AP-17-03",
+      "from": "f-AP-17-03",
+      "to": "f-AD-198",
+      "label": "Resolved · §6a",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Snapshot of 2026-11-20",
+      "items": [
+        "Left column: five items which the product owner reported as finalized, with exact wording or values missing. Right column: nine genuinely unresolved questions.",
+        "Total open AP items in this snapshot: 14. The report is historical and assigns current status to the review list."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Resolved in the report",
+      "items": [
+        "§4: AP-01-14 (AD-07), AP-02-25 (AD-26) and AP-13-01 (AD-145) were resolved on 2026-11-20. The summary also keeps AP-01-03 and AP-01-05 as resolved.",
+        "§6a: ten prototype questions were added on 2026-12-11 and all were resolved on 2026-12-12 as AD-189–AD-198."
+      ]
+    }
+  ]
+}

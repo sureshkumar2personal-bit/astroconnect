@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Appointments — Booking a voice appointment",
+    "output": "diagrams/booking.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "AD-88 · AD-100",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 227,
+          "label": "AD-88"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 239,
+          "label": "AD-100"
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "type": "frontend",
+      "label": "Appointment booking",
+      "sublabel": "AD-88 · AD-95 · AD-100",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 227,
+          "label": "AD-88"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 234,
+          "label": "AD-95"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 239,
+          "label": "AD-100"
+        }
+      ]
+    },
+    {
+      "id": "astrologer",
+      "type": "external",
+      "label": "Astrologer",
+      "sublabel": "AD-100",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 239,
+          "label": "AD-100"
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "choose",
+      "from": "user",
+      "to": "booking",
+      "y": 170,
+      "label": "Choose astrologer · AD-88"
+    },
+    {
+      "id": "show-slots",
+      "from": "booking",
+      "to": "user",
+      "y": 219,
+      "label": "Show slots and prices · AD-88"
+    },
+    {
+      "id": "select",
+      "from": "user",
+      "to": "booking",
+      "y": 268,
+      "label": "Select slot and book · AD-88",
+      "note": "AD-95 — Booking locks the chosen slot for 10 minutes during payment. If payment fails or the lock expires, the slot is released."
+    },
+    {
+      "id": "payment",
+      "from": "user",
+      "to": "booking",
+      "y": 410,
+      "label": "Pay for booking · AD-88"
+    },
+    {
+      "id": "success",
+      "from": "booking",
+      "to": "user",
+      "y": 463,
+      "label": "Confirm and notify · AD-88 / AD-100",
+      "note": "Successful payment within 10 minutes immediately confirms the appointment (AD-95)."
+    },
+    {
+      "id": "notify-astrologer",
+      "from": "booking",
+      "to": "astrologer",
+      "y": 569,
+      "label": "Notify on confirmation · AD-100"
+    },
+    {
+      "id": "remind-user",
+      "from": "booking",
+      "to": "user",
+      "y": 637,
+      "label": "Send timed reminders · AD-100"
+    },
+    {
+      "id": "remind-astrologer",
+      "from": "booking",
+      "to": "astrologer",
+      "y": 697,
+      "label": "Send timed reminders · AD-100"
+    }
+  ],
+  "cards": [
+    {
+      "title": "If payment fails or the lock runs out",
+      "items": [
+        "AD-95 — Release the slot. The booking does not reach successful confirmation. Booking validation prevents the same slot from being booked twice."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "When both parties are notified",
+      "items": [
+        "AD-100 — Immediately on confirmation, then 3 days, 2 days and 1 day before the appointment, plus 1 hour and 15 minutes before on the appointment day.",
+        "AD-100 — Notify both parties immediately on cancellation or rescheduling. Send only one reminder per specified interval."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

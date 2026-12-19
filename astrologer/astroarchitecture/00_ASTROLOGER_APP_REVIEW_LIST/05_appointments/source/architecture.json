@@ -1,0 +1,1395 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Appointments — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "My Work → Appointments",
+      "sublabel": "AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "Appointment Schedule",
+      "sublabel": "AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        555,
+        30
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "Appointment Schedule",
+      "sublabel": "AD-187 · AD-90",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 229,
+          "label": "AD-90"
+        }
+      ],
+      "pos": [
+        30,
+        122
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "15- and 30-minute schedules",
+      "sublabel": "AD-187 · AD-90",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 229,
+          "label": "AD-90"
+        }
+      ],
+      "pos": [
+        555,
+        122
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Appointment Schedule",
+      "sublabel": "AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        214
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Month and Week calendars",
+      "sublabel": "AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        555,
+        214
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "Appointment Schedule",
+      "sublabel": "AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        306
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "My schedules / Schedule Preview",
+      "sublabel": "AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        555,
+        306
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "Day panel confirmed booking",
+      "sublabel": "AD-187 · AD-101",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 240,
+          "label": "AD-101"
+        }
+      ],
+      "pos": [
+        30,
+        398
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "Appointment Details",
+      "sublabel": "AD-187 · AD-101",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 240,
+          "label": "AD-101"
+        }
+      ],
+      "pos": [
+        555,
+        398
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "My Work → History",
+      "sublabel": "AD-168",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 137,
+          "label": "AD-168"
+        }
+      ],
+      "pos": [
+        30,
+        490
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "Appointment History",
+      "sublabel": "AD-168",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 137,
+          "label": "AD-168"
+        }
+      ],
+      "pos": [
+        555,
+        490
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "Appointment list/history row",
+      "sublabel": "AD-78 · AD-89",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 228,
+          "label": "AD-89"
+        }
+      ],
+      "pos": [
+        30,
+        582
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Selected appointment details",
+      "sublabel": "AD-78 · AD-89",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 228,
+          "label": "AD-89"
+        }
+      ],
+      "pos": [
+        555,
+        582
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-7",
+      "type": "frontend",
+      "label": "Home / Calendar link",
+      "sublabel": "AD-78 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        674
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "frontend",
+      "label": "Appointment Details",
+      "sublabel": "AD-78 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        555,
+        674
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-8",
+      "type": "frontend",
+      "label": "Appointment Details",
+      "sublabel": "AD-96 · AD-88",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 235,
+          "label": "AD-96"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 227,
+          "label": "AD-88"
+        }
+      ],
+      "pos": [
+        30,
+        766
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "frontend",
+      "label": "Voice call",
+      "sublabel": "AD-96 · AD-88",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 235,
+          "label": "AD-96"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 227,
+          "label": "AD-88"
+        }
+      ],
+      "pos": [
+        555,
+        766
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-9",
+      "type": "frontend",
+      "label": "End Call",
+      "sublabel": "AD-102",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 241,
+          "label": "AD-102"
+        }
+      ],
+      "pos": [
+        30,
+        858
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "frontend",
+      "label": "Post-call section",
+      "sublabel": "AD-102",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 241,
+          "label": "AD-102"
+        }
+      ],
+      "pos": [
+        555,
+        858
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-10",
+      "type": "frontend",
+      "label": "Post-call submission",
+      "sublabel": "AD-102 · AD-163",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 241,
+          "label": "AD-102"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 394,
+          "label": "AD-163"
+        }
+      ],
+      "pos": [
+        30,
+        950
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "frontend",
+      "label": "History and Remedy Tracker",
+      "sublabel": "AD-102 · AD-163",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 241,
+          "label": "AD-102"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 394,
+          "label": "AD-163"
+        }
+      ],
+      "pos": [
+        555,
+        950
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-11",
+      "type": "frontend",
+      "label": "Booking or appointment changes",
+      "sublabel": "AD-100",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 239,
+          "label": "AD-100"
+        }
+      ],
+      "pos": [
+        30,
+        1042
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "frontend",
+      "label": "Notifications and Reminders",
+      "sublabel": "AD-100",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 239,
+          "label": "AD-100"
+        }
+      ],
+      "pos": [
+        555,
+        1042
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-12",
+      "type": "frontend",
+      "label": "Appointments page",
+      "sublabel": "AD-192",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 424,
+          "label": "AD-192"
+        }
+      ],
+      "pos": [
+        30,
+        1134
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-12",
+      "type": "frontend",
+      "label": "Refund summary",
+      "sublabel": "AD-192",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 424,
+          "label": "AD-192"
+        }
+      ],
+      "pos": [
+        555,
+        1134
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-13",
+      "type": "frontend",
+      "label": "Completed appointment",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        1226
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-13",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        555,
+        1226
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-14",
+      "type": "frontend",
+      "label": "Date closure or astrologer no-show",
+      "sublabel": "AD-94 · AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 233,
+          "label": "AD-94"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ],
+      "pos": [
+        30,
+        1318
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-14",
+      "type": "frontend",
+      "label": "User Wallet",
+      "sublabel": "AD-94 · AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 233,
+          "label": "AD-94"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ],
+      "pos": [
+        555,
+        1318
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-15",
+      "type": "frontend",
+      "label": "Completed appointment",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ],
+      "pos": [
+        30,
+        1410
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-15",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ],
+      "pos": [
+        555,
+        1410
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-16",
+      "type": "frontend",
+      "label": "DND / Planned Unavailability",
+      "sublabel": "AD-09 · X-17",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 114,
+          "label": "AD-09"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 622,
+          "label": "X-17"
+        }
+      ],
+      "pos": [
+        30,
+        1502
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-16",
+      "type": "frontend",
+      "label": "Existing confirmed bookings",
+      "sublabel": "AD-09 · X-17",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 114,
+          "label": "AD-09"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 622,
+          "label": "X-17"
+        }
+      ],
+      "pos": [
+        555,
+        1502
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-17",
+      "type": "security",
+      "label": "Late cancellation / User no-show",
+      "sublabel": "AD-99",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 238,
+          "label": "AD-99"
+        }
+      ],
+      "pos": [
+        30,
+        1594
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-17",
+      "type": "external",
+      "label": "Deduction calculation",
+      "sublabel": "AP-05-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 491,
+          "label": "AP-05-01"
+        }
+      ],
+      "pos": [
+        555,
+        1594
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The percentage deduction and exact calculation are missing."
+    },
+    {
+      "id": "entry-18",
+      "type": "security",
+      "label": "Appointment Schedule",
+      "sublabel": "AD-92 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 231,
+          "label": "AD-92"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        1686
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-18",
+      "type": "external",
+      "label": "Day view",
+      "sublabel": "AP-05-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 492,
+          "label": "AP-05-02"
+        }
+      ],
+      "pos": [
+        555,
+        1686
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "AD-92 lists Daily, Weekly and Monthly views. AD-187 lists Month and Week. Whether Day view is still required is open."
+    },
+    {
+      "id": "entry-19",
+      "type": "security",
+      "label": "Appointment Schedule",
+      "sublabel": "AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        1778
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-19",
+      "type": "external",
+      "label": "Minimum booking notice",
+      "sublabel": "AP-05-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 493,
+          "label": "AP-05-03"
+        }
+      ],
+      "pos": [
+        555,
+        1778
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The minimum notice rule and defaults are open. The prototype settings are not confirmed rules."
+    },
+    {
+      "id": "entry-20",
+      "type": "security",
+      "label": "Schedule buffers",
+      "sublabel": "AD-93 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 232,
+          "label": "AD-93"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        1870
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-20",
+      "type": "external",
+      "label": "Allowed buffer values",
+      "sublabel": "AP-05-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 494,
+          "label": "AP-05-04"
+        }
+      ],
+      "pos": [
+        555,
+        1870
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "AD-93 lists 5 or 10 minutes. The reference proposes different options, which are open."
+    },
+    {
+      "id": "entry-21",
+      "type": "security",
+      "label": "Home and Appointment Schedule",
+      "sublabel": "AD-09 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 114,
+          "label": "AD-09"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "pos": [
+        30,
+        1962
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-21",
+      "type": "external",
+      "label": "Shared unavailability record",
+      "sublabel": "AP-05-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 495,
+          "label": "AP-05-05"
+        }
+      ],
+      "pos": [
+        555,
+        1962
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "It is open whether Home and Appointment Schedule planned unavailability use the same record."
+    },
+    {
+      "id": "entry-22",
+      "type": "security",
+      "label": "Appointment exceptions",
+      "sublabel": "AD-97 · AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 236,
+          "label": "AD-97"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ],
+      "pos": [
+        30,
+        2054
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-22",
+      "type": "external",
+      "label": "Platform Admin review",
+      "sublabel": "PA-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 679,
+          "label": "PA-06"
+        }
+      ],
+      "pos": [
+        555,
+        2054
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin dependency for technical-failure review and recording and warning on repeated astrologer no-shows."
+    },
+    {
+      "id": "entry-23",
+      "type": "security",
+      "label": "Appointment earnings",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        2146
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-23",
+      "type": "external",
+      "label": "Platform settlement runs",
+      "sublabel": "PA-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 678,
+          "label": "PA-05"
+        }
+      ],
+      "pos": [
+        555,
+        2146
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin dependency for the Tuesday/Friday releases used for eligible appointment earnings."
+    },
+    {
+      "id": "entry-24",
+      "type": "security",
+      "label": "Appointment earnings",
+      "sublabel": "AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        2238
+      ],
+      "size": [
+        255,
+        60
+      ]
+    },
+    {
+      "id": "target-24",
+      "type": "external",
+      "label": "Apply service commission",
+      "sublabel": "PA-11",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 684,
+          "label": "PA-11"
+        }
+      ],
+      "pos": [
+        555,
+        2238
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin dependency for consistently applying the confirmed appointment commission."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Opens · AD-187"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Set separate prices and hours · AD-187"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Choose date and edit availability · AD-187"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Review and publish · AD-187"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Opens over the schedule · AD-187"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Use month and other filters · AD-168"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "Expand one row in place · AD-78"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "Opens the exact record · AD-78"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "Join during allowed window · AD-96"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "Send attachment and any remedy · AD-102"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "Keeps the Appointment ID · AD-102"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "Notifies both parties · AD-100"
+    },
+    {
+      "id": "entry-12-to-target-12",
+      "from": "entry-12",
+      "to": "target-12",
+      "label": "Shows count and total refunded · AD-192"
+    },
+    {
+      "id": "entry-13-to-target-13",
+      "from": "entry-13",
+      "to": "target-13",
+      "label": "Eligible 3 days after completion · AD-126"
+    },
+    {
+      "id": "entry-14-to-target-14",
+      "from": "entry-14",
+      "to": "target-14",
+      "label": "Handles full refunds when due · AD-94"
+    },
+    {
+      "id": "entry-15-to-target-15",
+      "from": "entry-15",
+      "to": "target-15",
+      "label": "User gives a rating · AD-129"
+    },
+    {
+      "id": "entry-16-to-target-16",
+      "from": "entry-16",
+      "to": "target-16",
+      "label": "Existing bookings stay valid · AD-09"
+    },
+    {
+      "id": "entry-17-to-target-17",
+      "from": "entry-17",
+      "to": "target-17",
+      "label": "PENDING DISCUSSION AP-05-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-18-to-target-18",
+      "from": "entry-18",
+      "to": "target-18",
+      "label": "PENDING DISCUSSION AP-05-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-19-to-target-19",
+      "from": "entry-19",
+      "to": "target-19",
+      "label": "PENDING DISCUSSION AP-05-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-20-to-target-20",
+      "from": "entry-20",
+      "to": "target-20",
+      "label": "PENDING DISCUSSION AP-05-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-21-to-target-21",
+      "from": "entry-21",
+      "to": "target-21",
+      "label": "PENDING DISCUSSION AP-05-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-22-to-target-22",
+      "from": "entry-22",
+      "to": "target-22",
+      "label": "PENDING DISCUSSION PA-06",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-23-to-target-23",
+      "from": "entry-23",
+      "to": "target-23",
+      "label": "PENDING DISCUSSION PA-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-24-to-target-24",
+      "from": "entry-24",
+      "to": "target-24",
+      "label": "PENDING DISCUSSION PA-11",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "How to read the map",
+      "items": [
+        "Each row shows a screen connection, service link or dependency. Dashed rows mark open questions or pending Platform Admin work.",
+        "AD-187 replaces the former Calendar & Availability screen with Appointment Schedule. The current confirmed navigation entry is My Work → Appointments."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.5 decisions",
+      "items": [
+        "AD-88 — Appointments are voice-only. The User chooses an astrologer and a slot, then pays. Successful payment confirms the booking immediately.",
+        "AD-89 — The appointment statuses are Confirmed, Under Review, Completed, Cancelled and Missed / No-show. Payment settlement has its own status.",
+        "AD-90 — Appointments last 15 or 30 minutes with separate prices. A confirmed booking keeps its original price.",
+        "AD-91 — The astrologer earns nothing on an appointment they cancel.",
+        "AD-92 — Recurring weekly hours apply within a rolling 90-day booking horizon. Overrides do not edit the recurring schedule. Day view remains open under AP-05-02.",
+        "AD-93 — Buffers are 5 or 10 minutes under this decision. Breaks and closed dates affect slot availability. AP-05-04 records the proposed alternative buffer options.",
+        "AD-94 — Closing a date with confirmed appointments offers rescheduling once or a full User Wallet refund. If users cannot be told in advance, appointments are automatically cancelled and refunded.",
+        "AD-95 — The chosen slot is locked for 10 minutes during payment. Failure or expiry releases it, and atomic validation prevents double booking.",
+        "AD-96 — Both parties can join five minutes early. A five-minute grace period applies after the scheduled time.",
+        "AD-97 — After a technical disconnection, the platform tries to reconnect for five minutes and preserves remaining time. If the call cannot continue, the platform reviews it and the User gets a reschedule option.",
+        "AD-98 — If the astrologer cancels, the User chooses one reschedule or a full Wallet refund. If the astrologer misses the call, the User gets a full refund.",
+        "AD-99 — The User cancellation policy is 12 hours before the appointment. Late cancellations and User no-shows follow the same deduction policy. The percentage remains open.",
+        "AD-100 — Both parties receive confirmation, reminders at the stated intervals, and immediate cancellation or rescheduling notices. One reminder is sent per interval.",
+        "AD-101 — Appointment Details shows booking, payment and consultation context. Shared birth details require consent and astrologer preparation notes are private.",
+        "AD-102 — End the call and submit an attachment and any required remedy before marking the appointment Completed. Save both against the Appointment ID.",
+        "AD-187 — My Work → Appointments opens Appointment Schedule. The page manages duration-specific schedules, week/month calendars, exceptions, previews and publication."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Resolved User App references",
+      "items": [
+        "X-17 — DND blocks new bookings and preserves confirmed appointments. Date closure handles existing bookings separately (AD-09, AD-94).",
+        "X-18 — Rating and review rules apply to completed appointments (AD-129–AD-134).",
+        "X-19 — User App appointment rules are aligned. The late-cancellation percentage remains open as AP-05-01.",
+        "X-23 — Remedy Tracker records link to their original appointment or consultation (AD-102, AD-163)."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-05-01 — The percentage deduction and exact calculation are missing.",
+        "AP-05-02 — AD-92 lists Daily, Weekly and Monthly views. AD-187 lists Month and Week. Whether Day view is still required is open.",
+        "AP-05-03 — The minimum notice rule and defaults are open. The prototype settings are not confirmed rules.",
+        "AP-05-04 — AD-93 lists 5 or 10 minutes. The reference proposes different options, which are open.",
+        "AP-05-05 — It is open whether Home and Appointment Schedule planned unavailability use the same record.",
+        "PA-06 — Platform Admin dependency for technical-failure review and recording and warning on repeated astrologer no-shows.",
+        "PA-05 — Platform Admin dependency for the Tuesday/Friday releases used for eligible appointment earnings.",
+        "PA-11 — Platform Admin dependency for consistently applying the confirmed appointment commission."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

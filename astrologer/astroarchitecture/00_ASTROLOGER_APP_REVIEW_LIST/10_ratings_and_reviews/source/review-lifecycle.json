@@ -1,0 +1,160 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Ratings and Reviews — Publication and reply status",
+    "output": "diagrams/review-lifecycle.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "mainPath": [
+    "pending-publication",
+    "published"
+  ],
+  "states": [
+    {
+      "id": "pending-publication",
+      "type": "waiting",
+      "label": "Pending Publication",
+      "sublabel": "AD-131",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 306,
+          "label": "AD-131"
+        }
+      ]
+    },
+    {
+      "id": "published",
+      "type": "success",
+      "label": "Published",
+      "sublabel": "AD-131 · AD-132",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 306,
+          "label": "AD-131"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 307,
+          "label": "AD-132"
+        }
+      ],
+      "explanation": "Only Published reviews contribute to the public overall rating."
+    },
+    {
+      "id": "hidden",
+      "type": "neutral",
+      "label": "Hidden",
+      "sublabel": "AD-130 · AD-131",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 306,
+          "label": "AD-131"
+        }
+      ],
+      "explanation": "Hidden reviews are not shown in the User App and remain fully visible to Platform Admin."
+    },
+    {
+      "id": "not-replied",
+      "type": "waiting",
+      "label": "Not Replied",
+      "sublabel": "AD-130 · AD-131",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 306,
+          "label": "AD-131"
+        }
+      ]
+    },
+    {
+      "id": "replied",
+      "type": "success",
+      "label": "Replied",
+      "sublabel": "AD-130 · AD-131",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 306,
+          "label": "AD-131"
+        }
+      ],
+      "explanation": "Only one current reply exists per review. Astrologers may edit or delete their own reply."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "pending-publication-to-published",
+      "from": "pending-publication",
+      "to": "published",
+      "label": "Publish selected review · AD-130"
+    },
+    {
+      "id": "pending-publication-to-hidden",
+      "from": "pending-publication",
+      "to": "hidden",
+      "label": "Hide review · AD-130"
+    },
+    {
+      "id": "published-to-hidden",
+      "from": "published",
+      "to": "hidden",
+      "label": "Hide review · AD-130"
+    },
+    {
+      "id": "not-replied-to-replied",
+      "from": "not-replied",
+      "to": "replied",
+      "label": "Reply if desired · AD-130"
+    },
+    {
+      "id": "replied-to-not-replied",
+      "from": "replied",
+      "to": "not-replied",
+      "label": "Delete own reply · AD-130"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Publication and reply are separate",
+      "items": [
+        "AD-131 — Pending Publication, Published and Hidden describe publishing. Replied and Not Replied describe the astrologer’s response as applicable.",
+        "AD-130 — Replying is optional. Edit or delete your own reply; there is at most one current reply. The diagram shows the response track separately from publication."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Platform Admin actions",
+      "items": [
+        "AD-133 — Admin can publish or hide reviews, remove policy-violating reviews and hide or remove replies. These are moderation permissions. AD-131 does not list Removed as a status."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

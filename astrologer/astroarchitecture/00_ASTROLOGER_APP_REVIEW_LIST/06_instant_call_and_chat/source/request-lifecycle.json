@@ -1,0 +1,207 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Instant Call and Instant Chat — Requests and the shared lock",
+    "output": "diagrams/request-lifecycle.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "mainPath": [
+    "sent",
+    "pending",
+    "accepted"
+  ],
+  "states": [
+    {
+      "id": "sent",
+      "type": "start",
+      "label": "Request sent",
+      "sublabel": "AD-103 · AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 250,
+          "label": "AD-103"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "explanation": "Entry event: the User selects the service and astrologer, then sends the request."
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Pending request",
+      "sublabel": "AD-104 · AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 251,
+          "label": "AD-104"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "explanation": "The first request obtains the shared Call/Chat lock. A request popup is shown only when the corresponding service is enabled."
+    },
+    {
+      "id": "accepted",
+      "type": "success",
+      "label": "Accepted",
+      "sublabel": "AD-104 · AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 251,
+          "label": "AD-104"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "explanation": "The accepted session keeps the lock. The other service is unavailable until the session ends."
+    },
+    {
+      "id": "expired",
+      "type": "neutral",
+      "label": "Expired",
+      "sublabel": "AD-104 · AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 251,
+          "label": "AD-104"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "explanation": "The lock is released if the request expires."
+    },
+    {
+      "id": "declined",
+      "type": "neutral",
+      "label": "Declined",
+      "sublabel": "AD-104 · AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 251,
+          "label": "AD-104"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "explanation": "The lock is released. The User is offered Try Again and Try Some Other Astrologer. The same request is not automatically resent to the astrologer who declined it."
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Cancelled by User",
+      "sublabel": "AD-104 · AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 251,
+          "label": "AD-104"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "explanation": "The User can cancel before acceptance. Cancellation releases the lock."
+    },
+    {
+      "id": "busy",
+      "type": "failure",
+      "label": "Busy / rejected",
+      "sublabel": "AD-105",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 252,
+          "label": "AD-105"
+        }
+      ],
+      "explanation": "The simultaneous second request does not obtain the shared lock. This is the outcome for that second request, not a transition on the request that owns the lock."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "sent-to-pending",
+      "from": "sent",
+      "to": "pending",
+      "label": "First request takes lock · AD-105"
+    },
+    {
+      "id": "sent-to-busy",
+      "from": "sent",
+      "to": "busy",
+      "label": "Simultaneous second request · AD-105"
+    },
+    {
+      "id": "pending-to-accepted",
+      "from": "pending",
+      "to": "accepted",
+      "label": "Accept within 30 s · AD-104"
+    },
+    {
+      "id": "pending-to-expired",
+      "from": "pending",
+      "to": "expired",
+      "label": "No acceptance in 30 s · AD-104"
+    },
+    {
+      "id": "pending-to-declined",
+      "from": "pending",
+      "to": "declined",
+      "label": "Astrologer rejects · AD-104"
+    },
+    {
+      "id": "pending-to-cancelled",
+      "from": "pending",
+      "to": "cancelled",
+      "label": "User cancels before acceptance · AD-104"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Shared availability lock",
+      "items": [
+        "AD-105 — Call and Chat may both be Online, but one shared lock allows at most one pending request or active consultation. Decline, expiry and User cancellation release it. An accepted session holds it until the session ends.",
+        "AD-194 — The incoming strip shows up to three users, oldest first, and only the oldest request can be accepted. This is a display and acceptance rule."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "User choice after decline",
+      "items": [
+        "AD-103 / AD-104 — The User may try again or choose another astrologer. The system does not automatically route the User to a different astrologer or resend the same request to the one who declined."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

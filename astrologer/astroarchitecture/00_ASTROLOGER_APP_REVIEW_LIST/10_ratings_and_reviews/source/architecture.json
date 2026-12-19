@@ -1,0 +1,873 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Ratings and Reviews — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "Completed Text Question",
+      "sublabel": "AD-129 · AD-134 · AD-40",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        }
+      ],
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-129 · AD-134 · AD-40",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        }
+      ],
+      "pos": [
+        555,
+        30
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "Completed Appointment",
+      "sublabel": "AD-129 · AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        30,
+        120
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-129 · AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        555,
+        120
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Completed Instant Call",
+      "sublabel": "AD-129 · AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        30,
+        210
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-129 · AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        555,
+        210
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "Completed Instant Chat",
+      "sublabel": "AD-129 · AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        30,
+        300
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-129 · AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        555,
+        300
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        30,
+        390
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "Service-wise ratings and reviews",
+      "sublabel": "AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        555,
+        390
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "Review record",
+      "sublabel": "AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "pos": [
+        30,
+        480
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "Review Details",
+      "sublabel": "AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "pos": [
+        555,
+        480
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "Incoming review",
+      "sublabel": "AD-130",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        }
+      ],
+      "pos": [
+        30,
+        570
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Astrologer's review actions",
+      "sublabel": "AD-130",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        }
+      ],
+      "pos": [
+        555,
+        570
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-7",
+      "type": "frontend",
+      "label": "Published reviews",
+      "sublabel": "AD-132",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 307,
+          "label": "AD-132"
+        }
+      ],
+      "pos": [
+        30,
+        660
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "frontend",
+      "label": "Public overall rating",
+      "sublabel": "AD-132",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 307,
+          "label": "AD-132"
+        }
+      ],
+      "pos": [
+        555,
+        660
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-8",
+      "type": "frontend",
+      "label": "Hidden review",
+      "sublabel": "AD-130 · AD-133",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 308,
+          "label": "AD-133"
+        }
+      ],
+      "pos": [
+        30,
+        750
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "frontend",
+      "label": "Platform Admin visibility",
+      "sublabel": "AD-130 · AD-133",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 308,
+          "label": "AD-133"
+        }
+      ],
+      "pos": [
+        555,
+        750
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-9",
+      "type": "frontend",
+      "label": "User request to edit or delete",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ],
+      "pos": [
+        30,
+        840
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "frontend",
+      "label": "Platform Support",
+      "sublabel": "AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ],
+      "pos": [
+        555,
+        840
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-10",
+      "type": "frontend",
+      "label": "Admin hides or removes content",
+      "sublabel": "AD-133",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 308,
+          "label": "AD-133"
+        }
+      ],
+      "pos": [
+        30,
+        930
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "frontend",
+      "label": "Astrologer notification",
+      "sublabel": "AD-133",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 308,
+          "label": "AD-133"
+        }
+      ],
+      "pos": [
+        555,
+        930
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-11",
+      "type": "frontend",
+      "label": "Text Question rating or review",
+      "sublabel": "AD-40 · X-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 609,
+          "label": "X-04"
+        }
+      ],
+      "pos": [
+        30,
+        1020
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "frontend",
+      "label": "Text Question Dispute",
+      "sublabel": "AD-40 · X-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 609,
+          "label": "X-04"
+        }
+      ],
+      "pos": [
+        555,
+        1020
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-12",
+      "type": "security",
+      "label": "Required star rating",
+      "sublabel": "AD-40 · AD-129",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 304,
+          "label": "AD-129"
+        }
+      ],
+      "pos": [
+        30,
+        1110
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-12",
+      "type": "external",
+      "label": "Enforcement mechanism",
+      "sublabel": "AP-10-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 534,
+          "label": "AP-10-01"
+        }
+      ],
+      "pos": [
+        555,
+        1110
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "How the mandatory rating is enforced is undecided. No blocking step, repeat prompt or other enforcement behavior is confirmed."
+    },
+    {
+      "id": "entry-13",
+      "type": "security",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-130 · AD-133",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 305,
+          "label": "AD-130"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 308,
+          "label": "AD-133"
+        }
+      ],
+      "pos": [
+        30,
+        1200
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-13",
+      "type": "external",
+      "label": "Platform Admin moderation",
+      "sublabel": "PA-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 676,
+          "label": "PA-03"
+        }
+      ],
+      "pos": [
+        555,
+        1200
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Admin permissions are recorded in AD-133. Platform Admin documentation for this dependency is pending."
+    },
+    {
+      "id": "entry-14",
+      "type": "security",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-03 · AD-134",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 309,
+          "label": "AD-134"
+        }
+      ],
+      "pos": [
+        30,
+        1290
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-14",
+      "type": "external",
+      "label": "Placement in primary tabs",
+      "sublabel": "AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        }
+      ],
+      "pos": [
+        555,
+        1290
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The register does not show under which of the five main tabs Ratings & Reviews is placed."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Rating required · AD-129"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Rating required · AD-129"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Rating required · AD-129"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Rating required · AD-129"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Groups by rated service · AD-134"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Opens exact review · AD-78"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "View, reply, publish or hide · AD-130"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "Only published reviews count · AD-132"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "Remains visible to Admin · AD-130"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "Request a change · AD-129"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "Sends the reason · AD-133"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "Does not block a Dispute · AD-40"
+    },
+    {
+      "id": "entry-12-to-target-12",
+      "from": "entry-12",
+      "to": "target-12",
+      "label": "PENDING DISCUSSION AP-10-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-13-to-target-13",
+      "from": "entry-13",
+      "to": "target-13",
+      "label": "PENDING DISCUSSION PA-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-14-to-target-14",
+      "from": "entry-14",
+      "to": "target-14",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "How to read the map",
+      "items": [
+        "Solid arrows link service feedback, review details, replies and visibility. Dashed arrows mark the unresolved rating mechanism, Platform Admin dependency and undocumented tab placement.",
+        "AD-133 records confirmed permissions. PA-03 tracks the outstanding Platform Admin documentation."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.10 decisions",
+      "items": [
+        "AD-129 — Completed Text Questions, Appointments, Instant Calls and Instant Chats require a 1–5 star rating. Written feedback is optional. Users request changes through Platform Support.",
+        "AD-130 — Astrologers see all incoming reviews. They may publish selected reviews, hide reviews and optionally reply. They may edit or delete their own reply. Each review has at most one current astrologer reply.",
+        "AD-131 — Publication statuses are Pending Publication, Published and Hidden. Reply status is Replied or Not Replied, as applicable.",
+        "AD-132 — Only Published reviews count toward the public overall rating. Platform monitoring may consider all reviews, including Hidden reviews.",
+        "AD-133 — Platform Admin can see all reviews and replies, moderate them, investigate flags and monitor patterns. When Admin hides or removes a review or reply, the astrologer is notified with the reason.",
+        "AD-134 — Ratings and reviews are grouped by Text Questions, Appointments, Instant Call and Instant Chat."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Resolved User App references",
+      "items": [
+        "X-04 — Text Question ratings and reviews do not block raising a Dispute (AD-40).",
+        "X-18 — Mandatory stars, optional written feedback, no direct User edit or delete, and public rating and visibility rules are aligned. Rating enforcement remains open under AP-10-01."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-10-01 — How the mandatory rating is enforced is undecided. No blocking step, repeat prompt or other enforcement behavior is confirmed.",
+        "PA-03 — Admin permissions are recorded in AD-133. Platform Admin documentation for this dependency is pending.",
+        "AP-GL-02 — The register does not show under which of the five main tabs Ratings & Reviews is placed."
+      ],
+      "dot": "amber"
+    }
+  ]
+}
