@@ -99,7 +99,7 @@ export default function AssistantProfilePage({ assistantId, initialTab, session 
   const a = state.assistant;
   const Active = TABS.find((t) => t.id === tab).Component;
   return (
-    <div className="p-page">
+    <div className="p-page as-profile">
       <header className="p-header">
         <div className="p-header__nav">
           <nav aria-label="Breadcrumb" className="u-crumbs">
