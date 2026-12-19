@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Instant Call and Instant Chat — Prepaid session, extension and exceptions",
+    "output": "diagrams/prepaid-session.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "sublabel": "AD-106 · AD-107 · AD-108",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 253,
+          "label": "AD-106"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 254,
+          "label": "AD-107"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "type": "backend",
+      "label": "Platform",
+      "sublabel": "AD-107 · AD-108 · AD-109",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 254,
+          "label": "AD-107"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 256,
+          "label": "AD-109"
+        }
+      ]
+    },
+    {
+      "id": "astrologer",
+      "type": "external",
+      "label": "Astrologer",
+      "sublabel": "AD-106 · AD-107 · AD-195",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 253,
+          "label": "AD-106"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 254,
+          "label": "AD-107"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 427,
+          "label": "AD-195"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 151,
+      "to": 540,
+      "label": "Prepayment and optional extension"
+    },
+    {
+      "from": 568,
+      "to": 803,
+      "label": "Alternate path: technical disconnection"
+    },
+    {
+      "from": 824,
+      "to": 1174,
+      "label": "Alternate path: early end and complaint"
+    }
+  ],
+  "messages": [
+    {
+      "id": "prepay",
+      "from": "user",
+      "to": "platform",
+      "y": 180,
+      "label": "Pay full package amount · AD-106",
+      "note": "Packages appear on the profile. The minimum duration is five minutes."
+    },
+    {
+      "id": "start",
+      "from": "platform",
+      "to": "user",
+      "y": 260,
+      "label": "Start paid session · AD-106"
+    },
+    {
+      "id": "extension-offer",
+      "from": "platform",
+      "to": "user",
+      "y": 320,
+      "label": "Offer extension 1 min before expiry · AD-107"
+    },
+    {
+      "id": "next-package",
+      "from": "user",
+      "to": "platform",
+      "y": 375,
+      "label": "Optional: pay for next package · AD-107"
+    },
+    {
+      "id": "continue",
+      "from": "platform",
+      "to": "user",
+      "y": 427,
+      "label": "If paid in time, continue same session · AD-107"
+    },
+    {
+      "id": "end-expiry",
+      "from": "platform",
+      "to": "user",
+      "y": 486,
+      "label": "At expiry, end if no new payment · AD-107",
+      "note": "The billing timer stops at session end."
+    },
+    {
+      "id": "call-reconnect",
+      "from": "platform",
+      "to": "user",
+      "y": 598,
+      "label": "Call: attempt reconnection for 5 min · AD-109",
+      "note": "Preserve remaining paid time during reconnection."
+    },
+    {
+      "id": "chat-reconnect",
+      "from": "platform",
+      "to": "user",
+      "y": 692,
+      "label": "Chat: messages available after reconnect · AD-109",
+      "note": "AP-06-01 covers permanent reconnection failure. The refund or balance outcome is open."
+    },
+    {
+      "id": "user-end",
+      "from": "user",
+      "to": "platform",
+      "y": 853,
+      "label": "User can end early · AD-107"
+    },
+    {
+      "id": "astrologer-end",
+      "from": "astrologer",
+      "to": "platform",
+      "y": 913,
+      "label": "Astrologer can end early · AD-107",
+      "note": "Either party may end the session. Confirm before ending (AD-195). No early termination refund applies (AD-107)."
+    },
+    {
+      "id": "submit-complaint",
+      "from": "user",
+      "to": "platform",
+      "y": 1010,
+      "label": "Optional complaint or review · AD-108",
+      "note": "Available if the astrologer deliberately ends early without answering. Identify the astrologer and incident."
+    },
+    {
+      "id": "fault-warning",
+      "from": "platform",
+      "to": "astrologer",
+      "y": 1118,
+      "label": "If fault confirmed, issue warning · AD-108",
+      "note": "The Platform investigates and monitors repeated incidents. No automatic refund is issued."
+    }
+  ],
+  "cards": [
+    {
+      "title": "Read the alternate paths separately",
+      "items": [
+        "AD-107 — Pay before expiry to keep the same session going. Without a completed extension payment, the session ends automatically at expiry. Early termination is a separate outcome.",
+        "AD-109 — A Call reconnect attempt preserves remaining paid time. Chat messages are saved and available after reconnection."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Complaint and verification of fault",
+      "items": [
+        "AD-108 — A complaint or review is optional if the astrologer deliberately ends early without answering. The Platform investigates, warns only when fault is confirmed and monitors repeated incidents."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "24-hour Chat History · AD-111",
+      "items": [
+        "Both parties have access to full messages for 24 hours. The astrologer can save or download them as text during that window.",
+        "After 24 hours, full messages are inaccessible to both parties. Booking and payment records, consultation date/time and astrologer details remain visible. The register does not define a start event for the 24-hour window."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

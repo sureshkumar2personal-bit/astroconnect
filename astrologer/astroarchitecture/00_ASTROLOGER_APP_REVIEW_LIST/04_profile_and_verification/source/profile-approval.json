@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Profile and Verification — Profile edits and document re-upload",
+    "output": "diagrams/profile-approval.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "edits",
+      "label": "Selected profile edits"
+    },
+    {
+      "id": "verification",
+      "label": "Verification and re-upload"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "edit",
+      "type": "frontend",
+      "label": "Edit an information section",
+      "sublabel": "AD-79 · AD-87",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 219,
+          "label": "AD-87"
+        }
+      ],
+      "lane": "edits",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "admin",
+      "type": "security",
+      "label": "Admin approval required",
+      "sublabel": "AD-87",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 219,
+          "label": "AD-87"
+        }
+      ],
+      "lane": "edits",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "visible",
+      "type": "external",
+      "label": "Keep verified details",
+      "sublabel": "AD-87 · X-24",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 219,
+          "label": "AD-87"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 629,
+          "label": "X-24"
+        }
+      ],
+      "lane": "edits",
+      "col": 2,
+      "width": 190,
+      "explanation": "The User App continues showing the previously verified details until the required approval."
+    },
+    {
+      "id": "verification",
+      "type": "frontend",
+      "label": "Open Verification",
+      "sublabel": "AD-79 · AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "lane": "verification",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "status",
+      "type": "frontend",
+      "label": "View verification fields",
+      "sublabel": "AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "lane": "verification",
+      "col": 1,
+      "width": 195,
+      "explanation": "The three confirmed fields are KYC, identity verification and certificate verification."
+    },
+    {
+      "id": "reupload",
+      "type": "frontend",
+      "label": "Re-upload documents",
+      "sublabel": "AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "lane": "verification",
+      "col": 2,
+      "width": 190
+    }
+  ],
+  "edges": [
+    {
+      "id": "edit-to-admin",
+      "from": "edit",
+      "to": "admin",
+      "label": "Selected important changes · AD-87"
+    },
+    {
+      "id": "admin-to-visible",
+      "from": "admin",
+      "to": "visible",
+      "label": "Until approved · AD-87"
+    },
+    {
+      "id": "verification-to-status",
+      "from": "verification",
+      "to": "status",
+      "label": "Shows status fields · AD-85"
+    },
+    {
+      "id": "status-to-reupload",
+      "from": "status",
+      "to": "reupload",
+      "label": "Optional re-upload · AD-85"
+    }
+  ],
+  "cards": [
+    {
+      "title": "What is confirmed",
+      "items": [
+        "AD-79 — Information sections are editable separately.",
+        "AD-87 — Selected important changes require Platform Admin approval. Previously verified details remain visible in the User App until approval.",
+        "AD-85 — Verification shows the three status fields and offers document re-upload."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Open items are in the Architecture diagram",
+      "items": [
+        "AP-04-01 — The steps and possible approval statuses for KYC, identity and certificate verification are undecided.",
+        "AP-04-02 — The register does not specify which profile changes count as selected important changes.",
+        "PA-04 — Platform Admin dependency for KYC, identity and certificate verification, approval of selected changes and Verified status for Live eligibility."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

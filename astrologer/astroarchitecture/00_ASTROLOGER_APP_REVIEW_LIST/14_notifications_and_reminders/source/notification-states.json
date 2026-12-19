@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Read and Unread notifications",
+    "output": "diagrams/notification-states.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "mainPath": [
+    "unread",
+    "read"
+  ],
+  "states": [
+    {
+      "id": "unread",
+      "type": "waiting",
+      "label": "Unread",
+      "sublabel": "AD-149",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        }
+      ],
+      "explanation": "The Centre displays an unread count."
+    },
+    {
+      "id": "read",
+      "type": "neutral",
+      "label": "Read",
+      "sublabel": "AD-149",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        }
+      ],
+      "explanation": "Read is the other status named by the decision."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "read-status",
+      "from": "unread",
+      "to": "read",
+      "label": "Becomes Read · AD-149",
+      "note": "AD-149 names the two states. It does not specify how or when Read is set."
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What AD-149 confirms",
+      "items": [
+        "The Centre names Read and Unread and shows an unread count. The decision leaves the mark-as-read trigger unspecified."
+      ]
+    }
+  ]
+}

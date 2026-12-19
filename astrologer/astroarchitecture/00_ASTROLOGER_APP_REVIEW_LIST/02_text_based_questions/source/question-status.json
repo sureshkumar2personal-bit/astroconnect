@@ -1,0 +1,244 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Text-Based Questions — Question statuses",
+    "output": "diagrams/question-status.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "mainPath": [
+    "received",
+    "pending",
+    "completed",
+    "settled"
+  ],
+  "states": [
+    {
+      "id": "received",
+      "type": "start",
+      "label": "New / Received",
+      "sublabel": "AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "type": "active",
+      "label": "Pending",
+      "sublabel": "AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    },
+    {
+      "id": "completed",
+      "type": "success",
+      "label": "Completed",
+      "sublabel": "AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    },
+    {
+      "id": "settled",
+      "type": "success",
+      "label": "Settled",
+      "sublabel": "AD-43 · AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    },
+    {
+      "id": "correction",
+      "type": "waiting",
+      "label": "Correction Requested",
+      "sublabel": "AD-35 · AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 159,
+          "label": "AD-35"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    },
+    {
+      "id": "expired",
+      "type": "failure",
+      "label": "Expired",
+      "sublabel": "AD-30 · AD-47 · AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 154,
+          "label": "AD-30"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 171,
+          "label": "AD-47"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    },
+    {
+      "id": "disputed",
+      "type": "waiting",
+      "label": "Disputed",
+      "sublabel": "AD-41 · AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    },
+    {
+      "id": "dispute-answered",
+      "type": "active",
+      "label": "Dispute Answered",
+      "sublabel": "AD-41 · AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "received-to-pending",
+      "from": "received",
+      "to": "pending",
+      "label": "Opened · AD-51"
+    },
+    {
+      "id": "pending-to-completed",
+      "from": "pending",
+      "to": "completed",
+      "label": "Answer sent · AD-51"
+    },
+    {
+      "id": "completed-to-settled",
+      "from": "completed",
+      "to": "settled",
+      "label": "No dispute in 7 days · AD-43"
+    },
+    {
+      "id": "pending-to-correction",
+      "from": "pending",
+      "to": "correction",
+      "label": "Wrong slot type · AD-35"
+    },
+    {
+      "id": "received-to-expired",
+      "from": "received",
+      "to": "expired",
+      "label": "Unanswered by deadline · AD-30"
+    },
+    {
+      "id": "pending-to-expired",
+      "from": "pending",
+      "to": "expired",
+      "label": "Deadline ends · AD-30"
+    },
+    {
+      "id": "correction-to-expired",
+      "from": "correction",
+      "to": "expired",
+      "label": "No correction by deadline · AD-35"
+    },
+    {
+      "id": "completed-to-disputed",
+      "from": "completed",
+      "to": "disputed",
+      "label": "User disputes in 7 days · AD-41"
+    },
+    {
+      "id": "disputed-to-dispute-answered",
+      "from": "disputed",
+      "to": "dispute-answered",
+      "label": "Reply within 3 days · AD-41"
+    },
+    {
+      "id": "dispute-answered-to-settled",
+      "from": "dispute-answered",
+      "to": "settled",
+      "label": "Eligible after 7 days · AD-43"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Statuses and views",
+      "items": [
+        "AD-33 / AD-46 — Priority 1 and Priority 2 are filters. Answered Questions is a tab and its underlying answered status is Completed.",
+        "AD-35 — Resubmission returns the corrected question to the astrologer on the original deadline. The register does not name the status immediately after resubmission.",
+        "AD-41 — No dispute reply within three days triggers Admin Review. Admin Review is an escalation, separate from the AD-51 status list."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Source decisions",
+      "items": [
+        "AD-30 — The answer deadline starts from question submission, not purchase. The astrologer must answer within 30 days (IST calendar days, AD-71). The deadline date is the received date + 30 calendar days (e.g. received 25 November → deadline 25 December), calculated from each question's own received date; the astrologer can answer until the end of the deadline day. If unanswered after the deadline day, the question is auto-cancelled and the User receives a refund. *(Amended 2026-11-26.) (Amended 2026-11-19.)*",
+        "AD-35 — General/Personal correction: if a Personal Question is submitted using a General slot, the astrologer can Request Correction. The User can replace it with another General Question, without extra payment, using the same slot. No General-to-Personal upgrade or conversion is available. The corrected question returns to the astrologer. The original 30-day deadline does not restart. If the User does not respond before the original deadline, the question is auto-cancelled and refunded. If the User resubmits an incorrect question again, the astrologer may Request Correction again. The original deadline continues regardless of the number of correction cycles. *(Amended 2026-11-19.)*",
+        "AD-41 — Dispute: the User can raise a Dispute within 7 days after answer submission (IST calendar days, AD-71). Only one Dispute per question. The astrologer answers the Dispute once, within 3 days; if the astrologer does not answer within 3 days, the Dispute is escalated to Admin Review. The User cannot raise another Dispute after the Dispute Answer. *(Amended 2026-11-19.)*",
+        "AD-43 — Settlement: the astrologer receives payment for completed work under the normal settlement rules. If no Dispute is raised within 7 days after the answer, commission is deducted, the net amount becomes eligible to move to the astrologer's side/settlement, and the question status becomes Settled. If a Dispute is raised, settlement follows the Dispute Answer, with commission/net credit after seven days. A Platform Complaint does not hold or block settlement (AD-42). *(Amended 2026-11-19.)*",
+        "AD-47 — Expired tab: only questions whose 30-day answer deadline expired and were auto-cancelled/refunded. Old expired records remain available in History.",
+        "AD-51 — Question status lifecycle: (1) the User purchases/submits a question → New / Received; (2) the astrologer opens the question → Pending (never before it is opened); (3) the astrologer submits the answer → Completed; (4) the 7-day dispute window ends without a Dispute and the amount becomes eligible for settlement → Settled. \"Answered Questions\" is a tab name; the status of questions in it is Completed. Other statuses: Correction Requested, Disputed, Dispute Answered, Expired. *(Amended 2026-11-19.)*"
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

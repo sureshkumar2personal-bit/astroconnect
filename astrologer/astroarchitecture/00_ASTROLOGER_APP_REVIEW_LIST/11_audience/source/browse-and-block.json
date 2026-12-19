@@ -1,0 +1,204 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Audience — Browse a customer and request a block",
+    "output": "diagrams/browse-and-block.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "browse",
+      "label": "Audience list"
+    },
+    {
+      "id": "profile",
+      "label": "Customer profile"
+    },
+    {
+      "id": "next",
+      "label": "Back or request a block"
+    },
+    {
+      "id": "review",
+      "label": "Platform Admin dependency"
+    }
+  ],
+  "mainPath": [
+    "browse",
+    "profile",
+    "support",
+    "admin"
+  ],
+  "nodes": [
+    {
+      "id": "browse",
+      "type": "frontend",
+      "label": "Browse the customer list",
+      "sublabel": "AD-135 · AD-137 · AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 317,
+          "label": "AD-135"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 319,
+          "label": "AD-137"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "lane": "browse",
+      "col": 0,
+      "width": 195,
+      "explanation": "Choose All Users, Followers or Subscribers. Search or filter the list and select the exact customer."
+    },
+    {
+      "id": "profile",
+      "type": "frontend",
+      "label": "Open customer profile",
+      "sublabel": "AD-185 · AD-78",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        }
+      ],
+      "lane": "profile",
+      "col": 0,
+      "width": 195,
+      "explanation": "View Profile opens the side panel, or a full-screen sheet on phones. Blocked-user context can show an existing block request status."
+    },
+    {
+      "id": "support",
+      "type": "frontend",
+      "label": "Request through Help & Support",
+      "sublabel": "AD-185 · AD-161",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        }
+      ],
+      "lane": "next",
+      "col": 0,
+      "width": 204,
+      "explanation": "If the astrologer wants the User blocked, request it through Help & Support. The astrologer cannot block a User unilaterally."
+    },
+    {
+      "id": "return",
+      "type": "frontend",
+      "label": "Return to the same list",
+      "sublabel": "AD-185 · AD-77",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 202,
+          "label": "AD-77"
+        }
+      ],
+      "lane": "next",
+      "col": 1,
+      "width": 195,
+      "explanation": "Closing the profile keeps the tab, search, applicable filters, sorting and page."
+    },
+    {
+      "id": "admin",
+      "type": "external",
+      "label": "Platform Admin review",
+      "sublabel": "AD-161 · PA-09",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 682,
+          "label": "PA-09"
+        }
+      ],
+      "lane": "review",
+      "col": 0,
+      "width": 195,
+      "explanation": "Routing the request to Admin for review is confirmed. Platform Admin review documentation is pending."
+    }
+  ],
+  "edges": [
+    {
+      "id": "browse-to-profile",
+      "from": "browse",
+      "to": "profile",
+      "label": "View Profile · AD-185"
+    },
+    {
+      "id": "profile-to-return",
+      "from": "profile",
+      "to": "return",
+      "label": "Close profile · AD-185",
+      "role": "branch"
+    },
+    {
+      "id": "profile-to-support",
+      "from": "profile",
+      "to": "support",
+      "label": "If a block is needed · AD-185"
+    },
+    {
+      "id": "support-to-admin",
+      "from": "support",
+      "to": "admin",
+      "label": "PENDING DISCUSSION PA-09",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Block request handoff",
+      "items": [
+        "AD-185 — The profile shows blocked-user context, including a block request status or a request to block through Help & Support.",
+        "AD-161 — Help & Support sends the request to Platform Admin for review. The astrologer cannot block the User directly.",
+        "PA-09 — The dashed arrow marks pending Platform Admin review documentation. It does not add any approval, denial or other outcome."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Return to the list",
+      "items": [
+        "AD-185 — Close the profile to return with the same tab, search, filters and page. AD-77 also preserves applicable sorting."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

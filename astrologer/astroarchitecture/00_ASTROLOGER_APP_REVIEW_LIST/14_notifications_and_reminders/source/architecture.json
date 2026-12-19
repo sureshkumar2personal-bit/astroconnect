@@ -1,0 +1,953 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Activity & Notification Centre",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Astrologer App area"
+        },
+        "external": {
+          "label": "Related app or admin area"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "bell",
+      "type": "frontend",
+      "label": "Notification bell",
+      "sublabel": "AD-66 · AD-75",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 130,
+          "label": "AD-66"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 200,
+          "label": "AD-75"
+        }
+      ],
+      "explanation": "Use the notification bell to open Notifications. The bell is available in My Work.",
+      "pos": [
+        32,
+        24
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "centre",
+      "type": "frontend",
+      "label": "Activity & Notification Centre",
+      "sublabel": "AD-148 · AD-149",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        }
+      ],
+      "explanation": "The in-app Centre has notification history, date and time, category filters, and unread count. It identifies security alerts and avoids duplicates for the same event.",
+      "drilldowns": [
+        {
+          "label": "Opening and preferences",
+          "href": "notification-actions.html",
+          "diagram_type": "workflow"
+        },
+        {
+          "label": "Read and Unread",
+          "href": "notification-states.html",
+          "diagram_type": "lifecycle"
+        }
+      ],
+      "pos": [
+        565,
+        24
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "audience",
+      "type": "frontend",
+      "label": "Customer & subscription activity",
+      "sublabel": "AD-148 · X-09",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 614,
+          "label": "X-09"
+        }
+      ],
+      "explanation": "A follow is free. A paid subscription also follows the astrologer (X-09).",
+      "pos": [
+        32,
+        96
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "customer-cat",
+      "type": "frontend",
+      "label": "Customer updates",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "New Activity and Customer Updates. New follower, subscriber, subscription or renewal, expired or cancelled subscription, and new user interaction.",
+      "pos": [
+        565,
+        96
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "services",
+      "type": "frontend",
+      "label": "Questions & consultations",
+      "sublabel": "AD-148 · AD-68 · AD-100",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 132,
+          "label": "AD-68"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 239,
+          "label": "AD-100"
+        }
+      ],
+      "explanation": "Text Questions, Appointments, Instant Call and Instant Chat provide the events listed in the matching categories.",
+      "pos": [
+        32,
+        168
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "service-cat",
+      "type": "frontend",
+      "label": "Work notifications",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "Text Questions. New question, question accepted or opened, answer pending reminder, answer submitted or completed, new dispute or clarification request, and dispute response required. Appointments. New booking, confirmation, upcoming reminder, cancellation or rescheduling, completion, and missed appointment. Instant Call and Chat. New request, acceptance, decline, expiry, consultation started or completed, package expiry or extension reminder, and technical disconnection or reconnection.",
+      "pos": [
+        565,
+        168
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "live-content",
+      "type": "frontend",
+      "label": "Content Management & Live",
+      "sublabel": "AD-148 · AD-118",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 272,
+          "label": "AD-118"
+        }
+      ],
+      "explanation": "Live and Content have distinct notifications. AD-118 separately describes Live notices to the selected audience.",
+      "pos": [
+        32,
+        240
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "activity-cat",
+      "type": "frontend",
+      "label": "Content & Live activity",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "Content. Post published, scheduled post reminder, delivery success or missed, new likes or comments, and subscriber content updates. Live. Live scheduled, reminders, started, and ended or interrupted.",
+      "pos": [
+        565,
+        240
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "wallet-account",
+      "type": "frontend",
+      "label": "Wallet, profile & account",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "Earnings, payout, profile and security events are represented in the Centre.",
+      "pos": [
+        32,
+        312
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "account-cat",
+      "type": "frontend",
+      "label": "Earnings & security updates",
+      "sublabel": "AD-148 · AD-149",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        }
+      ],
+      "explanation": "Wallet and Earnings. New earnings, commission or offer discount details, settlement released, and withdrawal requested, processing, paid or failed. Monthly statement available. Account and Security. New login or device, password change, email or mobile change, profile update, KYC submitted, approved or rejected, bank account or UPI added or changed, and important security alerts.",
+      "pos": [
+        565,
+        312
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "support",
+      "type": "frontend",
+      "label": "Platform & Help and Support",
+      "sublabel": "AD-148 · AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "Platform updates and ticket events have a category in the Centre.",
+      "pos": [
+        32,
+        384
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "support-cat",
+      "type": "frontend",
+      "label": "Platform & support updates",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "Platform and Support. Admin announcements, ticket updates, Platform replies, ticket resolved or closed, and policy or app updates.",
+      "pos": [
+        565,
+        384
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "notice",
+      "type": "frontend",
+      "label": "In-app notification",
+      "sublabel": "AD-149",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        }
+      ],
+      "explanation": "The Centre shows Read/Unread, date and time, category filters, history and unread count.",
+      "pos": [
+        32,
+        456
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "detail",
+      "type": "frontend",
+      "label": "Exact related detail page",
+      "sublabel": "AD-149 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "explanation": "For example, an appointment notification opens that appointment's details over the Appointment Schedule page.",
+      "pos": [
+        565,
+        456
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "important",
+      "type": "frontend",
+      "label": "Important alerts",
+      "sublabel": "AD-149 · AD-150",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 360,
+          "label": "AD-150"
+        }
+      ],
+      "explanation": "Important alerts can be pushed. Important security alerts are mandatory and clearly identified.",
+      "pos": [
+        32,
+        528
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "push",
+      "type": "frontend",
+      "label": "Push notifications",
+      "sublabel": "AD-149 · AD-153",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 359,
+          "label": "AD-149"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 370,
+          "label": "AD-153"
+        }
+      ],
+      "explanation": "Settings includes push On/Off and Sound/Vibration. Important security alerts remain mandatory.",
+      "pos": [
+        565,
+        528
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "settings",
+      "type": "frontend",
+      "label": "Settings",
+      "sublabel": "AD-150 · AD-153",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 360,
+          "label": "AD-150"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 370,
+          "label": "AD-153"
+        }
+      ],
+      "explanation": "Notifications have category-wise and event-specific On/Off preferences.",
+      "pos": [
+        32,
+        600
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "optional",
+      "type": "frontend",
+      "label": "Optional notification settings",
+      "sublabel": "AD-150 · AD-151",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 360,
+          "label": "AD-150"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 361,
+          "label": "AD-151"
+        }
+      ],
+      "explanation": "These preferences determine receipt of optional notifications. Service Availability independently determines whether the astrologer accepts new work.",
+      "pos": [
+        565,
+        600
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "admin-pa-02",
+      "type": "external",
+      "label": "Platform Admin",
+      "sublabel": "PA-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 675,
+          "label": "PA-02"
+        }
+      ],
+      "explanation": "Platform Admin investigation and warnings for confirmed astrologer fault in early-termination complaints.",
+      "pos": [
+        32,
+        672
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "topic-pa-02",
+      "type": "frontend",
+      "label": "Complaint warnings",
+      "sublabel": "AD-108",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        }
+      ],
+      "explanation": "Platform Admin investigation and warnings for confirmed astrologer fault in early-termination complaints.",
+      "pos": [
+        565,
+        672
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "admin-pa-03",
+      "type": "external",
+      "label": "Platform Admin",
+      "sublabel": "PA-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 676,
+          "label": "PA-03"
+        }
+      ],
+      "explanation": "Platform Admin moderation. A notice gives the reason when a review or reply is hidden or removed.",
+      "pos": [
+        32,
+        744
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "topic-pa-03",
+      "type": "frontend",
+      "label": "Review moderation notices",
+      "sublabel": "AD-133",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 308,
+          "label": "AD-133"
+        }
+      ],
+      "explanation": "Platform Admin moderation. A notice gives the reason when a review or reply is hidden or removed.",
+      "pos": [
+        565,
+        744
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "admin-pa-04",
+      "type": "external",
+      "label": "Platform Admin",
+      "sublabel": "PA-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 677,
+          "label": "PA-04"
+        }
+      ],
+      "explanation": "Platform Admin identity, KYC and certificate verification and selected profile approvals.",
+      "pos": [
+        32,
+        816
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "topic-pa-04",
+      "type": "frontend",
+      "label": "KYC and profile updates",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "Platform Admin identity, KYC and certificate verification and selected profile approvals.",
+      "pos": [
+        565,
+        816
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "admin-pa-05",
+      "type": "external",
+      "label": "Platform Admin",
+      "sublabel": "PA-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 678,
+          "label": "PA-05"
+        }
+      ],
+      "explanation": "Platform Admin payout-account verification, withdrawals and settlement runs.",
+      "pos": [
+        32,
+        888
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "topic-pa-05",
+      "type": "frontend",
+      "label": "Settlement and withdrawals",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "Platform Admin payout-account verification, withdrawals and settlement runs.",
+      "pos": [
+        565,
+        888
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "admin-pa-06",
+      "type": "external",
+      "label": "Platform Admin",
+      "sublabel": "PA-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 679,
+          "label": "PA-06"
+        }
+      ],
+      "explanation": "Platform Admin appointment technical-failure review and repeated no-show monitoring and warnings.",
+      "pos": [
+        32,
+        960
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "topic-pa-06",
+      "type": "frontend",
+      "label": "No-show warnings",
+      "sublabel": "AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ],
+      "explanation": "Platform Admin appointment technical-failure review and repeated no-show monitoring and warnings.",
+      "pos": [
+        565,
+        960
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "admin-pa-10",
+      "type": "external",
+      "label": "Platform Admin",
+      "sublabel": "PA-10",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 683,
+          "label": "PA-10"
+        }
+      ],
+      "explanation": "Platform Admin support tickets, replies, announcements and policy or app updates.",
+      "pos": [
+        32,
+        1032
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "topic-pa-10",
+      "type": "frontend",
+      "label": "Support and announcements",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "explanation": "Platform Admin support tickets, replies, announcements and policy or app updates.",
+      "pos": [
+        565,
+        1032
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "user-app",
+      "type": "external",
+      "label": "User App",
+      "sublabel": "X-10 · AD-59",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 615,
+          "label": "X-10"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 183,
+          "label": "AD-59"
+        }
+      ],
+      "explanation": "Campaign expiry warnings and reminders are aligned on the User App side under X-10. They go to Users.",
+      "pos": [
+        32,
+        1104
+      ],
+      "size": [
+        254,
+        54
+      ]
+    },
+    {
+      "id": "user-list",
+      "type": "external",
+      "label": "Full User App event list",
+      "sublabel": "P-15-03 · X-10",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 615,
+          "label": "P-15-03 via X-10"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 615,
+          "label": "X-10"
+        }
+      ],
+      "explanation": "X-10 records that the User App's full notification event list is open.",
+      "pos": [
+        565,
+        1104
+      ],
+      "size": [
+        254,
+        54
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "bell-to-centre",
+      "from": "bell",
+      "to": "centre",
+      "label": "Open Centre · AD-66"
+    },
+    {
+      "id": "audience-to-customer-cat",
+      "from": "audience",
+      "to": "customer-cat",
+      "label": "Category · AD-148"
+    },
+    {
+      "id": "services-to-service-cat",
+      "from": "services",
+      "to": "service-cat",
+      "label": "Categories · AD-148"
+    },
+    {
+      "id": "live-content-to-activity-cat",
+      "from": "live-content",
+      "to": "activity-cat",
+      "label": "Categories · AD-148"
+    },
+    {
+      "id": "wallet-account-to-account-cat",
+      "from": "wallet-account",
+      "to": "account-cat",
+      "label": "Categories · AD-148"
+    },
+    {
+      "id": "support-to-support-cat",
+      "from": "support",
+      "to": "support-cat",
+      "label": "Category · AD-148"
+    },
+    {
+      "id": "notice-to-detail",
+      "from": "notice",
+      "to": "detail",
+      "label": "Open related record · AD-149"
+    },
+    {
+      "id": "important-to-push",
+      "from": "important",
+      "to": "push",
+      "label": "Push important alerts · AD-149"
+    },
+    {
+      "id": "settings-to-optional",
+      "from": "settings",
+      "to": "optional",
+      "label": "Category & event controls · AD-150"
+    },
+    {
+      "id": "admin-pa-02-to-topic-pa-02",
+      "from": "admin-pa-02",
+      "to": "topic-pa-02",
+      "label": "PENDING DISCUSSION PA-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "admin-pa-03-to-topic-pa-03",
+      "from": "admin-pa-03",
+      "to": "topic-pa-03",
+      "label": "PENDING DISCUSSION PA-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "admin-pa-04-to-topic-pa-04",
+      "from": "admin-pa-04",
+      "to": "topic-pa-04",
+      "label": "PENDING DISCUSSION PA-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "admin-pa-05-to-topic-pa-05",
+      "from": "admin-pa-05",
+      "to": "topic-pa-05",
+      "label": "PENDING DISCUSSION PA-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "admin-pa-06-to-topic-pa-06",
+      "from": "admin-pa-06",
+      "to": "topic-pa-06",
+      "label": "PENDING DISCUSSION PA-06",
+      "variant": "dashed"
+    },
+    {
+      "id": "admin-pa-10-to-topic-pa-10",
+      "from": "admin-pa-10",
+      "to": "topic-pa-10",
+      "label": "PENDING DISCUSSION PA-10",
+      "variant": "dashed"
+    },
+    {
+      "id": "user-app-to-user-list",
+      "from": "user-app",
+      "to": "user-list",
+      "label": "PENDING DISCUSSION P-15-03",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "In-app and push",
+      "items": [
+        "AD-149: See history, date and time, category filters, Read/Unread and unread count. Open the exact related record. Push important alerts, identify security alerts and avoid duplicate notifications for one event."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Reminders for specific services",
+      "items": [
+        "AD-68: Notify the astrologer when a dispute is raised and remind before the 3-day answer deadline.",
+        "AD-100: Both parties receive appointment notifications at confirmation, 3, 2 and 1 day before, 1 hour and 15 minutes before on the day, and immediately when cancelled or rescheduled. One reminder per specified interval.",
+        "AD-118: Send scheduled Live notices to the selected audience, reminders 1 day, 1 hour and 15 minutes before, and Live Started. Notify Users of cancellation, a no-show, or an interruption when the Live cannot continue."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Separate User App rules",
+      "items": [
+        "X-09: Follow is free. A paid subscription automatically follows.",
+        "X-10 / AD-59: Campaign expiry notices are User-side. Warn before purchase within 3 days of expiry and remind 3, 2 and 1 day before. The full User App event list stays open (P-15-03)."
+      ]
+    }
+  ]
+}

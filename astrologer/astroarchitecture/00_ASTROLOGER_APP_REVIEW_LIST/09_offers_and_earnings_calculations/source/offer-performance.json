@@ -1,0 +1,707 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Offers and Earnings Calculations — Offer performance and Wallet",
+    "output": "diagrams/offer-performance.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "Campaigns / Open Questions",
+      "sublabel": "AD-56 · AD-55",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 180,
+          "label": "AD-56"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 179,
+          "label": "AD-55"
+        }
+      ],
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "General and Personal offers",
+      "sublabel": "AD-56 · AD-55",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 180,
+          "label": "AD-56"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 179,
+          "label": "AD-55"
+        }
+      ],
+      "pos": [
+        555,
+        30
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "Benefits & Content",
+      "sublabel": "AD-179",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 335,
+          "label": "AD-179"
+        }
+      ],
+      "pos": [
+        30,
+        120
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "Benefits & Offers",
+      "sublabel": "AD-179",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 335,
+          "label": "AD-179"
+        }
+      ],
+      "pos": [
+        555,
+        120
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Benefits & Offers",
+      "sublabel": "AD-183 · AD-128",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 339,
+          "label": "AD-183"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        }
+      ],
+      "pos": [
+        30,
+        210
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Offer Performance",
+      "sublabel": "AD-183 · AD-128",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 339,
+          "label": "AD-183"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        }
+      ],
+      "pos": [
+        555,
+        210
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "Benefits & Offers",
+      "sublabel": "AD-183",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 339,
+          "label": "AD-183"
+        }
+      ],
+      "pos": [
+        30,
+        300
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "Offer Transactions",
+      "sublabel": "AD-183",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 339,
+          "label": "AD-183"
+        }
+      ],
+      "pos": [
+        555,
+        300
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "Offer calculations",
+      "sublabel": "AD-128 · AD-127",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 295,
+          "label": "AD-127"
+        }
+      ],
+      "pos": [
+        30,
+        390
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "Offer Performance",
+      "sublabel": "AD-128 · AD-127",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 295,
+          "label": "AD-127"
+        }
+      ],
+      "pos": [
+        555,
+        390
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "Offer Performance",
+      "sublabel": "AD-128",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        }
+      ],
+      "pos": [
+        30,
+        480
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-128",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        }
+      ],
+      "pos": [
+        555,
+        480
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "View Earnings",
+      "sublabel": "AD-183",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 339,
+          "label": "AD-183"
+        }
+      ],
+      "pos": [
+        30,
+        570
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Earnings page",
+      "sublabel": "AD-183",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 339,
+          "label": "AD-183"
+        }
+      ],
+      "pos": [
+        555,
+        570
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-7",
+      "type": "security",
+      "label": "Text Question offer settings",
+      "sublabel": "AD-56",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 180,
+          "label": "AD-56"
+        }
+      ],
+      "pos": [
+        30,
+        660
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "external",
+      "label": "Discount selector",
+      "sublabel": "AP-02-30",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 471,
+          "label": "AP-02-30"
+        }
+      ],
+      "pos": [
+        555,
+        660
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The reference proposes different discount selector options. AD-56 remains the confirmed rule while this is open."
+    },
+    {
+      "id": "entry-8",
+      "type": "security",
+      "label": "Text Questions",
+      "sublabel": "AD-124 · AD-127",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 295,
+          "label": "AD-127"
+        }
+      ],
+      "pos": [
+        30,
+        750
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "external",
+      "label": "Commission rate",
+      "sublabel": "AP-08-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 518,
+          "label": "AP-08-02"
+        }
+      ],
+      "pos": [
+        555,
+        750
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The Text Questions commission rate is undocumented. No rate can be inferred from the illustrative example."
+    },
+    {
+      "id": "entry-9",
+      "type": "security",
+      "label": "Service-wise earnings",
+      "sublabel": "AD-121 · AD-124 · AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        840
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "external",
+      "label": "Subscription earnings scope",
+      "sublabel": "AP-08-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 520,
+          "label": "AP-08-04"
+        }
+      ],
+      "pos": [
+        555,
+        840
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Whether to show Subscriptions as a service and which actual commission and settlement rules apply remain open. Reference values are placeholders."
+    },
+    {
+      "id": "entry-10",
+      "type": "security",
+      "label": "Benefits & Offers reference",
+      "sublabel": "AD-182 · AD-183 · AD-56",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 338,
+          "label": "AD-182"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 339,
+          "label": "AD-183"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 180,
+          "label": "AD-56"
+        }
+      ],
+      "pos": [
+        30,
+        930
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "external",
+      "label": "Offer and benefit rules",
+      "sublabel": "AP-12-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 544,
+          "label": "AP-12-01"
+        }
+      ],
+      "pos": [
+        555,
+        930
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Actual offer and benefit rules, the platform fee calculation used in the reference and the sources of the displayed figures need confirmation. The reference’s sample amounts and fees are illustrative."
+    },
+    {
+      "id": "entry-11",
+      "type": "security",
+      "label": "Service commission",
+      "sublabel": "AD-124 · AD-127",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 295,
+          "label": "AD-127"
+        }
+      ],
+      "pos": [
+        30,
+        1020
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "external",
+      "label": "Platform Admin dependency",
+      "sublabel": "PA-11",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 684,
+          "label": "PA-11"
+        }
+      ],
+      "pos": [
+        555,
+        1020
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin is a dependency for applying the confirmed rate for each service consistently."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Separate optional discounts · AD-56"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Opens the offers tab · AD-179"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Shows usage and amounts · AD-183"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Lists applied offers or benefits · AD-183"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Tracks amounts and earnings · AD-128"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Financial figures agree · AD-128"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "Opens balance and payouts · AD-183"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "PENDING DISCUSSION AP-02-30",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "PENDING DISCUSSION AP-08-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "PENDING DISCUSSION AP-08-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "PENDING DISCUSSION AP-12-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "PENDING DISCUSSION PA-11",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "What offer performance tracks",
+      "items": [
+        "AD-128 — Track original price/revenue, discount amount, actual amount collected, commission, net astrologer earnings, purchase counts by questions, slots or bookings, offer usage and month-wise performance.",
+        "AD-183 — Offer Transactions includes transactions where an offer or benefit was applied. View Earnings opens Earnings, where balance, withdrawals and payouts stay."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.9 decisions",
+      "items": [
+        "AD-127 — The astrologer bears the discount. Apply the service’s confirmed commission rate to what the User actually pays after the discount. Net astrologer earnings are the amount paid less commission.",
+        "AD-128 — Track original price or revenue, discount, amount collected, commission, net astrologer earnings, counts of purchased questions, slots or bookings, offer usage and month-wise performance. Keep financial data consistent with Wallet & Earnings and count each revenue and discount amount only once."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Resolved User App references",
+      "items": [
+        "X-07 — User App alignment covers separate General and Personal pricing, optional discounts and display of original price, discount percentage and final price (AD-55, AD-56).",
+        "X-20 — User App alignment covers the Instant Call and Instant Chat rules, including the service commission rates referenced in AD-124."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-02-30 — The reference proposes different discount selector options. AD-56 remains the confirmed rule while this is open.",
+        "AP-08-02 — The Text Questions commission rate is undocumented. No rate can be inferred from the illustrative example.",
+        "AP-08-04 — Whether to show Subscriptions as a service and which actual commission and settlement rules apply remain open. Reference values are placeholders.",
+        "AP-12-01 — Actual offer and benefit rules, the platform fee calculation used in the reference and the sources of the displayed figures need confirmation. The reference’s sample amounts and fees are illustrative.",
+        "PA-11 — Platform Admin is a dependency for applying the confirmed rate for each service consistently."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

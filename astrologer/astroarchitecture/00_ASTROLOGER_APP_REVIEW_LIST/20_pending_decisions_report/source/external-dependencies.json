@@ -1,0 +1,1100 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Cross-app and Platform Admin dependencies",
+    "locale": "en",
+    "output": "diagrams/external-dependencies.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Area or topic"
+        },
+        "external": {
+          "label": "Pending item"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "area-X-14",
+      "type": "frontend",
+      "label": "Cross-app subscription",
+      "sublabel": "On hold",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 69,
+          "label": "X-14"
+        }
+      ],
+      "pos": [
+        30,
+        28
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-X-14",
+      "type": "external",
+      "label": "Subscription terms",
+      "sublabel": "On hold · X-14",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 69,
+          "label": "X-14"
+        }
+      ],
+      "explanation": "Price, duration, renewal and cancellation/refund remain open and on hold.",
+      "pos": [
+        392,
+        28
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-07-04",
+      "type": "frontend",
+      "label": "User App appointments",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 71,
+          "label": "P-07-04"
+        }
+      ],
+      "pos": [
+        30,
+        104
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-07-04",
+      "type": "external",
+      "label": "Late-cancel percentage",
+      "sublabel": "Open · P-07-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 71,
+          "label": "P-07-04"
+        }
+      ],
+      "explanation": "The report groups P-07-04–P-07-06 under late-cancellation percentage and AP-05-01.",
+      "pos": [
+        392,
+        104
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-07-05",
+      "type": "frontend",
+      "label": "User App appointments",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 71,
+          "label": "P-07-05"
+        }
+      ],
+      "pos": [
+        30,
+        180
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-07-05",
+      "type": "external",
+      "label": "Late-cancel percentage",
+      "sublabel": "Open · P-07-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 71,
+          "label": "P-07-05"
+        }
+      ],
+      "explanation": "The report groups P-07-04–P-07-06 under late-cancellation percentage and AP-05-01.",
+      "pos": [
+        392,
+        180
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-07-06",
+      "type": "frontend",
+      "label": "User App appointments",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 71,
+          "label": "P-07-06"
+        }
+      ],
+      "pos": [
+        30,
+        256
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-07-06",
+      "type": "external",
+      "label": "Late-cancel percentage",
+      "sublabel": "Open · P-07-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 71,
+          "label": "P-07-06"
+        }
+      ],
+      "explanation": "The report groups P-07-04–P-07-06 under late-cancellation percentage and AP-05-01.",
+      "pos": [
+        392,
+        256
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-07-10",
+      "type": "frontend",
+      "label": "User App ratings",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 72,
+          "label": "P-07-10"
+        }
+      ],
+      "pos": [
+        30,
+        332
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-07-10",
+      "type": "external",
+      "label": "Rating time limit",
+      "sublabel": "Open · P-07-10",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 72,
+          "label": "P-07-10"
+        }
+      ],
+      "explanation": "Rating time limit. The report also references enforcement in AP-10-01.",
+      "pos": [
+        392,
+        332
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-08-03",
+      "type": "frontend",
+      "label": "User App Call / Chat",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 21,
+          "label": "P-08-03"
+        }
+      ],
+      "pos": [
+        30,
+        408
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-08-03",
+      "type": "external",
+      "label": "Failed reconnection",
+      "sublabel": "Open · P-08-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 21,
+          "label": "P-08-03"
+        }
+      ],
+      "explanation": "The report connects these User App items to AP-06-01.",
+      "pos": [
+        392,
+        408
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-08-04",
+      "type": "frontend",
+      "label": "User App Call / Chat",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 72,
+          "label": "P-08-04"
+        }
+      ],
+      "pos": [
+        30,
+        484
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-08-04",
+      "type": "external",
+      "label": "Failed reconnection",
+      "sublabel": "Open · P-08-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 72,
+          "label": "P-08-04"
+        }
+      ],
+      "explanation": "The report connects these User App items to AP-06-01.",
+      "pos": [
+        392,
+        484
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-14-07",
+      "type": "frontend",
+      "label": "User App Live and posts",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 73,
+          "label": "P-14-07"
+        }
+      ],
+      "pos": [
+        30,
+        560
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-14-07",
+      "type": "external",
+      "label": "Where Live and posts appear",
+      "sublabel": "Open · P-14-07",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 73,
+          "label": "P-14-07"
+        }
+      ],
+      "explanation": "Where Users see Live and posts.",
+      "pos": [
+        392,
+        560
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-GL-03",
+      "type": "frontend",
+      "label": "User App",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 74,
+          "label": "P-GL-03"
+        }
+      ],
+      "pos": [
+        30,
+        636
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-GL-03",
+      "type": "external",
+      "label": "Data retention",
+      "sublabel": "Open · P-GL-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 74,
+          "label": "P-GL-03"
+        }
+      ],
+      "explanation": "User App data retention.",
+      "pos": [
+        392,
+        636
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-P-10-01",
+      "type": "frontend",
+      "label": "User App",
+      "sublabel": "User App open",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 22,
+          "label": "P-10-01"
+        }
+      ],
+      "pos": [
+        30,
+        712
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-P-10-01",
+      "type": "external",
+      "label": "Currency",
+      "sublabel": "Open · P-10-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 22,
+          "label": "P-10-01"
+        }
+      ],
+      "explanation": "User App currency.",
+      "pos": [
+        392,
+        712
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-01",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-01"
+        }
+      ],
+      "pos": [
+        605,
+        28
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-01",
+      "type": "external",
+      "label": "PA-01 dependency",
+      "sublabel": "Pending · PA-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-01"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        28
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-02",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-02"
+        }
+      ],
+      "pos": [
+        605,
+        104
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-02",
+      "type": "external",
+      "label": "PA-02 dependency",
+      "sublabel": "Pending · PA-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-02"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        104
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-03",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-03"
+        }
+      ],
+      "pos": [
+        605,
+        180
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-03",
+      "type": "external",
+      "label": "PA-03 dependency",
+      "sublabel": "Pending · PA-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-03"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        180
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-04",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-04"
+        }
+      ],
+      "pos": [
+        605,
+        256
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-04",
+      "type": "external",
+      "label": "PA-04 dependency",
+      "sublabel": "Pending · PA-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-04"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        256
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-05",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-05"
+        }
+      ],
+      "pos": [
+        605,
+        332
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-05",
+      "type": "external",
+      "label": "PA-05 dependency",
+      "sublabel": "Pending · PA-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-05"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        332
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-06",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-06"
+        }
+      ],
+      "pos": [
+        605,
+        408
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-06",
+      "type": "external",
+      "label": "PA-06 dependency",
+      "sublabel": "Pending · PA-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-06"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        408
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-07",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-07"
+        }
+      ],
+      "pos": [
+        605,
+        484
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-07",
+      "type": "external",
+      "label": "PA-07 dependency",
+      "sublabel": "Pending · PA-07",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-07"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        484
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-08",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-08"
+        }
+      ],
+      "pos": [
+        605,
+        560
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-08",
+      "type": "external",
+      "label": "PA-08 dependency",
+      "sublabel": "Pending · PA-08",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-08"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        560
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-09",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-09"
+        }
+      ],
+      "pos": [
+        605,
+        636
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-09",
+      "type": "external",
+      "label": "PA-09 dependency",
+      "sublabel": "Pending · PA-09",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-09"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        636
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-10",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-10"
+        }
+      ],
+      "pos": [
+        605,
+        712
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-10",
+      "type": "external",
+      "label": "PA-10 dependency",
+      "sublabel": "Pending · PA-10",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-10"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        712
+      ],
+      "size": [
+        175,
+        54
+      ]
+    },
+    {
+      "id": "area-PA-11",
+      "type": "frontend",
+      "label": "Platform Admin",
+      "sublabel": "Admin dependency",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-11"
+        }
+      ],
+      "pos": [
+        605,
+        788
+      ],
+      "size": [
+        164,
+        54
+      ]
+    },
+    {
+      "id": "item-PA-11",
+      "type": "external",
+      "label": "PA-11 dependency",
+      "sublabel": "Pending · PA-11",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/18_PENDING_DECISIONS_REPORT.md",
+          "line": 78,
+          "label": "PA-11"
+        }
+      ],
+      "explanation": "The snapshot lists it as a Platform Admin dependency. Requirements follow when Platform Admin documentation starts.",
+      "pos": [
+        967,
+        788
+      ],
+      "size": [
+        175,
+        54
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "link-X-14",
+      "from": "area-X-14",
+      "to": "item-X-14",
+      "label": "PENDING DISCUSSION X-14",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-07-04",
+      "from": "area-P-07-04",
+      "to": "item-P-07-04",
+      "label": "PENDING DISCUSSION P-07-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-07-05",
+      "from": "area-P-07-05",
+      "to": "item-P-07-05",
+      "label": "PENDING DISCUSSION P-07-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-07-06",
+      "from": "area-P-07-06",
+      "to": "item-P-07-06",
+      "label": "PENDING DISCUSSION P-07-06",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-07-10",
+      "from": "area-P-07-10",
+      "to": "item-P-07-10",
+      "label": "PENDING DISCUSSION P-07-10",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-08-03",
+      "from": "area-P-08-03",
+      "to": "item-P-08-03",
+      "label": "PENDING DISCUSSION P-08-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-08-04",
+      "from": "area-P-08-04",
+      "to": "item-P-08-04",
+      "label": "PENDING DISCUSSION P-08-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-14-07",
+      "from": "area-P-14-07",
+      "to": "item-P-14-07",
+      "label": "PENDING DISCUSSION P-14-07",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-GL-03",
+      "from": "area-P-GL-03",
+      "to": "item-P-GL-03",
+      "label": "PENDING DISCUSSION P-GL-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-P-10-01",
+      "from": "area-P-10-01",
+      "to": "item-P-10-01",
+      "label": "PENDING DISCUSSION P-10-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-01",
+      "from": "area-PA-01",
+      "to": "item-PA-01",
+      "label": "PENDING DISCUSSION PA-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-02",
+      "from": "area-PA-02",
+      "to": "item-PA-02",
+      "label": "PENDING DISCUSSION PA-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-03",
+      "from": "area-PA-03",
+      "to": "item-PA-03",
+      "label": "PENDING DISCUSSION PA-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-04",
+      "from": "area-PA-04",
+      "to": "item-PA-04",
+      "label": "PENDING DISCUSSION PA-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-05",
+      "from": "area-PA-05",
+      "to": "item-PA-05",
+      "label": "PENDING DISCUSSION PA-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-06",
+      "from": "area-PA-06",
+      "to": "item-PA-06",
+      "label": "PENDING DISCUSSION PA-06",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-07",
+      "from": "area-PA-07",
+      "to": "item-PA-07",
+      "label": "PENDING DISCUSSION PA-07",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-08",
+      "from": "area-PA-08",
+      "to": "item-PA-08",
+      "label": "PENDING DISCUSSION PA-08",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-09",
+      "from": "area-PA-09",
+      "to": "item-PA-09",
+      "label": "PENDING DISCUSSION PA-09",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-10",
+      "from": "area-PA-10",
+      "to": "item-PA-10",
+      "label": "PENDING DISCUSSION PA-10",
+      "variant": "dashed"
+    },
+    {
+      "id": "link-PA-11",
+      "from": "area-PA-11",
+      "to": "item-PA-11",
+      "label": "PENDING DISCUSSION PA-11",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Cross-app items · §5",
+      "items": [
+        "X-14 is the one open X item in the snapshot, on hold for subscription terms. Other open User App items listed in §5 appear separately on the left.",
+        "X-16–X-20 and X-22–X-25 were aligned with the User App on 2026-11-20."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Platform Admin · §6",
+      "items": [
+        "The report lists PA-01–PA-11 as dependencies that become requirements when Platform Admin documentation starts. It does not give their individual descriptions."
+      ]
+    }
+  ]
+}

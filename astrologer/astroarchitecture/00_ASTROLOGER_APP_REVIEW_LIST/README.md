@@ -1,0 +1,30 @@
+# Astrologer App review list
+
+Open a functionality guide below. Start with its Architecture diagram. In each folder, `diagrams/` holds the HTML files to open in a browser and `source/` holds the Archify JSON used to edit them. All diagrams use the [836-line review list](../../../docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md).
+
+| §3 | Functionality | Diagrams |
+|---|---|---|
+| — | [Overview (whole app)](00_overview/README.md) | [architecture](00_overview/diagrams/astrologer-app-architecture.html) |
+| 3.1 | [Home Screen](01_home_screen/README.md) | [architecture](01_home_screen/diagrams/architecture.html), [dnd](01_home_screen/diagrams/dnd.html), [availability](01_home_screen/diagrams/availability.html), [peak-demand](01_home_screen/diagrams/peak-demand.html) |
+| 3.2 | [Text-Based Questions](02_text_based_questions/README.md) | [architecture](02_text_based_questions/diagrams/architecture.html), [question-status](02_text_based_questions/diagrams/question-status.html), [answer-to-settlement](02_text_based_questions/diagrams/answer-to-settlement.html) |
+| 3.3 | [Global Navigation](03_global_navigation/README.md) | [architecture](03_global_navigation/diagrams/architecture.html), [record-navigation](03_global_navigation/diagrams/record-navigation.html) |
+| 3.4 | [Profile and Verification](04_profile_and_verification/README.md) | [architecture](04_profile_and_verification/diagrams/architecture.html), [profile-approval](04_profile_and_verification/diagrams/profile-approval.html) |
+| 3.5 | [Appointments](05_appointments/README.md) | [architecture](05_appointments/diagrams/architecture.html), [booking](05_appointments/diagrams/booking.html), [appointment-status](05_appointments/diagrams/appointment-status.html), [appointment-exceptions](05_appointments/diagrams/appointment-exceptions.html) |
+| 3.6 | [Instant Call and Instant Chat](06_instant_call_and_chat/README.md) | [architecture](06_instant_call_and_chat/diagrams/architecture.html), [request-lifecycle](06_instant_call_and_chat/diagrams/request-lifecycle.html), [prepaid-session](06_instant_call_and_chat/diagrams/prepaid-session.html) |
+| 3.7 | [Live Sessions](07_live_sessions/README.md) | [architecture](07_live_sessions/diagrams/architecture.html), [create-live](07_live_sessions/diagrams/create-live.html), [live-lifecycle](07_live_sessions/diagrams/live-lifecycle.html) |
+| 3.8 | [Wallet and Earnings](08_wallet_and_earnings/README.md) | [architecture](08_wallet_and_earnings/diagrams/architecture.html), [earnings-settlement](08_wallet_and_earnings/diagrams/earnings-settlement.html), [withdrawal-lifecycle](08_wallet_and_earnings/diagrams/withdrawal-lifecycle.html) |
+| 3.9 | [Offers and Earnings Calculations](09_offers_and_earnings_calculations/README.md) | [offer-calculation](09_offers_and_earnings_calculations/diagrams/offer-calculation.html), [offer-performance](09_offers_and_earnings_calculations/diagrams/offer-performance.html) |
+| 3.10 | [Ratings and Reviews](10_ratings_and_reviews/README.md) | [architecture](10_ratings_and_reviews/diagrams/architecture.html), [review-lifecycle](10_ratings_and_reviews/diagrams/review-lifecycle.html), [rating-and-support](10_ratings_and_reviews/diagrams/rating-and-support.html) |
+| 3.11 | [Audience](11_audience/README.md) | [architecture](11_audience/diagrams/architecture.html), [browse-and-block](11_audience/diagrams/browse-and-block.html) |
+| 3.12 | [Content Management](12_content_management/README.md) | [architecture](12_content_management/diagrams/architecture.html), [create-and-publish](12_content_management/diagrams/create-and-publish.html), [post-and-delivery-status](12_content_management/diagrams/post-and-delivery-status.html) |
+| 3.13 | [Analytics and Performance](13_analytics_and_performance/README.md) | [analytics-data-flow](13_analytics_and_performance/diagrams/analytics-data-flow.html), [analytics-dashboard](13_analytics_and_performance/diagrams/analytics-dashboard.html) |
+| 3.14 | [Notifications and Reminders](14_notifications_and_reminders/README.md) | [architecture](14_notifications_and_reminders/diagrams/architecture.html), [notification-states](14_notifications_and_reminders/diagrams/notification-states.html), [notification-actions](14_notifications_and_reminders/diagrams/notification-actions.html) |
+| 3.15 | [Settings and Preferences](15_settings_and_preferences/README.md) | [settings-tree](15_settings_and_preferences/diagrams/settings-tree.html), [account-requests](15_settings_and_preferences/diagrams/account-requests.html) |
+| 3.16 | [Help and Support](16_help_and_support/README.md) | [architecture](16_help_and_support/diagrams/architecture.html), [support-ticket](16_help_and_support/diagrams/support-ticket.html) |
+| 3.17 | [Remedy Tracker](17_remedy_tracker/README.md) | [architecture](17_remedy_tracker/diagrams/architecture.html), [saved-method-status](17_remedy_tracker/diagrams/saved-method-status.html), [assignment-status](17_remedy_tracker/diagrams/assignment-status.html), [progress-and-history](17_remedy_tracker/diagrams/progress-and-history.html) |
+| 3.18 | [Service Management](18_service_management/README.md) | [architecture](18_service_management/diagrams/architecture.html), [question-categories](18_service_management/diagrams/question-categories.html) |
+| 3.19 | [My Assistants](19_my_assistants/README.md) | [architecture](19_my_assistants/diagrams/architecture.html), [assistant-status](19_my_assistants/diagrams/assistant-status.html), [invitation-sequence](19_my_assistants/diagrams/invitation-sequence.html) |
+| Report 18 | [Pending Decisions Report](20_pending_decisions_report/README.md) | [pending-questions](20_pending_decisions_report/diagrams/pending-questions.html), [external-dependencies](20_pending_decisions_report/diagrams/external-dependencies.html) |
+| Report 21 | [Open Question Recommendations](21_open_question_recommendations/README.md) | [accepted-recommendations](21_open_question_recommendations/diagrams/accepted-recommendations.html) |
+
+The Home Screen Architecture diagram uses a separate dashed link for each pending ID in scope.

@@ -1,0 +1,702 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "My Assistants and the Assistant portal",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Astrologer App or invitation area"
+        },
+        "external": {
+          "label": "Assistant portal or admin reference"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "more",
+      "type": "frontend",
+      "label": "Sidebar More",
+      "sublabel": "AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "The change log records My Assistants in the sidebar More list.",
+      "pos": [
+        32,
+        25
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "list",
+      "type": "frontend",
+      "label": "My Assistants list",
+      "sublabel": "AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "Open a team member's details or invite an Assistant or Editor.",
+      "pos": [
+        605,
+        25
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "invite",
+      "type": "frontend",
+      "label": "Invite Assistant or Editor",
+      "sublabel": "AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "Provide a name, email address, Indian mobile number, role and permissions.",
+      "pos": [
+        32,
+        105
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "sent",
+      "type": "frontend",
+      "label": "Invitation sent screen",
+      "sublabel": "AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "Copy the invitation link from here or from the Pending assistant's Profile. Each resend replaces the previous link.",
+      "href": "invitation-sequence.html",
+      "pos": [
+        605,
+        105
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "details",
+      "type": "frontend",
+      "label": "Assistant details",
+      "sublabel": "AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "The three tabs are Profile, Permissions and Activity.",
+      "pos": [
+        32,
+        185
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "profile",
+      "type": "frontend",
+      "label": "Profile tab",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "Edit name or mobile and use actions for the current account status. Copy the link for a Pending invitation.",
+      "href": "assistant-status.html",
+      "pos": [
+        605,
+        185
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "permissions",
+      "type": "frontend",
+      "label": "Permissions tab",
+      "sublabel": "AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "Start from an Assistant or Editor preset, then customise actions by module where applicable. Saved changes apply immediately.",
+      "pos": [
+        32,
+        265
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "restricted",
+      "type": "frontend",
+      "label": "Non-delegable access",
+      "sublabel": "AD-173 · AD-188",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 420,
+          "label": "AD-188"
+        }
+      ],
+      "explanation": "Wallet transfers, withdrawals and Super Admin-only approvals can never be granted. My Assistants and Settings are locked to the astrologer.",
+      "pos": [
+        605,
+        265
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "activity",
+      "type": "frontend",
+      "label": "Activity tab",
+      "sublabel": "AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "The audit history is read-only.",
+      "pos": [
+        32,
+        345
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "removed",
+      "type": "frontend",
+      "label": "Removed assistant record",
+      "sublabel": "AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "Removal is permanent. History is retained read-only and the email cannot be reused.",
+      "pos": [
+        605,
+        345
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "link",
+      "type": "frontend",
+      "label": "Invitation link",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "The Astrologer App keeps the link valid for 7 days. Expired, revoked, replaced, used and unknown links explain what happened.",
+      "pos": [
+        32,
+        425
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "accept",
+      "type": "frontend",
+      "label": "Invitation page in browser",
+      "sublabel": "AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "The page shows the inviter, role, email and valid-until date. The assistant verifies email, sets a password and accepts.",
+      "pos": [
+        605,
+        425
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "portal",
+      "type": "external",
+      "label": "Assistant portal",
+      "sublabel": "AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "This portal is separate from the astrologer's app. Return using email and password. Suspended and removed assistants are blocked.",
+      "pos": [
+        32,
+        505
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "installation",
+      "type": "external",
+      "label": "Installation Dashboard",
+      "sublabel": "AD-188",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 420,
+          "label": "AD-188"
+        }
+      ],
+      "explanation": "This is the first page after sign-in or acceptance. Module cards show granted and missing permissions, restrictions and who has access. Underlying data comes from My Assistants.",
+      "pos": [
+        605,
+        505
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "permission-reference",
+      "type": "frontend",
+      "label": "Module permissions",
+      "sublabel": "AD-173 · AD-188",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 420,
+          "label": "AD-188"
+        }
+      ],
+      "explanation": "Permission access comes from My Assistants. Supported actions are shown where applicable.",
+      "pos": [
+        32,
+        585
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "permission-rules",
+      "type": "frontend",
+      "label": "Final access definitions",
+      "sublabel": "AP-20-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 592,
+          "label": "AP-20-01"
+        }
+      ],
+      "explanation": "Confirm the module list, preset and action definitions and which modules an Editor can reach. The portal module screens wait for this decision.",
+      "pos": [
+        605,
+        585
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "expiry",
+      "type": "frontend",
+      "label": "Astrologer App: 7 days",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "The Astrologer App keeps 7 days pending confirmation.",
+      "pos": [
+        32,
+        665
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "admin-expiry",
+      "type": "external",
+      "label": "Platform Admin expiry conflict",
+      "sublabel": "AP-20-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 593,
+          "label": "AP-20-03"
+        }
+      ],
+      "explanation": "The review list reports 24 hours in the Platform Admin draft. The conflict is unresolved.",
+      "pos": [
+        605,
+        665
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "password",
+      "type": "frontend",
+      "label": "Set a password",
+      "sublabel": "AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "Setting a password is a confirmed invitation step.",
+      "pos": [
+        32,
+        745
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "password-policy",
+      "type": "frontend",
+      "label": "Assistant password policy",
+      "sublabel": "AP-20-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 594,
+          "label": "AP-20-04"
+        }
+      ],
+      "explanation": "Confirm length, character types, reuse and Forgot Password. Prototype checks are not the final policy.",
+      "pos": [
+        605,
+        745
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "dashboard",
+      "type": "external",
+      "label": "Installation Dashboard",
+      "sublabel": "AD-188",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 420,
+          "label": "AD-188"
+        }
+      ],
+      "explanation": "It shows email verified, invitation accepted and status Active. All data comes from My Assistants.",
+      "pos": [
+        32,
+        825
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "setup",
+      "type": "external",
+      "label": "Module setup requirements",
+      "sublabel": "AP-20-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 595,
+          "label": "AP-20-05"
+        }
+      ],
+      "explanation": "Confirm if there are tools, resources, dependencies or module installation steps. The dashboard records none beyond an Active account.",
+      "pos": [
+        605,
+        825
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "tabs",
+      "type": "frontend",
+      "label": "Five main tabs",
+      "sublabel": "AD-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        }
+      ],
+      "explanation": "Home, My Work, Live, Earnings and Profile.",
+      "pos": [
+        32,
+        905
+      ],
+      "size": [
+        255,
+        56
+      ]
+    },
+    {
+      "id": "placement",
+      "type": "frontend",
+      "label": "My Assistants main-tab placement",
+      "sublabel": "AP-GL-02 · AD-173",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        }
+      ],
+      "explanation": "The change log keeps main-tab placement under AP-GL-02 and confirms sidebar More.",
+      "pos": [
+        605,
+        905
+      ],
+      "size": [
+        255,
+        56
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "more-to-list",
+      "from": "more",
+      "to": "list",
+      "label": "Open My Assistants · AD-173"
+    },
+    {
+      "id": "invite-to-sent",
+      "from": "invite",
+      "to": "sent",
+      "label": "Copy link · AD-186"
+    },
+    {
+      "id": "details-to-profile",
+      "from": "details",
+      "to": "profile",
+      "label": "Account actions · AD-173"
+    },
+    {
+      "id": "permissions-to-restricted",
+      "from": "permissions",
+      "to": "restricted",
+      "label": "Enforce limits · AD-173"
+    },
+    {
+      "id": "activity-to-removed",
+      "from": "activity",
+      "to": "removed",
+      "label": "Keep audit history · AD-173"
+    },
+    {
+      "id": "link-to-accept",
+      "from": "link",
+      "to": "accept",
+      "label": "Open invitation · AD-186"
+    },
+    {
+      "id": "portal-to-installation",
+      "from": "portal",
+      "to": "installation",
+      "label": "First page · AD-188"
+    },
+    {
+      "id": "permission-reference-to-permission-rules",
+      "from": "permission-reference",
+      "to": "permission-rules",
+      "label": "PENDING DISCUSSION AP-20-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "expiry-to-admin-expiry",
+      "from": "expiry",
+      "to": "admin-expiry",
+      "label": "PENDING DISCUSSION AP-20-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "password-to-password-policy",
+      "from": "password",
+      "to": "password-policy",
+      "label": "PENDING DISCUSSION AP-20-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "dashboard-to-setup",
+      "from": "dashboard",
+      "to": "setup",
+      "label": "PENDING DISCUSSION AP-20-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "tabs-to-placement",
+      "from": "tabs",
+      "to": "placement",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Assistant details · AD-173",
+      "items": [
+        "Profile shows actions that apply to the current status. Permissions shows access by module. Activity keeps the read-only audit history after removal."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Permission boundaries · AD-173",
+      "items": [
+        "Permission actions where applicable are view, create, edit, manage and delete. Changes apply immediately on save. AP-20-01 keeps the final module, preset and action definitions open.",
+        "Wallet transfers, withdrawals and Super Admin-only approvals can never be granted. My Assistants and Settings cannot be delegated."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Installation Dashboard · AD-188",
+      "items": [
+        "Cards show available actions, restrictions, granted and missing access, and who has access. Other team members appear by name, role and access level only, without contact details.",
+        "Pending, Expired and Suspended have no effective access. Removed assistants are excluded. Filters are All, I have access, Missing access and Locked."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Prototype behavior · AD-186",
+      "items": [
+        "With no backend yet, a link only works in the browser that created it, and the verification code is shown on screen. The confirmed flow calls for sending the code by email."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1056 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Live Sessions — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "Live tab",
+      "sublabel": "AD-03 · AD-23",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 126,
+          "label": "AD-23"
+        }
+      ],
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "Live section",
+      "sublabel": "AD-03 · AD-23",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 126,
+          "label": "AD-23"
+        }
+      ],
+      "pos": [
+        550,
+        30
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "Home Quick Actions",
+      "sublabel": "AD-21",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 124,
+          "label": "AD-21"
+        }
+      ],
+      "pos": [
+        30,
+        122
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "Go Live",
+      "sublabel": "AD-21",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 124,
+          "label": "AD-21"
+        }
+      ],
+      "pos": [
+        550,
+        122
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Profile and Verification",
+      "sublabel": "AD-112 · AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        30,
+        214
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Create Live eligibility",
+      "sublabel": "AD-112 · AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        550,
+        214
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "Live section",
+      "sublabel": "AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "pos": [
+        30,
+        306
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "Create Live",
+      "sublabel": "AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "pos": [
+        550,
+        306
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "Create Live",
+      "sublabel": "AD-171 · AD-115",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 269,
+          "label": "AD-115"
+        }
+      ],
+      "pos": [
+        30,
+        398
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "Preview / Test",
+      "sublabel": "AD-171 · AD-115",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 269,
+          "label": "AD-115"
+        }
+      ],
+      "pos": [
+        550,
+        398
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "Preview / Test",
+      "sublabel": "AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "pos": [
+        30,
+        490
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "Live screen",
+      "sublabel": "AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "pos": [
+        550,
+        490
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "Preview / Test",
+      "sublabel": "AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "pos": [
+        30,
+        582
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Scheduled Live",
+      "sublabel": "AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "pos": [
+        550,
+        582
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-7",
+      "type": "frontend",
+      "label": "Live Settings",
+      "sublabel": "AD-170",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 139,
+          "label": "AD-170"
+        }
+      ],
+      "pos": [
+        30,
+        674
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "frontend",
+      "label": "Create Live",
+      "sublabel": "AD-170",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 139,
+          "label": "AD-170"
+        }
+      ],
+      "pos": [
+        550,
+        674
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-8",
+      "type": "frontend",
+      "label": "Live Settings",
+      "sublabel": "AD-170 · AD-196",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 139,
+          "label": "AD-170"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 428,
+          "label": "AD-196"
+        }
+      ],
+      "pos": [
+        30,
+        766
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "frontend",
+      "label": "Next Live screen",
+      "sublabel": "AD-170 · AD-196",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 139,
+          "label": "AD-170"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 428,
+          "label": "AD-196"
+        }
+      ],
+      "pos": [
+        550,
+        766
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-9",
+      "type": "frontend",
+      "label": "Live screen",
+      "sublabel": "AD-119",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 273,
+          "label": "AD-119"
+        }
+      ],
+      "pos": [
+        30,
+        858
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "frontend",
+      "label": "Post-Live summary",
+      "sublabel": "AD-119",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 273,
+          "label": "AD-119"
+        }
+      ],
+      "pos": [
+        550,
+        858
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-10",
+      "type": "frontend",
+      "label": "Ended Live",
+      "sublabel": "AD-169",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 138,
+          "label": "AD-169"
+        }
+      ],
+      "pos": [
+        30,
+        950
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "frontend",
+      "label": "Live History",
+      "sublabel": "AD-169",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 138,
+          "label": "AD-169"
+        }
+      ],
+      "pos": [
+        550,
+        950
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-11",
+      "type": "frontend",
+      "label": "Live History",
+      "sublabel": "AD-169",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 138,
+          "label": "AD-169"
+        }
+      ],
+      "pos": [
+        30,
+        1042
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "frontend",
+      "label": "View details and comments",
+      "sublabel": "AD-169",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 138,
+          "label": "AD-169"
+        }
+      ],
+      "pos": [
+        550,
+        1042
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-12",
+      "type": "frontend",
+      "label": "Scheduled or started Live",
+      "sublabel": "AD-118 · AD-114",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 272,
+          "label": "AD-118"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 268,
+          "label": "AD-114"
+        }
+      ],
+      "pos": [
+        30,
+        1134
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-12",
+      "type": "frontend",
+      "label": "Selected User App audience",
+      "sublabel": "AD-118 · AD-114",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 272,
+          "label": "AD-118"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 268,
+          "label": "AD-114"
+        }
+      ],
+      "pos": [
+        550,
+        1134
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-13",
+      "type": "frontend",
+      "label": "Live events",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "pos": [
+        30,
+        1226
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-13",
+      "type": "frontend",
+      "label": "Notifications and Reminders",
+      "sublabel": "AD-148",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 358,
+          "label": "AD-148"
+        }
+      ],
+      "pos": [
+        550,
+        1226
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-14",
+      "type": "frontend",
+      "label": "Live activity",
+      "sublabel": "AD-145",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "pos": [
+        30,
+        1318
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-14",
+      "type": "frontend",
+      "label": "Analytics and Performance",
+      "sublabel": "AD-145",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "pos": [
+        550,
+        1318
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-15",
+      "type": "frontend",
+      "label": "Service Management: Live rules",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "pos": [
+        30,
+        1410
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-15",
+      "type": "frontend",
+      "label": "Create Live / History / Settings",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "pos": [
+        550,
+        1410
+      ],
+      "size": [
+        270,
+        60
+      ]
+    },
+    {
+      "id": "entry-16",
+      "type": "security",
+      "label": "Profile and Verification",
+      "sublabel": "AD-85 · AD-112",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        }
+      ],
+      "pos": [
+        30,
+        1502
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-16",
+      "type": "external",
+      "label": "Verification rules",
+      "sublabel": "AP-04-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 484,
+          "label": "AP-04-01"
+        }
+      ],
+      "pos": [
+        550,
+        1502
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "explanation": "The steps and possible approval statuses for KYC, identity and certificate verification are unconfirmed. Live eligibility uses Verified status, as confirmed in AD-112."
+    },
+    {
+      "id": "entry-17",
+      "type": "security",
+      "label": "Verified eligibility",
+      "sublabel": "AD-85 · AD-112",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        }
+      ],
+      "pos": [
+        30,
+        1594
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-17",
+      "type": "external",
+      "label": "Platform Admin verification",
+      "sublabel": "PA-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 677,
+          "label": "PA-04"
+        }
+      ],
+      "pos": [
+        550,
+        1594
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "explanation": "Platform Admin verification supplies the Verified status used by Live eligibility. Verified astrologers do not need approval for each Live."
+    },
+    {
+      "id": "entry-18",
+      "type": "security",
+      "label": "Live and posts in User App",
+      "sublabel": "X-22 · AD-114",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 627,
+          "label": "X-22"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 268,
+          "label": "AD-114"
+        }
+      ],
+      "pos": [
+        30,
+        1686
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-18",
+      "type": "external",
+      "label": "Where users find them",
+      "sublabel": "X-22",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 627,
+          "label": "X-22"
+        }
+      ],
+      "pos": [
+        550,
+        1686
+      ],
+      "size": [
+        270,
+        60
+      ],
+      "explanation": "X-22 records the User App alignment as resolved but explicitly leaves the placement of Live and posts open."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Opens · AD-03"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Shortcut · AD-21"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Uses Verified status · AD-112"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Schedule Live or Start Now · AD-171"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Preview before confirming · AD-171"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Confirm Start Now · AD-171"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "Confirm Schedule Live · AD-171"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "Prefills default audience · AD-170"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "Sets comment controls · AD-170"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "Shows duration and counts · AD-119"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "Automatically saves session · AD-169"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "Opens session details panel · AD-169"
+    },
+    {
+      "id": "entry-12-to-target-12",
+      "from": "entry-12",
+      "to": "target-12",
+      "label": "Notifies eligible audience · AD-118"
+    },
+    {
+      "id": "entry-13-to-target-13",
+      "from": "entry-13",
+      "to": "target-13",
+      "label": "Lists Live events · AD-148"
+    },
+    {
+      "id": "entry-14-to-target-14",
+      "from": "entry-14",
+      "to": "target-14",
+      "label": "Shows counts and comments · AD-145"
+    },
+    {
+      "id": "entry-15-to-target-15",
+      "from": "entry-15",
+      "to": "target-15",
+      "label": "Read-only rules and shortcuts · AD-172"
+    },
+    {
+      "id": "entry-16-to-target-16",
+      "from": "entry-16",
+      "to": "target-16",
+      "label": "PENDING DISCUSSION AP-04-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-17-to-target-17",
+      "from": "entry-17",
+      "to": "target-17",
+      "label": "PENDING DISCUSSION PA-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-18-to-target-18",
+      "from": "entry-18",
+      "to": "target-18",
+      "label": "PENDING DISCUSSION P-14-07",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "How to read the map",
+      "items": [
+        "Read each row left to right. Solid lines show confirmed links and behavior. Dashed lines identify open questions or the pending Platform Admin dependency.",
+        "AD-113 — Live is free. Wallet has no current Live payment or earnings workflow."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.7 decisions",
+      "items": [
+        "AD-112 — A Verified Astrologer can start one Live per calendar month without Admin approval. Cancelling a scheduled Live frees that month to schedule another.",
+        "AD-113 — Live is free. There is no current paid Live payment or earnings workflow.",
+        "AD-114 — Choose Schedule Live or Start Now. Topic is required, while description and thumbnail are optional. Choose Public, Followers, Subscribers or specific subscription tiers. Only the selected audience receives Live notifications.",
+        "AD-115 — Preview or test before starting. Comments are available only to the selected audience. Answering comments is optional, and astrologers can mute or remove users.",
+        "AD-116 — A paused Live must resume within five minutes or it ends automatically.",
+        "AD-117 — Live sessions have no recording or replay.",
+        "AD-118 — The selected audience gets schedule, reminder, start, cancellation and no-show notices as applicable. A technical interruption triggers an attempt to resume, and if the session cannot continue the interruption is recorded and users are notified.",
+        "AD-119 — The post-Live summary shows duration, participants and comments. There are no participant-capacity limits or account-based participant tiers."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Related decisions registered elsewhere",
+      "items": [
+        "AD-169 — Live History automatically saves completed and ended Lives. Search by topic, filter by month, or open View details for session and comment information. Saved sessions have no replay.",
+        "AD-170 — Live Settings controls the next Live’s default audience, commenting access, comment order and available moderation tools. The audience prefills Create Live.",
+        "AD-171 — Create Live previews and validates the session before Schedule Live or Start Now. The form is disabled when a Live is scheduled or the month’s Live has been used. Paid Live is disabled.",
+        "AD-196 — Remove affects the current Live only. Block prevents joining and commenting in future Lives from that astrologer. A muted viewer can still watch."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "User App alignment",
+      "items": [
+        "X-22 — User-side Live Sessions and posts are aligned. The register still marks where users find them as open (P-14-07)."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-04-01 — The steps and possible approval statuses for KYC, identity and certificate verification are unconfirmed. Live eligibility uses Verified status, as confirmed in AD-112.",
+        "PA-04 — Platform Admin verification supplies the Verified status used by Live eligibility. Verified astrologers do not need approval for each Live.",
+        "P-14-07 — X-22 records the User App alignment as resolved but explicitly leaves the placement of Live and posts open."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Remedy assignment states",
+    "output": "diagrams/assignment-status.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "mainPath": [
+    "ongoing",
+    "complete"
+  ],
+  "states": [
+    {
+      "id": "started",
+      "type": "active",
+      "label": "Started",
+      "sublabel": "AD-174 · AD-176",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 397,
+          "label": "AD-176"
+        }
+      ],
+      "explanation": "Started is shown in Overview counts. Once started, an astrologer can stop the remedy with a required reason."
+    },
+    {
+      "id": "ongoing",
+      "type": "active",
+      "label": "Ongoing",
+      "sublabel": "AD-174 · AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "An assignment stays active after its end date until the User submits final completion."
+    },
+    {
+      "id": "skipped",
+      "type": "neutral",
+      "label": "Skipped",
+      "sublabel": "AD-174 · AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "Overview counts include Skipped. A User can report a skipped day. A day without an update is Pending / No Update."
+    },
+    {
+      "id": "complete",
+      "type": "success",
+      "label": "Completed",
+      "sublabel": "AD-174 · AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "The User submits final completion once. The assignment moves to History."
+    },
+    {
+      "id": "complete-skipped",
+      "type": "success",
+      "label": "Completed with Skipped Days",
+      "sublabel": "AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "This is the final label when completion includes skipped days. The assignment moves to History."
+    },
+    {
+      "id": "stopped",
+      "type": "neutral",
+      "label": "Stopped",
+      "sublabel": "AD-176 · AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 397,
+          "label": "AD-176"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Stop Remedy is allowed after it has started, with a required reason. History retains it."
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Cancelled",
+      "sublabel": "AD-176 · AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 397,
+          "label": "AD-176"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Cancel Assignment is allowed before it starts, with a required reason. History retains it."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "ongoing-to-complete",
+      "from": "ongoing",
+      "to": "complete",
+      "label": "User submits · AD-177"
+    },
+    {
+      "id": "ongoing-to-complete-skipped",
+      "from": "ongoing",
+      "to": "complete-skipped",
+      "label": "With skipped days · AD-177"
+    },
+    {
+      "id": "started-to-stopped",
+      "from": "started",
+      "to": "stopped",
+      "label": "Stop with reason · AD-176"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Assignment setup · AD-176",
+      "items": [
+        "Assign an Active Saved Method with a service reference and a start date no earlier than the assignment date. Duration is 1–60 days, using the method's duration by default.",
+        "The assignment has its own ID and preserves a snapshot. The same User may receive the same method more than once."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Manage the assignment · AD-176",
+      "items": [
+        "Edit instructions, the User note and duration. Duration cannot be less than days with a User status or greater than 60. Mark or remove follow-up, Assign Again or keep astrologer-only notes.",
+        "Cancel before start or stop after start with a required reason. Assignments are kept."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Read the labels separately",
+      "items": [
+        "AD-174 lists Started, Ongoing, Skipped and Completed in Overview counts. The register gives no transition among Started, Ongoing and Skipped. Cancelled is shown separately because the pre-start condition is defined without a named status.",
+        "AD-177: Only the User submits final completion. Passing the end date leaves the assignment active."
+      ]
+    }
+  ]
+}

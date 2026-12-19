@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Where Analytics gets its numbers",
+    "output": "diagrams/analytics-data-flow.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "Confirmed metric input"
+        },
+        "dashed": {
+          "label": "Pending discussion"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Source areas"
+    },
+    {
+      "label": "Analytics metrics"
+    },
+    {
+      "label": "Related earnings dependency"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "profile",
+      "type": "frontend",
+      "label": "Profile & Audience",
+      "sublabel": "AD-145",
+      "stage": 0,
+      "row": 0,
+      "width": 146,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Profile views, follower changes and subscriber changes."
+    },
+    {
+      "id": "profile-metrics",
+      "type": "frontend",
+      "label": "Profile performance",
+      "sublabel": "AD-145",
+      "stage": 1,
+      "row": 0,
+      "width": 144,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Profile Views, Followers Growth and Subscribers Growth. AD-145 names the metrics without specifying where views or growth are recorded."
+    },
+    {
+      "id": "scheduled",
+      "type": "frontend",
+      "label": "Questions & bookings",
+      "sublabel": "AD-145",
+      "stage": 0,
+      "row": 1,
+      "width": 146,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Text Questions and Appointments supply separate counts."
+    },
+    {
+      "id": "scheduled-metrics",
+      "type": "frontend",
+      "label": "Questions & appointments",
+      "sublabel": "AD-145",
+      "stage": 1,
+      "row": 1,
+      "width": 144,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 350,
+          "label": "AD-147"
+        }
+      ],
+      "explanation": "Text Questions: Received, Answered/Completed and Pending. Appointments: Bookings, Completed, Cancelled and Missed."
+    },
+    {
+      "id": "instant",
+      "type": "frontend",
+      "label": "Instant Call & Chat",
+      "sublabel": "AD-145",
+      "stage": 0,
+      "row": 2,
+      "width": 146,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Instant Call and Instant Chat supply request and session counts."
+    },
+    {
+      "id": "instant-metrics",
+      "type": "frontend",
+      "label": "Instant service counts",
+      "sublabel": "AD-145",
+      "stage": 1,
+      "row": 2,
+      "width": 144,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Requests, Accepted, Declined, Completed Sessions and Usage."
+    },
+    {
+      "id": "live-content",
+      "type": "frontend",
+      "label": "Live & Content",
+      "sublabel": "AD-145",
+      "stage": 0,
+      "row": 3,
+      "width": 146,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Live Sessions and Content Management supply different activity measures."
+    },
+    {
+      "id": "live-content-metrics",
+      "type": "frontend",
+      "label": "Live & post activity",
+      "sublabel": "AD-145",
+      "stage": 1,
+      "row": 3,
+      "width": 144,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Live: sessions, participants and comments. Content: per-post views, likes, comments, audience type and engagement."
+    },
+    {
+      "id": "wallet",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-121 · AD-145",
+      "stage": 0,
+      "row": 4,
+      "width": 146,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        }
+      ],
+      "explanation": "Wallet shows service-wise earnings and holds the detailed financial transactions (AD-121 and AD-145)."
+    },
+    {
+      "id": "earnings",
+      "type": "frontend",
+      "label": "Earnings summary",
+      "sublabel": "AD-145 · AD-147",
+      "stage": 1,
+      "row": 4,
+      "width": 144,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 350,
+          "label": "AD-147"
+        }
+      ],
+      "explanation": "Analytics shows a service-wise earnings overview. Keep the calculation consistent with Wallet. Detailed financial transactions stay in Wallet (AD-145 and AD-147)."
+    },
+    {
+      "id": "admin",
+      "type": "external",
+      "label": "Platform Admin",
+      "sublabel": "PA-11",
+      "stage": 2,
+      "row": 4,
+      "width": 123,
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 684,
+          "label": "PA-11"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 350,
+          "label": "AD-147"
+        }
+      ],
+      "explanation": "PA-11 concerns consistent application of standard per-service commission rates. It is a Wallet dependency relevant to matching the earnings summary, not an additional Analytics data feed."
+    }
+  ],
+  "flows": [
+    {
+      "id": "profile-to-profile-metrics",
+      "from": "profile",
+      "to": "profile-metrics",
+      "label": "AD-145",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "scheduled-to-scheduled-metrics",
+      "from": "scheduled",
+      "to": "scheduled-metrics",
+      "label": "AD-145",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "instant-to-instant-metrics",
+      "from": "instant",
+      "to": "instant-metrics",
+      "label": "AD-145",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "live-content-to-live-content-metrics",
+      "from": "live-content",
+      "to": "live-content-metrics",
+      "label": "AD-145",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "wallet-to-earnings",
+      "from": "wallet",
+      "to": "earnings",
+      "label": "AD-145",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "commission-pending",
+      "from": "admin",
+      "to": "earnings",
+      "label": "PENDING DISCUSSION PA-11",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right",
+      "labelAt": [
+        428,
+        575
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Metric groups",
+      "items": [
+        "AD-145: Profile Performance includes profile views, followers growth and subscribers growth.",
+        "AD-145: Separate Text Questions, Appointments and Instant Call and Chat counts. Select their metric boxes to see the lists.",
+        "AD-145: Live shows sessions, participants and comments. Content shows per-post views, likes, comments, audience type and engagement.",
+        "AD-145: Growth and Trends has daily, weekly and monthly graphs. The register names no Ratings and Reviews input."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Rules for every metric",
+      "items": [
+        "AD-147: Use the correct source. Keep statuses distinct, count each event once and match calculations to the relevant module and Wallet.",
+        "AD-145 and AD-51: Answered is a tab name. A completed Text Question counts once under Answered/Completed. AP-13-01 is resolved.",
+        "AD-145: Wallet keeps the individual financial transactions. Analytics shows service-wise earnings totals."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Platform Admin dependency",
+      "items": [
+        "PA-11: Platform Admin documentation for consistent service commissions is pending. AD-147 ties Analytics calculations to Wallet."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,852 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Where support issues go",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Astrologer App area or issue"
+        },
+        "external": {
+          "label": "Platform or User App area"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "issues",
+      "type": "frontend",
+      "label": "Astrologer-raised issues",
+      "sublabel": "AD-158 · AD-162",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 382,
+          "label": "AD-158"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        }
+      ],
+      "explanation": "Astrologers use the dedicated Help & Support centre for platform issues they raise.",
+      "pos": [
+        32,
+        24
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "support",
+      "type": "frontend",
+      "label": "Help & Support",
+      "sublabel": "AD-158 · AD-159 · AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 382,
+          "label": "AD-158"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 383,
+          "label": "AD-159"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "Choose a category or use Other/General Support, which is always available. The ticket records the issue, related information and the platform's replies.",
+      "drilldowns": [
+        {
+          "label": "Raising a support ticket",
+          "href": "support-ticket.html",
+          "diagram_type": "workflow"
+        }
+      ],
+      "pos": [
+        576,
+        24
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "category-list",
+      "type": "frontend",
+      "label": "Support categories",
+      "sublabel": "AD-159",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 383,
+          "label": "AD-159"
+        }
+      ],
+      "explanation": "Account/Profile/KYC, Subscription/Offers, Audience/Customers. Text Questions, Text Question Disputes/Clarifications, Campaigns/Quota, Appointments, Instant Call/Chat, Live Sessions, Content/Posts, Remedies/Reports. Wallet/Earnings/Commission/Settlement/Withdrawal, Ratings & Reviews, Rewards/Notifications, App/Technical, Other/General Support.",
+      "pos": [
+        32,
+        99
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "ticket",
+      "type": "frontend",
+      "label": "Support ticket",
+      "sublabel": "AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "A support ticket has a category and subcategory, issue description, related ID, screenshots or documents, ticket ID, ticket status, Platform Replies and Ticket History. Reopen exists where allowed.",
+      "pos": [
+        576,
+        99
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "block",
+      "type": "frontend",
+      "label": "Request to block a User",
+      "sublabel": "AD-161 · AD-185",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 320,
+          "label": "AD-185"
+        }
+      ],
+      "explanation": "The astrologer may request a block through Help & Support. The astrologer cannot block a User unilaterally.",
+      "pos": [
+        32,
+        174
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "block-review",
+      "type": "external",
+      "label": "Platform Admin block review",
+      "sublabel": "AD-161",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        }
+      ],
+      "explanation": "Review belongs to Platform Admin.",
+      "pos": [
+        576,
+        174
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "dispute",
+      "type": "frontend",
+      "label": "User's Text Question dispute",
+      "sublabel": "AD-41 · AD-162 · X-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 608,
+          "label": "X-03"
+        }
+      ],
+      "explanation": "The astrologer answers within the Text Questions workflow. The User App dispute handling is aligned under X-03.",
+      "pos": [
+        32,
+        249
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "answer-dispute",
+      "type": "frontend",
+      "label": "Text Questions workflow",
+      "sublabel": "AD-41 · AD-162",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        }
+      ],
+      "explanation": "The astrologer answers once within 3 days. A missed response deadline escalates the dispute to Admin Review.",
+      "pos": [
+        576,
+        249
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "escalation",
+      "type": "frontend",
+      "label": "Dispute unanswered in 3 days",
+      "sublabel": "AD-41",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        }
+      ],
+      "explanation": "The 3-day period is the deadline for the astrologer to answer the dispute.",
+      "pos": [
+        32,
+        324
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "admin-dispute",
+      "type": "external",
+      "label": "Platform Admin Review",
+      "sublabel": "AD-41 · AD-162",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        }
+      ],
+      "explanation": "An unanswered Text Question dispute escalates here. AD-162 assigns User-raised disputes to Platform Admin.",
+      "pos": [
+        576,
+        324
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "feedback",
+      "type": "frontend",
+      "label": "Appointment, Call & Chat feedback",
+      "sublabel": "AD-162",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        }
+      ],
+      "explanation": "User service feedback for Appointments, Instant Call and Instant Chat is handled through Ratings & Reviews.",
+      "pos": [
+        32,
+        399
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "reviews",
+      "type": "frontend",
+      "label": "Ratings & Reviews",
+      "sublabel": "AD-162",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        }
+      ],
+      "explanation": "These services have no separate User-dispute section.",
+      "pos": [
+        576,
+        399
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "complaint",
+      "type": "frontend",
+      "label": "User's Platform Complaint",
+      "sublabel": "AD-42 · AD-108 · X-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 166,
+          "label": "AD-42"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 611,
+          "label": "X-06"
+        }
+      ],
+      "explanation": "A User may complain about an inappropriate Text Question answer within seven days after the Dispute Answer. If the astrologer deliberately ends Instant Call or Chat early without answering, the User may submit a platform complaint or review.",
+      "pos": [
+        32,
+        474
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "handling",
+      "type": "external",
+      "label": "Platform complaint handling",
+      "sublabel": "AD-42 · AD-108",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 166,
+          "label": "AD-42"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        }
+      ],
+      "explanation": "Handling is separate from a Text Question dispute. The complaint does not hold or block its settlement. The platform investigates qualifying early-termination complaints.",
+      "pos": [
+        576,
+        474
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "support-pa",
+      "type": "frontend",
+      "label": "Support tickets & replies",
+      "sublabel": "AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "The ticket includes Platform Replies and Ticket History.",
+      "pos": [
+        32,
+        549
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "p10",
+      "type": "external",
+      "label": "Admin ticket documentation",
+      "sublabel": "PA-10",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 683,
+          "label": "PA-10"
+        }
+      ],
+      "explanation": "Platform Admin documentation for tickets and replies is pending.",
+      "pos": [
+        576,
+        549
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "dispute-pa",
+      "type": "frontend",
+      "label": "Admin Review for disputes",
+      "sublabel": "AD-41 · AD-162",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        }
+      ],
+      "explanation": "Escalation and ownership of User-raised disputes are confirmed.",
+      "pos": [
+        32,
+        624
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "p01",
+      "type": "external",
+      "label": "Admin dispute documentation",
+      "sublabel": "PA-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 674,
+          "label": "PA-01"
+        }
+      ],
+      "explanation": "Platform Admin documentation for Text Question dispute escalation and handling User-raised disputes is pending.",
+      "pos": [
+        576,
+        624
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "complaint-pa",
+      "type": "frontend",
+      "label": "Complaint investigation",
+      "sublabel": "AD-42 · AD-108",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 166,
+          "label": "AD-42"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 255,
+          "label": "AD-108"
+        }
+      ],
+      "explanation": "The platform handles complaints. It investigates early termination, warns when fault is confirmed and monitors repeated incidents.",
+      "pos": [
+        32,
+        699
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "p02",
+      "type": "external",
+      "label": "Admin complaint documentation",
+      "sublabel": "PA-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 675,
+          "label": "PA-02"
+        }
+      ],
+      "explanation": "Platform Admin documentation for complaints and related warning and monitoring actions is pending.",
+      "pos": [
+        576,
+        699
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "block-pa",
+      "type": "frontend",
+      "label": "Review of block requests",
+      "sublabel": "AD-161",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 385,
+          "label": "AD-161"
+        }
+      ],
+      "explanation": "The astrologer's request goes to Platform Admin.",
+      "pos": [
+        32,
+        774
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "p09",
+      "type": "external",
+      "label": "Admin block documentation",
+      "sublabel": "PA-09",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 682,
+          "label": "PA-09"
+        }
+      ],
+      "explanation": "Platform Admin documentation for reviewing User-block requests is pending.",
+      "pos": [
+        576,
+        774
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "bottom-tabs",
+      "type": "frontend",
+      "label": "Five bottom tabs",
+      "sublabel": "AD-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        }
+      ],
+      "explanation": "The five tabs are Home, My Work, Live, Earnings and Profile.",
+      "pos": [
+        32,
+        849
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "placement",
+      "type": "frontend",
+      "label": "Help & Support placement",
+      "sublabel": "AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        }
+      ],
+      "explanation": "The review list is missing the placement of Help & Support under the five main tabs.",
+      "pos": [
+        576,
+        849
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "user-0",
+      "type": "external",
+      "label": "User App support",
+      "sublabel": "X-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 611,
+          "label": "X-06"
+        }
+      ],
+      "explanation": "X-06 confirms the separate Platform Complaint path and records open User App support questions.",
+      "pos": [
+        32,
+        924
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "relationship-0",
+      "type": "external",
+      "label": "Disputes & complaints in support",
+      "sublabel": "P-17-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 611,
+          "label": "P-17-04 via X-06"
+        }
+      ],
+      "explanation": "X-06 records P-17-04 as open on how support relates to disputes and complaints in the User App. The review list does not give separate wording for the two questions.",
+      "pos": [
+        576,
+        924
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "user-1",
+      "type": "external",
+      "label": "User App support",
+      "sublabel": "X-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 611,
+          "label": "X-06"
+        }
+      ],
+      "explanation": "X-06 confirms the separate Platform Complaint path and records open User App support questions.",
+      "pos": [
+        32,
+        999
+      ],
+      "size": [
+        255,
+        55
+      ]
+    },
+    {
+      "id": "relationship-1",
+      "type": "external",
+      "label": "Disputes & complaints in support",
+      "sublabel": "P-17-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 611,
+          "label": "P-17-05 via X-06"
+        }
+      ],
+      "explanation": "X-06 records P-17-05 as open on how support relates to disputes and complaints in the User App. The review list does not give separate wording for the two questions.",
+      "pos": [
+        576,
+        999
+      ],
+      "size": [
+        255,
+        55
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "issues-to-support",
+      "from": "issues",
+      "to": "support",
+      "label": "Use Help & Support · AD-158 / AD-162"
+    },
+    {
+      "id": "category-list-to-ticket",
+      "from": "category-list",
+      "to": "ticket",
+      "label": "Record issue by category · AD-159 / AD-160"
+    },
+    {
+      "id": "block-to-block-review",
+      "from": "block",
+      "to": "block-review",
+      "label": "Send for review · AD-161"
+    },
+    {
+      "id": "dispute-to-answer-dispute",
+      "from": "dispute",
+      "to": "answer-dispute",
+      "label": "Answer dispute · AD-41 / AD-162"
+    },
+    {
+      "id": "escalation-to-admin-dispute",
+      "from": "escalation",
+      "to": "admin-dispute",
+      "label": "Escalates · AD-41"
+    },
+    {
+      "id": "feedback-to-reviews",
+      "from": "feedback",
+      "to": "reviews",
+      "label": "Send feedback · AD-162"
+    },
+    {
+      "id": "complaint-to-handling",
+      "from": "complaint",
+      "to": "handling",
+      "label": "Platform handles · AD-42 / AD-108"
+    },
+    {
+      "id": "support-pa-to-p10",
+      "from": "support-pa",
+      "to": "p10",
+      "label": "PENDING DISCUSSION PA-10",
+      "variant": "dashed"
+    },
+    {
+      "id": "dispute-pa-to-p01",
+      "from": "dispute-pa",
+      "to": "p01",
+      "label": "PENDING DISCUSSION PA-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "complaint-pa-to-p02",
+      "from": "complaint-pa",
+      "to": "p02",
+      "label": "PENDING DISCUSSION PA-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "block-pa-to-p09",
+      "from": "block-pa",
+      "to": "p09",
+      "label": "PENDING DISCUSSION PA-09",
+      "variant": "dashed"
+    },
+    {
+      "id": "bottom-tabs-to-placement",
+      "from": "bottom-tabs",
+      "to": "placement",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "user-0-to-relationship-0",
+      "from": "user-0",
+      "to": "relationship-0",
+      "label": "PENDING DISCUSSION P-17-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "user-1-to-relationship-1",
+      "from": "user-1",
+      "to": "relationship-1",
+      "label": "PENDING DISCUSSION P-17-05",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Account, customers and offers · AD-159",
+      "items": [
+        "Account/Profile/KYC, Subscription/Offers, Audience/Customers"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Services and tools · AD-159",
+      "items": [
+        "Text Questions, Text Question Disputes/Clarifications, Campaigns/Quota, Appointments, Instant Call/Chat, Live Sessions, Content/Posts, Remedies/Reports"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Money, feedback and app · AD-159",
+      "items": [
+        "Wallet/Earnings/Commission/Settlement/Withdrawal, Ratings & Reviews, Rewards/Notifications, App/Technical, Other/General Support"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Choosing the right path",
+      "items": [
+        "AD-158 and AD-162: Astrologer-raised platform issues use Help & Support. The app has no general Astrologer Disputes & Complaints module for User-raised disputes.",
+        "AD-41 and X-03: A Text Question dispute is answered in Text Questions. An unanswered dispute reaches Admin Review after the 3-day response deadline.",
+        "AD-42 and X-06: The User's separate Platform Complaint after a Dispute Answer does not hold settlement.",
+        "AD-108: For qualifying early termination, the platform investigates, warns if astrologer fault is confirmed and monitors repeated incidents. There is no automatic refund."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "How to read dashed links",
+      "items": [
+        "Each dashed link marks one open item or pending item of documentation. Where routing is confirmed, it is shown separately."
+      ]
+    }
+  ]
+}

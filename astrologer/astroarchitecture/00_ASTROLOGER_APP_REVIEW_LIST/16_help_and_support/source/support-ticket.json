@@ -1,0 +1,203 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Raising a support ticket",
+    "output": "diagrams/support-ticket.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "ticket",
+      "label": "Astrologer support ticket"
+    },
+    {
+      "id": "statuses",
+      "label": "Ticket status confirmation"
+    },
+    {
+      "id": "reopen",
+      "label": "Reopening rules"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "issue",
+      "type": "frontend",
+      "label": "Raise a platform issue",
+      "sublabel": "AD-158 · AD-162",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 382,
+          "label": "AD-158"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 386,
+          "label": "AD-162"
+        }
+      ],
+      "explanation": "The astrologer uses Help & Support for platform issues they raise.",
+      "lane": "ticket",
+      "col": 0
+    },
+    {
+      "id": "category",
+      "type": "frontend",
+      "label": "Choose a support category",
+      "sublabel": "AD-159",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 383,
+          "label": "AD-159"
+        }
+      ],
+      "explanation": "Choose the category that fits the issue. Other/General Support is always available.",
+      "lane": "ticket",
+      "col": 1
+    },
+    {
+      "id": "ticket",
+      "type": "frontend",
+      "label": "Support ticket",
+      "sublabel": "AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "The ticket contains Category/Subcategory, Issue Description, Related ID and Screenshots/Documents. It also records Ticket ID, Ticket Status, Platform Replies and Ticket History.",
+      "lane": "ticket",
+      "col": 2
+    },
+    {
+      "id": "status-field",
+      "type": "frontend",
+      "label": "Ticket Status",
+      "sublabel": "AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "AD-160 names a status field and describes the listed values as suggested.",
+      "lane": "statuses",
+      "col": 1
+    },
+    {
+      "id": "proposed",
+      "type": "frontend",
+      "label": "Suggested ticket statuses",
+      "sublabel": "AP-16-01 · AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 568,
+          "label": "AP-16-01"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "Open, Under Review, Awaiting Astrologer Response, Resolved and Closed. The final list is open, and the register gives no transitions.",
+      "lane": "statuses",
+      "col": 2
+    },
+    {
+      "id": "reopen-option",
+      "type": "frontend",
+      "label": "Reopen where allowed",
+      "sublabel": "AD-160",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 384,
+          "label": "AD-160"
+        }
+      ],
+      "explanation": "AD-160 includes a Reopen option where allowed.",
+      "lane": "reopen",
+      "col": 1
+    },
+    {
+      "id": "conditions",
+      "type": "frontend",
+      "label": "When reopening is allowed",
+      "sublabel": "AP-16-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 569,
+          "label": "AP-16-02"
+        }
+      ],
+      "explanation": "The conditions for reopening a ticket are open.",
+      "lane": "reopen",
+      "col": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "issue-to-category",
+      "from": "issue",
+      "to": "category",
+      "label": "Use Help & Support · AD-158"
+    },
+    {
+      "id": "category-to-ticket",
+      "from": "category",
+      "to": "ticket",
+      "label": "Categorise issue · AD-159"
+    },
+    {
+      "id": "status-field-to-proposed",
+      "from": "status-field",
+      "to": "proposed",
+      "label": "PENDING DISCUSSION AP-16-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "reopen-option-to-conditions",
+      "from": "reopen-option",
+      "to": "conditions",
+      "label": "PENDING DISCUSSION AP-16-02",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What a ticket contains",
+      "items": [
+        "AD-160: Category/Subcategory, Issue Description, Related ID, Screenshots/Documents, Ticket ID, Ticket Status, Platform Replies and Ticket History."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Suggested statuses and reopening",
+      "items": [
+        "AP-16-01: Open, Under Review, Awaiting Astrologer Response, Resolved and Closed are suggested values awaiting confirmation.",
+        "AP-16-02: The conditions for Reopen are open."
+      ]
+    }
+  ]
+}

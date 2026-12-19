@@ -1,0 +1,393 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Appointments — Cancellation, no-show and date closure",
+    "output": "diagrams/appointment-exceptions.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "astrologer-cancel",
+      "label": "Astrologer cancellation"
+    },
+    {
+      "id": "astrologer-absent",
+      "label": "Astrologer no-show"
+    },
+    {
+      "id": "user-cancel",
+      "label": "User cancellation"
+    },
+    {
+      "id": "user-absent",
+      "label": "User no-show"
+    },
+    {
+      "id": "technical",
+      "label": "Technical disconnection"
+    },
+    {
+      "id": "date-close",
+      "label": "Date closure with confirmed bookings"
+    },
+    {
+      "id": "date-no-notice",
+      "label": "Date closure without advance notice"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "astrologer-cancel-0",
+      "type": "frontend",
+      "label": "Astrologer cancels",
+      "sublabel": "AD-98 · AD-91",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 230,
+          "label": "AD-91"
+        }
+      ],
+      "lane": "astrologer-cancel",
+      "col": 0,
+      "width": 195,
+      "explanation": "The astrologer earns nothing on the appointment they cancel (AD-91). The User can choose one reschedule or a full User Wallet refund (AD-98)."
+    },
+    {
+      "id": "astrologer-cancel-1",
+      "type": "external",
+      "label": "Reschedule or full refund",
+      "sublabel": "AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ],
+      "lane": "astrologer-cancel",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "astrologer-absent-0",
+      "type": "frontend",
+      "label": "Astrologer no-show",
+      "sublabel": "AD-96 · AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 235,
+          "label": "AD-96"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ],
+      "lane": "astrologer-absent",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "astrologer-absent-1",
+      "type": "external",
+      "label": "Full User Wallet refund",
+      "sublabel": "AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ],
+      "lane": "astrologer-absent",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "user-cancel-0",
+      "type": "frontend",
+      "label": "User cancels",
+      "sublabel": "AD-99",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 238,
+          "label": "AD-99"
+        }
+      ],
+      "lane": "user-cancel",
+      "col": 0,
+      "width": 195,
+      "explanation": "AD-99 sets the User cancellation policy at 12 hours before the appointment."
+    },
+    {
+      "id": "user-cancel-1",
+      "type": "frontend",
+      "label": "Late cancellation policy",
+      "sublabel": "AD-99",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 238,
+          "label": "AD-99"
+        }
+      ],
+      "lane": "user-cancel",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "user-absent-0",
+      "type": "frontend",
+      "label": "User no-show",
+      "sublabel": "AD-96 · AD-99",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 235,
+          "label": "AD-96"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 238,
+          "label": "AD-99"
+        }
+      ],
+      "lane": "user-absent",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "user-absent-1",
+      "type": "frontend",
+      "label": "Late cancellation policy",
+      "sublabel": "AD-99",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 238,
+          "label": "AD-99"
+        }
+      ],
+      "lane": "user-absent",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "technical-0",
+      "type": "frontend",
+      "label": "Technical disconnection",
+      "sublabel": "AD-97",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 236,
+          "label": "AD-97"
+        }
+      ],
+      "lane": "technical",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "technical-1",
+      "type": "backend",
+      "label": "Try reconnecting for 5 min",
+      "sublabel": "AD-97",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 236,
+          "label": "AD-97"
+        }
+      ],
+      "lane": "technical",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "technical-2",
+      "type": "external",
+      "label": "Platform review / reschedule",
+      "sublabel": "AD-97",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 236,
+          "label": "AD-97"
+        }
+      ],
+      "lane": "technical",
+      "col": 2,
+      "width": 195
+    },
+    {
+      "id": "date-close-0",
+      "type": "frontend",
+      "label": "Astrologer closes date",
+      "sublabel": "AD-94 · AD-187",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 233,
+          "label": "AD-94"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 242,
+          "label": "AD-187"
+        }
+      ],
+      "lane": "date-close",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "date-close-1",
+      "type": "external",
+      "label": "Reschedule or full refund",
+      "sublabel": "AD-94",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 233,
+          "label": "AD-94"
+        }
+      ],
+      "lane": "date-close",
+      "col": 1,
+      "width": 195
+    },
+    {
+      "id": "date-no-notice-0",
+      "type": "frontend",
+      "label": "Cannot inform Users ahead",
+      "sublabel": "AD-94",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 233,
+          "label": "AD-94"
+        }
+      ],
+      "lane": "date-no-notice",
+      "col": 0,
+      "width": 195
+    },
+    {
+      "id": "date-no-notice-1",
+      "type": "backend",
+      "label": "Auto-cancel and refund",
+      "sublabel": "AD-94",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 233,
+          "label": "AD-94"
+        }
+      ],
+      "lane": "date-no-notice",
+      "col": 1,
+      "width": 195
+    }
+  ],
+  "edges": [
+    {
+      "id": "astrologer-cancel-0-to-astrologer-cancel-1",
+      "from": "astrologer-cancel-0",
+      "to": "astrologer-cancel-1",
+      "label": "User chooses · AD-98"
+    },
+    {
+      "id": "astrologer-absent-0-to-astrologer-absent-1",
+      "from": "astrologer-absent-0",
+      "to": "astrologer-absent-1",
+      "label": "After grace period · AD-96"
+    },
+    {
+      "id": "user-cancel-0-to-user-cancel-1",
+      "from": "user-cancel-0",
+      "to": "user-cancel-1",
+      "label": "If late · AD-99"
+    },
+    {
+      "id": "user-absent-0-to-user-absent-1",
+      "from": "user-absent-0",
+      "to": "user-absent-1",
+      "label": "Same deduction policy · AD-99"
+    },
+    {
+      "id": "technical-0-to-technical-1",
+      "from": "technical-0",
+      "to": "technical-1",
+      "label": "Preserve remaining time · AD-97"
+    },
+    {
+      "id": "technical-1-to-technical-2",
+      "from": "technical-1",
+      "to": "technical-2",
+      "label": "If unable to continue · AD-97"
+    },
+    {
+      "id": "date-close-0-to-date-close-1",
+      "from": "date-close-0",
+      "to": "date-close-1",
+      "label": "If informed, User chooses · AD-94"
+    },
+    {
+      "id": "date-no-notice-0-to-date-no-notice-1",
+      "from": "date-no-notice-0",
+      "to": "date-no-notice-1",
+      "label": "Affected bookings · AD-94"
+    }
+  ],
+  "cards": [
+    {
+      "title": "How to read the outcome rows",
+      "items": [
+        "Start with the event on each row. These are separate cases, not consecutive steps.",
+        "The User chooses rescheduling or a full User Wallet refund where offered. For astrologer cancellation and date closure, the User may reschedule once and the astrologer cannot do it on the User’s behalf (AD-94 / AD-98)."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Technical disconnection · AD-97",
+      "items": [
+        "Attempt automatic reconnection for five minutes and preserve remaining appointment time. If the appointment cannot continue, the Platform reviews the failure and the User gets a reschedule option. Neither person is automatically blamed."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "No-show and late cancellation · AD-96 / AD-98 / AD-99",
+      "items": [
+        "Both parties can join five minutes early, with a five-minute grace period after the start. Repeated astrologer no-shows are recorded and warnings are issued. The warning threshold is configurable.",
+        "A User no-show follows the same policy as a late User cancellation. The deduction percentage and calculation are pending under AP-05-01."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Date closure · AD-94 / AD-187",
+      "items": [
+        "Date closure is separate from DND. Confirmed bookings remain valid when DND is activated. When a published schedule closes a date with bookings, follow AD-94."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

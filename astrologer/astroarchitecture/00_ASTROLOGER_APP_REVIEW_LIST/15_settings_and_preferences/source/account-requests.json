@@ -1,0 +1,254 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Account requests and open Settings questions",
+    "output": "diagrams/account-requests.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "settings-tree.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "account",
+      "label": "Account requests and approval"
+    },
+    {
+      "id": "regional",
+      "label": "Time zone"
+    },
+    {
+      "id": "navigation",
+      "label": "Settings placement"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "actions",
+      "lane": "account",
+      "col": 0,
+      "type": "frontend",
+      "label": "About and Account Actions",
+      "sublabel": "AD-157",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        }
+      ],
+      "explanation": "This group offers both Request Account Deactivation and Request Account Deletion."
+    },
+    {
+      "id": "request",
+      "lane": "account",
+      "col": 1,
+      "type": "frontend",
+      "label": "Deactivation or deletion",
+      "sublabel": "AD-157",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        }
+      ],
+      "explanation": "Both account requests follow the same approval requirement."
+    },
+    {
+      "id": "approval",
+      "lane": "account",
+      "col": 2,
+      "type": "external",
+      "label": "Platform Admin approval",
+      "sublabel": "AD-157 · PA-08",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 681,
+          "label": "PA-08"
+        }
+      ],
+      "explanation": "Both requests are routed to Platform Admin for approval. Submission alone does not immediately deactivate or delete an account."
+    },
+    {
+      "id": "documentation",
+      "lane": "account",
+      "col": 3,
+      "type": "external",
+      "label": "Admin workflow details",
+      "sublabel": "PA-08",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 681,
+          "label": "PA-08"
+        }
+      ],
+      "explanation": "Platform Admin documentation for approving deactivation and deletion requests has not started."
+    },
+    {
+      "id": "timezone",
+      "lane": "regional",
+      "col": 0,
+      "type": "frontend",
+      "label": "Time zone (IST by default)",
+      "sublabel": "AD-154",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 371,
+          "label": "AD-154"
+        }
+      ],
+      "explanation": "Settings includes a time-zone choice. IST is the default."
+    },
+    {
+      "id": "calendar",
+      "lane": "regional",
+      "col": 1,
+      "type": "frontend",
+      "label": "Calendar-day rules use IST",
+      "sublabel": "AD-71 · X-15",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 189,
+          "label": "AD-71"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 620,
+          "label": "X-15"
+        }
+      ],
+      "explanation": "Calendar-day business rules use IST. User App alignment is recorded in X-15."
+    },
+    {
+      "id": "effect",
+      "lane": "regional",
+      "col": 3,
+      "type": "frontend",
+      "label": "Effect of changing time zone",
+      "sublabel": "AP-15-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 562,
+          "label": "AP-15-01"
+        }
+      ],
+      "explanation": "The open question is whether changing this setting affects display only."
+    },
+    {
+      "id": "tabs",
+      "lane": "navigation",
+      "col": 2,
+      "type": "frontend",
+      "label": "Five bottom tabs",
+      "sublabel": "AD-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        }
+      ],
+      "explanation": "The main tabs are Home, My Work, Live, Earnings and Profile."
+    },
+    {
+      "id": "placement",
+      "lane": "navigation",
+      "col": 3,
+      "type": "frontend",
+      "label": "Settings tab placement",
+      "sublabel": "AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        }
+      ],
+      "explanation": "The review list does not document which main tab contains Settings."
+    }
+  ],
+  "edges": [
+    {
+      "id": "actions-to-request",
+      "from": "actions",
+      "to": "request",
+      "label": "Choose request · AD-157"
+    },
+    {
+      "id": "request-to-approval",
+      "from": "request",
+      "to": "approval",
+      "label": "Route for approval · AD-157"
+    },
+    {
+      "id": "approval-to-documentation",
+      "from": "approval",
+      "to": "documentation",
+      "label": "PENDING DISCUSSION PA-08",
+      "variant": "dashed"
+    },
+    {
+      "id": "timezone-to-calendar",
+      "from": "timezone",
+      "to": "calendar",
+      "label": "Business rules · AD-71"
+    },
+    {
+      "id": "calendar-to-effect",
+      "from": "calendar",
+      "to": "effect",
+      "label": "PENDING DISCUSSION AP-15-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "tabs-to-placement",
+      "from": "tabs",
+      "to": "placement",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Account requests",
+      "items": [
+        "AD-157: Deactivation and deletion both require Platform Admin approval before the requested action can take effect."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Time zone",
+      "items": [
+        "AP-15-01: The effect of changing the time-zone setting is open. AD-71 and X-15: the calendar-day business rules use IST."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Dashed links",
+      "items": [
+        "PA-08 flags the pending admin documentation. AP-GL-02 flags missing Settings placement."
+      ]
+    }
+  ]
+}

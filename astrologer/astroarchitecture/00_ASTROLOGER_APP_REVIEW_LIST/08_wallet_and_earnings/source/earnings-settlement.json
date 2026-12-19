@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Wallet and Earnings — From payment to withdrawal",
+    "output": "diagrams/earnings-settlement.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "dashed": {
+          "label": "PENDING DISCUSSION — open rule"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Service payment"
+    },
+    {
+      "label": "Commission"
+    },
+    {
+      "label": "Hold and eligibility"
+    },
+    {
+      "label": "Settlement"
+    },
+    {
+      "label": "Wallet and payout"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "payment",
+      "type": "external",
+      "label": "Service payment",
+      "sublabel": "AD-121",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        }
+      ],
+      "stage": 0,
+      "row": 0,
+      "width": 126
+    },
+    {
+      "id": "commission",
+      "type": "backend",
+      "label": "Commission",
+      "sublabel": "AD-124 · AD-127",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 295,
+          "label": "AD-127"
+        }
+      ],
+      "stage": 1,
+      "row": 0,
+      "width": 126
+    },
+    {
+      "id": "held",
+      "type": "database",
+      "label": "Held Balance",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "stage": 2,
+      "row": 0,
+      "width": 126,
+      "explanation": "Only earnings for services that are not yet completed."
+    },
+    {
+      "id": "eligible",
+      "type": "backend",
+      "label": "Eligibility period",
+      "sublabel": "AD-43 · AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "stage": 2,
+      "row": 1,
+      "width": 126,
+      "explanation": "The applicable wait follows completion. The Instant Call and Chat eligibility period is open."
+    },
+    {
+      "id": "release",
+      "type": "backend",
+      "label": "Tue / Fri release",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "stage": 3,
+      "row": 1,
+      "width": 126
+    },
+    {
+      "id": "available",
+      "type": "database",
+      "label": "Available Balance",
+      "sublabel": "AD-125 · AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "stage": 4,
+      "row": 1,
+      "width": 126
+    },
+    {
+      "id": "withdraw",
+      "type": "external",
+      "label": "Withdrawal",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "stage": 4,
+      "row": 2,
+      "width": 126,
+      "explanation": "Requests can be made any time with sufficient Available Balance. Verify the Bank Account or UPI details before payout processing."
+    },
+    {
+      "id": "AP-08-01-source",
+      "type": "frontend",
+      "label": "Pending Balance",
+      "sublabel": "AD-120",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        }
+      ],
+      "stage": 0,
+      "row": 3,
+      "width": 126
+    },
+    {
+      "id": "AP-08-01-open",
+      "type": "external",
+      "label": "Definition",
+      "sublabel": "AP-08-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 517,
+          "label": "AP-08-01"
+        }
+      ],
+      "stage": 1,
+      "row": 3,
+      "width": 126
+    },
+    {
+      "id": "AP-08-02-source",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "stage": 3,
+      "row": 3,
+      "width": 126
+    },
+    {
+      "id": "AP-08-02-open",
+      "type": "external",
+      "label": "Rate",
+      "sublabel": "AP-08-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 518,
+          "label": "AP-08-02"
+        }
+      ],
+      "stage": 4,
+      "row": 3,
+      "width": 126
+    },
+    {
+      "id": "AP-08-03-source",
+      "type": "frontend",
+      "label": "Instant Call / Chat",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "stage": 1,
+      "row": 4,
+      "width": 126
+    },
+    {
+      "id": "AP-08-03-open",
+      "type": "external",
+      "label": "Eligibility timing",
+      "sublabel": "AP-08-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 519,
+          "label": "AP-08-03"
+        }
+      ],
+      "stage": 3,
+      "row": 4,
+      "width": 126
+    }
+  ],
+  "flows": [
+    {
+      "id": "payment-to-commission",
+      "from": "payment",
+      "to": "commission",
+      "label": "Paid amount · AD-127",
+      "labelDy": -32
+    },
+    {
+      "id": "commission-to-held",
+      "from": "commission",
+      "to": "held",
+      "label": "Incomplete work · AD-126",
+      "labelDy": -32
+    },
+    {
+      "id": "held-to-eligible",
+      "from": "held",
+      "to": "eligible",
+      "label": "Work completes · AD-126",
+      "route": "straight",
+      "labelDx": 78,
+      "labelDy": 25
+    },
+    {
+      "id": "eligible-to-release",
+      "from": "eligible",
+      "to": "release",
+      "label": "Eligible earnings · AD-126",
+      "labelDy": -32
+    },
+    {
+      "id": "release-to-available",
+      "from": "release",
+      "to": "available",
+      "label": "Released funds · AD-126",
+      "labelDy": -32
+    },
+    {
+      "id": "available-to-withdraw",
+      "from": "available",
+      "to": "withdraw",
+      "label": "At least ₹500 · AD-125",
+      "route": "straight",
+      "labelDx": -83,
+      "labelDy": 25
+    },
+    {
+      "id": "AP-08-01-source-to-AP-08-01-open",
+      "from": "AP-08-01-source",
+      "to": "AP-08-01-open",
+      "label": "PENDING DISCUSSION AP-08-01",
+      "variant": "dashed",
+      "labelDy": -32
+    },
+    {
+      "id": "AP-08-02-source-to-AP-08-02-open",
+      "from": "AP-08-02-source",
+      "to": "AP-08-02-open",
+      "label": "PENDING DISCUSSION AP-08-02",
+      "variant": "dashed",
+      "labelDy": -32
+    },
+    {
+      "id": "AP-08-03-source-to-AP-08-03-open",
+      "from": "AP-08-03-source",
+      "to": "AP-08-03-open",
+      "label": "PENDING DISCUSSION AP-08-03",
+      "variant": "dashed",
+      "labelDy": -32
+    }
+  ],
+  "cards": [
+    {
+      "title": "How earnings move",
+      "items": [
+        "AD-121 / AD-127 — The service’s applicable commission uses what the User actually paid after any discount. This diagram follows earnings rather than specifying when commission is posted.",
+        "AD-126 — Held Balance is for services not yet completed. After completion and the applicable eligibility period, eligible earnings release in the next Tuesday or Friday run. A review or complaint does not automatically move earnings to Held Balance.",
+        "AD-125 — A withdrawal is a separate request against Available Balance. The minimum is ₹500 and the payout account must be verified before processing. Payout processing targets three working days."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Confirmed eligibility and rates",
+      "items": [
+        "AD-43 / AD-126 — Text Questions use the seven-day rule after the answer when there is no dispute, or seven days after the Dispute Answer when there is one.",
+        "AD-126 — Appointments become eligible three days after completion.",
+        "AD-124 — Instant Call and Instant Chat each use 2% commission. Appointments use 3%."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-08-01 — What Pending Balance represents is undocumented.",
+        "AP-08-02 — The Text Questions commission rate is undocumented.",
+        "AP-08-03 — The time from completion to settlement eligibility is undocumented for Instant Call and Instant Chat."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

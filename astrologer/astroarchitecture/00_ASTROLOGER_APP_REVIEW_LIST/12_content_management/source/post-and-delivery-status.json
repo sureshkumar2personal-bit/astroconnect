@@ -1,0 +1,195 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Post and delivery statuses",
+    "output": "diagrams/post-and-delivery-status.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "mainPath": [
+    "draft",
+    "scheduled",
+    "published"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "neutral",
+      "label": "Draft",
+      "sublabel": "AD-180 · AD-181",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 336,
+          "label": "AD-180"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 337,
+          "label": "AD-181"
+        }
+      ],
+      "explanation": "Save draft keeps a post in Draft. Publishing and scheduling can be selected directly from the editor."
+    },
+    {
+      "id": "scheduled",
+      "type": "waiting",
+      "label": "Scheduled",
+      "sublabel": "AD-139 · AD-180 · AD-181",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 329,
+          "label": "AD-139"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 336,
+          "label": "AD-180"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 337,
+          "label": "AD-181"
+        }
+      ],
+      "explanation": "Schedule with a date and time. Use Publish now from a Scheduled post if needed."
+    },
+    {
+      "id": "published",
+      "type": "success",
+      "label": "Published",
+      "sublabel": "AD-139 · AD-180",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 329,
+          "label": "AD-139"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 336,
+          "label": "AD-180"
+        }
+      ],
+      "explanation": "Published posts offer Duplicate and Unpublish. Users can like and comment."
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Pending delivery",
+      "sublabel": "AD-140",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 330,
+          "label": "AD-140"
+        }
+      ],
+      "explanation": "Delivery history can show Pending where applicable."
+    },
+    {
+      "id": "delivered",
+      "type": "success",
+      "label": "Delivered",
+      "sublabel": "AD-140",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 330,
+          "label": "AD-140"
+        }
+      ],
+      "explanation": "Delivery history shows Delivered for a delivered send."
+    },
+    {
+      "id": "missed",
+      "type": "failure",
+      "label": "Missed",
+      "sublabel": "AD-140 · AD-180",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 330,
+          "label": "AD-140"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 336,
+          "label": "AD-180"
+        }
+      ],
+      "explanation": "A missed scheduled delivery is recorded as Missed. A Missed delivery can be retried."
+    },
+    {
+      "id": "failed",
+      "type": "failure",
+      "label": "Failed",
+      "sublabel": "AD-180",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 336,
+          "label": "AD-180"
+        }
+      ],
+      "explanation": "A Failed delivery can be retried. The decision gives no guaranteed result of a retry."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "draft-to-scheduled",
+      "from": "draft",
+      "to": "scheduled",
+      "label": "Schedule · AD-181"
+    },
+    {
+      "id": "scheduled-to-published",
+      "from": "scheduled",
+      "to": "published",
+      "label": "Publish now · AD-180"
+    },
+    {
+      "id": "draft-to-published",
+      "from": "draft",
+      "to": "published",
+      "label": "Publish now · AD-181"
+    },
+    {
+      "id": "pending-to-delivered",
+      "from": "pending",
+      "to": "delivered",
+      "label": "Delivered · AD-140"
+    },
+    {
+      "id": "pending-to-missed",
+      "from": "pending",
+      "to": "missed",
+      "label": "Missed send · AD-140"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Post status",
+      "items": [
+        "AD-180 and AD-181: Your content filters Drafts, Scheduled and Published. The editor allows publishing or scheduling directly."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Delivery history",
+      "items": [
+        "AD-140: Pending, Delivered and Missed are delivery statuses. AD-180: Failed and Missed can be retried. No retry outcome is specified."
+      ]
+    }
+  ]
+}

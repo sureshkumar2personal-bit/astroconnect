@@ -1,0 +1,218 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Assistant account states",
+    "output": "diagrams/assistant-status.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "mainPath": [
+    "pending",
+    "active",
+    "removed"
+  ],
+  "states": [
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Pending",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "The account stays Pending until the assistant verifies email, sets a password and accepts. Pending accounts have no effective access (AD-188)."
+    },
+    {
+      "id": "active",
+      "type": "active",
+      "label": "Active",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "After acceptance the account is Active. Portal access follows granted permissions and AD-188 account requirements."
+    },
+    {
+      "id": "removed",
+      "type": "neutral",
+      "label": "Removed",
+      "sublabel": "AD-173 · AD-186 · AD-188",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 420,
+          "label": "AD-188"
+        }
+      ],
+      "explanation": "Removal is permanent. The portal blocks the account, the team access list excludes it, and the read-only history stays. The email cannot be reused."
+    },
+    {
+      "id": "expired",
+      "type": "waiting",
+      "label": "Expired",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "An unaccepted invitation expires after 7 days in the Astrologer App and can be resent."
+    },
+    {
+      "id": "suspended",
+      "type": "waiting",
+      "label": "Suspended",
+      "sublabel": "AD-173 · AD-186 · AD-188",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 420,
+          "label": "AD-188"
+        }
+      ],
+      "explanation": "The portal blocks suspended assistants and the dashboard shows no effective access. The astrologer can reactivate."
+    },
+    {
+      "id": "revoked",
+      "type": "neutral",
+      "label": "Revoked invitation",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "The astrologer can revoke an invitation. Its link explains that it is revoked. This is an invitation condition, not a named account status."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "pending-to-active",
+      "from": "pending",
+      "to": "active",
+      "label": "Verify, set password, accept · AD-173"
+    },
+    {
+      "id": "active-to-removed",
+      "from": "active",
+      "to": "removed",
+      "label": "Remove permanently · AD-173"
+    },
+    {
+      "id": "pending-to-expired",
+      "from": "pending",
+      "to": "expired",
+      "label": "Unaccepted after 7 days · AD-173"
+    },
+    {
+      "id": "expired-to-pending",
+      "from": "expired",
+      "to": "pending",
+      "label": "Resend with new link · AD-173 / AD-186"
+    },
+    {
+      "id": "active-to-suspended",
+      "from": "active",
+      "to": "suspended",
+      "label": "Suspend · AD-173"
+    },
+    {
+      "id": "suspended-to-active",
+      "from": "suspended",
+      "to": "active",
+      "label": "Reactivate · AD-173"
+    },
+    {
+      "id": "pending-to-revoked",
+      "from": "pending",
+      "to": "revoked",
+      "label": "Revoke invitation · AD-173"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Invitation and account status",
+      "items": [
+        "AD-173 and AD-186: Pending accounts turn Active after email verification, setting a password and acceptance. Unaccepted invitations expire. Revoking or replacing a link affects its usability."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "No effective access",
+      "items": [
+        "AD-188: Pending, Expired and Suspended accounts have no effective access. AD-186: suspended and removed accounts are blocked from the portal."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Removal is permanent",
+      "items": [
+        "AD-173: Keep read-only history and block email reuse. AD-188: The Installation Dashboard does not list removed assistants in the team access list."
+      ]
+    }
+  ]
+}

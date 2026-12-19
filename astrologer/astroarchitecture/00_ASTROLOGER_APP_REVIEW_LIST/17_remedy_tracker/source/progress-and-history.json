@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "User progress, Needs Attention and History",
+    "output": "diagrams/progress-and-history.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "entries": {
+        "default": {
+          "label": "Progress, reason or record"
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "label": "Inputs"
+    },
+    {
+      "label": "Tracked information"
+    },
+    {
+      "label": "Tracker screens"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "daily",
+      "type": "external",
+      "label": "Daily User update",
+      "sublabel": "AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "The User reports a day as Completed or Skipped. No astrologer approval is needed.",
+      "stage": 0,
+      "row": 0,
+      "width": 130
+    },
+    {
+      "id": "progress",
+      "type": "frontend",
+      "label": "Daily progress",
+      "sublabel": "AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "A day without an update stays Pending / No Update, and is never automatically marked Skipped.",
+      "stage": 1,
+      "row": 0,
+      "width": 132
+    },
+    {
+      "id": "attention",
+      "type": "frontend",
+      "label": "Needs Attention",
+      "sublabel": "AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Reasons include consecutive days without updates, overdue final completion, pending days, skipped days, a recent stop and a follow-up flag. Filter by reason and service.",
+      "stage": 2,
+      "row": 0,
+      "width": 138
+    },
+    {
+      "id": "signals",
+      "type": "frontend",
+      "label": "Assignment signals",
+      "sublabel": "AD-176 · AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 397,
+          "label": "AD-176"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Use progress, end date, recent stop and follow-up flags. Follow-up can be marked or removed by the astrologer.",
+      "stage": 1,
+      "row": 1,
+      "width": 132
+    },
+    {
+      "id": "final",
+      "type": "external",
+      "label": "Final User submission",
+      "sublabel": "AD-177 · AD-198",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 430,
+          "label": "AD-198"
+        }
+      ],
+      "explanation": "The User submits final completion once, on the final day, with optional photos and note. If overdue, it stays active until submitted.",
+      "stage": 0,
+      "row": 2,
+      "width": 140
+    },
+    {
+      "id": "completion",
+      "type": "frontend",
+      "label": "Completion record",
+      "sublabel": "AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "The assignment shows Completed or Completed with Skipped Days and moves to History.",
+      "stage": 1,
+      "row": 2,
+      "width": 138
+    },
+    {
+      "id": "history",
+      "type": "frontend",
+      "label": "History",
+      "sublabel": "AD-177 · AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Keeps completed, stopped and cancelled assignments with their daily progress, photos and activity, and lists archived methods that can be restored.",
+      "stage": 2,
+      "row": 2,
+      "width": 138
+    },
+    {
+      "id": "other",
+      "type": "frontend",
+      "label": "Other History records",
+      "sublabel": "AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Stopped and cancelled assignments retain daily progress, photos and activity. Archived methods can be restored.",
+      "stage": 1,
+      "row": 3,
+      "width": 144
+    }
+  ],
+  "flows": [
+    {
+      "id": "daily-to-progress",
+      "from": "daily",
+      "to": "progress",
+      "label": "AD-177"
+    },
+    {
+      "id": "progress-to-attention",
+      "from": "progress",
+      "to": "attention",
+      "label": "AD-178",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "signals-to-attention",
+      "from": "signals",
+      "to": "attention",
+      "label": "AD-178"
+    },
+    {
+      "id": "final-to-completion",
+      "from": "final",
+      "to": "completion",
+      "label": "AD-177"
+    },
+    {
+      "id": "completion-to-history",
+      "from": "completion",
+      "to": "history",
+      "label": "AD-177",
+      "route": "straight",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "other-to-history",
+      "from": "other",
+      "to": "history",
+      "label": "AD-178"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Needs Attention · AD-178",
+      "items": [
+        "Consecutive days without a User update: choose 2, 3 or 4 days (default 2).",
+        "Overdue without final completion: right after the end date, or 1 or 2 days after it.",
+        "Pending days, skipped days, a recent stop and a follow-up flag also qualify. Filter by reason and service."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Daily and final progress · AD-177",
+      "items": [
+        "The User reports Completed or Skipped for each day. A missing update stays Pending / No Update. The astrologer does not set a daily status or final completion.",
+        "The User can add optional photos and a note at final completion. A past end date does not auto-complete the assignment."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "History and uploads",
+      "items": [
+        "AD-178: History retains completed, stopped and cancelled assignments, plus archived methods.",
+        "AD-198: A User remedy upload may be JPEG, PNG or PDF up to 10 MB. A missing or removed upload shows File not available."
+      ]
+    }
+  ]
+}

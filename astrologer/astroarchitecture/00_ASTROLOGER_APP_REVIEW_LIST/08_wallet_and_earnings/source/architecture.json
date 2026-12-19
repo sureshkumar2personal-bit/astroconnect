@@ -1,0 +1,1529 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Wallet and Earnings — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "Home: Today's Earnings",
+      "sublabel": "AD-14",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 117,
+          "label": "AD-14"
+        }
+      ],
+      "pos": [
+        30,
+        30
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-14",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 117,
+          "label": "AD-14"
+        }
+      ],
+      "pos": [
+        555,
+        30
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "Wallet overview",
+      "sublabel": "AD-120",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        }
+      ],
+      "pos": [
+        30,
+        120
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "Available, Pending and Held",
+      "sublabel": "AD-120",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        }
+      ],
+      "pos": [
+        555,
+        120
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Wallet overview",
+      "sublabel": "AD-120",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        }
+      ],
+      "pos": [
+        30,
+        210
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Total Earnings and Total Withdrawn",
+      "sublabel": "AD-120",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        }
+      ],
+      "pos": [
+        555,
+        210
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "Wallet overview",
+      "sublabel": "AD-120",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        }
+      ],
+      "pos": [
+        30,
+        300
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "Recent Transactions",
+      "sublabel": "AD-120",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        }
+      ],
+      "pos": [
+        555,
+        300
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-121",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        }
+      ],
+      "pos": [
+        30,
+        390
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "Service-wise earnings",
+      "sublabel": "AD-121",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        }
+      ],
+      "pos": [
+        555,
+        390
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-121 · AD-43",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        }
+      ],
+      "pos": [
+        30,
+        480
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "Service-wise earnings",
+      "sublabel": "AD-121 · AD-43",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        }
+      ],
+      "pos": [
+        555,
+        480
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "Appointments",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        570
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Service-wise earnings",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        555,
+        570
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-7",
+      "type": "frontend",
+      "label": "Instant Call",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        660
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "frontend",
+      "label": "Service-wise earnings",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        555,
+        660
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-8",
+      "type": "frontend",
+      "label": "Instant Chat",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        750
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "frontend",
+      "label": "Service-wise earnings",
+      "sublabel": "AD-121 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        555,
+        750
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-9",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-122",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 283,
+          "label": "AD-122"
+        }
+      ],
+      "pos": [
+        30,
+        840
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "frontend",
+      "label": "Transaction history",
+      "sublabel": "AD-122",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 283,
+          "label": "AD-122"
+        }
+      ],
+      "pos": [
+        555,
+        840
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-10",
+      "type": "frontend",
+      "label": "Wallet transaction",
+      "sublabel": "AD-78 · AD-122",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 283,
+          "label": "AD-122"
+        }
+      ],
+      "pos": [
+        30,
+        930
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "frontend",
+      "label": "Transaction Details",
+      "sublabel": "AD-78 · AD-122",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 203,
+          "label": "AD-78"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 283,
+          "label": "AD-122"
+        }
+      ],
+      "pos": [
+        555,
+        930
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-11",
+      "type": "frontend",
+      "label": "Month and year selector",
+      "sublabel": "AD-123",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 284,
+          "label": "AD-123"
+        }
+      ],
+      "pos": [
+        30,
+        1020
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "frontend",
+      "label": "Monthly summary and history",
+      "sublabel": "AD-123",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 284,
+          "label": "AD-123"
+        }
+      ],
+      "pos": [
+        555,
+        1020
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-12",
+      "type": "frontend",
+      "label": "Month-wise history",
+      "sublabel": "AD-123",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 284,
+          "label": "AD-123"
+        }
+      ],
+      "pos": [
+        30,
+        1110
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-12",
+      "type": "frontend",
+      "label": "PDF Earnings Statement",
+      "sublabel": "AD-123",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 284,
+          "label": "AD-123"
+        }
+      ],
+      "pos": [
+        555,
+        1110
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-13",
+      "type": "frontend",
+      "label": "Available Balance",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "pos": [
+        30,
+        1200
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-13",
+      "type": "frontend",
+      "label": "Withdrawal request",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "pos": [
+        555,
+        1200
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-14",
+      "type": "frontend",
+      "label": "Withdrawal request",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "pos": [
+        30,
+        1290
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-14",
+      "type": "frontend",
+      "label": "Bank Account or UPI",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "pos": [
+        555,
+        1290
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-15",
+      "type": "frontend",
+      "label": "Offers and Earnings Calculations",
+      "sublabel": "AD-128",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        }
+      ],
+      "pos": [
+        30,
+        1380
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-15",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-128",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 296,
+          "label": "AD-128"
+        }
+      ],
+      "pos": [
+        555,
+        1380
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-16",
+      "type": "frontend",
+      "label": "Wallet & Earnings",
+      "sublabel": "AD-145 · AD-121",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        }
+      ],
+      "pos": [
+        30,
+        1470
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-16",
+      "type": "frontend",
+      "label": "Analytics earnings summary",
+      "sublabel": "AD-145 · AD-121",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 348,
+          "label": "AD-145"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        }
+      ],
+      "pos": [
+        555,
+        1470
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-17",
+      "type": "security",
+      "label": "Wallet overview",
+      "sublabel": "AD-120 · AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        1560
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-17",
+      "type": "external",
+      "label": "Pending Balance definition",
+      "sublabel": "AP-08-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 517,
+          "label": "AP-08-01"
+        }
+      ],
+      "pos": [
+        555,
+        1560
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "What Pending Balance represents is undocumented."
+    },
+    {
+      "id": "entry-18",
+      "type": "security",
+      "label": "Text Questions",
+      "sublabel": "AD-43 · AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        1650
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-18",
+      "type": "external",
+      "label": "Commission rate",
+      "sublabel": "AP-08-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 518,
+          "label": "AP-08-02"
+        }
+      ],
+      "pos": [
+        555,
+        1650
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The Text Questions commission rate is undocumented."
+    },
+    {
+      "id": "entry-19",
+      "type": "security",
+      "label": "Instant Call and Instant Chat",
+      "sublabel": "AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        1740
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-19",
+      "type": "external",
+      "label": "Settlement eligibility",
+      "sublabel": "AP-08-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 519,
+          "label": "AP-08-03"
+        }
+      ],
+      "pos": [
+        555,
+        1740
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The time from completion to settlement eligibility is undocumented for Instant Call and Instant Chat."
+    },
+    {
+      "id": "entry-20",
+      "type": "security",
+      "label": "Service-wise earnings",
+      "sublabel": "AD-121 · AD-124 · AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 282,
+          "label": "AD-121"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        1830
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-20",
+      "type": "external",
+      "label": "Subscription earnings scope",
+      "sublabel": "AP-08-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 520,
+          "label": "AP-08-04"
+        }
+      ],
+      "pos": [
+        555,
+        1830
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Whether to show Subscriptions as a service and which commission and settlement rules would apply remain open. The reference design uses placeholders."
+    },
+    {
+      "id": "entry-21",
+      "type": "security",
+      "label": "Wallet overview",
+      "sublabel": "AD-120 · AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 281,
+          "label": "AD-120"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "pos": [
+        30,
+        1920
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-21",
+      "type": "external",
+      "label": "Wallet display and history",
+      "sublabel": "AP-08-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 521,
+          "label": "AP-08-05"
+        }
+      ],
+      "pos": [
+        555,
+        1920
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Confirm where Held Balance, Total Withdrawn, Recent Transactions and the withdrawal list appear, or whether to amend the current overview decision."
+    },
+    {
+      "id": "entry-22",
+      "type": "security",
+      "label": "Payout details",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "pos": [
+        30,
+        2010
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-22",
+      "type": "external",
+      "label": "Verification states and edits",
+      "sublabel": "AP-08-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 522,
+          "label": "AP-08-06"
+        }
+      ],
+      "pos": [
+        555,
+        2010
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The exact verification states and edit flow are open. AD-125 requires verification before payout processing."
+    },
+    {
+      "id": "entry-23",
+      "type": "security",
+      "label": "PDF Earnings Statement",
+      "sublabel": "AD-123",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 284,
+          "label": "AD-123"
+        }
+      ],
+      "pos": [
+        30,
+        2100
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-23",
+      "type": "external",
+      "label": "Statement filter scope",
+      "sublabel": "AP-08-07",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 523,
+          "label": "AP-08-07"
+        }
+      ],
+      "pos": [
+        555,
+        2100
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The monthly PDF is confirmed. Whether it also follows service and status filters is open."
+    },
+    {
+      "id": "entry-24",
+      "type": "security",
+      "label": "Withdrawal",
+      "sublabel": "AD-125",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        }
+      ],
+      "pos": [
+        30,
+        2190
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-24",
+      "type": "external",
+      "label": "Multiple payout accounts",
+      "sublabel": "AP-08-08",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 524,
+          "label": "AP-08-08"
+        }
+      ],
+      "pos": [
+        555,
+        2190
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Rules for multiple saved bank accounts or UPI IDs, selection, duplicate handling and edits are open."
+    },
+    {
+      "id": "entry-25",
+      "type": "security",
+      "label": "Earnings tab",
+      "sublabel": "AD-14",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 117,
+          "label": "AD-14"
+        }
+      ],
+      "pos": [
+        30,
+        2280
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-25",
+      "type": "external",
+      "label": "Exact placement of Wallet",
+      "sublabel": "AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        }
+      ],
+      "pos": [
+        555,
+        2280
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Wallet is associated with Earnings, but its exact location within the Earnings tab is undocumented."
+    },
+    {
+      "id": "entry-26",
+      "type": "security",
+      "label": "Payouts and settlements",
+      "sublabel": "AD-125 · AD-126",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 286,
+          "label": "AD-125"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 287,
+          "label": "AD-126"
+        }
+      ],
+      "pos": [
+        30,
+        2370
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-26",
+      "type": "external",
+      "label": "Platform Admin dependency",
+      "sublabel": "PA-05",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 678,
+          "label": "PA-05"
+        }
+      ],
+      "pos": [
+        555,
+        2370
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin handles payout-account verification, payout processing and Tuesday/Friday settlement release runs."
+    },
+    {
+      "id": "entry-27",
+      "type": "security",
+      "label": "Service commission",
+      "sublabel": "AD-124",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 285,
+          "label": "AD-124"
+        }
+      ],
+      "pos": [
+        30,
+        2460
+      ],
+      "size": [
+        250,
+        60
+      ]
+    },
+    {
+      "id": "target-27",
+      "type": "external",
+      "label": "Platform Admin dependency",
+      "sublabel": "PA-11",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 684,
+          "label": "PA-11"
+        }
+      ],
+      "pos": [
+        555,
+        2460
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin is a dependency for applying service commission rates consistently."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Wallet holds refund details · AD-14"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Shows balance fields · AD-120"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Shows totals · AD-120"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Shows recent activity · AD-120"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Breaks down earnings by service · AD-121"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Reported separately · AD-121"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "Reported separately · AD-121"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "Reported separately · AD-121"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "Reported separately · AD-121"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "Shows unified records · AD-122"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "Opens exact record · AD-78"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "Shows selected month · AD-123"
+    },
+    {
+      "id": "entry-12-to-target-12",
+      "from": "entry-12",
+      "to": "target-12",
+      "label": "Downloads monthly PDF · AD-123"
+    },
+    {
+      "id": "entry-13-to-target-13",
+      "from": "entry-13",
+      "to": "target-13",
+      "label": "Request at least ₹500 · AD-125"
+    },
+    {
+      "id": "entry-14-to-target-14",
+      "from": "entry-14",
+      "to": "target-14",
+      "label": "Verification before processing · AD-125"
+    },
+    {
+      "id": "entry-15-to-target-15",
+      "from": "entry-15",
+      "to": "target-15",
+      "label": "Uses matching offer figures · AD-128"
+    },
+    {
+      "id": "entry-16-to-target-16",
+      "from": "entry-16",
+      "to": "target-16",
+      "label": "Supplies service-wise figures · AD-145"
+    },
+    {
+      "id": "entry-17-to-target-17",
+      "from": "entry-17",
+      "to": "target-17",
+      "label": "PENDING DISCUSSION AP-08-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-18-to-target-18",
+      "from": "entry-18",
+      "to": "target-18",
+      "label": "PENDING DISCUSSION AP-08-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-19-to-target-19",
+      "from": "entry-19",
+      "to": "target-19",
+      "label": "PENDING DISCUSSION AP-08-03",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-20-to-target-20",
+      "from": "entry-20",
+      "to": "target-20",
+      "label": "PENDING DISCUSSION AP-08-04",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-21-to-target-21",
+      "from": "entry-21",
+      "to": "target-21",
+      "label": "PENDING DISCUSSION AP-08-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-22-to-target-22",
+      "from": "entry-22",
+      "to": "target-22",
+      "label": "PENDING DISCUSSION AP-08-06",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-23-to-target-23",
+      "from": "entry-23",
+      "to": "target-23",
+      "label": "PENDING DISCUSSION AP-08-07",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-24-to-target-24",
+      "from": "entry-24",
+      "to": "target-24",
+      "label": "PENDING DISCUSSION AP-08-08",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-25-to-target-25",
+      "from": "entry-25",
+      "to": "target-25",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-26-to-target-26",
+      "from": "entry-26",
+      "to": "target-26",
+      "label": "PENDING DISCUSSION PA-05",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-27-to-target-27",
+      "from": "entry-27",
+      "to": "target-27",
+      "label": "PENDING DISCUSSION PA-11",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "How to read the map",
+      "items": [
+        "Read each row from left to right. Solid arrows show confirmed screen relationships or module links. A dashed arrow identifies one pending discussion item.",
+        "AD-14 associates Wallet with Earnings. The exact placement within the Earnings tab is open under AP-GL-02."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.8 decisions",
+      "items": [
+        "AD-120 — Wallet overview shows Available Balance, Pending Balance, Held Balance, Total Earnings, Total Withdrawn and Recent Transactions. Pending Balance has a confirmed display label and an open definition (AP-08-01).",
+        "AD-121 — Show earnings separately for Text Questions, Appointments, Instant Call and Instant Chat, with applicable gross revenue, commission, net earnings and pending or available amounts.",
+        "AD-122 — Unified transaction history shows transaction and related record IDs, service/type, date/time, gross, commission, net and status, with filters.",
+        "AD-123 — Select a month and year to see its summary and full transaction history and to download a monthly PDF Earnings Statement.",
+        "AD-124 — Instant Call and Instant Chat each have 2% commission. Appointments have 3%. The Text Questions commission rate is open (AP-08-02).",
+        "AD-125 — Request withdrawals of at least ₹500 at any time, subject to Available Balance. Bank Account and UPI require Platform verification before payout processing. A failed payout returns the amount to Available Balance.",
+        "AD-126 — Held Balance contains earnings for incomplete services only. After completion and the applicable eligibility period, eligible earnings release on the next Tuesday or Friday."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Resolved User App references",
+      "items": [
+        "X-02 — User refunds go to the in-app User Wallet. The Astrologer Wallet tracks service earnings and payouts.",
+        "X-06 — A Platform Complaint does not hold settlement under AD-42 and AD-43.",
+        "X-20 — The Instant Call and Instant Chat rules are aligned across apps. Their commission rate is 2% each under AD-124.",
+        "X-21 — The astrologer’s ₹500 minimum withdrawal and the User Wallet’s ₹500 minimum retained balance are distinct rules for different wallets."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-08-01 — What Pending Balance represents is undocumented.",
+        "AP-08-02 — The Text Questions commission rate is undocumented.",
+        "AP-08-03 — The time from completion to settlement eligibility is undocumented for Instant Call and Instant Chat.",
+        "AP-08-04 — Whether to show Subscriptions as a service and which commission and settlement rules would apply remain open. The reference design uses placeholders.",
+        "AP-08-05 — Confirm where Held Balance, Total Withdrawn, Recent Transactions and the withdrawal list appear, or whether to amend the current overview decision.",
+        "AP-08-06 — The exact verification states and edit flow are open. AD-125 requires verification before payout processing.",
+        "AP-08-07 — The monthly PDF is confirmed. Whether it also follows service and status filters is open.",
+        "AP-08-08 — Rules for multiple saved bank accounts or UPI IDs, selection, duplicate handling and edits are open.",
+        "AP-GL-02 — Wallet is associated with Earnings, but its exact location within the Earnings tab is undocumented.",
+        "PA-05 — Platform Admin handles payout-account verification, payout processing and Tuesday/Friday settlement release runs.",
+        "PA-11 — Platform Admin is a dependency for applying service commission rates consistently."
+      ],
+      "dot": "amber"
+    }
+  ]
+}

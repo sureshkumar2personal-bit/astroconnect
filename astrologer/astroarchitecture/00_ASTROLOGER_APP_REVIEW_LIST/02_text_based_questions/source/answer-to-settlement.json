@@ -1,0 +1,300 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Text-Based Questions — Answer, rating, dispute and settlement",
+    "output": "diagrams/answer-to-settlement.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "lanes": [
+    {
+      "id": "work",
+      "label": "Answer window"
+    },
+    {
+      "id": "delivery",
+      "label": "Answer delivery"
+    },
+    {
+      "id": "rating",
+      "label": "User rating"
+    },
+    {
+      "id": "window",
+      "label": "Dispute window"
+    },
+    {
+      "id": "reply",
+      "label": "Dispute handling"
+    },
+    {
+      "id": "outcomes",
+      "label": "Outcomes"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "question",
+      "type": "frontend",
+      "label": "Submitted question",
+      "sublabel": "AD-30",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 154,
+          "label": "AD-30"
+        }
+      ],
+      "lane": "work",
+      "col": 0,
+      "width": 185
+    },
+    {
+      "id": "expired",
+      "type": "backend",
+      "label": "Cancel and refund",
+      "sublabel": "AD-30 · AD-47",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 154,
+          "label": "AD-30"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 171,
+          "label": "AD-47"
+        }
+      ],
+      "lane": "work",
+      "col": 1,
+      "width": 185
+    },
+    {
+      "id": "answer",
+      "type": "frontend",
+      "label": "Answer delivered",
+      "sublabel": "AD-37 · AD-51",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 161,
+          "label": "AD-37"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 175,
+          "label": "AD-51"
+        }
+      ],
+      "lane": "delivery",
+      "col": 0,
+      "width": 185
+    },
+    {
+      "id": "rate",
+      "type": "frontend",
+      "label": "Mandatory star rating",
+      "sublabel": "AD-40",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 164,
+          "label": "AD-40"
+        }
+      ],
+      "lane": "rating",
+      "col": 1,
+      "width": 185
+    },
+    {
+      "id": "dispute",
+      "type": "frontend",
+      "label": "User disputes once",
+      "sublabel": "AD-41",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        }
+      ],
+      "lane": "window",
+      "col": 0,
+      "width": 185
+    },
+    {
+      "id": "standard",
+      "type": "backend",
+      "label": "Net eligible for settlement",
+      "sublabel": "AD-43",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        }
+      ],
+      "lane": "window",
+      "col": 1,
+      "width": 185
+    },
+    {
+      "id": "reply",
+      "type": "frontend",
+      "label": "Astrologer replies once",
+      "sublabel": "AD-41 · AD-44",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 168,
+          "label": "AD-44"
+        }
+      ],
+      "lane": "reply",
+      "col": 0,
+      "width": 185
+    },
+    {
+      "id": "review",
+      "type": "security",
+      "label": "Escalate to Admin Review",
+      "sublabel": "AD-41",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 165,
+          "label": "AD-41"
+        }
+      ],
+      "lane": "reply",
+      "col": 1,
+      "width": 185
+    },
+    {
+      "id": "net",
+      "type": "backend",
+      "label": "Commission and net credit",
+      "sublabel": "AD-43",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 167,
+          "label": "AD-43"
+        }
+      ],
+      "lane": "outcomes",
+      "col": 0,
+      "width": 185
+    },
+    {
+      "id": "complaint",
+      "type": "external",
+      "label": "Separate Platform Complaint",
+      "sublabel": "AD-42",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 166,
+          "label": "AD-42"
+        }
+      ],
+      "lane": "outcomes",
+      "col": 1,
+      "width": 185
+    }
+  ],
+  "edges": [
+    {
+      "id": "question-to-expired",
+      "from": "question",
+      "to": "expired",
+      "label": "Unanswered at deadline · AD-30"
+    },
+    {
+      "id": "question-to-answer",
+      "from": "question",
+      "to": "answer",
+      "label": "Answer within 30 IST days · AD-30"
+    },
+    {
+      "id": "answer-to-rate",
+      "from": "answer",
+      "to": "rate",
+      "label": "Rate on delivery · AD-40"
+    },
+    {
+      "id": "answer-to-standard",
+      "from": "answer",
+      "to": "standard",
+      "label": "7 days with no dispute · AD-43"
+    },
+    {
+      "id": "answer-to-dispute",
+      "from": "answer",
+      "to": "dispute",
+      "label": "Dispute within 7 days · AD-41"
+    },
+    {
+      "id": "dispute-to-reply",
+      "from": "dispute",
+      "to": "reply",
+      "label": "Reply within 3 days · AD-41"
+    },
+    {
+      "id": "dispute-to-review",
+      "from": "dispute",
+      "to": "review",
+      "label": "No reply within 3 days · AD-41"
+    },
+    {
+      "id": "reply-to-net",
+      "from": "reply",
+      "to": "net",
+      "label": "After 7 days · AD-43"
+    },
+    {
+      "id": "reply-to-complaint",
+      "from": "reply",
+      "to": "complaint",
+      "label": "Optional within 7 days · AD-42"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Read the branches",
+      "items": [
+        "AD-40 — Written feedback is optional, and a rating or review does not block a dispute.",
+        "AD-42 / AD-43 — Platform Complaints are handled separately and do not hold settlement. The Admin Review branch shows the escalation only. The register does not give its outcome timing.",
+        "AD-30 / AD-71 — The answer deadline is the received date plus 30 calendar days in IST, through the end of that day."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Source decisions",
+      "items": [
+        "AD-30 — The answer deadline starts from question submission, not purchase. The astrologer must answer within 30 days (IST calendar days, AD-71). The deadline date is the received date + 30 calendar days (e.g. received 25 November → deadline 25 December), calculated from each question's own received date; the astrologer can answer until the end of the deadline day. If unanswered after the deadline day, the question is auto-cancelled and the User receives a refund. *(Amended 2026-11-26.) (Amended 2026-11-19.)*",
+        "AD-37 — No post-submission editing. The astrologer should use Preview before submitting. Once submitted, the User can immediately view the answer. (Replaces rejected proposal R-01.)",
+        "AD-40 — Rating & Review: immediately after the answer is delivered, the User gives a mandatory rating (1–5 stars); a written review is optional. Rating & Review does not block the User from raising a Dispute within 7 days. The enforcement mechanism is not confirmed (AP-10-01). *(Amended 2026-11-20: rating mandatory, written review optional; supersedes \"the User can immediately rate and write a review\".)*",
+        "AD-41 — Dispute: the User can raise a Dispute within 7 days after answer submission (IST calendar days, AD-71). Only one Dispute per question. The astrologer answers the Dispute once, within 3 days; if the astrologer does not answer within 3 days, the Dispute is escalated to Admin Review. The User cannot raise another Dispute after the Dispute Answer. *(Amended 2026-11-19.)*",
+        "AD-42 — Platform Complaint: the User may raise a separate Platform Complaint within seven days after the Dispute Answer. A Platform Complaint is separate from a Dispute and concerns inappropriate/improper answers. A Platform Complaint does not hold or block the astrologer's settlement/payment; the platform handles complaints separately. If inappropriate conduct is established, the Platform may separately decide on recovery/refund according to its own process. *(Amended 2026-11-19.)*",
+        "AD-43 — Settlement: the astrologer receives payment for completed work under the normal settlement rules. If no Dispute is raised within 7 days after the answer, commission is deducted, the net amount becomes eligible to move to the astrologer's side/settlement, and the question status becomes Settled. If a Dispute is raised, settlement follows the Dispute Answer, with commission/net credit after seven days. A Platform Complaint does not hold or block settlement (AD-42). *(Amended 2026-11-19.)*",
+        "AD-44 — Dispute Answer: maximum 1,500 characters; text reply only; no Answer Templates or Attachments. A Dispute Answer may include a remedy, which must also appear in the User's Remedy Tracker (AD-39). *(Amended 2026-11-19.)*"
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Appointments — Appointment statuses",
+    "output": "diagrams/appointment-status.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "mainPath": [
+    "confirmed",
+    "review",
+    "complete"
+  ],
+  "states": [
+    {
+      "id": "confirmed",
+      "type": "start",
+      "label": "Confirmed",
+      "sublabel": "AD-88 · AD-89",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 227,
+          "label": "AD-88"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 228,
+          "label": "AD-89"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "type": "active",
+      "label": "Under Review",
+      "sublabel": "AD-89",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 228,
+          "label": "AD-89"
+        }
+      ]
+    },
+    {
+      "id": "complete",
+      "type": "success",
+      "label": "Completed",
+      "sublabel": "AD-89 · AD-102",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 228,
+          "label": "AD-89"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 241,
+          "label": "AD-102"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Cancelled",
+      "sublabel": "AD-89 · AD-94 · AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 228,
+          "label": "AD-89"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 233,
+          "label": "AD-94"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ]
+    },
+    {
+      "id": "missed",
+      "type": "failure",
+      "label": "Missed / No-show",
+      "sublabel": "AD-89 · AD-96 · AD-98",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 228,
+          "label": "AD-89"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 235,
+          "label": "AD-96"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 237,
+          "label": "AD-98"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "confirmed-to-review",
+      "from": "confirmed",
+      "to": "review",
+      "label": "Open booking details · AD-89"
+    },
+    {
+      "id": "review-to-complete",
+      "from": "review",
+      "to": "complete",
+      "label": "End call and submit attachment · AD-102",
+      "note": "Send remedy details too if a remedy is required."
+    },
+    {
+      "id": "confirmed-to-cancelled",
+      "from": "confirmed",
+      "to": "cancelled",
+      "label": "Booking cancelled · AD-89"
+    },
+    {
+      "id": "confirmed-to-missed",
+      "from": "confirmed",
+      "to": "missed",
+      "label": "Still absent after grace period · AD-96"
+    }
+  ],
+  "cards": [
+    {
+      "title": "Start and finish",
+      "items": [
+        "AD-88 — Successful payment immediately produces Confirmed. There is no Pending or astrologer approval step after payment.",
+        "AD-102 — Ending the call opens the post-call section. Completion requires the attachment and any required remedy. There is no separate pending-attachment status.",
+        "AD-89 — Payment settlement status is separate from appointment status. Cancelled and Missed / No-show are alternate outcomes for booked appointments, not required steps after Confirmed."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

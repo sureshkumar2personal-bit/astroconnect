@@ -1,0 +1,208 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Managing Text-Based Question categories",
+    "output": "diagrams/question-categories.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "platform",
+      "label": "Platform categories"
+    },
+    {
+      "id": "own",
+      "label": "Astrologer’s own categories"
+    },
+    {
+      "id": "configuration",
+      "label": "Price and guidelines"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "platform",
+      "type": "frontend",
+      "label": "Platform categories",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "These categories are provided by the platform.",
+      "lane": "platform",
+      "col": 0
+    },
+    {
+      "id": "switch",
+      "type": "frontend",
+      "label": "Turn category On or Off",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "AD-172 lists On/Off for a platform category.",
+      "lane": "platform",
+      "col": 1
+    },
+    {
+      "id": "own",
+      "type": "frontend",
+      "label": "My own categories",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "The astrologer manages their own categories.",
+      "lane": "own",
+      "col": 0
+    },
+    {
+      "id": "name",
+      "type": "frontend",
+      "label": "Add or rename",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "A category name must be unique.",
+      "lane": "own",
+      "col": 1
+    },
+    {
+      "id": "remove",
+      "type": "frontend",
+      "label": "Turn off or delete",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "The astrologer can turn off or delete their own categories.",
+      "lane": "own",
+      "col": 2
+    },
+    {
+      "id": "enabled",
+      "type": "frontend",
+      "label": "Enabled category",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "For each category that is on, set the two prices.",
+      "lane": "configuration",
+      "col": 0
+    },
+    {
+      "id": "prices",
+      "type": "frontend",
+      "label": "General and Personal prices",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "Set one General price and one Personal price. Each must be above ₹0.",
+      "lane": "configuration",
+      "col": 1
+    },
+    {
+      "id": "guidelines",
+      "type": "frontend",
+      "label": "Own guidelines",
+      "sublabel": "AD-172",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 410,
+          "label": "AD-172"
+        }
+      ],
+      "explanation": "The astrologer can add their own guidelines. They are shown after the platform's guidelines.",
+      "lane": "configuration",
+      "col": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "platform-to-switch",
+      "from": "platform",
+      "to": "switch",
+      "label": "Set On/Off · AD-172"
+    },
+    {
+      "id": "own-to-name",
+      "from": "own",
+      "to": "name",
+      "label": "Use unique names · AD-172"
+    },
+    {
+      "id": "own-to-remove",
+      "from": "own",
+      "to": "remove",
+      "label": "Own category only · AD-172"
+    },
+    {
+      "id": "enabled-to-prices",
+      "from": "enabled",
+      "to": "prices",
+      "label": "Set both prices · AD-172"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Category actions · AD-172",
+      "items": [
+        "For platform categories, turn them on or off. For your own categories, add, rename, turn off or delete. Add and rename require unique names.",
+        "An enabled category has a General and a Personal price, each above ₹0. Your own guidelines follow the platform's guidelines."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Platform limits · AD-172",
+      "items": [
+        "The User question limit is 1,000 characters and the answer limit is 1,500. The shared monthly quota is 1,000 questions and resets on the 1st at 12:00 AM IST.",
+        "Purchased slots and campaigns stay in Campaign Management. Prototype Save changes only the Service Management page."
+      ]
+    }
+  ]
+}

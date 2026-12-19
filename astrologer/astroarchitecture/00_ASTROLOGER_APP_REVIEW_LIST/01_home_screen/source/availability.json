@@ -1,0 +1,114 @@
+{
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Home Screen — Online, Offline and DND",
+    "output": "availability.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "cards": [
+    {
+      "title": "Decision details",
+      "items": [
+        "AD-04 — Online: services can be available, subject to the individual Instant Call and Instant Chat switches.",
+        "AD-05 — Offline: Text-Based Questions and Appointments can still arrive. Instant Call and Instant Chat cannot arrive.",
+        "AD-07 — DND / Planned Unavailability: DND and Planned Unavailability are the same feature. While it is active, the astrologer is unavailable for all new services: no new Text-Based Questions, Appointments, Instant Calls, Instant Chats, online/offline consultations, or other services — including subscription-based requests — can be purchased, booked, submitted, or started. Existing confirmed appointments remain valid obligations (AD-09). DND takes priority over the individual Instant Call and Instant Chat switches. *(Amended 2026-11-19. Amended 2026-11-20 (AP-01-14): new-service availability separated from existing confirmed appointments; supersedes \"unavailable for all services — Text-Based Questions, Appointments, …\".)*",
+        "AD-08 — Turning DND OFF does not automatically make the astrologer Online. The astrologer must independently select Online or Offline.",
+        "AD-06 — Only Instant Call and Instant Chat have individual ON/OFF switches. Text-Based Questions and Appointments have no individual availability switches.",
+        "AD-09 — Planned Unavailability: the astrologer can specify a future unavailable period (for example, 10 days), and can edit or cancel it. During the selected period no new services can be purchased, booked, submitted, or started (AD-07, AD-74). Existing confirmed appointments remain valid when DND / Planned Unavailability is activated. Closing a date that contains confirmed appointments is a separate appointment workflow (date closure, AD-94). *(Amended 2026-11-19. Amended 2026-11-20: confirmed appointments remain valid; supersedes the earlier rule that booked appointments in the period are cancelled with a full refund and the date blocked.)*",
+        "AD-164 — Offline vs DND: Offline means the astrologer is not accepting that instant service; DND means the astrologer is unavailable for new services across the platform. Appointments may still arrive when the astrologer is Offline (AD-05), but not while DND is active (AD-74).",
+        "AD-165 — DND confirmation and indicator: turning DND on first shows a confirmation, and DND takes effect only when the astrologer confirms. The message shown is: \"DND Mode is ON. You will not appear online, receive new appointments, or receive any consultation requests.\" While DND is ON the app clearly indicates DND Mode is ON on Home, and the astrologer can turn DND OFF at any time. Turning DND OFF restores the ability to receive new requests; the astrologer then chooses Online or Offline (AD-08). Existing confirmed appointments remain valid (AD-07, AD-09). Activation restriction during an ongoing Instant Call/Chat stays (AD-74)."
+      ],
+      "dot": "cyan"
+    }
+  ],
+  "schema_version": 3,
+  "mainPath": [
+    "step-0",
+    "step-1",
+    "step-2"
+  ],
+  "states": [
+    {
+      "id": "step-0",
+      "label": "Online",
+      "sublabel": "AD-04 · AD-06",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 109,
+          "label": "AD-04"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 111,
+          "label": "AD-06"
+        }
+      ],
+      "type": "start"
+    },
+    {
+      "id": "step-1",
+      "label": "DND",
+      "sublabel": "AD-07 · AD-09",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 112,
+          "label": "AD-07"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 114,
+          "label": "AD-09"
+        }
+      ],
+      "type": "active"
+    },
+    {
+      "id": "step-2",
+      "label": "Offline",
+      "sublabel": "AD-05 · AD-164",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 110,
+          "label": "AD-05"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 133,
+          "label": "AD-164"
+        }
+      ],
+      "type": "neutral"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "step-0-to-step-1",
+      "from": "step-0",
+      "to": "step-1",
+      "label": "Confirm DND · AD-165"
+    },
+    {
+      "id": "step-1-to-step-2",
+      "from": "step-1",
+      "to": "step-2",
+      "label": "DND off, choose Offline · AD-08"
+    },
+    {
+      "id": "choose-online",
+      "from": "step-1",
+      "to": "step-0",
+      "label": "DND off, choose Online · AD-08"
+    }
+  ]
+}

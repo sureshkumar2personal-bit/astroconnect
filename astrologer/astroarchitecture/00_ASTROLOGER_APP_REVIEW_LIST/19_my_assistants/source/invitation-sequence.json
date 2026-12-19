@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "From invitation to Installation Dashboard",
+    "output": "diagrams/invitation-sequence.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "participants": [
+    {
+      "id": "astrologer",
+      "type": "external",
+      "label": "Astrologer",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "Invites an Assistant or Editor and can copy and share the invitation link."
+    },
+    {
+      "id": "assistants",
+      "type": "frontend",
+      "label": "My Assistants",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "Records the name, email, Indian mobile number, role and permissions, and provides a link valid for 7 days."
+    },
+    {
+      "id": "assistant",
+      "type": "external",
+      "label": "Assistant or Editor",
+      "sublabel": "AD-173 · AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 418,
+          "label": "AD-173"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "Opens the shared link, verifies email, sets a password and accepts."
+    },
+    {
+      "id": "invitation",
+      "type": "frontend",
+      "label": "Invitation page",
+      "sublabel": "AD-186",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        }
+      ],
+      "explanation": "Shows inviter, role, email and valid-until date, then guides acceptance."
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Assistant portal",
+      "sublabel": "AD-186 · AD-188",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 419,
+          "label": "AD-186"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 420,
+          "label": "AD-188"
+        }
+      ],
+      "explanation": "The separate portal starts at Installation Dashboard after acceptance or later sign-in."
+    }
+  ],
+  "messages": [
+    {
+      "id": "invite",
+      "from": "astrologer",
+      "to": "assistants",
+      "y": 164,
+      "label": "Invite by email · AD-173"
+    },
+    {
+      "id": "ready-link",
+      "from": "assistants",
+      "to": "astrologer",
+      "y": 211,
+      "label": "Copy link · AD-186",
+      "variant": "return"
+    },
+    {
+      "id": "share",
+      "from": "astrologer",
+      "to": "assistant",
+      "y": 258,
+      "label": "Share invitation link · AD-186"
+    },
+    {
+      "id": "open",
+      "from": "assistant",
+      "to": "invitation",
+      "y": 305,
+      "label": "Open link · AD-186"
+    },
+    {
+      "id": "code",
+      "from": "invitation",
+      "to": "assistant",
+      "y": 352,
+      "label": "Email 6-digit code · AD-186",
+      "variant": "security"
+    },
+    {
+      "id": "verify",
+      "from": "assistant",
+      "to": "invitation",
+      "y": 399,
+      "label": "Verify email · AD-186"
+    },
+    {
+      "id": "password",
+      "from": "assistant",
+      "to": "invitation",
+      "y": 446,
+      "label": "Set password · AD-186"
+    },
+    {
+      "id": "accept",
+      "from": "assistant",
+      "to": "invitation",
+      "y": 493,
+      "label": "Accept invitation · AD-186"
+    },
+    {
+      "id": "active",
+      "from": "invitation",
+      "to": "assistant",
+      "y": 540,
+      "label": "Account Active · AD-173",
+      "variant": "return"
+    },
+    {
+      "id": "open-portal",
+      "from": "assistant",
+      "to": "portal",
+      "y": 587,
+      "label": "Open portal · AD-186"
+    },
+    {
+      "id": "dashboard",
+      "from": "portal",
+      "to": "assistant",
+      "y": 634,
+      "label": "Installation Dashboard · AD-188",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Invitation link · AD-173 and AD-186",
+      "items": [
+        "The Astrologer App keeps the invitation valid for 7 days. Resend creates a new link and invalidates the old one.",
+        "The invitation page explains expired, revoked, replaced, already-used and unknown links."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Prototype difference · AD-186",
+      "items": [
+        "The prototype link only works in the browser where it was created, and displays the verification code on screen. The confirmed flow sends it by email."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Return later · AD-186 and AD-188",
+      "items": [
+        "The assistant can sign in to the portal later with email and password. Installation Dashboard is the first page after signing in or accepting the invitation."
+      ]
+    }
+  ]
+}

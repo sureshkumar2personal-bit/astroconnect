@@ -1,0 +1,381 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Settings and Preferences",
+    "output": "diagrams/settings-tree.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "direction": "right",
+    "gapX": 42,
+    "gapY": 24,
+    "nodeW": 154,
+    "nodeMaxW": 254
+  },
+  "nodes": [
+    {
+      "id": "settings",
+      "label": "Settings & Preferences",
+      "sublabel": "AD-152–AD-157",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 369,
+          "label": "AD-152"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 371,
+          "label": "AD-154"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "label": "Account Settings",
+      "parent": "settings",
+      "sublabel": "AD-152",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 369,
+          "label": "AD-152"
+        }
+      ]
+    },
+    {
+      "id": "account-1",
+      "label": "Account details & contact",
+      "parent": "account",
+      "sublabel": "AD-152",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 369,
+          "label": "AD-152"
+        }
+      ]
+    },
+    {
+      "id": "account-2",
+      "label": "Password & login activity",
+      "parent": "account",
+      "sublabel": "AD-152",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 369,
+          "label": "AD-152"
+        }
+      ]
+    },
+    {
+      "id": "alerts",
+      "label": "Notification Preferences",
+      "parent": "settings",
+      "sublabel": "AD-153",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 370,
+          "label": "AD-153"
+        }
+      ]
+    },
+    {
+      "id": "alerts-1",
+      "label": "Push, sound & vibration",
+      "parent": "alerts",
+      "sublabel": "AD-153",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 370,
+          "label": "AD-153"
+        }
+      ]
+    },
+    {
+      "id": "alerts-2",
+      "label": "Category & event preferences",
+      "parent": "alerts",
+      "sublabel": "AD-153",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 370,
+          "label": "AD-153"
+        }
+      ]
+    },
+    {
+      "id": "alerts-3",
+      "label": "Mandatory security alerts",
+      "parent": "alerts",
+      "sublabel": "AD-153",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 370,
+          "label": "AD-153"
+        }
+      ]
+    },
+    {
+      "id": "regional",
+      "label": "Language and Regional Settings",
+      "parent": "settings",
+      "sublabel": "AD-154",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 371,
+          "label": "AD-154"
+        }
+      ]
+    },
+    {
+      "id": "regional-1",
+      "label": "App language & date format",
+      "parent": "regional",
+      "sublabel": "AD-154",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 371,
+          "label": "AD-154"
+        }
+      ]
+    },
+    {
+      "id": "regional-2",
+      "label": "Time zone (IST by default)",
+      "parent": "regional",
+      "sublabel": "AD-154",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 371,
+          "label": "AD-154"
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "label": "App Preferences",
+      "parent": "settings",
+      "sublabel": "AD-155",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 372,
+          "label": "AD-155"
+        }
+      ]
+    },
+    {
+      "id": "app-1",
+      "label": "Light & Dark Mode",
+      "parent": "app",
+      "sublabel": "AD-155",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 372,
+          "label": "AD-155"
+        }
+      ]
+    },
+    {
+      "id": "app-2",
+      "label": "Camera, mic & file access",
+      "parent": "app",
+      "sublabel": "AD-155",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 372,
+          "label": "AD-155"
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy and Security",
+      "parent": "settings",
+      "sublabel": "AD-156",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 373,
+          "label": "AD-156"
+        }
+      ]
+    },
+    {
+      "id": "privacy-1",
+      "label": "Policy, terms & privacy info",
+      "parent": "privacy",
+      "sublabel": "AD-156",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 373,
+          "label": "AD-156"
+        }
+      ]
+    },
+    {
+      "id": "privacy-2",
+      "label": "Sessions & other-device logout",
+      "parent": "privacy",
+      "sublabel": "AD-156",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 373,
+          "label": "AD-156"
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "label": "About and Account Actions",
+      "parent": "settings",
+      "sublabel": "AD-157",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        }
+      ]
+    },
+    {
+      "id": "about-1",
+      "label": "App version & About",
+      "parent": "about",
+      "sublabel": "AD-157",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        }
+      ]
+    },
+    {
+      "id": "about-2",
+      "label": "Logout",
+      "parent": "about",
+      "sublabel": "AD-157",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        }
+      ]
+    },
+    {
+      "id": "about-3",
+      "label": "Deactivation & deletion requests",
+      "parent": "about",
+      "sublabel": "AD-157",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 374,
+          "label": "AD-157"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Account Settings · AD-152",
+      "items": [
+        "Account details",
+        "Registered mobile and email",
+        "Change Password",
+        "Login/Security Activity"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Notification Preferences · AD-153",
+      "items": [
+        "Push notifications On/Off",
+        "Sound/Vibration",
+        "Category-specific preferences",
+        "Event-specific preferences",
+        "Mandatory important security alerts"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Language and Regional Settings · AD-154",
+      "items": [
+        "English, Tamil and other supported app languages",
+        "Date format",
+        "Time zone (IST by default)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "App Preferences · AD-155",
+      "items": [
+        "Light Mode",
+        "Dark Mode",
+        "Camera permissions",
+        "Microphone permissions",
+        "Photos/Files access"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Privacy and Security · AD-156",
+      "items": [
+        "Privacy Policy",
+        "Terms and Conditions",
+        "Data/Privacy Information",
+        "Active Login Sessions",
+        "Logout from other devices"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "About and Account Actions · AD-157",
+      "items": [
+        "App Version",
+        "About AstroConnect",
+        "Logout",
+        "Request Account Deactivation",
+        "Request Account Deletion"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Rules to remember",
+      "items": [
+        "AD-150 and AD-153: Important security alerts are mandatory. AD-151: Preferences for optional notifications are independent of Service Availability.",
+        "AD-154: IST is the default time zone. AD-71 and X-15: calendar-day business rules use IST.",
+        "AD-157: Both account requests go to Platform Admin for approval."
+      ]
+    }
+  ]
+}

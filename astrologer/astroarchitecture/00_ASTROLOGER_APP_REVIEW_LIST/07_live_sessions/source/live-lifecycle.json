@@ -1,0 +1,179 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Live Sessions — Schedule, pause and end a Live",
+    "output": "diagrams/live-lifecycle.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "parentHref": "architecture.html"
+  },
+  "mainPath": [
+    "scheduled",
+    "live",
+    "ended"
+  ],
+  "states": [
+    {
+      "id": "scheduled",
+      "type": "waiting",
+      "label": "Scheduled",
+      "sublabel": "AD-112 · AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "explanation": "Create Live is disabled while a Live is scheduled. Cancelling that scheduled Live frees the month."
+    },
+    {
+      "id": "live",
+      "type": "active",
+      "label": "Live",
+      "sublabel": "AD-114 · AD-116",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 268,
+          "label": "AD-114"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 270,
+          "label": "AD-116"
+        }
+      ],
+      "explanation": "Live may be started from a confirmed scheduled session or by choosing Start Now."
+    },
+    {
+      "id": "paused",
+      "type": "waiting",
+      "label": "Paused",
+      "sublabel": "AD-116",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 270,
+          "label": "AD-116"
+        }
+      ],
+      "explanation": "The astrologer must resume within five minutes or the Live ends automatically."
+    },
+    {
+      "id": "ended",
+      "type": "success",
+      "label": "Ended",
+      "sublabel": "AD-116 · AD-169",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 270,
+          "label": "AD-116"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 138,
+          "label": "AD-169"
+        }
+      ],
+      "explanation": "Completed and ended sessions save automatically to Live History. History uses Completed or Ended early. There is no replay."
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Cancelled",
+      "sublabel": "AD-112 · AD-118 · AD-171",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 272,
+          "label": "AD-118"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 140,
+          "label": "AD-171"
+        }
+      ],
+      "explanation": "Cancelling a scheduled Live frees the month. Notify the selected audience."
+    }
+  ],
+  "transitions": [
+    {
+      "id": "scheduled-to-live",
+      "from": "scheduled",
+      "to": "live",
+      "label": "Start Live · AD-114",
+      "note": "The selected audience receives Live Started (AD-118)."
+    },
+    {
+      "id": "live-to-ended",
+      "from": "live",
+      "to": "ended",
+      "label": "Live ends · AD-169"
+    },
+    {
+      "id": "scheduled-to-cancelled",
+      "from": "scheduled",
+      "to": "cancelled",
+      "label": "Cancel scheduled Live · AD-112",
+      "note": "Notify the selected audience (AD-118)."
+    },
+    {
+      "id": "live-to-paused",
+      "from": "live",
+      "to": "paused",
+      "label": "Pause · AD-116"
+    },
+    {
+      "id": "paused-to-live",
+      "from": "paused",
+      "to": "live",
+      "label": "Resume within 5 min · AD-116"
+    },
+    {
+      "id": "paused-to-ended",
+      "from": "paused",
+      "to": "ended",
+      "label": "No resume within 5 min · AD-116",
+      "note": "The Live ends automatically."
+    }
+  ],
+  "cards": [
+    {
+      "title": "Two ways to enter Live",
+      "items": [
+        "AD-114 / AD-171 — Schedule Live enters the Scheduled path. Start Now enters Live after preview and confirmation.",
+        "AD-112 / AD-171 — A scheduled Live can be cancelled and the astrologer may schedule another Live that month."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Exceptions and History",
+      "items": [
+        "AD-118 — Notify users if the astrologer does not show. For a technical interruption, attempt to resume. If it cannot continue, record the interruption and notify users.",
+        "AD-169 — Completed and ended sessions save automatically to Live History. There is no replay (AD-117).",
+        "AD-113 — Live is free. Paid Live is unavailable."
+      ],
+      "dot": "cyan"
+    }
+  ]
+}

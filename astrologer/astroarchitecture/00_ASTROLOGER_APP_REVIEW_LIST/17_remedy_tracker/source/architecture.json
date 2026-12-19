@@ -1,0 +1,767 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Remedy Tracker screens and sources",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    },
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "Astrologer App area"
+        },
+        "external": {
+          "label": "User App or Platform Admin"
+        }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "home",
+      "type": "frontend",
+      "label": "Home quick action",
+      "sublabel": "AD-21",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 124,
+          "label": "AD-21"
+        }
+      ],
+      "explanation": "Home lists Remedy Tracker among its four quick actions.",
+      "pos": [
+        32,
+        25
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "overview",
+      "type": "frontend",
+      "label": "Remedy Tracker Overview",
+      "sublabel": "AD-174",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        }
+      ],
+      "explanation": "Overview has four summary cards, remedy assignment counts, search and filters, sorting and Remedy Performance.",
+      "pos": [
+        582,
+        25
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "active-card",
+      "type": "frontend",
+      "label": "Active assignments card",
+      "sublabel": "AD-174",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        }
+      ],
+      "explanation": "The Active assignments card opens Assignments.",
+      "pos": [
+        32,
+        101
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "assignments",
+      "type": "frontend",
+      "label": "Assignments",
+      "sublabel": "AD-174 · AD-176",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 397,
+          "label": "AD-176"
+        }
+      ],
+      "explanation": "Assign an Active Saved Method with a User, service reference, start and duration. The assignment has its own ID and snapshot.",
+      "href": "assignment-status.html",
+      "pos": [
+        582,
+        101
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "attention-card",
+      "type": "frontend",
+      "label": "Need attention card",
+      "sublabel": "AD-174",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        }
+      ],
+      "explanation": "The Need attention card opens the Needs Attention screen.",
+      "pos": [
+        32,
+        177
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "attention",
+      "type": "frontend",
+      "label": "Needs Attention",
+      "sublabel": "AD-174 · AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Shows assignments matching the attention reasons. Filter by reason and service.",
+      "href": "progress-and-history.html",
+      "pos": [
+        582,
+        177
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "frontend",
+      "label": "Row with summary cards",
+      "sublabel": "AD-174",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        }
+      ],
+      "explanation": "Saved Methods and History are tabs in this row.",
+      "pos": [
+        32,
+        253
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "saved-history",
+      "type": "frontend",
+      "label": "Saved Methods & History tabs",
+      "sublabel": "AD-174 · AD-175 · AD-178",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 396,
+          "label": "AD-175"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 399,
+          "label": "AD-178"
+        }
+      ],
+      "explanation": "Saved Methods has Platform Templates and My Saved Methods. History holds completed, stopped and cancelled assignments and archived methods.",
+      "drilldowns": [
+        {
+          "label": "Saved method states",
+          "href": "saved-method-status.html",
+          "diagram_type": "lifecycle"
+        },
+        {
+          "label": "Progress and History",
+          "href": "progress-and-history.html",
+          "diagram_type": "dataflow"
+        }
+      ],
+      "pos": [
+        582,
+        253
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "templates",
+      "type": "external",
+      "label": "Read-only Platform Templates",
+      "sublabel": "AD-175",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 396,
+          "label": "AD-175"
+        }
+      ],
+      "explanation": "Provided by Platform Admin, with preview and use actions.",
+      "pos": [
+        32,
+        329
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "own-method",
+      "type": "frontend",
+      "label": "My Saved Methods",
+      "sublabel": "AD-175",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 396,
+          "label": "AD-175"
+        }
+      ],
+      "explanation": "Using a template creates the astrologer's own editable copy. Only Active methods can be assigned.",
+      "pos": [
+        582,
+        329
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "text-answers",
+      "type": "frontend",
+      "label": "Text & Dispute Answers",
+      "sublabel": "AD-39 · AD-44 · X-08",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 163,
+          "label": "AD-39"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 168,
+          "label": "AD-44"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 613,
+          "label": "X-08"
+        }
+      ],
+      "explanation": "The astrologer may prescribe a remedy in an answer, including a Dispute Answer.",
+      "pos": [
+        32,
+        405
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "user-remedy",
+      "type": "external",
+      "label": "User Remedy Tracker",
+      "sublabel": "AD-22 · AD-39 · X-08",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 125,
+          "label": "AD-22"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 163,
+          "label": "AD-39"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 613,
+          "label": "X-08"
+        }
+      ],
+      "explanation": "Prescribed remedies, including those from Dispute Answers, appear in the User Remedy Tracker.",
+      "pos": [
+        582,
+        405
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "appointment",
+      "type": "frontend",
+      "label": "Appointment after End Call",
+      "sublabel": "AD-102 · AD-163",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 241,
+          "label": "AD-102"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 394,
+          "label": "AD-163"
+        }
+      ],
+      "explanation": "Send notes, recommendations or reports and a remedy when required. These stay associated with the Appointment ID.",
+      "pos": [
+        32,
+        481
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "user-appt",
+      "type": "external",
+      "label": "User Remedy Tracker",
+      "sublabel": "AD-39 · AD-163 · X-23",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 163,
+          "label": "AD-39"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 394,
+          "label": "AD-163"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 628,
+          "label": "X-23"
+        }
+      ],
+      "explanation": "Appointment records preserve the User and originating consultation relationship. X-23 aligns the link to the original consultation.",
+      "pos": [
+        582,
+        481
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "method-assignment",
+      "type": "frontend",
+      "label": "Saved Method assignment",
+      "sublabel": "AD-176",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 397,
+          "label": "AD-176"
+        }
+      ],
+      "explanation": "The astrologer assigns an Active method with a service reference: Text Questions, Appointments, Instant Call or Instant Chat.",
+      "pos": [
+        32,
+        557
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "user-progress",
+      "type": "external",
+      "label": "User App progress",
+      "sublabel": "AD-177 · AD-22",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 125,
+          "label": "AD-22"
+        }
+      ],
+      "explanation": "The User sets daily status and submits final completion. How the User sees the assignment and sends updates remains open under AP-17-01.",
+      "pos": [
+        582,
+        557
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "service-records",
+      "type": "frontend",
+      "label": "Service-prescribed records",
+      "sublabel": "AD-163 · AD-174 · AD-39",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 394,
+          "label": "AD-163"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 395,
+          "label": "AD-174"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 163,
+          "label": "AD-39"
+        }
+      ],
+      "explanation": "AD-163 links appointment notes, remedies, recommendations and reports to the User and original record. AD-174 removed the read-only records panel from Overview.",
+      "pos": [
+        32,
+        633
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "record-location",
+      "type": "frontend",
+      "label": "Astrologer records location",
+      "sublabel": "AP-17-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 576,
+          "label": "AP-17-02"
+        }
+      ],
+      "explanation": "Confirm where Text and Dispute Answer remedies and appointment records appear, or whether AD-163 changes.",
+      "pos": [
+        582,
+        633
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "external-apps",
+      "type": "external",
+      "label": "Platform Admin & User App",
+      "sublabel": "AD-175 · AD-177",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 396,
+          "label": "AD-175"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 398,
+          "label": "AD-177"
+        }
+      ],
+      "explanation": "Platform Admin supplies read-only templates. The User reports progress in the User App.",
+      "pos": [
+        32,
+        709
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "template-progress",
+      "type": "frontend",
+      "label": "Template & User App rules",
+      "sublabel": "AP-17-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 575,
+          "label": "AP-17-01"
+        }
+      ],
+      "explanation": "Who creates, updates or removes templates, whether updates reach copies, and how Users see assignments and send updates remain open.",
+      "pos": [
+        582,
+        709
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "user-fields",
+      "type": "external",
+      "label": "User Remedy Tracker",
+      "sublabel": "X-08 · X-23",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 613,
+          "label": "X-08"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 628,
+          "label": "X-23"
+        }
+      ],
+      "explanation": "These entries align User-only completion, Dispute Answer remedies and links to the originating consultation.",
+      "pos": [
+        32,
+        785
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "fields-open",
+      "type": "external",
+      "label": "User App remedy fields",
+      "sublabel": "P-16-01 · X-08 · X-23",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 613,
+          "label": "P-16-01 via X-08"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 613,
+          "label": "X-08"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 628,
+          "label": "X-23"
+        }
+      ],
+      "explanation": "The User App remedy field list remains open.",
+      "pos": [
+        582,
+        785
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "main-tabs",
+      "type": "frontend",
+      "label": "Five bottom tabs",
+      "sublabel": "AD-03",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        }
+      ],
+      "explanation": "The five main tabs are Home, My Work, Live, Earnings and Profile.",
+      "pos": [
+        32,
+        861
+      ],
+      "size": [
+        252,
+        55
+      ]
+    },
+    {
+      "id": "placement",
+      "type": "frontend",
+      "label": "Remedy Tracker placement",
+      "sublabel": "AP-GL-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 445,
+          "label": "AP-GL-02"
+        }
+      ],
+      "explanation": "The review list does not document which of the five main tabs contains Remedy Tracker.",
+      "pos": [
+        582,
+        861
+      ],
+      "size": [
+        252,
+        55
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "home-to-overview",
+      "from": "home",
+      "to": "overview",
+      "label": "Open Remedy Tracker · AD-21"
+    },
+    {
+      "id": "active-card-to-assignments",
+      "from": "active-card",
+      "to": "assignments",
+      "label": "Open Assignments · AD-174"
+    },
+    {
+      "id": "attention-card-to-attention",
+      "from": "attention-card",
+      "to": "attention",
+      "label": "Open Needs Attention · AD-174"
+    },
+    {
+      "id": "summary-to-saved-history",
+      "from": "summary",
+      "to": "saved-history",
+      "label": "Open tabs · AD-174"
+    },
+    {
+      "id": "templates-to-own-method",
+      "from": "templates",
+      "to": "own-method",
+      "label": "Creates editable copy · AD-175"
+    },
+    {
+      "id": "text-answers-to-user-remedy",
+      "from": "text-answers",
+      "to": "user-remedy",
+      "label": "Prescribed remedy · AD-39 / X-08"
+    },
+    {
+      "id": "appointment-to-user-appt",
+      "from": "appointment",
+      "to": "user-appt",
+      "label": "Remedy & consultation link · AD-39 / X-23"
+    },
+    {
+      "id": "method-assignment-to-user-progress",
+      "from": "method-assignment",
+      "to": "user-progress",
+      "label": "User reports progress · AD-177"
+    },
+    {
+      "id": "service-records-to-record-location",
+      "from": "service-records",
+      "to": "record-location",
+      "label": "PENDING DISCUSSION AP-17-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "external-apps-to-template-progress",
+      "from": "external-apps",
+      "to": "template-progress",
+      "label": "PENDING DISCUSSION AP-17-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "user-fields-to-fields-open",
+      "from": "user-fields",
+      "to": "fields-open",
+      "label": "PENDING DISCUSSION P-16-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "main-tabs-to-placement",
+      "from": "main-tabs",
+      "to": "placement",
+      "label": "PENDING DISCUSSION AP-GL-02",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Remedy Tracker screens · AD-174",
+      "items": [
+        "Overview, Saved Methods, Assignments, Needs Attention and History. The four cards are Active assignments, Need attention, Completed in November and Overall completion rate.",
+        "Overview shows Started, Ongoing, Skipped and Completed assignment counts and Remedy Performance. Saved Methods and History are tabs in the summary-card row."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Service records and assignments",
+      "items": [
+        "AD-39 and AD-163: Links to prescribed remedies and appointment records preserve the service context. Their Astrologer App screen location remains open (AP-17-02).",
+        "AD-176: A Saved Method assignment has its own ID and snapshot, and references Text Questions, Appointments, Instant Chat or Instant Call."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "User App alignment",
+      "items": [
+        "X-08: Dispute Answer remedies reach the User Remedy Tracker. Only the User marks completion and may upload support.",
+        "X-23: Appointment records retain a link to the originating consultation. User App remedy fields are open under P-16-01."
+      ]
+    }
+  ]
+}

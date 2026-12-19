@@ -1,0 +1,1322 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Profile and Verification — Architecture",
+    "output": "diagrams/architecture.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "link_mode": "local-only",
+      "revision": "65c6558fcc0f1672ed8da739227d975401da9326"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry-0",
+      "type": "frontend",
+      "label": "Profile tab",
+      "sublabel": "AD-03 · AD-79",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        }
+      ],
+      "pos": [
+        30,
+        32
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-0",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-03 · AD-79",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 108,
+          "label": "AD-03"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        }
+      ],
+      "pos": [
+        555,
+        32
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-1",
+      "type": "frontend",
+      "label": "Header profile menu",
+      "sublabel": "AD-191",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 423,
+          "label": "AD-191"
+        }
+      ],
+      "pos": [
+        30,
+        124
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-1",
+      "type": "frontend",
+      "label": "View Profile",
+      "sublabel": "AD-191",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 423,
+          "label": "AD-191"
+        }
+      ],
+      "pos": [
+        555,
+        124
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-2",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-80",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 212,
+          "label": "AD-80"
+        }
+      ],
+      "pos": [
+        30,
+        216
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-2",
+      "type": "frontend",
+      "label": "Personal Information",
+      "sublabel": "AD-79 · AD-80",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 212,
+          "label": "AD-80"
+        }
+      ],
+      "pos": [
+        555,
+        216
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Personal Information covers name, photo, birth date, gender, mobile, email, location and bio."
+    },
+    {
+      "id": "entry-3",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-81",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 213,
+          "label": "AD-81"
+        }
+      ],
+      "pos": [
+        30,
+        308
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-3",
+      "type": "frontend",
+      "label": "Professional Information",
+      "sublabel": "AD-79 · AD-81",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 213,
+          "label": "AD-81"
+        }
+      ],
+      "pos": [
+        555,
+        308
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Professional Information covers Astrologer ID, experience, education, certifications, professional introduction and languages."
+    },
+    {
+      "id": "entry-4",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-82",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 214,
+          "label": "AD-82"
+        }
+      ],
+      "pos": [
+        30,
+        400
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-4",
+      "type": "frontend",
+      "label": "Astrology Expertise",
+      "sublabel": "AD-79 · AD-82",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 214,
+          "label": "AD-82"
+        }
+      ],
+      "pos": [
+        555,
+        400
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Astrology Expertise covers types of astrology, specializations, areas of expertise and consultation languages."
+    },
+    {
+      "id": "entry-5",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-83",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 215,
+          "label": "AD-83"
+        }
+      ],
+      "pos": [
+        30,
+        492
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-5",
+      "type": "frontend",
+      "label": "Profile Media",
+      "sublabel": "AD-79 · AD-83",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 215,
+          "label": "AD-83"
+        }
+      ],
+      "pos": [
+        555,
+        492
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Profile Media holds the profile photo, optional introduction video, qualification documents and supporting documents."
+    },
+    {
+      "id": "entry-6",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        30,
+        584
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-6",
+      "type": "frontend",
+      "label": "Service Information",
+      "sublabel": "AD-79 · AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        555,
+        584
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Service Information links to Text Questions, Appointments, Instant Call and Instant Chat. Manage pricing and availability in the respective modules."
+    },
+    {
+      "id": "entry-7",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        30,
+        676
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-7",
+      "type": "frontend",
+      "label": "Verification",
+      "sublabel": "AD-79 · AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        555,
+        676
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Verification shows KYC, identity and certificate verification status fields and offers document re-upload."
+    },
+    {
+      "id": "entry-8",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-86",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        }
+      ],
+      "pos": [
+        30,
+        768
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-8",
+      "type": "frontend",
+      "label": "Profile Preview",
+      "sublabel": "AD-79 · AD-86",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        }
+      ],
+      "pos": [
+        555,
+        768
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Profile Preview shows the User App view. Profile Completion provides a completion indicator."
+    },
+    {
+      "id": "entry-9",
+      "type": "frontend",
+      "label": "Profile",
+      "sublabel": "AD-79 · AD-86",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        }
+      ],
+      "pos": [
+        30,
+        860
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-9",
+      "type": "frontend",
+      "label": "Profile Completion",
+      "sublabel": "AD-79 · AD-86",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 211,
+          "label": "AD-79"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        }
+      ],
+      "pos": [
+        555,
+        860
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Profile Preview shows the User App view. Profile Completion provides a completion indicator."
+    },
+    {
+      "id": "entry-10",
+      "type": "frontend",
+      "label": "Service Information",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        30,
+        952
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-10",
+      "type": "frontend",
+      "label": "Text Questions",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        555,
+        952
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Pricing and availability are managed in the respective service modules."
+    },
+    {
+      "id": "entry-11",
+      "type": "frontend",
+      "label": "Service Information",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        30,
+        1044
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-11",
+      "type": "frontend",
+      "label": "Appointments",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        555,
+        1044
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Pricing and availability are managed in the respective service modules."
+    },
+    {
+      "id": "entry-12",
+      "type": "frontend",
+      "label": "Service Information",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        30,
+        1136
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-12",
+      "type": "frontend",
+      "label": "Instant Call",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        555,
+        1136
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Pricing and availability are managed in the respective service modules."
+    },
+    {
+      "id": "entry-13",
+      "type": "frontend",
+      "label": "Service Information",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        30,
+        1228
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-13",
+      "type": "frontend",
+      "label": "Instant Chat",
+      "sublabel": "AD-84",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 216,
+          "label": "AD-84"
+        }
+      ],
+      "pos": [
+        555,
+        1228
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Pricing and availability are managed in the respective service modules."
+    },
+    {
+      "id": "entry-14",
+      "type": "frontend",
+      "label": "Verification",
+      "sublabel": "AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        30,
+        1320
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-14",
+      "type": "frontend",
+      "label": "KYC, identity and certificate status",
+      "sublabel": "AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        555,
+        1320
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-15",
+      "type": "frontend",
+      "label": "Verification",
+      "sublabel": "AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        30,
+        1412
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-15",
+      "type": "frontend",
+      "label": "Re-upload documents",
+      "sublabel": "AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        555,
+        1412
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-16",
+      "type": "frontend",
+      "label": "Profile Preview",
+      "sublabel": "AD-86 · X-24",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 629,
+          "label": "X-24"
+        }
+      ],
+      "pos": [
+        30,
+        1504
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-16",
+      "type": "external",
+      "label": "User App profile",
+      "sublabel": "AD-86 · X-24",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 629,
+          "label": "X-24"
+        }
+      ],
+      "pos": [
+        555,
+        1504
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-17",
+      "type": "frontend",
+      "label": "Profile Completion",
+      "sublabel": "AD-86",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        }
+      ],
+      "pos": [
+        30,
+        1596
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-17",
+      "type": "frontend",
+      "label": "Completion indicator",
+      "sublabel": "AD-86",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 218,
+          "label": "AD-86"
+        }
+      ],
+      "pos": [
+        555,
+        1596
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-18",
+      "type": "frontend",
+      "label": "Verified astrologer",
+      "sublabel": "AD-112 · AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        30,
+        1688
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-18",
+      "type": "frontend",
+      "label": "Live Sessions",
+      "sublabel": "AD-112 · AD-85",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        }
+      ],
+      "pos": [
+        555,
+        1688
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-19",
+      "type": "frontend",
+      "label": "DND / Planned Unavailability",
+      "sublabel": "AD-74 · X-12",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 192,
+          "label": "AD-74"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 617,
+          "label": "X-12"
+        }
+      ],
+      "pos": [
+        30,
+        1780
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-19",
+      "type": "external",
+      "label": "User App profile",
+      "sublabel": "AD-74 · X-12",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 192,
+          "label": "AD-74"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 617,
+          "label": "X-12"
+        }
+      ],
+      "pos": [
+        555,
+        1780
+      ],
+      "size": [
+        280,
+        60
+      ]
+    },
+    {
+      "id": "entry-20",
+      "type": "security",
+      "label": "Verification",
+      "sublabel": "AD-85 · AD-112",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        }
+      ],
+      "pos": [
+        30,
+        1872
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-20",
+      "type": "external",
+      "label": "KYC and verification rules",
+      "sublabel": "AP-04-01",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 484,
+          "label": "AP-04-01"
+        }
+      ],
+      "pos": [
+        555,
+        1872
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The steps and possible approval statuses for KYC, identity and certificate verification are undecided."
+    },
+    {
+      "id": "entry-21",
+      "type": "security",
+      "label": "Profile edit",
+      "sublabel": "AD-87",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 219,
+          "label": "AD-87"
+        }
+      ],
+      "pos": [
+        30,
+        1964
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-21",
+      "type": "external",
+      "label": "Changes requiring approval",
+      "sublabel": "AP-04-02",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 485,
+          "label": "AP-04-02"
+        }
+      ],
+      "pos": [
+        555,
+        1964
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "The register does not specify which profile changes count as selected important changes."
+    },
+    {
+      "id": "entry-22",
+      "type": "security",
+      "label": "Verification and important edits",
+      "sublabel": "AD-85 · AD-87 · AD-112",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 217,
+          "label": "AD-85"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 219,
+          "label": "AD-87"
+        },
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 266,
+          "label": "AD-112"
+        }
+      ],
+      "pos": [
+        30,
+        2056
+      ],
+      "size": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": "target-22",
+      "type": "external",
+      "label": "Platform Admin dependency",
+      "sublabel": "PA-04",
+      "sources": [
+        {
+          "path": "docs/02-astrologer-app/00_ASTROLOGER_APP_REVIEW_LIST.md",
+          "line": 677,
+          "label": "PA-04"
+        }
+      ],
+      "pos": [
+        555,
+        2056
+      ],
+      "size": [
+        280,
+        60
+      ],
+      "explanation": "Platform Admin dependency for KYC, identity and certificate verification, approval of selected changes and Verified status for Live eligibility."
+    }
+  ],
+  "connections": [
+    {
+      "id": "entry-0-to-target-0",
+      "from": "entry-0",
+      "to": "target-0",
+      "label": "Opens · AD-03"
+    },
+    {
+      "id": "entry-1-to-target-1",
+      "from": "entry-1",
+      "to": "target-1",
+      "label": "Offers · AD-191"
+    },
+    {
+      "id": "entry-2-to-target-2",
+      "from": "entry-2",
+      "to": "target-2",
+      "label": "Edit separately · AD-79"
+    },
+    {
+      "id": "entry-3-to-target-3",
+      "from": "entry-3",
+      "to": "target-3",
+      "label": "Edit separately · AD-79"
+    },
+    {
+      "id": "entry-4-to-target-4",
+      "from": "entry-4",
+      "to": "target-4",
+      "label": "Edit separately · AD-79"
+    },
+    {
+      "id": "entry-5-to-target-5",
+      "from": "entry-5",
+      "to": "target-5",
+      "label": "Edit separately · AD-79"
+    },
+    {
+      "id": "entry-6-to-target-6",
+      "from": "entry-6",
+      "to": "target-6",
+      "label": "Includes · AD-79"
+    },
+    {
+      "id": "entry-7-to-target-7",
+      "from": "entry-7",
+      "to": "target-7",
+      "label": "Includes · AD-79"
+    },
+    {
+      "id": "entry-8-to-target-8",
+      "from": "entry-8",
+      "to": "target-8",
+      "label": "Includes · AD-79"
+    },
+    {
+      "id": "entry-9-to-target-9",
+      "from": "entry-9",
+      "to": "target-9",
+      "label": "Includes · AD-79"
+    },
+    {
+      "id": "entry-10-to-target-10",
+      "from": "entry-10",
+      "to": "target-10",
+      "label": "Shortcut · AD-84"
+    },
+    {
+      "id": "entry-11-to-target-11",
+      "from": "entry-11",
+      "to": "target-11",
+      "label": "Shortcut · AD-84"
+    },
+    {
+      "id": "entry-12-to-target-12",
+      "from": "entry-12",
+      "to": "target-12",
+      "label": "Shortcut · AD-84"
+    },
+    {
+      "id": "entry-13-to-target-13",
+      "from": "entry-13",
+      "to": "target-13",
+      "label": "Shortcut · AD-84"
+    },
+    {
+      "id": "entry-14-to-target-14",
+      "from": "entry-14",
+      "to": "target-14",
+      "label": "Shows status fields · AD-85"
+    },
+    {
+      "id": "entry-15-to-target-15",
+      "from": "entry-15",
+      "to": "target-15",
+      "label": "Offers re-upload · AD-85"
+    },
+    {
+      "id": "entry-16-to-target-16",
+      "from": "entry-16",
+      "to": "target-16",
+      "label": "Shows how users see it · AD-86"
+    },
+    {
+      "id": "entry-17-to-target-17",
+      "from": "entry-17",
+      "to": "target-17",
+      "label": "Shows · AD-86"
+    },
+    {
+      "id": "entry-18-to-target-18",
+      "from": "entry-18",
+      "to": "target-18",
+      "label": "May start without Admin approval · AD-112"
+    },
+    {
+      "id": "entry-19-to-target-19",
+      "from": "entry-19",
+      "to": "target-19",
+      "label": "Hides profile while active · AD-74"
+    },
+    {
+      "id": "entry-20-to-target-20",
+      "from": "entry-20",
+      "to": "target-20",
+      "label": "PENDING DISCUSSION AP-04-01",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-21-to-target-21",
+      "from": "entry-21",
+      "to": "target-21",
+      "label": "PENDING DISCUSSION AP-04-02",
+      "variant": "dashed"
+    },
+    {
+      "id": "entry-22-to-target-22",
+      "from": "entry-22",
+      "to": "target-22",
+      "label": "PENDING DISCUSSION PA-04",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "title": "How to read the map",
+      "items": [
+        "Each row connects a Profile entry, section, shortcut or related rule to its destination. Dashed rows identify the open questions and the Platform Admin dependency.",
+        "AD-85 confirms three status fields and a document re-upload option. AP-04-01 covers the allowed status values and verification steps."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "§3.4 decisions",
+      "items": [
+        "AD-79 — Profile has eight separate sections. Each information section is edited separately.",
+        "AD-80 — Personal Information covers name, photo, birth date, gender, mobile, email, location and bio.",
+        "AD-81 — Professional Information covers Astrologer ID, experience, education, certifications, professional introduction and languages.",
+        "AD-82 — Astrology Expertise covers types of astrology, specializations, areas of expertise and consultation languages.",
+        "AD-83 — Profile Media holds the profile photo, optional introduction video, qualification documents and supporting documents.",
+        "AD-84 — Service Information links to Text Questions, Appointments, Instant Call and Instant Chat. Manage pricing and availability in the respective modules.",
+        "AD-85 — Verification shows KYC, identity and certificate verification status fields and offers document re-upload.",
+        "AD-86 — Profile Preview shows the User App view. Profile Completion provides a completion indicator.",
+        "AD-87 — Selected important profile edits require Platform Admin approval. Until approval, the User App keeps showing the previously verified details."
+      ],
+      "dot": "cyan"
+    },
+    {
+      "title": "Resolved User App references",
+      "items": [
+        "X-12 — DND hides the astrologer’s profile from users while active (AD-74).",
+        "X-24 — The User App profile shows Instant Call and Chat packages (AD-106), and previously verified details stay visible while selected changes await approval (AD-87)."
+      ],
+      "dot": "emerald"
+    },
+    {
+      "title": "PENDING DISCUSSION",
+      "items": [
+        "AP-04-01 — The steps and possible approval statuses for KYC, identity and certificate verification are undecided.",
+        "AP-04-02 — The register does not specify which profile changes count as selected important changes.",
+        "PA-04 — Platform Admin dependency for KYC, identity and certificate verification, approval of selected changes and Verified status for Live eligibility."
+      ],
+      "dot": "amber"
+    }
+  ]
+}
