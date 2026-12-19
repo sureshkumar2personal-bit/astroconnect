@@ -1,0 +1,281 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "AstroConnect User App flows",
+  "output": "user/user-archify/00-index.html",
+  "quality_profile": "showcase",
+  "locale": "en"
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "f01",
+   "type": "security",
+   "label": "01 Login & session",
+   "sublabel": "gateway /login",
+   "href": "01-login-and-session.html"
+  },
+  {
+   "id": "f02",
+   "type": "frontend",
+   "label": "02 Home dashboard",
+   "sublabel": "/user/",
+   "href": "02-home-dashboard.html"
+  },
+  {
+   "id": "f03",
+   "type": "frontend",
+   "label": "03 Navbar & navigation",
+   "sublabel": "on every screen",
+   "href": "03-navbar-and-navigation.html"
+  },
+  {
+   "id": "f04",
+   "type": "frontend",
+   "label": "04 Explore astrologers",
+   "sublabel": "search, filters, lists",
+   "href": "04-explore-astrologers.html"
+  },
+  {
+   "id": "f05",
+   "type": "frontend",
+   "label": "05 Astrologer profile",
+   "sublabel": "details, follow, services",
+   "href": "05-astrologer-profile.html"
+  },
+  {
+   "id": "f06",
+   "type": "backend",
+   "label": "06 Text questions",
+   "sublabel": "slots, ask, answers, disputes",
+   "href": "06-text-questions.html"
+  },
+  {
+   "id": "f07",
+   "type": "backend",
+   "label": "07 Appointments",
+   "sublabel": "book, join, reschedule",
+   "href": "07-appointments.html"
+  },
+  {
+   "id": "f08",
+   "type": "backend",
+   "label": "08 Instant call",
+   "sublabel": "request, pay, live call",
+   "href": "08-instant-call.html"
+  },
+  {
+   "id": "f09",
+   "type": "backend",
+   "label": "09 Instant chat",
+   "sublabel": "chat window, 24 h transcript",
+   "href": "09-instant-chat.html"
+  },
+  {
+   "id": "f10",
+   "type": "database",
+   "label": "10 Call & chat history",
+   "sublabel": "records, refunds",
+   "href": "10-instant-history.html"
+  },
+  {
+   "id": "f11",
+   "type": "backend",
+   "label": "11 Live sessions",
+   "sublabel": "live now, upcoming",
+   "href": "11-live-sessions.html"
+  },
+  {
+   "id": "f12",
+   "type": "database",
+   "label": "12 Wallet",
+   "sublabel": "balance, add, withdraw",
+   "href": "12-wallet.html"
+  },
+  {
+   "id": "f13",
+   "type": "backend",
+   "label": "13 Perks & benefits",
+   "sublabel": "offers, plans, contents",
+   "href": "13-perks-and-benefits.html"
+  },
+  {
+   "id": "f14",
+   "type": "frontend",
+   "label": "14 My astrologers",
+   "sublabel": "following, subscribed, saved",
+   "href": "14-my-astrologers.html"
+  },
+  {
+   "id": "f15",
+   "type": "backend",
+   "label": "15 Remedy tracker",
+   "sublabel": "day-by-day, photo proof",
+   "href": "15-remedy-tracker.html"
+  },
+  {
+   "id": "f16",
+   "type": "messagebus",
+   "label": "16 Activity & notifications",
+   "sublabel": "feed, priorities, highlight",
+   "href": "16-activity-and-notifications.html"
+  },
+  {
+   "id": "f17",
+   "type": "database",
+   "label": "17 Kundli & birth profiles",
+   "sublabel": "profiles, charts, sharing",
+   "href": "17-kundli-birth-profiles.html"
+  },
+  {
+   "id": "f18",
+   "type": "frontend",
+   "label": "18 Profile & settings",
+   "sublabel": "security, privacy, prefs",
+   "href": "18-profile-and-settings.html"
+  },
+  {
+   "id": "f19",
+   "type": "external",
+   "label": "19 Help & support",
+   "sublabel": "FAQs, tickets",
+   "href": "19-help-and-support.html"
+  },
+  {
+   "id": "f20",
+   "type": "database",
+   "label": "20 Saved journals",
+   "sublabel": "saved posts",
+   "href": "20-saved-journals.html"
+  }
+ ],
+ "connections": [
+  {
+   "from": "f01",
+   "to": "f02",
+   "label": "session saved",
+   "variant": "emphasis"
+  },
+  {
+   "from": "f03",
+   "to": "f02",
+   "label": "shown on every screen",
+   "variant": "dashed"
+  },
+  {
+   "from": "f02",
+   "to": "f04",
+   "label": "explore",
+   "variant": "emphasis"
+  },
+  {
+   "from": "f04",
+   "to": "f05",
+   "label": "open profile"
+  },
+  {
+   "from": "f04",
+   "to": "f08",
+   "label": "Call Now"
+  },
+  {
+   "from": "f04",
+   "to": "f09",
+   "label": "Chat Now"
+  },
+  {
+   "from": "f08",
+   "to": "f10",
+   "label": "record"
+  },
+  {
+   "from": "f09",
+   "to": "f10",
+   "label": "record"
+  },
+  {
+   "from": "f04",
+   "to": "f07",
+   "label": "book"
+  },
+  {
+   "from": "f04",
+   "to": "f06",
+   "label": "ask"
+  },
+  {
+   "from": "f02",
+   "to": "f11"
+  },
+  {
+   "from": "f02",
+   "to": "f12"
+  },
+  {
+   "from": "f02",
+   "to": "f13"
+  },
+  {
+   "from": "f02",
+   "to": "f14"
+  },
+  {
+   "from": "f02",
+   "to": "f15"
+  },
+  {
+   "from": "f02",
+   "to": "f16"
+  },
+  {
+   "from": "f02",
+   "to": "f17"
+  },
+  {
+   "from": "f02",
+   "to": "f18"
+  },
+  {
+   "from": "f02",
+   "to": "f19"
+  },
+  {
+   "from": "f13",
+   "to": "f20",
+   "label": "save post"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "How to use",
+   "items": [
+    "Click a flow box, then open its diagram",
+    "Flow diagrams link back here (except the 03 and 18 maps)",
+    "Source: user/user-markdowns-flows/*.md"
+   ]
+  },
+  {
+   "dot": "violet",
+   "title": "Links not drawn",
+   "items": [
+    "Wallet (12) receives payments and refunds from 06, 07, 08, 09 and 13",
+    "Activity & notifications (16) opens any flow with the row highlighted",
+    "Kundli (17) birth details are used by 06–09",
+    "Remedies (15) arrive after sessions"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Known gaps (from 00-index.md)",
+   "items": [
+    "Wallet page and app wallet keep separate balances (₹2,500 vs ₹500)",
+    "Instant history is sample data only",
+    "Any non-empty email/password signs in"
+   ]
+  }
+ ]
+}

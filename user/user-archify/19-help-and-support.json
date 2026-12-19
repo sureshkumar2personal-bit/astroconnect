@@ -1,0 +1,243 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Help and support flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/19-help-and-support.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "database": {
+     "label": "Saved data"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "help",
+   "label": "Help and new ticket"
+  },
+  {
+   "id": "err",
+   "label": "Form errors",
+   "variant": "exception"
+  },
+  {
+   "id": "view",
+   "label": "Ticket detail"
+  },
+  {
+   "id": "out",
+   "label": "What the user can do"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "open",
+   "lane": "help",
+   "col": 0,
+   "type": "external",
+   "label": "/help",
+   "sublabel": "FAQs expand one at a time"
+  },
+  {
+   "id": "new",
+   "lane": "help",
+   "col": 1,
+   "type": "frontend",
+   "label": "New ticket",
+   "sublabel": "/help/new",
+   "explanation": "Category, Subject (max 120 chars), Description; optional Related ID (hint + chips, none for Account & Profile); up to 3 images (file names only)."
+  },
+  {
+   "id": "valid",
+   "lane": "help",
+   "col": 2,
+   "type": "security",
+   "label": "Valid?",
+   "sublabel": "category · subject · description"
+  },
+  {
+   "id": "created",
+   "lane": "help",
+   "col": 3,
+   "type": "database",
+   "label": "Ticket created",
+   "sublabel": "TCK-1201 + · status Open"
+  },
+  {
+   "id": "errs",
+   "lane": "err",
+   "col": 2,
+   "type": "messagebus",
+   "label": "Field errors",
+   "sublabel": "under each field"
+  },
+  {
+   "id": "list",
+   "lane": "view",
+   "col": 0,
+   "type": "frontend",
+   "label": "Ticket list",
+   "sublabel": "newest at top"
+  },
+  {
+   "id": "tview",
+   "lane": "view",
+   "col": 3,
+   "type": "frontend",
+   "label": "/help/<id>",
+   "sublabel": "description + messages"
+  },
+  {
+   "id": "status",
+   "lane": "view",
+   "col": 4,
+   "type": "security",
+   "label": "Status?",
+   "sublabel": "only support changes it"
+  },
+  {
+   "id": "reply",
+   "lane": "out",
+   "col": 3,
+   "type": "backend",
+   "label": "Send Reply",
+   "sublabel": "Open · In Progress · Waiting"
+  },
+  {
+   "id": "reopen",
+   "lane": "out",
+   "col": 4,
+   "type": "backend",
+   "label": "Request Reopen",
+   "sublabel": "Resolved · once · stays Resolved"
+  },
+  {
+   "id": "closed",
+   "lane": "out",
+   "col": 5,
+   "type": "messagebus",
+   "label": "Read only",
+   "sublabel": "Closed"
+  }
+ ],
+ "edges": [
+  {
+   "from": "open",
+   "to": "new",
+   "label": "+ New Ticket",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "new",
+   "to": "valid",
+   "label": "Submit Ticket",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "valid",
+   "to": "created",
+   "label": "yes",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "valid",
+   "to": "errs",
+   "label": "no",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "created",
+   "to": "tview",
+   "label": "success note"
+  },
+  {
+   "from": "open",
+   "to": "list"
+  },
+  {
+   "from": "list",
+   "to": "tview",
+   "label": "tap ticket"
+  },
+  {
+   "from": "tview",
+   "to": "status"
+  },
+  {
+   "from": "status",
+   "to": "reply",
+   "label": "active"
+  },
+  {
+   "from": "status",
+   "to": "reopen",
+   "label": "Resolved"
+  },
+  {
+   "from": "status",
+   "to": "closed",
+   "label": "Closed",
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Statuses: Open · In Progress · Waiting for User · Resolved · Closed",
+    "User can create, reply and request reopen; tickets never deleted",
+    "Reply needs text; status does not change",
+    "Open count (used by Delete Account) = not Resolved, not Closed"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Key messages",
+   "items": [
+    "Reply sent",
+    "Marked resolved by the support team. Still need help?"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Tickets saved in the browser (ac-support-v1) only",
+    "5 seeded sample tickets, one per status",
+    "No support agent answers new tickets",
+    "Attachments keep only file names"
+   ]
+  }
+ ],
+ "mainPath": [
+  "open",
+  "new",
+  "valid",
+  "created"
+ ]
+}

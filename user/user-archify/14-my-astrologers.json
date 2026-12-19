@@ -1,0 +1,258 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "My astrologers flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/14-my-astrologers.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "database": {
+     "label": "Saved data"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "top",
+   "label": "My Astrologers /follow"
+  },
+  {
+   "id": "yours",
+   "label": "Your Astrologers"
+  },
+  {
+   "id": "rec",
+   "label": "Recommended for You"
+  },
+  {
+   "id": "sub",
+   "label": "Subscribe dialog"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "open",
+   "lane": "top",
+   "col": 0,
+   "type": "external",
+   "label": "Profile menu",
+   "sublabel": "My Astrologers"
+  },
+  {
+   "id": "page",
+   "lane": "top",
+   "col": 1,
+   "type": "frontend",
+   "label": "/follow",
+   "sublabel": "Following · Subscribed · Saved"
+  },
+  {
+   "id": "filter",
+   "lane": "top",
+   "col": 2,
+   "type": "backend",
+   "label": "Search / Filters",
+   "sublabel": "apply to both sections",
+   "explanation": "Every search word must match name, specialization, expertise or topics. Filters: Status, Rating, Specialization, Language, Experience, Relationship (Your Astrologers only). Summary buttons set Relationship."
+  },
+  {
+   "id": "y_card",
+   "lane": "yours",
+   "col": 2,
+   "type": "frontend",
+   "label": "Your astrologer card",
+   "sublabel": "followed, subscribed or saved"
+  },
+  {
+   "id": "y_prof",
+   "lane": "yours",
+   "col": 3,
+   "type": "external",
+   "label": "View Profile",
+   "sublabel": "/astro"
+  },
+  {
+   "id": "y_manage",
+   "lane": "yours",
+   "col": 4,
+   "type": "external",
+   "label": "Manage Subscription",
+   "sublabel": "/perks/plans"
+  },
+  {
+   "id": "y_unf",
+   "lane": "yours",
+   "col": 5,
+   "type": "backend",
+   "label": "Unfollow · Remove from Saved",
+   "sublabel": "no confirmation"
+  },
+  {
+   "id": "r_card",
+   "lane": "rec",
+   "col": 2,
+   "type": "frontend",
+   "label": "Recommended card",
+   "sublabel": "score · 6 + Show more",
+   "explanation": "Score: same specialization +3, shared topic +2, rating/5, followers/20,000. Reason line: similar, matches interest, highly rated (≥4.6), new (≤45 days), popular (≥5,000)."
+  },
+  {
+   "id": "r_follow",
+   "lane": "rec",
+   "col": 1,
+   "type": "backend",
+   "label": "Follow",
+   "sublabel": "free · moves to Your Astrologers"
+  },
+  {
+   "id": "r_sub",
+   "lane": "rec",
+   "col": 3,
+   "type": "security",
+   "label": "Already subscribed?"
+  },
+  {
+   "id": "s_dlg",
+   "lane": "sub",
+   "col": 3,
+   "type": "frontend",
+   "label": "Subscribe dialog",
+   "sublabel": "tier (Gold) · pay mode"
+  },
+  {
+   "id": "s_done",
+   "lane": "sub",
+   "col": 4,
+   "type": "database",
+   "label": "Subscribed 30 days",
+   "sublabel": "+ follows · benefit Qs 7 days"
+  },
+  {
+   "id": "s_toast",
+   "lane": "rec",
+   "col": 4,
+   "type": "messagebus",
+   "label": "Already subscribed",
+   "sublabel": "toast only"
+  }
+ ],
+ "edges": [
+  {
+   "from": "open",
+   "to": "page",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "page",
+   "to": "filter",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "filter",
+   "to": "y_card",
+   "label": "yours"
+  },
+  {
+   "from": "y_card",
+   "to": "y_prof"
+  },
+  {
+   "from": "y_card",
+   "to": "y_manage",
+   "label": "subscribed"
+  },
+  {
+   "from": "y_card",
+   "to": "y_unf"
+  },
+  {
+   "from": "filter",
+   "to": "r_card",
+   "label": "others",
+   "role": "main"
+  },
+  {
+   "from": "r_card",
+   "to": "r_follow",
+   "label": "Follow"
+  },
+  {
+   "from": "r_card",
+   "to": "r_sub",
+   "label": "Subscribe",
+   "role": "main"
+  },
+  {
+   "from": "r_sub",
+   "to": "s_toast",
+   "label": "yes",
+   "variant": "dashed"
+  },
+  {
+   "from": "r_sub",
+   "to": "s_dlg",
+   "label": "no",
+   "role": "main"
+  },
+  {
+   "from": "s_dlg",
+   "to": "s_done",
+   "label": "Subscribe · ₹X",
+   "variant": "emphasis",
+   "role": "main"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Silver ₹199 (1 question) · Gold ₹449 (3) · Platinum ₹699 (4)",
+    "Following never subscribes; subscribing also follows",
+    "Save is a bookmark only",
+    "Astrologers in DND are not listed",
+    "Short Wallet → Add money pop-up"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Sample astrologers; starting follows, one Silver subscription, one saved",
+    "Saved list in ac-saved-astros-v1",
+    "Manage Subscription opens a different store (perkStore)",
+    "Auto-renew is a flag only"
+   ]
+  }
+ ],
+ "mainPath": [
+  "open",
+  "page",
+  "filter",
+  "r_card",
+  "r_sub",
+  "s_dlg",
+  "s_done"
+ ]
+}

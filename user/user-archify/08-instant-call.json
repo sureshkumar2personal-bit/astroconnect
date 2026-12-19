@@ -1,0 +1,295 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Instant call flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/08-instant-call.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "wait",
+   "label": "Busy astrologer · waiting list"
+  },
+  {
+   "id": "main",
+   "label": "Call journey"
+  },
+  {
+   "id": "side",
+   "label": "Branches",
+   "variant": "exception"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "busy",
+   "lane": "wait",
+   "col": 0,
+   "type": "frontend",
+   "label": "Busy astrologer",
+   "sublabel": "Notify me = toast only"
+  },
+  {
+   "id": "wdet",
+   "lane": "wait",
+   "col": 1,
+   "type": "frontend",
+   "label": "Details",
+   "sublabel": "mode: waiting list"
+  },
+  {
+   "id": "wjoin",
+   "lane": "wait",
+   "col": 2,
+   "type": "backend",
+   "label": "Join Waiting List",
+   "sublabel": "free · max 3 · one list"
+  },
+  {
+   "id": "waiting",
+   "lane": "wait",
+   "col": 3,
+   "type": "frontend",
+   "label": "Waiting #N",
+   "sublabel": "Pass or Accept & continue",
+   "explanation": "Leave Waiting List asks for confirmation. The turn only comes through the dev control 'Move queue forward'."
+  },
+  {
+   "id": "list",
+   "lane": "main",
+   "col": 0,
+   "type": "external",
+   "label": "/services/call",
+   "sublabel": "Available · Busy lists",
+   "explanation": "Search, filter and sort (Recommended, Highest rated, Most experienced, Most followed). Offline astrologers are not listed."
+  },
+  {
+   "id": "details",
+   "lane": "main",
+   "col": 1,
+   "type": "frontend",
+   "label": "Details",
+   "sublabel": "name + DOB required",
+   "explanation": "Fill from my profile copies the active birth profile. Horoscope upload optional (PDF/JPG/PNG/WEBP, up to 5 MB) or sample chart."
+  },
+  {
+   "id": "request",
+   "lane": "main",
+   "col": 2,
+   "type": "security",
+   "label": "Request",
+   "sublabel": "30 s to accept"
+  },
+  {
+   "id": "pay",
+   "lane": "main",
+   "col": 3,
+   "type": "frontend",
+   "label": "Booking & Payment",
+   "sublabel": "5 / 10 / 15 min · rate × min",
+   "explanation": "Wallet is disabled when the balance is lower than the price; UPI is then the default. 'Confirming payment…' shows ~1.3 s. UPI and Saved card are not really charged."
+  },
+  {
+   "id": "call",
+   "lane": "main",
+   "col": 4,
+   "type": "backend",
+   "label": "Live call panel",
+   "sublabel": "mute · speaker · minimise"
+  },
+  {
+   "id": "ended",
+   "lane": "main",
+   "col": 5,
+   "type": "external",
+   "label": "/session ended",
+   "sublabel": "record in Activity + remedy"
+  },
+  {
+   "id": "nogo",
+   "lane": "side",
+   "col": 2,
+   "type": "messagebus",
+   "label": "Declined / Expired",
+   "sublabel": "Try again · Choose another"
+  },
+  {
+   "id": "topup",
+   "lane": "side",
+   "col": 3,
+   "type": "messagebus",
+   "label": "Wallet short",
+   "sublabel": "Top-up dialog · ₹100 steps"
+  },
+  {
+   "id": "extend",
+   "lane": "side",
+   "col": 4,
+   "type": "backend",
+   "label": "Extend",
+   "sublabel": "+5 / +10 / +15 min · wallet"
+  },
+  {
+   "id": "rate",
+   "lane": "side",
+   "col": 5,
+   "type": "frontend",
+   "label": "Rating dialog",
+   "sublabel": "opens if not rated"
+  }
+ ],
+ "edges": [
+  {
+   "from": "list",
+   "to": "details",
+   "label": "Call Now",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "details",
+   "to": "request",
+   "label": "Send Request",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "request",
+   "to": "pay",
+   "label": "accepted ~4 s",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "pay",
+   "to": "call",
+   "label": "Confirm Payment",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "call",
+   "to": "ended",
+   "label": "time over / End",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "list",
+   "to": "busy",
+   "label": "busy"
+  },
+  {
+   "from": "busy",
+   "to": "wdet",
+   "label": "Join Waiting List"
+  },
+  {
+   "from": "wdet",
+   "to": "wjoin",
+   "label": "Continue"
+  },
+  {
+   "from": "wjoin",
+   "to": "waiting"
+  },
+  {
+   "from": "waiting",
+   "to": "pay",
+   "label": "Accept & continue",
+   "role": "branch"
+  },
+  {
+   "from": "request",
+   "to": "nogo",
+   "label": "declined / 30 s",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "pay",
+   "to": "topup",
+   "label": "balance short",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "call",
+   "to": "extend",
+   "label": "Extend"
+  },
+  {
+   "from": "extend",
+   "to": "topup",
+   "label": "short",
+   "variant": "dashed"
+  },
+  {
+   "from": "ended",
+   "to": "rate"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Call rates ₹20–₹60 per minute per astrologer",
+    "Extensions at fixed prices ₹149 / ₹279 / ₹399",
+    "Ending early: no refund",
+    "Cancel request any time while waiting (no charge)",
+    "Default payment: Wallet if balance covers it, else UPI"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Key messages",
+   "items": [
+    "Payment successful. Connecting you to <name>…",
+    "Session ended early - no refund for early termination",
+    "Your session ended - the package time is over"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "No real audio; answers come from sample behaviour",
+    "Only Wallet payments are deducted",
+    "Refund page always shows 'No refund in progress.'",
+    "Astrologer profile still opens the older /session flow",
+    "Test controls with ?dev=1"
+   ]
+  }
+ ],
+ "mainPath": [
+  "list",
+  "details",
+  "request",
+  "pay",
+  "call",
+  "ended"
+ ]
+}

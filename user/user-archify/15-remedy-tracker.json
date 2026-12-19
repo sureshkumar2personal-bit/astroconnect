@@ -1,0 +1,151 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Remedy tracker lifecycle",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/15-remedy-tracker.html"
+ },
+ "mainPath": [
+  "created",
+  "pending",
+  "due",
+  "inprog",
+  "done"
+ ],
+ "states": [
+  {
+   "id": "created",
+   "type": "start",
+   "label": "Remedy created",
+   "sublabel": "session ends · starts today",
+   "explanation": "Instant Call → 3-day lamp offering (Durga); Instant Chat → 7-day Lakshmi pooja; Appointment → 7-day Shiva abhishekam (+ recommendation, note, report); Text answer → 5-day Ganapati pooja; Dispute answer → 1-day Ganapati pooja."
+  },
+  {
+   "id": "pending",
+   "type": "waiting",
+   "label": "Pending",
+   "sublabel": "no day completed"
+  },
+  {
+   "id": "due",
+   "type": "decision",
+   "label": "Day due today",
+   "sublabel": "Mark as Completed",
+   "explanation": "Only the Due Today day can be completed. Upcoming days show 'Opens on <date>'. Days are counted in IST (midnight IST)."
+  },
+  {
+   "id": "inprog",
+   "type": "active",
+   "label": "In Progress",
+   "sublabel": "Day X of N"
+  },
+  {
+   "id": "done",
+   "type": "success",
+   "label": "Successfully Completed",
+   "sublabel": "folded in list"
+  },
+  {
+   "id": "upcoming",
+   "type": "waiting",
+   "label": "Day upcoming",
+   "sublabel": "Opens on <date>"
+  },
+  {
+   "id": "skipped",
+   "type": "failure",
+   "label": "Day skipped",
+   "sublabel": "stays skipped"
+  },
+  {
+   "id": "proof",
+   "type": "waiting",
+   "label": "Final-day proof",
+   "sublabel": "image ≤8 MB",
+   "explanation": "Needed on the last day of every remedy longer than 1 day. Choose a photo, Replace/Remove, then Submit Proof & Complete Remedy (copy saved at max 480 px JPEG). Progress shows 99% while proof is missing."
+  }
+ ],
+ "transitions": [
+  {
+   "from": "created",
+   "to": "pending"
+  },
+  {
+   "from": "pending",
+   "to": "due",
+   "label": "day due"
+  },
+  {
+   "from": "due",
+   "to": "inprog",
+   "label": "Mark as Completed",
+   "variant": "emphasis"
+  },
+  {
+   "from": "inprog",
+   "to": "done",
+   "label": "all days done",
+   "variant": "emphasis"
+  },
+  {
+   "from": "upcoming",
+   "to": "due",
+   "label": "date arrives"
+  },
+  {
+   "from": "pending",
+   "to": "upcoming",
+   "label": "future day"
+  },
+  {
+   "from": "due",
+   "to": "skipped",
+   "label": "day passes",
+   "variant": "dashed"
+  },
+  {
+   "from": "inprog",
+   "to": "proof",
+   "label": "final day"
+  },
+  {
+   "from": "proof",
+   "to": "done",
+   "label": "Submit Proof"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Source filter: Text · Calls & Chats · Appointments",
+    "Order: due today → in progress → pending → completed",
+    "Progress % = completed days ÷ total days",
+    "Skipped days never block later days"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Key messages",
+   "items": [
+    "Day N marked as completed",
+    "Remedy successfully completed",
+    "Add your photo proof to complete the final day"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Sessions ending, answers and disputes are simulated by a timer",
+    "Remedy titles and instructions are sample templates",
+    "Photo proofs are not uploaded; a small copy stays in the browser",
+    "Astrologer does not review proofs"
+   ]
+  }
+ ]
+}

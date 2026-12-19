@@ -1,0 +1,156 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Live sessions flow",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "parentHref": "00-index.html",
+    "output": "user/user-archify/11-live-sessions.html",
+    "legend": {
+      "entries": {
+        "external": { "label": "Entry point" },
+        "frontend": { "label": "Screen / card" },
+        "backend": { "label": "User action" },
+        "security": { "label": "Locked / unlock gate" },
+        "messagebus": { "label": "Dialog" },
+        "database": { "label": "Saved in page state" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "entry", "label": "Open Astrologer Live" },
+    { "id": "now", "label": "LIVE NOW · eligible" },
+    { "id": "unlock", "label": "Locked → unlock (this visit only)", "variant": "exception" },
+    { "id": "upcoming", "label": "UPCOMING LIVES · eligible" }
+  ],
+  "mainPath": ["entry_points", "live_list", "eligible_live", "join_live", "watch_page", "back_list"],
+  "nodes": [
+    {
+      "id": "entry_points", "lane": "entry", "col": 0, "type": "external", "icon": "start",
+      "label": "Entry points", "sublabel": "Services · Home · notifications",
+      "explanation": "Services page \"Live\" card; Home \"Live\" tile (\"Watch Live\") and ticker live item; notifications with the legacy astro link go to /services/live. From an astrologer profile, a live item opens /services/live/watch?id=... directly."
+    },
+    {
+      "id": "live_list", "lane": "entry", "col": 1, "type": "frontend",
+      "label": "/services/live", "sublabel": "Astrologer Live", "tag": "NN Live · NN Scheduled",
+      "explanation": "Title \"Astrologer Live\" with \"← Services\". LIVE NOW shows the Featured live card and \"More live sessions\"; UPCOMING LIVES lists scheduled lives. Each card shows an audience chip (Public / Followers / Subscribers / Silver or Gold Subscribers) and an Eligible or Locked chip."
+    },
+    {
+      "id": "eligible_live", "lane": "now", "col": 2, "type": "frontend",
+      "label": "Eligible live card", "sublabel": "Featured or More live",
+      "tag": "Eligible"
+    },
+    {
+      "id": "join_live", "lane": "now", "col": 3, "type": "backend",
+      "label": "Join Live", "sublabel": "tap button"
+    },
+    {
+      "id": "watch_page", "lane": "now", "col": 4, "type": "frontend",
+      "label": "Watch page", "sublabel": "/services/live/watch?id=<id>",
+      "tag": "placeholder",
+      "explanation": "Shows photo, LIVE badge, viewers, name, specialization, topic, audience and duration chips, and a placeholder: \"Live video would appear here\" / \"Live streaming, comments and reactions will be available here soon.\""
+    },
+    {
+      "id": "back_list", "lane": "now", "col": 5, "type": "backend",
+      "label": "Back", "sublabel": "to Astrologer Live or <name>",
+      "explanation": "\"Back to Astrologer Live\" returns to the list, or \"Back to <name>\" when the watch page was opened from the astrologer profile."
+    },
+    {
+      "id": "locked_card", "lane": "unlock", "col": 2, "type": "security",
+      "label": "Locked card", "sublabel": "shows lock reason", "tag": "Locked",
+      "explanation": "Lock reasons, e.g. \"Followers only. Follow Revathi to watch.\", \"Subscribers only. Subscribe to Priya to watch.\", \"Silver tier only. Your current plan is Basic.\""
+    },
+    {
+      "id": "unlock_action", "lane": "unlock", "col": 3, "type": "backend",
+      "label": "Follow | Subscribe | Upgrade", "sublabel": "action button"
+    },
+    {
+      "id": "unlock_dialog", "lane": "unlock", "col": 4, "type": "messagebus",
+      "label": "Unlock dialog", "sublabel": "Follow / Subscribe / Upgrade",
+      "explanation": "Follow: \"Follow <name>\" (Cancel / Follow). Subscribe: \"Subscribe to <name>\" with Subscriber plan, all subscriber-only lives, from ₹<first tier price> / month. Upgrade: \"Upgrade to <tier> tier\" with the tier price. Close with ✕, Cancel, clicking outside or Escape."
+    },
+    {
+      "id": "unlocked", "lane": "unlock", "col": 5, "type": "security", "icon": "success",
+      "label": "Unlocked", "sublabel": "card becomes Eligible", "tag": "done state",
+      "explanation": "Success: \"You’re following <first name>\" / \"You’re subscribed\" / \"You’re on <tier> tier\". Live: \"This live is now unlocked. You can join it now.\" Upcoming: \"This session is now unlocked. Set a reminder from the Upcoming list.\""
+    },
+    {
+      "id": "eligible_upcoming", "lane": "upcoming", "col": 2, "type": "frontend",
+      "label": "Eligible upcoming", "sublabel": "date box · Starts in …", "tag": "Eligible"
+    },
+    {
+      "id": "remind_dialog", "lane": "upcoming", "col": 3, "type": "messagebus",
+      "label": "Remind me dialog", "sublabel": "1 hour / 24 hours before",
+      "explanation": "Shows date, time and time left. Default option is 1 hour before; one or both can be chosen. Options already in the past are disabled (\"Already passed\"). \"Set reminder\" is disabled when none is chosen."
+    },
+    {
+      "id": "set_reminder", "lane": "upcoming", "col": 4, "type": "backend",
+      "label": "Set reminder", "sublabel": "at least one option"
+    },
+    {
+      "id": "reminder_set", "lane": "upcoming", "col": 5, "type": "database",
+      "label": "Reminder set", "sublabel": "Reminder: 1 hr & 24 hrs before",
+      "explanation": "The button now reads \"Reminder set\". Opening it again lets the user change the options or \"Remove reminder\"."
+    }
+  ],
+  "edges": [
+    { "id": "e_open", "from": "entry_points", "to": "live_list", "label": "open", "variant": "emphasis" },
+    { "id": "e_eligible", "from": "live_list", "to": "eligible_live", "label": "Eligible", "variant": "emphasis" },
+    { "id": "e_join", "from": "eligible_live", "to": "join_live", "variant": "emphasis" },
+    { "id": "e_watch", "from": "join_live", "to": "watch_page", "variant": "emphasis" },
+    { "id": "e_back", "from": "watch_page", "to": "back_list", "variant": "emphasis" },
+    { "id": "e_locked", "from": "live_list", "to": "locked_card", "label": "Locked", "variant": "security", "role": "branch" },
+    { "id": "e_action", "from": "locked_card", "to": "unlock_action", "variant": "security" },
+    { "id": "e_dialog", "from": "unlock_action", "to": "unlock_dialog", "variant": "security" },
+    { "id": "e_confirm", "from": "unlock_dialog", "to": "unlocked", "label": "confirm", "variant": "security" },
+    { "id": "e_unlocked_join", "from": "unlocked", "to": "join_live", "label": "live: Join Live", "variant": "default", "role": "return" },
+    { "id": "e_upcoming", "from": "live_list", "to": "eligible_upcoming", "label": "Upcoming", "role": "branch" },
+    { "id": "e_remind", "from": "eligible_upcoming", "to": "remind_dialog", "label": "Remind me" },
+    { "id": "e_set", "from": "remind_dialog", "to": "set_reminder" },
+    { "id": "e_saved", "from": "set_reminder", "to": "reminder_set" },
+    { "id": "e_unlocked_remind", "from": "unlocked", "to": "remind_dialog", "label": "upcoming: Remind me", "variant": "dashed", "role": "branch" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Who can watch",
+      "items": [
+        "Public: everyone",
+        "Followers: users who follow the astrologer",
+        "Subscribers: users subscribed to the astrologer",
+        "Tier (Silver / Gold Subscribers): users on that plan tier",
+        "Locked lives need Follow, Subscribe or Upgrade first"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Reminders and time left",
+      "items": [
+        "Options: 1 hour before and/or 24 hours before (default 1 hour)",
+        "Past options are disabled: \"Already passed\"",
+        "\"Starts in N days\" if 48 h or more, else \"Starts in H hr M min\"; \"Starting now\" if past",
+        "Open \"Reminder set\" again to change or \"Remove reminder\""
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Empty states",
+      "items": [
+        "No astrologers are live right now",
+        "No upcoming lives scheduled"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Demo / not connected yet",
+      "items": [
+        "All lives are sample data (liveData.js); names, viewers and durations are fixed",
+        "Follow / Subscribe / Upgrade only unlock the card for this page visit (lost on reload); no payment is taken and real follows, subscriptions or plans do not change",
+        "Reminders live only in page state; no notification is sent",
+        "Watch page is a placeholder: no video, chat, reactions or gifting",
+        "Upcoming dates (28 Nov, 29 Nov, 1 Dec 2026) and \"when\" text are fixed"
+      ]
+    }
+  ]
+}
