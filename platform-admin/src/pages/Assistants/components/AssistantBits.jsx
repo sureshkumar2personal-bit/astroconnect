@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from '../../../components/icons.jsx';
-import { ACCOUNT_ACTIONS } from '../../../data/assistantsStore.js';
+import { ACCOUNT_ACTIONS, typeLabel } from '../../../data/assistantsStore.js';
 
 const STATUS_CLASS = { Active: 'is-active', Pending: 'is-pending', Suspended: 'is-suspended', Expired: 'is-expired', Removed: 'is-removed' };
 
@@ -14,7 +14,7 @@ export function AssistantStatus({ status }) {
 }
 
 export function TypeTag({ type }) {
-  return <span className={`as-type${type === 'Admin Assistant' ? ' is-admin' : ' is-astro'}`}>{type}</span>;
+  return <span className={`as-type${type === 'Admin Assistant' ? ' is-admin' : ' is-astro'}`}>{typeLabel(type)}</span>;
 }
 
 export function RoleTag({ role }) {

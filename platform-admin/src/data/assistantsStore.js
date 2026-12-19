@@ -25,6 +25,22 @@ export const STATUSES = ['Pending', 'Active', 'Suspended', 'Expired', 'Removed']
 export const ROLES = ['Assistant', 'Editor'];
 export const TYPES = ['Admin Assistant', 'Astrologer Assistant'];
 
+// Stored type values stay unchanged; the UI calls an Admin Assistant a
+// "Platform Assistant" (People Management keeps Astrologer Assistants,
+// Platform Management keeps Platform Assistants).
+export const PLATFORM_TYPE = 'Admin Assistant';
+export const ASTROLOGER_TYPE = 'Astrologer Assistant';
+export const isPlatformAssistant = (a) => a?.type === PLATFORM_TYPE;
+export const typeLabel = (type) => (type === PLATFORM_TYPE ? 'Platform Assistant' : type);
+
+/**
+ * Super Admin = the signed-in Platform Admin account. An assistant account
+ * (ID AST-AS-…) is never Super Admin; Platform Management is Super Admin only.
+ */
+export function isSuperAdmin(session) {
+  return session?.role === 'admin' && !String(session?.accountId ?? '').startsWith('AST-AS-');
+}
+
 const KEY = 'astroconnect.assistants';
 const ROLE_LABEL = 'Super Admin';
 
@@ -70,12 +86,13 @@ export function getAssistant(id) {
   return allAssistants().find((a) => a.id === id) ?? null;
 }
 
-export async function loadAssistants() {
+export async function loadAssistants(type) {
   const scenario = new URLSearchParams(window.location.search).get('mock');
   await new Promise((resolve) => setTimeout(resolve, 200));
   if (scenario === 'error') throw new Error('The assistant list could not be loaded.');
   if (scenario === 'empty') return [];
-  return allAssistants();
+  const list = allAssistants();
+  return type ? list.filter((a) => a.type === type) : list;
 }
 
 export async function loadAssistant(id) {
@@ -130,8 +147,9 @@ export function sortAssistants(list, { key, dir }) {
   return dir === 'desc' ? sorted.reverse() : sorted;
 }
 
-// ---------- invite (Super Admin → Admin Assistant) ----------
+// ---------- invite (Super Admin → Platform Assistant) ----------
 export function inviteAdminAssistant({ name, email, mobile, role, departments }, session) {
+  if (!isSuperAdmin(session)) return { ok: false, error: 'Only the Super Admin can manage Platform Assistants.' };
   const cleanEmail = email.trim().toLowerCase();
   if (!name.trim()) return { ok: false, error: 'Enter the assistant’s name.' };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) return { ok: false, error: 'Enter a valid email address.' };
@@ -167,7 +185,7 @@ export function inviteAdminAssistant({ name, email, mobile, role, departments },
   };
   const s = readState();
   s.created.push(record);
-  s.events.push({ id: newEventId(), assistantId: id, at: record.invitedAt, action: 'Invitation sent', module: 'Account', description: `Invitation sent to ${cleanEmail} as ${role} (Admin Assistant); valid for ${INVITE_DAYS} days`, by });
+  s.events.push({ id: newEventId(), assistantId: id, at: record.invitedAt, action: 'Invitation sent', module: 'Account', description: `Invitation sent to ${cleanEmail} as ${role} (Platform Assistant); valid for ${INVITE_DAYS} days`, by });
   if (!writeState(s)) return { ok: false, error: 'The invitation could not be saved.' };
   return { ok: true, assistant: getAssistant(id) };
 }
@@ -188,6 +206,7 @@ export function availableActions(a) {
 }
 
 export function applyAccountAction(id, action, reason, session) {
+  if (!isSuperAdmin(session)) return { ok: false, error: 'Only the Super Admin can manage Platform Assistants.' };
   const a = getAssistant(id);
   if (!a) return { ok: false, error: 'Assistant not found.' };
   if (!availableActions(a).includes(action)) return { ok: false, error: 'This action is not available for this assistant.' };
@@ -221,6 +240,7 @@ export function canEditPermissions(a) {
  * every module change is logged with Admin, action, module and description.
  */
 export function savePermissions(id, { departments, permissions, role, mode }, session) {
+  if (!isSuperAdmin(session)) return { ok: false, error: 'Only the Super Admin can manage Platform Assistants.' };
   const a = getAssistant(id);
   if (!a || !canEditPermissions(a)) return { ok: false, error: 'Permissions for this assistant cannot be changed here.' };
   const depts = departments ?? a.departments;

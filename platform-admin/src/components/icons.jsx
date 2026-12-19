@@ -35,6 +35,12 @@ const PATHS = {
     </>
   ),
   activity: <path d="M3 12h4l2.5-6 5 12 2.5-6h4" />,
+  shield: (
+    <>
+      <path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6Z" />
+      <path d="m9 12 2.2 2.2L15.5 10" />
+    </>
+  ),
   chart: <path d="M4 19.5h16M6.5 16.5v-5M12 16.5v-9M17.5 16.5v-7" />,
   assistant: (
     <>

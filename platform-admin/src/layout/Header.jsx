@@ -3,6 +3,7 @@ import BrandMark from '../components/BrandMark.jsx';
 import Icon from '../components/icons.jsx';
 import AccountMenu from './AccountMenu.jsx';
 import GlobalSearch from './GlobalSearch.jsx';
+import { isSuperAdmin } from '../data/assistantsStore.js';
 import NotificationsMenu from './NotificationsMenu.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
@@ -74,7 +75,7 @@ export default function Header({
           breadcrumb; the top bar keeps the date/time and the tools. */}
       <IstClock />
       <div className="topbar__actions">
-        <GlobalSearch />
+        <GlobalSearch superAdmin={isSuperAdmin(session)} />
         <NotificationsMenu />
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         <AccountMenu session={session} onSignOut={onSignOut} />

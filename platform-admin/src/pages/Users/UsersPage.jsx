@@ -19,7 +19,10 @@ import UsersTable from './components/UsersTable.jsx';
 import UserCardList from './components/UserCardList.jsx';
 import Pagination from './components/Pagination.jsx';
 import StatusActionDialog from './components/StatusActionDialog.jsx';
+import UsersOverview from './UsersOverview.jsx';
+import UserDirectory from './UserDirectory.jsx';
 import './UsersPage.css';
+import './UsersOverview.css';
 
 // People Management → Users (docs/03-platform-admin/04-people-management/user-management.md §2, §12).
 // Demo data only: 12,450 fictional users; status changes are saved in this browser.
@@ -33,7 +36,14 @@ const STATUS_LABEL = {
   restricted: 'Suspended + Blocked',
 };
 
+const VIEWS = [
+  ['overview', 'Overview'],
+  ['directory', 'User Directory'],
+];
+const initialView = () => (new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('view') === 'directory' ? 'directory' : 'overview');
+
 export default function UsersPage({ session }) {
+  const [view, setView] = useState(initialView);
   const [load, setLoad] = useState({ status: 'loading', users: [], message: '' });
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -244,63 +254,62 @@ export default function UsersPage({ session }) {
     );
   }
 
+  function selectView(key) {
+    setView(key);
+    const base = window.location.hash.split('?')[0];
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${base}${key === 'directory' ? '?view=directory' : ''}`);
+  }
+  function onViewKey(e) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next = view === 'overview' ? 'directory' : 'overview';
+    selectView(next);
+    document.getElementById(`users-tab-${next}`)?.focus();
+  }
+
   return (
     <div className="users">
       <header className="u-head">
+        {view === 'directory' && (
         <nav aria-label="Breadcrumb" className="u-crumbs">
           <ol>
-            <li>
-              <a href={href('/dashboard')}>Dashboard</a>
-            </li>
-            <li>People Management</li>
-            <li aria-current="page">Users</li>
+            <li aria-current="page">Directory</li>
           </ol>
         </nav>
+        )}
         <div className="u-head__row">
-          <div>
-            <h1 className="u-head__title">Users</h1>
+          <div className="u-head__main">
+            <div>
+              <h1 className="u-head__title">Users</h1>
+              {view === 'directory' && <p className="u-head__sub">Find any user by name, ID, email or phone, then open the full profile.</p>}
+            </div>
+            <div className="u-viewtabs" role="tablist" aria-label="Users views">
+              {VIEWS.map(([key, label]) => (
+                <button key={key} type="button" role="tab" id={`users-tab-${key}`} aria-selected={view === key} aria-controls="users-view" tabIndex={view === key ? 0 : -1} onClick={() => selectView(key)} onKeyDown={onViewKey}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
+          <div id="users-head-actions" className="ud-head-actions" />
         </div>
       </header>
 
-      {load.status === 'ready' && load.users.length > 0 && (
-        <StatusCards
-          counts={counts}
-          selected={['all', 'Active', 'restricted'].includes(statusFilter) ? statusFilter : null}
-          onSelect={onStatus}
-        />
-      )}
+      <div id="users-view" role="tabpanel" aria-labelledby={`users-tab-${view}`} className="u-viewpanel">
+      {view === 'overview' && (load.status === 'ready' && load.users.length > 0 ? (
+        <UsersOverview users={load.users} onOpenDirectory={() => { onStatus('restricted'); selectView('directory'); }} />
+      ) : load.status === 'error' ? (
+        directoryBody
+      ) : (
+        <TableSkeleton />
+      ))}
 
-      <section id="users-directory" className="u-directory" aria-labelledby="users-dir-title">
-        <div className="u-directory__head">
-          <h2 id="users-dir-title" className="u-directory__title">
-            User Directory
-          </h2>
-          <div className="u-directory__tools">
-            {load.status === 'ready' && load.users.length > 0 && (
-              <span className="u-directory__count">
-                {formatNumber(sorted.length)} {sorted.length === 1 ? 'user' : 'users'}
-                {hasFilters ? ' match' : ''}
-              </span>
-            )}
-            <DirectoryExport label="Export filtered users" exporting={exporting} disabled={!(load.status === 'ready' && sorted.length > 0)} onExport={onExport} />
-          </div>
-        </div>
-        <UsersToolbar
-          query={query}
-          onQuery={onQuery}
-          status={statusFilter}
-          onStatus={onStatus}
-          from={from}
-          to={to}
-          onFrom={onFrom}
-          onTo={onTo}
-          dateError={dateError}
-          hasFilters={hasFilters}
-          onReset={onReset}
-        />
-        {directoryBody}
-      </section>
+      {view === 'directory' && (load.status === 'ready' && load.users.length > 0 ? (
+        <UserDirectory users={load.users} status={statusFilter} onStatus={setStatusFilter} onAction={(user, action) => setDialog({ user, action })} showToast={showToast} />
+      ) : (
+        directoryBody
+      ))}
+      </div>
 
       <div className="u-toast-region" aria-live="polite" role="status">
         {toast && (

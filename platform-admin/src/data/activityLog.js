@@ -15,7 +15,7 @@ import { loadServiceIndex } from './serviceIndex.js';
 import { loadAstroFinanceIndex } from './astroFinanceIndex.js';
 import { ACTIONS, allUserAudit, loadUsers } from './usersStore.js';
 import { allAstrologerAudit, allAstrologerEdits, allAstrologerNotes, allAstrologers } from './astrologerStatus.js';
-import { allAssistants } from './assistantsStore.js';
+import { allAssistants, typeLabel } from './assistantsStore.js';
 import { allUserNotes, allWalletAudit } from './profileStore.js';
 import { allDisputeNotes, allEvidenceViews } from './disputeActions.js';
 import { allModeration } from './moderationStore.js';
@@ -133,7 +133,7 @@ export function activitiesForMonth(src, month) {
         id: `ACT-${e.id ?? `${a.id}-${i}`}`,
         category,
         type: e.action,
-        actor: { name: e.by?.name, role: byRole },
+        actor: { name: e.by?.name, role: typeLabel(byRole) },
         assistantId: a.id,
         astroId: a.astrologer?.id,
         ref: e.module,

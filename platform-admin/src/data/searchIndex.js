@@ -13,7 +13,7 @@ export function getSearchIndex() {
   if (cache) return cache;
   const users = generateUsers().slice(0, 400).map((u) => item('User', u.id, u.name, u.email, '/people/users', u.id));
   const astrologers = generateAstrologers().slice(0, 250).map((a) => item('Astrologer', a.id, a.name, a.email, '/people/astrologers', a.id));
-  const assistants = generateAssistants().slice(0, 120).map((a) => item('Assistant', a.id, a.name, a.email, '/people/assistants', a.id));
+  const assistants = generateAssistants().slice(0, 120).map((a) => (a.type === 'Admin Assistant' ? item('Platform Assistant', a.id, a.name, a.email, '/access/platform-assistants', a.id) : item('Astrologer Assistant', a.id, a.name, a.email, '/people/assistants', a.id)));
   let serviceIds = [];
   let transactionIds = [];
   let disputeIds = [];
@@ -43,7 +43,7 @@ export function getSearchIndex() {
   return cache;
 }
 
-export const SEARCH_GROUPS = ['User', 'Astrologer', 'Assistant', 'Service ID', 'Transaction ID', 'Dispute ID'];
+export const SEARCH_GROUPS = ['User', 'Astrologer', 'Astrologer Assistant', 'Platform Assistant', 'Service ID', 'Transaction ID', 'Dispute ID'];
 
 export function searchRecords(query, limitPerGroup = 4) {
   const q = query.trim().toLowerCase();
