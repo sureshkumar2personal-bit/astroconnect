@@ -1,0 +1,267 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Instant chat flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/09-instant-chat.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "database": {
+     "label": "Saved data"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "main",
+   "label": "Chat journey"
+  },
+  {
+   "id": "inchat",
+   "label": "Inside the chat window"
+  },
+  {
+   "id": "side",
+   "label": "Branches",
+   "variant": "exception"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "list",
+   "lane": "main",
+   "col": 0,
+   "type": "external",
+   "label": "/services/chat",
+   "sublabel": "Chat Now"
+  },
+  {
+   "id": "prep",
+   "lane": "main",
+   "col": 1,
+   "type": "frontend",
+   "label": "Details → Request",
+   "sublabel": "same as Instant call · 30 s"
+  },
+  {
+   "id": "pay",
+   "lane": "main",
+   "col": 2,
+   "type": "frontend",
+   "label": "Booking & Payment",
+   "sublabel": "5/10/15 min · chat rate × min",
+   "explanation": "Sample chat rates ₹12–₹40 per minute. Confirm Payment & Start Chat → toast 'Payment successful. Connecting you to <name>…'."
+  },
+  {
+   "id": "window",
+   "lane": "main",
+   "col": 3,
+   "type": "backend",
+   "label": "Chat window",
+   "sublabel": "compact ⇄ expanded ⇄ pill",
+   "explanation": "First lines: 'Chat started. N min prepaid.', 'Your birth details (and horoscope) were shared with <name>.', astrologer greeting 'Vanakkam! …'."
+  },
+  {
+   "id": "ended",
+   "lane": "main",
+   "col": 4,
+   "type": "external",
+   "label": "/session ended",
+   "sublabel": "rating dialog opens"
+  },
+  {
+   "id": "saved",
+   "lane": "main",
+   "col": 5,
+   "type": "database",
+   "label": "Activity + Remedy",
+   "sublabel": "transcript 24 h"
+  },
+  {
+   "id": "send",
+   "lane": "inchat",
+   "col": 2,
+   "type": "frontend",
+   "label": "Type / Send",
+   "sublabel": "Enter or Send · not empty"
+  },
+  {
+   "id": "reply",
+   "lane": "inchat",
+   "col": 3,
+   "type": "backend",
+   "label": "Astrologer reply",
+   "sublabel": "typing dots · 1.6 s · 5 sample lines"
+  },
+  {
+   "id": "attach",
+   "lane": "inchat",
+   "col": 4,
+   "type": "frontend",
+   "label": "Attach image / PDF",
+   "sublabel": "PNG · JPG · WEBP · PDF · ≤5 MB"
+  },
+  {
+   "id": "nogo",
+   "lane": "side",
+   "col": 1,
+   "type": "messagebus",
+   "label": "Declined / no reply",
+   "sublabel": "Try again · Choose another"
+  },
+  {
+   "id": "topup",
+   "lane": "side",
+   "col": 2,
+   "type": "messagebus",
+   "label": "Wallet short",
+   "sublabel": "Top-up dialog"
+  },
+  {
+   "id": "extend",
+   "lane": "side",
+   "col": 3,
+   "type": "backend",
+   "label": "Extend chat",
+   "sublabel": "+5 ₹99 · +10 ₹189 · +15 ₹269"
+  },
+  {
+   "id": "bad",
+   "lane": "side",
+   "col": 4,
+   "type": "messagebus",
+   "label": "File rejected",
+   "sublabel": "wrong type or > 5 MB"
+  }
+ ],
+ "edges": [
+  {
+   "from": "list",
+   "to": "prep",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "prep",
+   "to": "pay",
+   "label": "accepted",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "pay",
+   "to": "window",
+   "label": "Confirm & Start",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "window",
+   "to": "ended",
+   "label": "End chat / time over",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "ended",
+   "to": "saved",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "prep",
+   "to": "nogo",
+   "label": "declined / 30 s",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "pay",
+   "to": "topup",
+   "label": "short",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "window",
+   "to": "send",
+   "label": "message"
+  },
+  {
+   "from": "send",
+   "to": "reply"
+  },
+  {
+   "from": "window",
+   "to": "attach",
+   "label": "paperclip"
+  },
+  {
+   "from": "attach",
+   "to": "bad",
+   "label": "invalid",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "window",
+   "to": "extend",
+   "label": "Extend"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Same request and payment steps as Instant call",
+    "Packages 5, 10, 15 min; minimum 5 min",
+    "Ending early: no refund",
+    "Extension paid from the wallet"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Key messages",
+   "items": [
+    "Chat started. N min prepaid.",
+    "Chat messages stay available for 24 hours."
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Astrologer replies are fixed sample lines",
+    "Attachments are not uploaded (name, type, size only)",
+    "24-hour rule is only shown; nothing deletes data",
+    "Extension uses fixed prices, not the chat rate",
+    "Profile still opens the older /session chat"
+   ]
+  }
+ ],
+ "mainPath": [
+  "list",
+  "prep",
+  "pay",
+  "window",
+  "ended",
+  "saved"
+ ]
+}

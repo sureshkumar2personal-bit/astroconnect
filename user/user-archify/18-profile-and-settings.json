@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "diagram_type": "tree",
+ "meta": {
+  "title": "Profile and settings map",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "output": "user/user-archify/18-profile-and-settings.html"
+ },
+ "layout": {
+  "direction": "right"
+ },
+ "nodes": [
+  {
+   "id": "hub",
+   "label": "/profile hub",
+   "sublabel": "avatar · name · birth-details cue"
+  },
+  {
+   "id": "links",
+   "label": "Hub links",
+   "parent": "hub"
+  },
+  {
+   "id": "l_k",
+   "label": "Birth Profiles & Kundli",
+   "parent": "links",
+   "sublabel": "/kundli"
+  },
+  {
+   "id": "l_h",
+   "label": "Help & Support",
+   "parent": "links",
+   "sublabel": "/help"
+  },
+  {
+   "id": "l_p",
+   "label": "Subscriptions & Plans",
+   "parent": "links",
+   "sublabel": "/perks/plans"
+  },
+  {
+   "id": "l_s",
+   "label": "Saved Posts · Journals",
+   "parent": "links",
+   "sublabel": "/perks/contents · /journals"
+  },
+  {
+   "id": "l_f",
+   "label": "My Astrologers",
+   "parent": "links",
+   "sublabel": "/follow"
+  },
+  {
+   "id": "l_b",
+   "label": "Benefits & Contents",
+   "parent": "links",
+   "sublabel": "/perks/benefits"
+  },
+  {
+   "id": "edit",
+   "label": "Edit Profile",
+   "parent": "hub",
+   "sublabel": "/profile/edit"
+  },
+  {
+   "id": "e1",
+   "label": "Photo Change / Remove",
+   "parent": "edit",
+   "sublabel": "toast 'New photo selected'"
+  },
+  {
+   "id": "e2",
+   "label": "Name · language · theme",
+   "parent": "edit",
+   "sublabel": "Save: name required"
+  },
+  {
+   "id": "e3",
+   "label": "Mobile / Email Change",
+   "parent": "edit",
+   "sublabel": "verify sheet · 4–6 digit code"
+  },
+  {
+   "id": "sec",
+   "label": "Login & Security",
+   "parent": "hub",
+   "sublabel": "/profile/security"
+  },
+  {
+   "id": "s1",
+   "label": "Change password",
+   "parent": "sec",
+   "sublabel": "current · new · confirm"
+  },
+  {
+   "id": "s2",
+   "label": "Forgot / reset password",
+   "parent": "sec",
+   "sublabel": "send code → reset"
+  },
+  {
+   "id": "s3",
+   "label": "Login methods",
+   "parent": "sec",
+   "sublabel": "password · Google link/unlink"
+  },
+  {
+   "id": "s4",
+   "label": "Login activity",
+   "parent": "sec",
+   "sublabel": "log out other sessions"
+  },
+  {
+   "id": "priv",
+   "label": "Privacy & Visibility",
+   "parent": "hub",
+   "sublabel": "/profile/privacy"
+  },
+  {
+   "id": "p1",
+   "label": "Who can view",
+   "parent": "priv",
+   "sublabel": "Public · Followers · Subscribers"
+  },
+  {
+   "id": "p2",
+   "label": "Privacy controls",
+   "parent": "priv",
+   "sublabel": "first name only · Kundli consent sheet"
+  },
+  {
+   "id": "p3",
+   "label": "Data & consent",
+   "parent": "priv",
+   "sublabel": "download: Requested → Preparing → Ready"
+  },
+  {
+   "id": "notif",
+   "label": "Notification Preferences",
+   "parent": "hub",
+   "sublabel": "master · channels · sources"
+  },
+  {
+   "id": "lang",
+   "label": "Language · Reminders",
+   "parent": "hub",
+   "sublabel": "saved at once · toast"
+  },
+  {
+   "id": "acct",
+   "label": "Account",
+   "parent": "hub"
+  },
+  {
+   "id": "a1",
+   "label": "Deactivate",
+   "parent": "acct",
+   "sublabel": "confirm → Reactivate now"
+  },
+  {
+   "id": "a2",
+   "label": "Delete",
+   "parent": "acct",
+   "sublabel": "impact → resolve → type DELETE"
+  },
+  {
+   "id": "a3",
+   "label": "Logout",
+   "parent": "acct",
+   "sublabel": "confirm → /login"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Critical notification sources are 'Always on'",
+    "Public visibility is exclusive; at least one audience stays on",
+    "Delete needs 'I understand this is permanent.' and DELETE typed exactly",
+    "Birth-details cue: add birth details or birth time"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Nothing here changes a real account",
+    "No code is sent; any 4–6 digits work",
+    "Preferences don't change which notifications appear",
+    "Language is saved but app text doesn't change",
+    "Photo Change doesn't open a file picker",
+    "Saving the profile shows two toasts"
+   ]
+  }
+ ]
+}

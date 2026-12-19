@@ -1,0 +1,293 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Wallet and payments flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/12-wallet.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "database": {
+     "label": "Saved data"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "pay",
+   "label": "Paying for a service · charge()"
+  },
+  {
+   "id": "side",
+   "label": "Top-up, direct pay, refunds",
+   "variant": "exception"
+  },
+  {
+   "id": "page",
+   "label": "Wallet page /wallet"
+  },
+  {
+   "id": "more",
+   "label": "Payout methods and history"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "buy",
+   "lane": "pay",
+   "col": 0,
+   "type": "external",
+   "label": "Any purchase",
+   "sublabel": "appt · slot · plan · call/chat"
+  },
+  {
+   "id": "mode",
+   "lane": "pay",
+   "col": 1,
+   "type": "security",
+   "label": "Pay mode?",
+   "sublabel": "Wallet (default) or Direct"
+  },
+  {
+   "id": "bal",
+   "lane": "pay",
+   "col": 2,
+   "type": "security",
+   "label": "Balance ok?"
+  },
+  {
+   "id": "debit",
+   "lane": "pay",
+   "col": 3,
+   "type": "backend",
+   "label": "Debit + record",
+   "sublabel": "success toast"
+  },
+  {
+   "id": "wallet",
+   "lane": "pay",
+   "col": 4,
+   "type": "database",
+   "label": "App wallet",
+   "sublabel": "AppContext · starts ₹500"
+  },
+  {
+   "id": "direct",
+   "lane": "side",
+   "col": 1,
+   "type": "frontend",
+   "label": "Pay directly",
+   "sublabel": "UPI or Bank / card · wallet untouched",
+   "explanation": "UPI ID must look like name@bank. Adds a record '<label> · paid directly (UPI | bank/card)'."
+  },
+  {
+   "id": "topup",
+   "lane": "side",
+   "col": 2,
+   "type": "frontend",
+   "label": "Add money",
+   "sublabel": "TopUpModal · shortfall → next ₹100",
+   "explanation": "Chips ₹100 / ₹250 / ₹500 / ₹1000. Toast 'Add money to continue' (or flow text). Pay ₹X adds money and a 'Money added' record."
+  },
+  {
+   "id": "refund",
+   "lane": "side",
+   "col": 4,
+   "type": "backend",
+   "label": "Refunds",
+   "sublabel": "credit wallet · 'Refund · …'",
+   "explanation": "Appointment cancelled, astrologer cancelled, astrologer no-show, unanswered question (30 days), correction not answered, campaign cancelled. No refund for ending early, expired slots, deleted campaigns."
+  },
+  {
+   "id": "wpage",
+   "lane": "page",
+   "col": 0,
+   "type": "external",
+   "label": "Wallet page",
+   "sublabel": "₹2,500 · own balance"
+  },
+  {
+   "id": "wd",
+   "lane": "page",
+   "col": 1,
+   "type": "frontend",
+   "label": "Withdraw sheet",
+   "sublabel": "amount + payout method",
+   "explanation": "Checks in order: amount > 0, method chosen, ≥ ₹100, ≤ withdrawable. Withdrawable = balance − on-hold − ₹500 minimum."
+  },
+  {
+   "id": "confirm",
+   "lane": "page",
+   "col": 2,
+   "type": "frontend",
+   "label": "Confirm",
+   "sublabel": "Processing ~0.9 s"
+  },
+  {
+   "id": "pending",
+   "lane": "page",
+   "col": 3,
+   "type": "database",
+   "label": "Withdrawal Pending",
+   "sublabel": "→ Successful after ~5 s"
+  },
+  {
+   "id": "txns",
+   "lane": "more",
+   "col": 0,
+   "type": "frontend",
+   "label": "Transaction history",
+   "sublabel": "filters · 3 per page → details"
+  },
+  {
+   "id": "method",
+   "lane": "more",
+   "col": 1,
+   "type": "frontend",
+   "label": "Add bank / UPI",
+   "sublabel": "UPI must be verified"
+  },
+  {
+   "id": "mmenu",
+   "lane": "more",
+   "col": 2,
+   "type": "backend",
+   "label": "Method ⋮ menu",
+   "sublabel": "default · edit · remove"
+  }
+ ],
+ "edges": [
+  {
+   "from": "buy",
+   "to": "mode",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "mode",
+   "to": "bal",
+   "label": "Wallet",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "bal",
+   "to": "debit",
+   "label": "yes",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "debit",
+   "to": "wallet",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "mode",
+   "to": "direct",
+   "label": "Direct"
+  },
+  {
+   "from": "bal",
+   "to": "topup",
+   "label": "no",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "topup",
+   "to": "bal",
+   "label": "Pay ₹X → retry",
+   "role": "return"
+  },
+  {
+   "from": "refund",
+   "to": "wallet",
+   "label": "credit"
+  },
+  {
+   "from": "wpage",
+   "to": "wd",
+   "label": "Withdraw"
+  },
+  {
+   "from": "wd",
+   "to": "confirm",
+   "label": "Continue"
+  },
+  {
+   "from": "confirm",
+   "to": "pending",
+   "label": "Confirm Withdrawal"
+  },
+  {
+   "from": "wpage",
+   "to": "txns",
+   "label": "history"
+  },
+  {
+   "from": "wd",
+   "to": "method",
+   "label": "no method"
+  },
+  {
+   "from": "method",
+   "to": "mmenu",
+   "label": "saved"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Keep ₹500 after a withdrawal; minimum withdrawal ₹100",
+    "On-hold = pending appointment payments",
+    "IFSC 4 letters + 0 + 6 chars · account 9–18 digits",
+    "Statuses: Successful · Pending · Failed · Refunded"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Key messages",
+   "items": [
+    "Withdrawal of ₹X completed",
+    "₹X added to wallet",
+    "Add a bank account or UPI ID to receive withdrawals."
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Wallet page (₹2,500) and app wallet (₹500) are separate",
+    "Wallet page Add Money sheet has no button to open it",
+    "Withdrawal turns Successful on a timer",
+    "No real gateway: UPI / card are not charged"
+   ]
+  }
+ ],
+ "mainPath": [
+  "buy",
+  "mode",
+  "bal",
+  "debit",
+  "wallet"
+ ]
+}

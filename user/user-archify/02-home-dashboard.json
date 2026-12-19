@@ -1,0 +1,322 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Home dashboard flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/02-home-dashboard.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "entry",
+   "label": "Arrive"
+  },
+  {
+   "id": "home",
+   "label": "Home sections"
+  },
+  {
+   "id": "go",
+   "label": "Opens"
+  },
+  {
+   "id": "attn",
+   "label": "Needs Your Attention"
+  },
+  {
+   "id": "attnout",
+   "label": "Row leads to"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "login",
+   "lane": "entry",
+   "col": 0,
+   "type": "external",
+   "label": "Login / Navbar Home",
+   "sublabel": "or unknown route → /"
+  },
+  {
+   "id": "hero",
+   "lane": "home",
+   "col": 0,
+   "type": "frontend",
+   "label": "Hero + Panchang",
+   "sublabel": "greeting by hour"
+  },
+  {
+   "id": "ticker",
+   "lane": "home",
+   "col": 1,
+   "type": "frontend",
+   "label": "Updates ticker",
+   "sublabel": "pause on hover",
+   "explanation": "Order: unread answers (7 days, max 3) → unanswered questions (max 2) → appointments within 1 h / today → answers to rate (max 2) → tomorrow's appointments → other unread notifications (max 2) → offers → live / upcoming lives (24 h) → Rahu Kalam tip. Speed max(60 s, items × 11 s) per loop."
+  },
+  {
+   "id": "updates",
+   "lane": "home",
+   "col": 2,
+   "type": "frontend",
+   "label": "Astrology Updates",
+   "sublabel": "top 3 posts by score",
+   "explanation": "Scored by age; subscribed +36 h, followed +12 h. Exclusive posts from unlinked astrologers are never shown."
+  },
+  {
+   "id": "guide",
+   "lane": "home",
+   "col": 3,
+   "type": "frontend",
+   "label": "Get Guidance",
+   "sublabel": "4 cards"
+  },
+  {
+   "id": "avail",
+   "lane": "home",
+   "col": 4,
+   "type": "frontend",
+   "label": "Available Now",
+   "sublabel": "online · max 3"
+  },
+  {
+   "id": "build",
+   "lane": "attn",
+   "col": 0,
+   "type": "security",
+   "label": "Build priority list",
+   "sublabel": "max 3 rows",
+   "explanation": "1 today's remedies (first 2) · 2 appointments within 2 days · 3 unused question slot · 4 answer not reviewed · 5 fill-ins: later appointments, more remedies, plans ending in 7 days, benefits with questions left, tickets Waiting for User."
+  },
+  {
+   "id": "empty",
+   "lane": "attnout",
+   "col": 0,
+   "type": "messagebus",
+   "label": "Empty state",
+   "sublabel": "You're all caught up."
+  },
+  {
+   "id": "expand",
+   "lane": "attn",
+   "col": 1,
+   "type": "frontend",
+   "label": "Open row in place",
+   "sublabel": "other rows hide"
+  },
+  {
+   "id": "act",
+   "lane": "attn",
+   "col": 2,
+   "type": "backend",
+   "label": "Row action",
+   "sublabel": "mark · proof · rate"
+  },
+  {
+   "id": "activity",
+   "lane": "go",
+   "col": 1,
+   "type": "external",
+   "label": "Activity (focus row)",
+   "sublabel": "or Perks · Live"
+  },
+  {
+   "id": "remedy",
+   "lane": "attnout",
+   "col": 1,
+   "type": "external",
+   "label": "/remedy/:id",
+   "sublabel": "view remedy"
+  },
+  {
+   "id": "actact",
+   "lane": "attnout",
+   "col": 2,
+   "type": "external",
+   "label": "Activity tabs",
+   "sublabel": "appt · answer"
+  },
+  {
+   "id": "perks",
+   "lane": "attnout",
+   "col": 3,
+   "type": "external",
+   "label": "Plans · slot · ticket",
+   "sublabel": "/perks · /text · /help",
+   "explanation": "Renew → /perks/plans · Submit question → /text/purchased · Ask your question → /perks/benefits · Open ticket → /help/<id>"
+  },
+  {
+   "id": "posts",
+   "lane": "go",
+   "col": 2,
+   "type": "external",
+   "label": "/perks/contents?post=id"
+  },
+  {
+   "id": "services",
+   "lane": "go",
+   "col": 3,
+   "type": "external",
+   "label": "Service screens",
+   "sublabel": "text · appt · call · live",
+   "explanation": "Ask Question → /text/new · Book Appointment → Appointment · Connect Now → /services/call · Watch Live → /services/live"
+  },
+  {
+   "id": "instant",
+   "lane": "go",
+   "col": 4,
+   "type": "external",
+   "label": "Profile · Follow · Call",
+   "sublabel": "instant details",
+   "explanation": "Card opens profile; + Follow follows; Call / Chat open /services/instant/details."
+  }
+ ],
+ "edges": [
+  {
+   "from": "login",
+   "to": "hero",
+   "label": "opens Home",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "hero",
+   "to": "ticker",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "ticker",
+   "to": "updates",
+   "role": "main"
+  },
+  {
+   "from": "updates",
+   "to": "guide",
+   "role": "main"
+  },
+  {
+   "from": "guide",
+   "to": "avail",
+   "role": "main"
+  },
+  {
+   "from": "ticker",
+   "to": "activity",
+   "label": "tap item",
+   "variant": "dashed",
+   "role": "branch"
+  },
+  {
+   "from": "hero",
+   "to": "build",
+   "label": "on load"
+  },
+  {
+   "from": "build",
+   "to": "empty",
+   "label": "none",
+   "variant": "dashed",
+   "role": "branch"
+  },
+  {
+   "from": "build",
+   "to": "expand",
+   "label": "tap row",
+   "variant": "emphasis"
+  },
+  {
+   "from": "expand",
+   "to": "act"
+  },
+  {
+   "from": "act",
+   "to": "remedy",
+   "label": "remedy"
+  },
+  {
+   "from": "act",
+   "to": "actact",
+   "label": "appointment / answer"
+  },
+  {
+   "from": "act",
+   "to": "perks",
+   "label": "slot · plan · benefit · ticket"
+  },
+  {
+   "from": "updates",
+   "to": "posts",
+   "label": "open post"
+  },
+  {
+   "from": "guide",
+   "to": "services",
+   "label": "card"
+  },
+  {
+   "from": "avail",
+   "to": "instant",
+   "label": "card buttons"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Attention list: max 3; 'soon' = within 2 days",
+    "Renewal row: active plan ending within 7 days",
+    "Ticker question titles cut to 44 chars",
+    "Card prices: Call ₹X · Chat ₹Y /5 min"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Toasts",
+   "items": [
+    "Following {name}",
+    "Day N marked as completed",
+    "Add your photo proof to complete the final day"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Panchang is approximate; 'Leo' insight is fixed text",
+    "Offers and live items use sample data timed from page load",
+    "All astrologers, posts, appointments, remedies are browser sample data"
+   ]
+  }
+ ],
+ "mainPath": [
+  "login",
+  "hero",
+  "ticker",
+  "updates",
+  "guide",
+  "avail"
+ ]
+}

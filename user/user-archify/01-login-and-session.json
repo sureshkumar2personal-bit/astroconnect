@@ -1,0 +1,407 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Login and session flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/01-login-and-session.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen or form"
+    },
+    "backend": {
+     "label": "Step"
+    },
+    "security": {
+     "label": "Check / guard"
+    },
+    "database": {
+     "label": "Browser storage"
+    },
+    "messagebus": {
+     "label": "Notice shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "notices",
+   "label": "Errors and not-available notices",
+   "variant": "exception"
+  },
+  {
+   "id": "login",
+   "label": "Login page /login (gateway)"
+  },
+  {
+   "id": "signup",
+   "label": "Sign up"
+  },
+  {
+   "id": "otp",
+   "label": "Phone (OTP) demo",
+   "variant": "exception"
+  },
+  {
+   "id": "userapp",
+   "label": "User App /user/"
+  }
+ ],
+ "mainPath": [
+  "open_login",
+  "pick_role",
+  "sign_in",
+  "check_signin",
+  "save_session",
+  "role_home",
+  "guard"
+ ],
+ "nodes": [
+  {
+   "id": "social_notice",
+   "lane": "notices",
+   "col": 1,
+   "type": "messagebus",
+   "label": "Google / Facebook / Instagram",
+   "sublabel": "info: not available yet",
+   "explanation": "{Provider} sign-in is not available yet. Please sign in with your email or phone number."
+  },
+  {
+   "id": "forgot_notice",
+   "lane": "notices",
+   "col": 2,
+   "type": "messagebus",
+   "label": "Forgot password?",
+   "sublabel": "info: reset not available",
+   "explanation": "Password reset is not available yet. Please contact AstroConnect support."
+  },
+  {
+   "id": "field_error",
+   "lane": "notices",
+   "col": 3,
+   "type": "messagebus",
+   "label": "Field error / error notice",
+   "sublabel": "first wrong field focused",
+   "explanation": "Fields are checked on blur and on submit; the first wrong field gets focus. Examples: \"Enter your Email ID.\", \"Enter your password.\", \"Incorrect email or password for the {Role} role.\", \"Passwords do not match.\", \"An {Role} account with this email already exists. Sign in instead.\""
+  },
+  {
+   "id": "open_login",
+   "lane": "login",
+   "col": 0,
+   "type": "external",
+   "label": "Open /login",
+   "sublabel": "theme: ac-login-theme or system",
+   "icon": "start"
+  },
+  {
+   "id": "pick_role",
+   "lane": "login",
+   "col": 1,
+   "type": "frontend",
+   "label": "Pick role tab",
+   "sublabel": "Admin · User · Astrologer",
+   "tag": "default: Platform Admin",
+   "explanation": "Click, or arrow keys / Home / End. Changing role clears errors and the notice."
+  },
+  {
+   "id": "sign_in",
+   "lane": "login",
+   "col": 2,
+   "type": "frontend",
+   "label": "Sign In",
+   "sublabel": "identifier + password"
+  },
+  {
+   "id": "check_signin",
+   "lane": "login",
+   "col": 3,
+   "type": "security",
+   "label": "Valid?",
+   "sublabel": "not empty · admin: hash match",
+   "icon": "decision",
+   "explanation": "User and Astrologer: any non-empty identifier and password. Platform Admin: valid email/phone format, then stored email and salted SHA-256 password hash must match."
+  },
+  {
+   "id": "save_session",
+   "lane": "login",
+   "col": 4,
+   "type": "database",
+   "label": "Save session",
+   "sublabel": "astroconnect.demo.session"
+  },
+  {
+   "id": "role_home",
+   "lane": "login",
+   "col": 5,
+   "type": "backend",
+   "label": "Go to role home",
+   "sublabel": "user → /user/",
+   "explanation": "admin → /admin/#/dashboard, user → /user/, astrologer → /astrologer/#/, unknown → /login."
+  },
+  {
+   "id": "signup_form",
+   "lane": "signup",
+   "col": 1,
+   "type": "frontend",
+   "label": "Create your account",
+   "sublabel": "name · email · password ×2"
+  },
+  {
+   "id": "signup_check",
+   "lane": "signup",
+   "col": 2,
+   "type": "security",
+   "label": "Create Account",
+   "sublabel": "email, confirm, duplicate",
+   "explanation": "Email must be something@something.xx; confirm must match; duplicate = same role + same lower-cased email."
+  },
+  {
+   "id": "save_account",
+   "lane": "signup",
+   "col": 3,
+   "type": "database",
+   "label": "Save account",
+   "sublabel": "astroconnect.demo.accounts",
+   "explanation": "The account is saved and the user is signed in at once. If storage is blocked: \"This browser blocked storage, so the demo account could not be saved.\""
+  },
+  {
+   "id": "otp_panel",
+   "lane": "otp",
+   "col": 0,
+   "type": "frontend",
+   "label": "Phone (OTP)",
+   "sublabel": "+91 · exactly 10 digits"
+  },
+  {
+   "id": "send_otp",
+   "lane": "otp",
+   "col": 1,
+   "type": "backend",
+   "label": "Send OTP",
+   "sublabel": "no SMS · code is 123456",
+   "explanation": "Demo: no SMS is sent. Your code is 123456."
+  },
+  {
+   "id": "verify_otp",
+   "lane": "otp",
+   "col": 2,
+   "type": "security",
+   "label": "Verify & Sign In",
+   "sublabel": "6 digits, must equal 123456",
+   "explanation": "Wrong code: \"That code is not correct. Try again.\""
+  },
+  {
+   "id": "otp_dead_end",
+   "lane": "otp",
+   "col": 3,
+   "type": "messagebus",
+   "label": "Phone number verified",
+   "sublabel": "no sign-in (demo dead end)",
+   "icon": "stop",
+   "explanation": "Phone number verified. Phone sign-in is not connected to demo accounts yet, so please sign in with your email and password."
+  },
+  {
+   "id": "guard_fail",
+   "lane": "otp",
+   "col": 4,
+   "type": "external",
+   "label": "Redirect to /login",
+   "sublabel": "no valid user session",
+   "icon": "failure"
+  },
+  {
+   "id": "guard",
+   "lane": "userapp",
+   "col": 5,
+   "type": "security",
+   "label": "getGatewaySession()",
+   "sublabel": "session role must be user",
+   "icon": "decision",
+   "explanation": "Also runs when /user/ is opened directly. If the session is missing, unreadable or its role is not user, the app shows nothing and goes to /login."
+  },
+  {
+   "id": "home",
+   "lane": "userapp",
+   "col": 4,
+   "type": "frontend",
+   "label": "User App Home",
+   "sublabel": "first screen after login"
+  },
+  {
+   "id": "logout",
+   "lane": "userapp",
+   "col": 2,
+   "type": "external",
+   "label": "Log out",
+   "sublabel": "remove session → /login",
+   "icon": "stop",
+   "explanation": "From the navbar profile menu or the Log out item in the Profile menu list. The session key is removed and the browser goes to /login."
+  }
+ ],
+ "edges": [
+  {
+   "id": "e_open_role",
+   "from": "open_login",
+   "to": "pick_role"
+  },
+  {
+   "id": "e_role_signin",
+   "from": "pick_role",
+   "to": "sign_in"
+  },
+  {
+   "id": "e_signin_check",
+   "from": "sign_in",
+   "to": "check_signin",
+   "label": "submit",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e_check_save",
+   "from": "check_signin",
+   "to": "save_session",
+   "label": "yes",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e_save_home",
+   "from": "save_session",
+   "to": "role_home"
+  },
+  {
+   "id": "e_home_guard",
+   "from": "role_home",
+   "to": "guard",
+   "label": "/user/"
+  },
+  {
+   "id": "e_guard_home",
+   "from": "guard",
+   "to": "home",
+   "label": "role user"
+  },
+  {
+   "id": "e_check_error",
+   "from": "check_signin",
+   "to": "field_error",
+   "label": "no",
+   "role": "error",
+   "variant": "security"
+  },
+  {
+   "id": "e_role_social",
+   "from": "pick_role",
+   "to": "social_notice",
+   "role": "branch",
+   "variant": "dashed"
+  },
+  {
+   "id": "e_signin_forgot",
+   "from": "sign_in",
+   "to": "forgot_notice",
+   "role": "branch",
+   "variant": "dashed"
+  },
+  {
+   "id": "e_role_signup",
+   "from": "pick_role",
+   "to": "signup_form",
+   "label": "switch mode",
+   "role": "branch"
+  },
+  {
+   "id": "e_signup_check",
+   "from": "signup_form",
+   "to": "signup_check"
+  },
+  {
+   "id": "e_signup_save",
+   "from": "signup_check",
+   "to": "save_account",
+   "label": "valid"
+  },
+  {
+   "id": "e_account_session",
+   "from": "save_account",
+   "to": "save_session",
+   "label": "signed in at once"
+  },
+  {
+   "id": "e_open_otp",
+   "from": "open_login",
+   "to": "otp_panel",
+   "role": "branch",
+   "variant": "dashed"
+  },
+  {
+   "id": "e_otp_send",
+   "from": "otp_panel",
+   "to": "send_otp"
+  },
+  {
+   "id": "e_send_verify",
+   "from": "send_otp",
+   "to": "verify_otp"
+  },
+  {
+   "id": "e_verify_dead",
+   "from": "verify_otp",
+   "to": "otp_dead_end",
+   "label": "correct"
+  },
+  {
+   "id": "e_guard_fail",
+   "from": "guard",
+   "to": "guard_fail",
+   "label": "missing / not user",
+   "role": "error",
+   "variant": "security"
+  },
+  {
+   "id": "e_home_logout",
+   "from": "home",
+   "to": "logout"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Role home: admin /admin/#/dashboard · user /user/ · astrologer /astrologer/#/ · unknown /login",
+    "Session key astroconnect.demo.session (localStorage, shared by all apps on one origin)",
+    "Admin sign-in: email or phone (+? 10–15 digits), then email + salted SHA-256 hash match",
+    "Sign up duplicate = same role + same lower-cased email; passwords only need to be non-empty",
+    "Theme toggle saved in ac-login-theme; carousel shows each picture 5 s and loops"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Key messages",
+   "items": [
+    "Incorrect email or password for the {Role} role.",
+    "An {Role} account with this email already exists. Sign in instead.",
+    "Enter a valid 10-digit mobile number.",
+    "That code is not correct. Try again."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Demo / not connected yet",
+   "items": [
+    "Accounts and sessions live in browser localStorage; no server",
+    "User and Astrologer sign-in accept any non-empty email and password",
+    "Remember me, Forgot password, Google, Facebook, Instagram are not wired",
+    "Phone OTP: fixed code 123456, no SMS, never signs the user in",
+    "User App greets with its own stored name (Priya Raman); no session expiry"
+   ]
+  }
+ ]
+}
