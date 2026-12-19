@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import BrandMark from '../components/BrandMark.jsx';
 import Icon from '../components/icons.jsx';
-import { NAV, findRoute } from '../router/navigation.js';
+import { navFor, findRoute } from '../router/navigation.js';
 import { href } from '../router/useHashRoute.js';
 
 // Sidebar with collapsible module groups. The group that contains the current
 // page opens automatically; the others keep whatever the admin chose.
-export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClose, collapsed = false }) {
+export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClose, collapsed = false, superAdmin = false }) {
   const route = findRoute(currentPath);
   const activeGroup = route?.groupId ?? null;
   // Detail pages (e.g. a user profile) highlight their parent entry.
@@ -54,7 +54,7 @@ export default function Sidebar({ path: currentPath, id, isDrawer, isOpen, onClo
 
       <nav className="sidebar__nav" aria-label="Modules">
         <ul className="nav">
-          {NAV.map((item) =>
+          {navFor(superAdmin).map((item) =>
             item.children ? (
               <li key={item.id} className="nav__group">
                 <button

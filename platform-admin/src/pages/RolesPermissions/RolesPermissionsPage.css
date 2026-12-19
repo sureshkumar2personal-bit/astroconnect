@@ -1,0 +1,23 @@
+/* Platform Management → Roles & Permissions. Colours come from theme tokens only. */
+.rp .p-stack { display: grid; gap: 20px; }
+.rp-lead { margin: 6px 0 0; max-width: 72ch; color: var(--text-soft); font-size: 0.92rem; }
+.rp-table th[scope='row'] { text-align: left; font-weight: 600; }
+.rp-table th .as-role { margin-right: 6px; }
+.rp-c { text-align: center; width: 72px; }
+.rp-dept th { font-weight: 600; text-align: left; }
+.rp-module { padding-left: 24px !important; font-weight: 500 !important; }
+.rp-yes { color: var(--success-ink); vertical-align: middle; }
+.rp-no { color: var(--line-strong); }
+.rp-id { display: block; }
+@media (max-width: 720px) {
+  .rp-c { width: auto; }
+}
+.rp-table tbody th {
+  background: transparent;
+  color: var(--text);
+  vertical-align: middle;
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 0.9rem;
+}
+.rp-table tbody tr.rp-dept th { background: var(--panel-soft); color: var(--gold-ink); }

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Icon from '../../../components/icons.jsx';
 import { ADMIN_DEPARTMENTS, ROLES, nextAssistantId } from '../../../data/assistantsStore.js';
 
-// Super Admin invites an Admin Assistant (assistant-management.md §9.1).
+// Super Admin invites a Platform Assistant (assistant-management.md §9.1).
 // Astrologer Assistants are invited by their astrologer in the Astrologer App.
 export default function InviteDialog({ onClose, onInvite }) {
   const ref = useRef(null);
@@ -29,7 +29,7 @@ export default function InviteDialog({ onClose, onInvite }) {
       >
         <header className="u-dialog__head">
           <h2 id={`${uid}-t`} className="u-dialog__title">
-            Invite Admin Assistant
+            Invite Platform Assistant
           </h2>
           <button type="button" className="u-dialog__close" aria-label="Cancel" onClick={onClose}>
             <Icon name="close" size={18} />

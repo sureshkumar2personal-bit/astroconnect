@@ -7,39 +7,41 @@ import ProfileHeader from './ProfileHeader.jsx';
 import ProfileTab from './tabs/ProfileTab.jsx';
 import WalletTab from './tabs/WalletTab.jsx';
 import ServicesTab from './tabs/ServicesTab.jsx';
-import AstrologersTab from './tabs/AstrologersTab.jsx';
+import FollowingTab from './tabs/FollowingTab.jsx';
+import SubscriptionsTab from './tabs/SubscriptionsTab.jsx';
+import OverviewTab from './tabs/OverviewTab.jsx';
 import RemediesTab from './tabs/RemediesTab.jsx';
 import DisputesTab from './tabs/DisputesTab.jsx';
 import ActivityTab from './tabs/ActivityTab.jsx';
 import AccountTab from './tabs/AccountTab.jsx';
 import '../Users/UsersPage.css';
 import './UserProfilePage.css';
+import './ProfileOverview.css';
 
-const LEGACY_ASTRO_TABS = { following: 'following', subscriptions: 'subscriptions' };
+const CLOSED = ['Resolved', 'Rejected', 'Closed', 'Withdrawn by User'];
 
 function resolveTab(requested) {
-  if (requested === 'astrologers') return { tab: 'astrologers', subtab: 'following' };
-  if (LEGACY_ASTRO_TABS[requested]) return { tab: 'astrologers', subtab: LEGACY_ASTRO_TABS[requested] };
-  if (TABS.some((t) => t.id === requested)) return { tab: requested, subtab: 'following' };
-  return { tab: 'profile', subtab: 'following' };
+  if (requested === 'astrologers') return 'following';
+  if (TABS.some((t) => t.id === requested)) return requested;
+  return 'overview';
 }
 
 export const TABS = [
-  { id: 'profile', label: 'Profile', Component: ProfileTab },
-  { id: 'wallet', label: 'Wallet', Component: WalletTab },
+  { id: 'overview', label: 'Overview', Component: OverviewTab },
+  { id: 'profile', label: 'Personal Details', Component: ProfileTab },
   { id: 'services', label: 'Services', Component: ServicesTab },
-  { id: 'astrologers', label: 'Astrologers', Component: AstrologersTab },
+  { id: 'wallet', label: 'Wallet & Transactions', Component: WalletTab },
+  { id: 'disputes', label: 'Disputes', Component: DisputesTab, badge: (p) => p.disputes.filter((x) => !CLOSED.includes(x.status)).length },
+  { id: 'following', label: 'Following', Component: FollowingTab },
+  { id: 'subscriptions', label: 'Subscriptions', Component: SubscriptionsTab },
   { id: 'remedies', label: 'Remedies', Component: RemediesTab },
-  { id: 'disputes', label: 'Disputes', Component: DisputesTab },
-  { id: 'activity', label: 'Activity', Component: ActivityTab },
+  { id: 'activity', label: 'Activity History', Component: ActivityTab },
   { id: 'account', label: 'Account', Component: AccountTab },
 ];
 
 export default function UserProfilePage({ userId, initialTab, session }) {
-  const initial = resolveTab(initialTab);
   const [state, setState] = useState({ status: 'loading', profile: null, message: '' });
-  const [tab, setTab] = useState(initial.tab);
-  const [astroSubtab, setAstroSubtab] = useState(initial.subtab);
+  const [tab, setTab] = useState(() => resolveTab(initialTab));
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const tabRefs = useRef([]);
@@ -72,11 +74,8 @@ export default function UserProfilePage({ userId, initialTab, session }) {
 
   function selectTab(id) {
     const next = resolveTab(id);
-    setTab(next.tab);
-    setAstroSubtab(next.subtab);
-    // Keep backward-compatible tab values in the address for Following/Subscriptions.
-    const tabParam = id === 'following' || id === 'subscriptions' ? id : next.tab;
-    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${href(userProfilePath(userId))}?tab=${tabParam}`);
+    setTab(next);
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${href(userProfilePath(userId))}?tab=${next}`);
   }
 
   function onTabKey(event, index) {
@@ -153,39 +152,47 @@ export default function UserProfilePage({ userId, initialTab, session }) {
 
   return (
     <div className="p-page">
-      <ProfileHeader user={profile.user} />
-
-      <div className="p-tabs-wrap">
-        <div className="p-tabs" role="tablist" aria-label="User profile sections">
-          {TABS.map((t, i) => (
-            <button
-              key={t.id}
-              ref={(el) => (tabRefs.current[i] = el)}
-              type="button"
-              role="tab"
-              id={`ptab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls="ptab-panel"
-              tabIndex={tab === t.id ? 0 : -1}
-              className={`p-tab${tab === t.id ? ' is-active' : ''}`}
-              onClick={() => selectTab(t.id)}
-              onKeyDown={(e) => onTabKey(e, i)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <ProfileHeader
+        profile={profile}
+        session={session}
+        refresh={refresh}
+        notify={notify}
+        goToTab={selectTab}
+        tabs={
+          <div className="p-tabs ph-tabs" role="tablist" aria-label="User profile sections">
+            {TABS.map((t, i) => {
+              const count = t.badge?.(profile) ?? 0;
+              return (
+                <button
+                  key={t.id}
+                  ref={(el) => (tabRefs.current[i] = el)}
+                  type="button"
+                  role="tab"
+                  id={`ptab-${t.id}`}
+                  aria-selected={tab === t.id}
+                  aria-controls="ptab-panel"
+                  tabIndex={tab === t.id ? 0 : -1}
+                  className={`p-tab${tab === t.id ? ' is-active' : ''}`}
+                  onClick={() => selectTab(t.id)}
+                  onKeyDown={(e) => onTabKey(e, i)}
+                >
+                  {t.label}
+                  {count > 0 && <span className="ph-badge">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
+        }
+      />
 
       <div id="ptab-panel" role="tabpanel" aria-labelledby={`ptab-${tab}`} className="p-panel-body" tabIndex={-1}>
         <Active
-          key={tab === 'astrologers' ? `astrologers-${astroSubtab}` : tab}
+          key={tab}
           profile={profile}
           session={session}
           refresh={refresh}
           notify={notify}
           goToTab={selectTab}
-          initialSubtab={astroSubtab}
         />
       </div>
 

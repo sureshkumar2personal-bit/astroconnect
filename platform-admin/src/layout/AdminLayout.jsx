@@ -10,6 +10,8 @@ import { applyTheme, getInitialTheme } from './ThemeToggle.jsx';
 const AstrologersPage = lazy(() => import('../pages/Astrologers/AstrologersPage.jsx'));
 const AstrologerProfilePage = lazy(() => import('../pages/AstrologerProfile/AstrologerProfilePage.jsx'));
 const AssistantsPage = lazy(() => import('../pages/Assistants/AssistantsPage.jsx'));
+const PlatformAssistantsPage = lazy(() => import('../pages/Assistants/PlatformAssistantsPage.jsx'));
+const RolesPermissionsPage = lazy(() => import('../pages/RolesPermissions/RolesPermissionsPage.jsx'));
 const AssistantProfilePage = lazy(() => import('../pages/AssistantProfile/AssistantProfilePage.jsx'));
 const ServiceOverviewPage = lazy(() => import('../pages/Services/ServiceOverviewPage.jsx'));
 const TextQuestionsPage = lazy(() => import('../pages/Services/TextQuestionsPage.jsx'));
@@ -37,8 +39,9 @@ const CommissionSettingsPage = lazy(() => import('../pages/Finance/CommissionSet
 const FinancialReportsPage = lazy(() => import('../pages/Finance/FinancialReportsPage.jsx'));
 const SupportCenterPage = lazy(() => import('../pages/Support/SupportCenterPage.jsx'));
 import { loadAstrologerIndex } from '../data/astrologerIndex.js';
-import { findRoute } from '../router/navigation.js';
-import { useHashRoute } from '../router/useHashRoute.js';
+import { assistantProfilePath, findRoute, isAccessPath } from '../router/navigation.js';
+import { getAssistant, isPlatformAssistant, isSuperAdmin } from '../data/assistantsStore.js';
+import { href, useHashRoute } from '../router/useHashRoute.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import './AdminLayout.css';
 
@@ -49,6 +52,7 @@ const SIDEBAR_COLLAPSE_KEY = 'ac-pa-sidebar-collapsed';
 export default function AdminLayout({ session, onSignOut }) {
   const { path, params } = useHashRoute();
   const route = findRoute(path);
+  const superAdmin = isSuperAdmin(session);
   const isDrawer = useMediaQuery(DRAWER_QUERY);
   const [navOpen, setNavOpen] = useState(false);
   const [theme, setTheme] = useState(getInitialTheme);
@@ -107,11 +111,22 @@ export default function AdminLayout({ session, onSignOut }) {
 
   // ?ref= from Dashboard tasks, notifications and activity pre-fills the page search.
   const ref = params.get('ref') ?? '';
+  // Old People links to a Platform Assistant's profile move to Platform Management.
+  const movedAssistant = route?.params?.scope === 'astrologer' && isPlatformAssistant(getAssistant(route.params.assistantId));
+  useEffect(() => {
+    if (!movedAssistant) return;
+    const query = params.toString();
+    window.location.replace(`${window.location.pathname}${window.location.search}${href(assistantProfilePath(route.params.assistantId, 'Admin Assistant'))}${query ? `?${query}` : ''}`);
+  }, [movedAssistant, route, params]);
   let page;
-  if (path === '/dashboard') page = <AdminDashboard />;
+  if (movedAssistant) page = null;
+  else if (isAccessPath(path) && !superAdmin) page = <AccessDenied />;
+  else if (path === '/dashboard') page = <AdminDashboard />;
   else if (path === '/people/users') page = <UsersPage session={session} />;
   else if (path === '/people/astrologers') page = <AstrologersPage session={session} />;
-  else if (path === '/people/assistants') page = <AssistantsPage session={session} />;
+  else if (path === '/people/assistants') page = <AssistantsPage key="astrologer" scope="astrologer" session={session} />;
+  else if (path === '/access/platform-assistants') page = <PlatformAssistantsPage session={session} />;
+  else if (path === '/access/roles-permissions') page = <RolesPermissionsPage session={session} />;
   else if (path === '/services/overview') page = <ServiceOverviewPage />;
   else if (path === '/services/text-questions') page = <TextQuestionsPage key={ref} initialQuery={ref} />;
   else if (path === '/services/appointments') page = <AppointmentsPage key={ref} initialQuery={ref} />;
@@ -145,7 +160,7 @@ export default function AdminLayout({ session, onSignOut }) {
   else if (path === '/finance/refunds') page = <RefundsPage key={params.get('ref') ?? ''} initialQuery={params.get('ref') ?? ''} />;
   else if (route?.navPath === '/services/disputes') page = <DisputesPage key={params.get('ref') ?? ''} session={session} initialQuery={params.get('ref') ?? ''} />;
   else if (route?.params?.assistantId) {
-    page = <AssistantProfilePage key={`${route.params.assistantId}:${params.get('tab') ?? ''}`} assistantId={route.params.assistantId} initialTab={params.get('tab')} session={session} />;
+    page = <AssistantProfilePage key={`${route.params.scope}:${route.params.assistantId}:${params.get('tab') ?? ''}`} scope={route.params.scope} assistantId={route.params.assistantId} initialTab={params.get('tab')} session={session} />;
   }
   else if (route?.params?.astrologerId) {
     page = (
@@ -178,6 +193,7 @@ export default function AdminLayout({ session, onSignOut }) {
         isOpen={isDrawer && navOpen}
         onClose={closeNav}
         collapsed={!isDrawer && sidebarCollapsed}
+        superAdmin={superAdmin}
       />
       {isDrawer && navOpen && (
         <div className="shell__scrim" aria-hidden="true" onClick={closeNav} />
@@ -208,6 +224,19 @@ export default function AdminLayout({ session, onSignOut }) {
           </Suspense>
         </main>
       </div>
+    </div>
+  );
+}
+
+// Platform Assistants and Roles & Permissions are Super Admin only; direct URLs are refused here too.
+function AccessDenied() {
+  return (
+    <div className="u-state u-state--error" role="alert">
+      <p className="u-state__title">Access restricted</p>
+      <p className="u-state__text">Platform Management is available to the Super Admin only.</p>
+      <a className="u-btn" href={href('/dashboard')}>
+        Back to Dashboard
+      </a>
     </div>
   );
 }

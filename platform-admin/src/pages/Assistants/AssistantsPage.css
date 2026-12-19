@@ -70,3 +70,16 @@
   .as-invite__grid { grid-template-columns: minmax(0, 1fr); }
   .assistants .u-head__row { flex-wrap: wrap; }
 }
+
+
+
+
+
+
+@media (max-width: 480px) {
+  
+  
+}
+@media (prefers-reduced-motion: reduce) { 
+ }
+.as-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Platform Admin |
 | Version | 0.1 (Draft) |
-| Last Updated | 2026-11-25 |
+| Last Updated | 2026-12-19 |
 | Status | Draft — awaiting product-owner review; not committed |
 | Review list | [`../15-platform-review-list.md`](../15-platform-review-list.md) |
 
@@ -74,31 +74,52 @@ Each entry shows: Assistant ID / Name · which Astrologer (if applicable) ·
 Module · Action · Affected Record · Old / New Values (where relevant) ·
 Date / Time. See [Recent Activity / History](../12-recent-activity-history.md).
 
-## 7. All Assistants list
+## 7. Assistant lists (navigation separation, approved 2026-12-19 — Option A)
 
-One combined list with an **Assistant Type** filter (Admin Assistant /
-Astrologer Assistant).
+The two Assistant types are shown on **separate pages**. Both read the same
+assistant records, filtered by Assistant Type; no record is duplicated and the
+data model is unchanged. The stored type value `Admin Assistant` is shown in the
+UI as **Platform Assistant**.
 
-Columns:
-- Assistant Photo (optional)
-- Assistant Name
-- Assistant ID (mandatory)
-- Assistant Type
-- Email ID
-- Mobile Number
-- Department (Admin Assistant; multiple allowed)
-- Assigned Astrologer (Astrologer Assistant)
-- Assigned Tasks · Pending Tasks · Overdue Tasks · Completed Tasks
-- Email Verification Status
-- Account Status
-- Joined Date
-- Actions
+### 7.1 People Management → Astrologer Assistants (`/people/assistants`)
 
-Search / filters: Name · Assistant ID · Email · Mobile · Assistant Type ·
-Department · Assigned Astrologer · Account Status · Email Verification ·
-Task Status.
+- Shows **only Astrologer Assistants**; **view-only** in Platform Admin.
+- No invite button, no Assistant Type filter and no Assistant Type column.
+- Shows each Assistant's **Assigned Astrologer** (linked to the Astrologer
+  profile) and keeps the Assigned Astrologer filter.
 
-Pagination and **PDF / Excel export**.
+### 7.2 Platform Management → Platform Assistants (`/access/platform-assistants`)
+
+- Sidebar section **Platform Management**, visible and accessible to the
+  **Super Admin only**; enforced in navigation and on direct URLs (any other
+  account sees "Access restricted").
+- Shows **only Platform Assistants** with all management functions: Invite
+  Platform Assistant, profiles, Department and role assignment, Permissions,
+  Assigned Tasks, Wallet & Account details, Suspend and Remove.
+- Links to **Roles & Permissions**.
+
+### 7.3 Platform Management → Roles & Permissions (`/access/roles-permissions`)
+
+- Super Admin only. Shows the existing roles, permission presets per
+  Department and Department action authority; changes to an Assistant's
+  permissions are made on that Assistant's profile. No new roles or
+  permissions were introduced.
+
+### 7.4 Common list features
+
+Columns (per page as applicable): Assistant Photo (optional) · Assistant Name ·
+Assistant ID · Email ID · Mobile Number · Department (Platform Assistant) ·
+Assigned Astrologer (Astrologer Assistant) · Task counts · Email Verification
+Status · Account Status · Joined Date · Actions. Search, filters, pagination and
+**PDF / Excel export**.
+
+### 7.5 Links and redirects
+
+- Astrologer Assistant profile: `/people/assistants/<ID>`.
+- Platform Assistant profile: `/access/platform-assistants/<ID>`. An old link
+  `/people/assistants/<ID>` to a Platform Assistant redirects there.
+- Global search, Dashboard counts and Astrologer activity link to the page
+  matching the Assistant's type.
 
 ## 8. Individual Assistant profile — tabs
 
@@ -131,6 +152,10 @@ history · Email Verification Status.
 
 **Wallet & Financial Access:** permitted financial details · adjustment
 requests · request history · **no approval authority**.
+
+In Platform Admin an **Astrologer Assistant** profile is view-only and has no
+Assigned Tasks tab or management actions; those apply only to Platform
+Assistants (§7).
 
 PDF / Excel export for permitted Tasks and Activity.
 
@@ -191,3 +216,4 @@ required — `PX-02`. No separate Assistant dashboard may be introduced.
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1 | 2026-11-25 | Initial draft from owner-finalized Assistant requirements (ruling C8). Astrologer App integration recorded as PX-02. |
+| 0.2 | 2026-12-19 | Option A: Astrologer Assistants (People Management, view-only) separated from Platform Assistants and Roles & Permissions (new Super Admin-only Platform Management section). UI label "Platform Assistant" for type Admin Assistant. |
