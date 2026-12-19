@@ -3,14 +3,17 @@ import Icon from '../components/icons.jsx';
 import { href } from '../router/useHashRoute.js';
 import { searchRecords } from '../data/searchIndex.js';
 
-export default function GlobalSearch() {
+export default function GlobalSearch({ superAdmin = false }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const listId = useId();
-  const groups = searchRecords(query);
+  // Platform Management records (Platform Assistants) are Super Admin only.
+  const groups = searchRecords(query)
+    .map((g) => (superAdmin ? g : { ...g, items: g.items.filter((i) => !i.path.startsWith('/access/')) }))
+    .filter((g) => g.items.length);
   const flat = groups.flatMap((g) => g.items);
 
   useEffect(() => {

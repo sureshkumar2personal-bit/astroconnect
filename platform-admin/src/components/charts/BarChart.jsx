@@ -22,6 +22,7 @@ export default function BarChart({
   totalLabel = 'Total',
   labelInterval = 1,
   ariaLabel,
+  barColor, // optional (datum, index, series) => colour; defaults to the series colour
 }) {
   const [ref, width] = useElementWidth();
   const [active, setActive] = useState(null);
@@ -89,7 +90,7 @@ export default function BarChart({
                         width={Math.max(0, stacked ? barW : barW - 2)}
                         height={Math.max(0, bh)}
                         rx={stacked ? 1.5 : 3}
-                        fill={se.color}
+                        fill={barColor ? barColor(d, i, se) : se.color}
                       />
                     );
                   })}
@@ -133,7 +134,7 @@ export default function BarChart({
           title={activeItem.fullLabel ?? activeItem.label}
           rows={series.map((se) => ({
             label: se.label,
-            color: se.color,
+            color: barColor ? barColor(activeItem, active, se) : se.color,
             value: formatValue(valueOf(activeItem, se.key)),
           }))}
           total={stacked ? { label: totalLabel, value: formatValue(totals[active]) } : null}

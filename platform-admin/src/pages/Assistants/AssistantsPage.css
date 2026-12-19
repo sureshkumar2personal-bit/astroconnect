@@ -107,3 +107,15 @@
   to { opacity: 1; transform: translate(-50%, calc(-100% - 10px)); }
 }
 @media (prefers-reduced-motion: reduce) { .nh-tip { animation: none; } }
+
+
+
+
+
+@media (max-width: 480px) {
+  
+  
+}
+@media (prefers-reduced-motion: reduce) { 
+ }
+.as-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }

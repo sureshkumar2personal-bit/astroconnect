@@ -13,7 +13,16 @@ export const NAV = [
     children: [
       { label: 'Users', path: '/people/users' },
       { label: 'Astrologers', path: '/people/astrologers' },
-      { label: 'Assistants', path: '/people/assistants' },
+      { label: 'Astrologer Assistants', path: '/people/assistants' },
+    ],
+  },
+  {
+    id: 'access',
+    label: 'Platform Management',
+    icon: 'shield',
+    superAdminOnly: true,
+    children: [
+      { label: 'Platform Assistants', path: '/access/platform-assistants' },
     ],
   },
   {
@@ -92,9 +101,21 @@ export const ALIASES = { '/operations/disputes': '/services/disputes', '/finance
 const USER_PROFILE = /^\/people\/users\/([A-Za-z0-9-]+)$/;
 const ASTROLOGER_PROFILE = /^\/people\/astrologers\/([A-Za-z0-9-]+)$/;
 const ASSISTANT_PROFILE = /^\/people\/assistants\/([A-Za-z0-9-]+)$/;
+const PLATFORM_ASSISTANT_PROFILE = /^\/access\/platform-assistants\/([A-Za-z0-9-]+)$/;
 
-/** Path of one assistant's profile page. */
-export const assistantProfilePath = (assistantId) => `/people/assistants/${assistantId}`;
+/** Sidebar entries the signed-in account may see (entries marked superAdminOnly). */
+export const navFor = (superAdmin) => NAV.filter((item) => !item.superAdminOnly || superAdmin);
+
+/** Super Admin only paths: Platform Assistants, their profiles, Roles & Permissions. */
+export const isAccessPath = (path) => path === '/access' || path.startsWith('/access/');
+
+/**
+ * Path of one assistant's profile page. Platform Assistant profiles use
+ * /access/platform-assistants/…; without a type the People path is used and
+ * the layout redirects a Platform Assistant there.
+ */
+export const assistantProfilePath = (assistantId, type) =>
+  type === 'Admin Assistant' ? `/access/platform-assistants/${assistantId}` : `/people/assistants/${assistantId}`;
 
 /** Path of one astrologer's profile page. */
 export const astrologerProfilePath = (astrologerId) => `/people/astrologers/${astrologerId}`;
@@ -107,6 +128,10 @@ export const userProfilePath = (userId) => `/people/users/${userId}`;
  * `navPath` is the sidebar entry to highlight (differs for detail pages).
  */
 export function findRoute(path) {
+  // Roles & Permissions has no sidebar entry; it opens from Platform Assistants.
+  if (path === '/access/roles-permissions') return { label: 'Roles & Permissions', group: 'Platform Management', groupId: 'access', navPath: '/access/platform-assistants' };
+  // Platform Assistants and Roles & Permissions open from the Assistants switch
+  // (People Management → Assistants); they are Super Admin only.
   const known = ROUTES.get(path);
   if (known) return { ...known, navPath: path };
   const alias = ALIASES[path];
@@ -123,7 +148,11 @@ export function findRoute(path) {
   }
   const assistant = ASSISTANT_PROFILE.exec(path);
   if (assistant) {
-    return { label: 'Assistant Profile', group: 'People Management', groupId: 'people', navPath: '/people/assistants', params: { assistantId: assistant[1] } };
+    return { label: 'Astrologer Assistant Profile', group: 'People Management', groupId: 'people', navPath: '/people/assistants', params: { assistantId: assistant[1], scope: 'astrologer' } };
+  }
+  const platform = PLATFORM_ASSISTANT_PROFILE.exec(path);
+  if (platform) {
+    return { label: 'Platform Assistant Profile', group: 'Platform Management', groupId: 'access', navPath: '/access/platform-assistants', params: { assistantId: platform[1], scope: 'platform' } };
   }
   const astrologer = ASTROLOGER_PROFILE.exec(path);
   if (astrologer) {

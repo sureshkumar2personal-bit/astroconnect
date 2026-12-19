@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/icons.jsx';
 import { href } from '../../router/useHashRoute.js';
-import { assistantProfilePath } from '../../router/navigation.js';
+import { assistantProfilePath, astrologerProfilePath } from '../../router/navigation.js';
 import { useMediaQuery } from '../../hooks/useMediaQuery.js';
 import { formatDate, formatDateTime } from '../../data/usersStore.js';
 import {
   ACCOUNT_ACTIONS,
+  ASTROLOGER_TYPE,
+  PLATFORM_TYPE,
   ROLES,
   STATUSES,
-  TYPES,
   applyAccountAction,
   availableActions,
   countAssistants,
@@ -23,7 +24,7 @@ import DirectoryExport from '../Users/components/DirectoryExport.jsx';
 import FilterToggle from '../../components/FilterToggle.jsx';
 import ActionsMenu from '../Users/components/ActionsMenu.jsx';
 import { Avatar } from '../Users/components/UserBits.jsx';
-import { ACTION_ICONS, AssistantActionDialog, AssistantStatus, RoleTag, TypeTag } from './components/AssistantBits.jsx';
+import { ACTION_ICONS, AssistantActionDialog, AssistantStatus, RoleTag } from './components/AssistantBits.jsx';
 import InviteDialog from './components/InviteDialog.jsx';
 import '../Users/UsersPage.css';
 import '../Astrologers/AstrologersPage.css';
@@ -34,7 +35,34 @@ import './AssistantsPage.css';
 const NAME_MAX = 15;
 const shortName = (n = '') => (n.length > NAME_MAX ? n.slice(0, NAME_MAX).trimEnd() + '…' : n);
 
-const EMPTY = { query: '', status: 'all', role: 'all', type: 'all', astrologer: 'all' };
+const EMPTY = { query: '', status: 'all', role: 'all', astrologer: 'all' };
+
+// One directory, two scopes over the same assistant records (filtered by type):
+// People Management → Astrologer Assistants (view-only, linked to an astrologer)
+// Platform Management → Platform Assistants (Super Admin manages; invite, actions).
+const SCOPES = {
+  astrologer: {
+    type: ASTROLOGER_TYPE,
+    group: 'People Management',
+    title: 'Astrologer Assistants',
+    noun: 'astrologer assistant',
+    exportTitle: 'AstroConnect - Astrologer Assistants',
+    fileBase: 'astroconnect-astrologer-assistants',
+    sheet: 'Astrologer Assistants',
+    emptyText: 'Assistants invited by astrologers in the Astrologer App will appear here.',
+  },
+  platform: {
+    type: PLATFORM_TYPE,
+    group: 'Platform Management',
+    title: 'Platform Assistants',
+    noun: 'platform assistant',
+    exportTitle: 'AstroConnect - Platform Assistants',
+    fileBase: 'astroconnect-platform-assistants',
+    sheet: 'Platform Assistants',
+    emptyText: 'Invited platform assistants will appear here.',
+  },
+};
+
 const CARDS = [
   { key: 'current', label: 'Total Assistants', icon: 'people', tone: 'gold', count: (c) => c.current, hint: () => 'All accounts except removed', apply: { status: 'current' } },
   { key: 'Active', label: 'Active', icon: 'userCheck', tone: 'green', count: (c) => c.Active, hint: () => 'Signed up and working', apply: { status: 'Active' } },
@@ -42,7 +70,9 @@ const CARDS = [
   { key: 'Removed', label: 'Removed', icon: 'userBlock', tone: 'amber', count: (c) => c.Removed, hint: () => 'Kept as history; emails blocked', apply: { status: 'Removed' } },
 ];
 
-export default function AssistantsPage({ session }) {
+export default function AssistantsPage({ session, scope = 'astrologer' }) {
+  const cfg = SCOPES[scope] ?? SCOPES.astrologer;
+  const isPlatform = cfg.type === PLATFORM_TYPE;
   const [load, setLoad] = useState({ status: 'loading', list: [], message: '' });
   const [filters, setFilters] = useState(EMPTY);
   const [sort, setSort] = useState({ key: 'invited', dir: 'desc' });
@@ -60,14 +90,14 @@ export default function AssistantsPage({ session }) {
   const fetchList = useCallback(() => {
     let cancelled = false;
     setLoad((s) => ({ ...s, status: 'loading' }));
-    loadAssistants().then(
+    loadAssistants(cfg.type).then(
       (list) => !cancelled && setLoad({ status: 'ready', list, message: '' }),
       (err) => !cancelled && setLoad({ status: 'error', list: [], message: err.message })
     );
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [cfg.type]);
   useEffect(() => fetchList(), [fetchList]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const notify = (tone, text) => {
@@ -75,7 +105,7 @@ export default function AssistantsPage({ session }) {
     setToast({ tone, text });
     timer.current = setTimeout(() => setToast(null), 6000);
   };
-  const reload = () => loadAssistants().then((list) => setLoad({ status: 'ready', list, message: '' }));
+  const reload = () => loadAssistants(cfg.type).then((list) => setLoad({ status: 'ready', list, message: '' }));
 
   const counts = useMemo(() => countAssistants(load.list), [load.list]);
   const astrologers = useMemo(() => {
@@ -104,23 +134,23 @@ export default function AssistantsPage({ session }) {
     try {
       const { exportTable } = await import('../../data/exporters.js');
       await exportTable(kind, {
-        title: 'AstroConnect - Assistants',
+        title: cfg.exportTitle,
         lines: [`Generated ${formatDateTime(new Date().toISOString())}.`, `Records: ${sorted.length}.`],
         columns: [
           { header: 'Name', value: (a) => a.name, width: 22 },
           { header: 'Assistant ID', value: (a) => a.id, width: 14 },
           { header: 'Email', value: (a) => a.email, width: 30 },
           { header: 'Role', value: (a) => a.role, width: 11 },
-          { header: 'Assistant Type', value: (a) => a.type, width: 20 },
-          { header: 'Departments', value: (a) => a.departments.join(', '), width: 28 },
-          { header: 'Assigned Astrologer', value: (a) => (a.astrologer ? `${a.astrologer.name} (${a.astrologer.id})` : ''), width: 28 },
+          ...(isPlatform
+            ? [{ header: 'Departments', value: (a) => a.departments.join(', '), width: 28 }]
+            : [{ header: 'Assigned Astrologer', value: (a) => (a.astrologer ? `${a.astrologer.name} (${a.astrologer.id})` : ''), width: 28 }]),
           { header: 'Status', value: (a) => a.status, width: 11 },
           { header: 'Created / Invitation Date', value: (a) => formatDate(a.invitedAt), width: 16 },
           { header: 'Last Active', value: (a) => (a.lastActiveAt ? formatDateTime(a.lastActiveAt) : ''), width: 20 },
         ],
         rows: sorted,
-        fileBase: 'astroconnect-assistants',
-        sheet: 'Assistants',
+        fileBase: cfg.fileBase,
+        sheet: cfg.sheet,
       });
       notify('success', `Exported ${sorted.length} assistant${sorted.length === 1 ? '' : 's'} to ${kind === 'pdf' ? 'PDF' : 'Excel'}.`);
     } catch (err) {
@@ -161,7 +191,7 @@ export default function AssistantsPage({ session }) {
   let body;
   if (load.status === 'loading') {
     body = (
-      <div className="u-skeleton" role="status" aria-label="Loading assistants">
+      <div className="u-skeleton" role="status" aria-label={`Loading ${cfg.noun}s`}>
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="u-skeleton__row" />
         ))}
@@ -183,8 +213,8 @@ export default function AssistantsPage({ session }) {
     body = (
       <div className="u-state">
         <Icon name="people" size={22} />
-        <p className="u-state__title">No assistants yet</p>
-        <p className="u-state__text">Invited assistants will appear here.</p>
+        <p className="u-state__title">No {cfg.noun}s yet</p>
+        <p className="u-state__text">{cfg.emptyText}</p>
       </div>
     );
   } else if (!sorted.length) {
@@ -202,7 +232,7 @@ export default function AssistantsPage({ session }) {
       <>
         <ul className="u-records" aria-label="Assistants">
           {rows.map((a) => {
-            const profile = href(assistantProfilePath(a.id));
+            const profile = href(assistantProfilePath(a.id, a.type));
             return (
               <li key={a.id} className={`u-record${a.status === 'Removed' ? ' is-restricted' : ''}`}>
                 <div className="u-record__head">
@@ -218,13 +248,19 @@ export default function AssistantsPage({ session }) {
                 <div className="u-record__badges">
                   <AssistantStatus status={a.status} />
                   <RoleTag role={a.role} />
-                  <TypeTag type={a.type} />
                 </div>
                 <dl className="u-record__fields">
-                  <div>
-                    <dt>Assigned Astrologer</dt>
-                    <dd>{a.astrologer ? `${a.astrologer.name} (${a.astrologer.id})` : '—'}</dd>
-                  </div>
+                  {isPlatform ? (
+                    <div>
+                      <dt>Departments</dt>
+                      <dd>{a.departments.join(', ') || '—'}</dd>
+                    </div>
+                  ) : (
+                    <div>
+                      <dt>Assigned Astrologer</dt>
+                      <dd>{a.astrologer ? <a className="u-name" href={href(astrologerProfilePath(a.astrologer.id))}>{a.astrologer.name} ({a.astrologer.id})</a> : '—'}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Email</dt>
                     <dd className="u-email-full">{a.email}</dd>
@@ -260,8 +296,7 @@ export default function AssistantsPage({ session }) {
                 {sortHead('name', 'Name', 'c-name')}
                 {sortHead('id', 'Assistant ID', 'c-id')}
                 <th scope="col">Role</th>
-                <th scope="col">Assistant Type</th>
-                <th scope="col">Assigned Astrologer</th>
+                <th scope="col">{isPlatform ? 'Departments' : 'Assigned Astrologer'}</th>
                 <th scope="col">Status</th>
                 {sortHead('invited', 'Created / Invitation Date', 'c-date')}
                 {sortHead('lastActive', 'Last Active', 'c-date')}
@@ -270,7 +305,7 @@ export default function AssistantsPage({ session }) {
             </thead>
             <tbody>
               {rows.map((a) => {
-                const profile = href(assistantProfilePath(a.id));
+                const profile = href(assistantProfilePath(a.id, a.type));
                 return (
                   <tr
                     key={a.id}
@@ -299,10 +334,11 @@ export default function AssistantsPage({ session }) {
                     <td>
                       <RoleTag role={a.role} />
                     </td>
-                    <td>
-                      <TypeTag type={a.type} />
-                    </td>
-                    <td>{a.astrologer ? <span className="p-desc">{a.astrologer.name.length > NAME_MAX ? <NameHover full={a.astrologer.name}><span tabIndex={0} aria-label={a.astrologer.name}>{shortName(a.astrologer.name)}</span></NameHover> : <span>{a.astrologer.name}</span>}<span className="p-small">{a.astrologer.id}</span></span> : <span className="p-small">Not applicable</span>}</td>
+                    {isPlatform ? (
+                      <td>{a.departments.length ? <span className="p-desc">{a.departments.join(', ')}</span> : <span className="p-small">—</span>}</td>
+                    ) : (
+                      <td>{a.astrologer ? <span className="p-desc">{a.astrologer.name.length > NAME_MAX ? <NameHover full={a.astrologer.name}><a className="u-name" href={href(astrologerProfilePath(a.astrologer.id))} aria-label={a.astrologer.name}>{shortName(a.astrologer.name)}</a></NameHover> : <a className="u-name" href={href(astrologerProfilePath(a.astrologer.id))}>{a.astrologer.name}</a>}<span className="p-small">{a.astrologer.id}</span></span> : <span className="p-small">—</span>}</td>
+                    )}
                     <td>
                       <AssistantStatus status={a.status} />
                     </td>
@@ -332,22 +368,27 @@ export default function AssistantsPage({ session }) {
       <header className="u-head">
         <nav aria-label="Breadcrumb" className="u-crumbs">
           <ol>
-            <li>
-              <a href={href('/dashboard')}>Dashboard</a>
-            </li>
-            <li>People Management</li>
-            <li aria-current="page">Assistants</li>
+            {cfg.group !== 'People Management' && <li>{cfg.group}</li>}
+            <li aria-current="page">{cfg.title}</li>
           </ol>
         </nav>
         <div className="u-head__row">
           <div>
-            <h1 className="u-head__title">Assistants</h1>
+            <h1 className="u-head__title">{cfg.title}</h1>
           </div>
-          <button type="button" className="u-btn u-btn--primary" onClick={() => setInviting(true)} disabled={load.status !== 'ready'}>
-            Invite Admin Assistant
-          </button>
+          {isPlatform && (
+            <div className="as-head-actions">
+              <a className="u-btn" href={href('/access/roles-permissions')}>
+                Roles &amp; Permissions
+              </a>
+              <button type="button" className="u-btn u-btn--primary" onClick={() => setInviting(true)} disabled={load.status !== 'ready'}>
+                Invite Platform Assistant
+              </button>
+            </div>
+          )}
         </div>
       </header>
+
 
       {load.status === 'ready' && load.list.length > 0 && (
         <div className="u-cards a-cards" role="group" aria-label="Filter assistants">
@@ -396,8 +437,7 @@ export default function AssistantsPage({ session }) {
             <FilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((v) => !v)} controls={`${uid}-filters`} active={hasFilters && !filters.query} />
             {select('status', 'Status', [['all', 'All'], ...(filters.status === 'current' ? [['current', 'All except removed']] : []), ...STATUSES.map((s) => [s, s])])}
             {select('role', 'Role', [['all', 'All'], ...ROLES.map((r) => [r, r])])}
-            {select('type', 'Assistant Type', [['all', 'All'], ...TYPES.map((t) => [t, t])])}
-            {select('astrologer', 'Assigned Astrologer', [['all', 'All'], ...astrologers])}
+            {!isPlatform && select('astrologer', 'Assigned Astrologer', [['all', 'All'], ...astrologers])}
             <button type="button" className="u-btn u-btn--ghost u-toolbar__reset" onClick={() => set(EMPTY)} disabled={!hasFilters}>
               Clear filters
             </button>
@@ -433,7 +473,7 @@ export default function AssistantsPage({ session }) {
           }}
         />
       )}
-      {inviting && (
+      {inviting && isPlatform && (
         <InviteDialog
           onClose={() => setInviting(false)}
           onInvite={(values) => {

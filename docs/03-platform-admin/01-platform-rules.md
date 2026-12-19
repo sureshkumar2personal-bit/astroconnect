@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | Platform Admin |
 | Version | 0.1 (Draft) |
-| Last Updated | 2026-11-25 |
+| Last Updated | 2026-12-19 |
 | Status | Draft — awaiting product-owner review; not committed |
 | Review list | [`15-platform-review-list.md`](15-platform-review-list.md) |
 
@@ -64,6 +64,10 @@ assistants that hold the required module access and action permission.
   or Settlements, and can never independently transfer money out of a User
   Wallet.
 - A removed Assistant's Email ID is permanently unavailable for reuse.
+- Admin Assistants are shown in the UI as **Platform Assistants** and are
+  managed only in the Super Admin-only **Platform Management** section; Astrologer
+  Assistants are listed view-only under People Management (approved
+  2026-12-19).
 - Full rules: [Assistant Management](04-people-management/assistant-management.md).
 
 ## 6. Financial approval restrictions
@@ -162,3 +166,4 @@ See [`00-platform-governance.md`](00-platform-governance.md).
 | Version | Date | Change |
 |---------|------|--------|
 | 0.1 | 2026-11-25 | Initial draft from owner-finalized Platform requirements and the owner's conflict rulings C1–C10 of 2026-11-25. |
+| 0.2 | 2026-12-19 | Recorded the Assistant navigation separation (Platform Management, Super Admin only; Platform Assistant label). |

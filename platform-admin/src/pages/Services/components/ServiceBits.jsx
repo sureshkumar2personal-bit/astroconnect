@@ -37,9 +37,6 @@ export function PageHead({ title, section = 'Service Management' }) {
     <header className="u-head">
       <nav aria-label="Breadcrumb" className="u-crumbs">
         <ol>
-          <li>
-            <a href={href('/dashboard')}>Dashboard</a>
-          </li>
           {section && <li>{section}</li>}
           <li aria-current="page">{title}</li>
         </ol>
