@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import './NameHover.css';
 
 // Wraps a shortened name. On hover or keyboard focus it shows the full name in a
 // small styled popup above the text. The popup is drawn outside the table (portal
