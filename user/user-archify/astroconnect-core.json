@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "AstroConnect core architecture and data flow",
+    "output": "user/user-archify/astroconnect-core.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/sureshkumar2personal-bit/astroconnect.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "c17060ce945a14b4a721b3c36cb96183b6a16f25"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "browser", "type": "external", "label": "Browser", "sublabel": "user, astrologer or admin" },
+    { "id": "host", "type": "cloud", "label": "Vercel static host", "sublabel": "path rewrites to 4 SPA builds", "tag": "dev: gateway proxy :5170",
+      "sources": [ { "path": "vercel.json", "line": 1, "end_line": 15 }, { "path": "gateway/vite.config.js", "line": 4, "end_line": 21 } ],
+      "explanation": "Vercel builds gateway, user, astrologer and platform-admin and serves them from one origin: /login goes to the gateway, /user/* to the User App, /astrologer/* to the Astrologer App and /admin/* to Platform Admin. In development the gateway Vite server on :5170 proxies /user, /astrologer and /admin to dev servers on :5173, :5174 and :5175 so all apps share one origin and one localStorage." },
+    { "id": "gateway", "type": "security", "label": "Gateway login", "sublabel": "demo sign-in / sign-up per role",
+      "sources": [ { "path": "gateway/src/App.jsx", "line": 1, "end_line": 14 }, { "path": "gateway/src/auth/demoAuth.js", "line": 114, "end_line": 190 } ],
+      "explanation": "Client-side only. Sign-up stores a salted SHA-256 hash in astroconnect.demo.accounts. For the user and astrologer roles, any non-empty identifier and password signs in (demo shortcut); admin must match a stored account. On success it writes the session and calls window.location.assign to the role's home path." },
+    { "id": "session", "type": "database", "label": "Shared session", "sublabel": "astroconnect.demo.session + .accounts", "tag": "localStorage",
+      "sources": [ { "path": "gateway/src/auth/demoAuth.js", "line": 1, "end_line": 20 }, { "path": "gateway/src/auth/demoAuth.js", "line": 55, "end_line": 71 } ] },
+    { "id": "userapp", "type": "frontend", "label": "User App", "sublabel": "React SPA · /user · AppContext", "emphasis": true,
+      "sources": [ { "path": "user/src/App.jsx", "line": 42, "end_line": 119 }, { "path": "user/src/auth/session.js", "line": 1, "end_line": 22 }, { "path": "user/src/context/AppContext.jsx", "line": 255, "end_line": 275 } ],
+      "explanation": "Redirects to /login unless the shared session has role 'user'. One AppProvider holds almost all screen state (wallet, questions, appointments, instant sessions, remedies, follows); every setState merges the patch and saves it immediately." },
+    { "id": "seed", "type": "backend", "label": "Mock seed data", "sublabel": "astrologers, plans, posts, activity",
+      "sources": [ { "path": "user/src/data/mockData.js", "line": 1, "end_line": 157 }, { "path": "user/src/context/AppContext.jsx", "line": 4, "end_line": 7 } ] },
+    { "id": "userstore", "type": "database", "label": "User App data", "sublabel": "ac-state-v1 + perks, support, journals", "tag": "localStorage",
+      "sources": [ { "path": "user/src/context/AppContext.jsx", "line": 26, "end_line": 68 }, { "path": "user/src/data/perkStore.js", "line": 5, "end_line": 52 }, { "path": "user/src/data/supportStore.js", "line": 6, "end_line": 45 } ] },
+    { "id": "astroapp", "type": "frontend", "label": "Astrologer App", "sublabel": "React SPA · /astrologer/#/",
+      "sources": [ { "path": "astrologer/src/App.jsx", "line": 42, "end_line": 66 }, { "path": "astrologer/src/lib/gatewaySession.js", "line": 1, "end_line": 22 } ] },
+    { "id": "reqfeed", "type": "backend", "label": "Request feed placeholder", "sublabel": "fake call/chat every 18–30 s",
+      "sources": [ { "path": "astrologer/src/lib/requestSource.js", "line": 4, "end_line": 40 } ],
+      "explanation": "No backend yet: while Call or Chat is available it pushes a request from an existing customer on a timer, capped at 3 waiting. Only connect() is meant to be replaced by the real API or socket." },
+    { "id": "astrostore", "type": "database", "label": "Astrologer data", "sublabel": "availability, payouts, assistants", "tag": "localStorage",
+      "sources": [ { "path": "astrologer/src/lib/session.js", "line": 3, "end_line": 15 }, { "path": "astrologer/src/data/earningsWalletModel.js", "line": 247, "end_line": 256 }, { "path": "astrologer/src/hooks/useAssistants.js", "line": 7, "end_line": 15 } ] },
+    { "id": "adminapp", "type": "frontend", "label": "Platform Admin", "sublabel": "React SPA · /admin/#/",
+      "sources": [ { "path": "platform-admin/src/App.jsx", "line": 1, "end_line": 20 }, { "path": "platform-admin/src/auth/demoAuth.js", "line": 91, "end_line": 103 } ] },
+    { "id": "adminstore", "type": "database", "label": "Admin data", "sublabel": "user status, moderation log", "tag": "localStorage",
+      "sources": [ { "path": "platform-admin/src/data/usersStore.js", "line": 1, "end_line": 11 }, { "path": "platform-admin/src/data/moderationStore.js", "line": 8, "end_line": 61 } ] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Browser tab · one origin · no server API", "wraps": ["gateway", "session", "userapp", "seed", "userstore", "astroapp", "reqfeed", "astrostore", "adminapp", "adminstore"] }
+  ],
+  "connections": [
+    { "id": "open-site", "from": "browser", "to": "host", "label": "HTTPS page load", "variant": "emphasis" },
+    { "id": "serve-login", "from": "host", "to": "gateway", "label": "/login" },
+    { "id": "write-session", "from": "gateway", "to": "session", "label": "signIn writes session", "variant": "security" },
+    { "id": "role-redirect", "from": "gateway", "to": "host", "label": "redirect to role home", "variant": "dashed" },
+    { "id": "serve-user", "from": "host", "to": "userapp", "label": "/user/*", "variant": "emphasis" },
+    { "id": "serve-astro", "from": "host", "to": "astroapp", "label": "/astrologer/*" },
+    { "id": "serve-admin", "from": "host", "to": "adminapp", "label": "/admin/*" },
+    { "id": "user-guard", "from": "userapp", "to": "session", "label": "role = user?", "variant": "security" },
+    { "id": "astro-guard", "from": "astroapp", "to": "session", "label": "role = astrologer?", "variant": "security" },
+    { "id": "admin-guard", "from": "adminapp", "to": "session", "label": "role = admin?", "variant": "security" },
+    { "id": "seed-state", "from": "seed", "to": "userapp", "label": "initial state" },
+    { "id": "user-save", "from": "userapp", "to": "userstore", "label": "save on every setState", "variant": "emphasis" },
+    { "id": "fake-requests", "from": "reqfeed", "to": "astroapp", "label": "incoming requests", "variant": "dashed" },
+    { "id": "astro-save", "from": "astroapp", "to": "astrostore", "label": "read / write" },
+    { "id": "admin-save", "from": "adminapp", "to": "adminstore", "label": "read / write" }
+  ],
+  "cards": [
+    { "dot": "amber", "title": "localStorage is the backend", "items": [
+      "No fetch, axios or socket calls in any app",
+      "Apps share only the session key; user, astrologer and admin data never cross",
+      "Admin's user list is generated mock data, not real User App accounts"
+    ] },
+    { "dot": "violet", "title": "Planned database (not wired)", "items": [
+      "user/backend/prisma/schema.prisma — 71 models, PostgreSQL",
+      "astrologer/prisma/schema.prisma — 149 models, separate draft",
+      "No app imports a Prisma client; no migrations yet",
+      "Overlapping tables (astrologers, posts) need reconciling"
+    ] },
+    { "dot": "cyan", "title": "Run locally", "items": [
+      "npm run dev in gateway starts 4 Vite servers",
+      "Open :5170/login; it proxies :5173 / :5174 / :5175"
+    ] }
+  ]
+}
