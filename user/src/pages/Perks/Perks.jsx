@@ -8,6 +8,8 @@ import {
 } from "./perksData";
 import { usePerkStore, addPurchase, sendQuestion, subscribeTo, renewSub, cancelSub, toggleAuto, togglePlatAuto, isLive, subStatus } from "../../data/perkStore";
 import { useSavedJournals, toggleJournal } from "../../data/journalStore";
+import { useProfiles, placeText } from "../../data/savedProfiles";
+import { fmtD as kFmtD, fmtT as kFmtT } from "../Kundli/kundliData";
 import "./Perks.css";
 
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
@@ -25,7 +27,11 @@ function Perks() {
   const app = useApp();
   const navigate = useNavigate();
   const perk = usePerkStore();
-  const [askText, setAskText] = useState("");
+  // Ask-a-question form (benefit questions): Write -> Preview -> Sent
+  const ASK_EMPTY = { step: "write", text: "", cat: "", lang: "English", pid: "", file: null, qid: null };
+  const [ask, setAsk] = useState(ASK_EMPTY);
+  const [profiles] = useProfiles();
+  const askFile = useRef(null);
   const rel = app.homeRel;
   const { tab: tabParam } = useParams();
   const [query] = useSearchParams();
@@ -286,7 +292,7 @@ function Perks() {
     if (act.type === "auto") return <span className="pk-mut">Applied automatically</span>;
     if (act.type === "ask") {
       const ok = live && rem > 0;
-      return (<><button className="btn-p pk-sm" disabled={!ok} onClick={() => { setAskText(""); setModal({ k: "ask", ref: act.ref, name: b.n }); }}>Ask a question</button>
+      return (<><button className="btn-p pk-sm" disabled={!ok} onClick={() => { setAsk({ ...ASK_EMPTY, pid: (profiles[0] || {}).id || "" }); setModal({ k: "ask", ref: act.ref, name: b.n }); }}>Ask a question</button>
         {ok ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "All questions have been used."}</span>}</>);
     }
     if (act.type === "book") return (<><button className="btn-p pk-sm" disabled={!live} onClick={() => navigate("/appt/book")}>Book now</button>{live ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "Already used."}</span>}</>);
@@ -444,17 +450,116 @@ function Perks() {
       const subTier = ref.kind === "sub" ? (subs.find((x) => x.id === ref.key) || {}).tier : null;
       const total = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).tot : TIER_QUESTIONS[subTier];
       const used = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).used : (perk.subUsed[ref.key] || {}).used || 0;
-      const left = (total || 0) - (used || 0), t = askText.trim();
+      const left = (total || 0) - (used || 0), t = ask.text.trim();
+      const person = profiles.find((x) => x.id === ask.pid) || profiles[0] || null;
+      const personLine = person ? person.name + " (" + (person.type === "Self" ? "Myself" : person.rel) + ")" : "Myself";
+      const ready = t.length >= 10 && ask.cat && left > 0;
+      const set = (patch) => setAsk((f) => ({ ...f, ...patch }));
+      const steps = (
+        <ol className="pk-steps" aria-label="Steps">
+          {[["write", "1. Write"], ["preview", "2. Preview"], ["done", "3. Sent"]].map(([k, l]) => <li key={k} className={ask.step === k ? "on" : ""}>{l}</li>)}
+        </ol>
+      );
+      const head = (
+        <div className="pk-askhead">
+          <AstroAvatar id={ref.astro} size={40} name={who} />
+          <div><b>{who}</b><small>{m.name}</small></div>
+          <span className="pk-left">{left > 0 ? left + " left" : "None left"}</span>
+        </div>
+      );
+      if (ask.step === "done") {
+        return (
+          <>
+            {steps}
+            <div className="pk-sent">
+              <span className="pk-sent__ok" aria-hidden="true">✓</span>
+              <h2 className="pk-h2">Question sent to {who}</h2>
+              <p className="pk-mut">It is free with your {m.name.toLowerCase()} · {left} {left === 1 ? "question" : "questions"} left. You will be notified when {who} answers.</p>
+            </div>
+            <div className="pk-acts">
+              <button className="btn-p pk-sm" onClick={() => { setModal(null); navigate("/text?open=" + ask.qid); }}>View in My Questions</button>
+              <button className="btn-g pk-sm" onClick={() => setModal(null)}>Done</button>
+            </div>
+          </>
+        );
+      }
+      if (ask.step === "preview") {
+        return (
+          <>
+            {steps}
+            <h2 className="pk-h2">Check your question</h2>
+            {head}
+            <dl className="pk-prev">
+              <div><dt>Topic</dt><dd>{ask.cat}</dd></div>
+              <div><dt>Language</dt><dd>{ask.lang}</dd></div>
+              <div><dt>For</dt><dd>{personLine}</dd></div>
+              {person ? <div><dt>Birth details</dt><dd>{kFmtD(person.dob) + ", " + kFmtT(person)}{placeText(person) ? ", " + placeText(person) : ""}</dd></div> : null}
+              <div><dt>Attachment</dt><dd>{ask.file ? ask.file.name : "None"}</dd></div>
+            </dl>
+            <p className="pk-qtext">{t}</p>
+            <div className="pk-acts">
+              <button className="btn-p pk-sm" disabled={!ready} onClick={() => {
+                const snap = person ? { name: person.name, rel: person.type === "Self" ? "Myself" : person.rel, dob: person.dob, time: person.unk ? "" : person.time, place: placeText(person), gender: person.gender } : null;
+                const qid = sendQuestion(ref, t, m.name, { cat: ask.cat, lang: ask.lang, who: snap, files: ask.file ? [ask.file] : [] });
+                set({ step: "done", qid });
+              }}>Send question</button>
+              <button className="btn-g pk-sm" onClick={() => set({ step: "write" })}>Edit</button>
+            </div>
+          </>
+        );
+      }
       return (
         <>
+          {steps}
           <h2 className="pk-h2">Ask a question</h2>
-          <div className="pk-mut">{m.name + " · " + who + " · " + left + " remaining"}</div>
-          <textarea className="pk-ta" rows="5" maxLength={1000} autoFocus value={askText} onChange={(e) => setAskText(e.target.value)} placeholder="Write your question for the astrologer." aria-label="Your question" />
-          <div className="pk-mut pk-counter">{askText.length.toLocaleString("en-IN") + " / 1,000"}</div>
+          {head}
+          <div className="pk-field">
+            <span className="pk-flabel">Topic</span>
+            <div className="pk-chips" role="group" aria-label="Topic">
+              {["Marriage", "Career", "Health", "Wealth", "Family", "Education", "Other"].map((c) => (
+                <button key={c} type="button" className={"pk-chip" + (ask.cat === c ? " on" : "")} aria-pressed={ask.cat === c} onClick={() => set({ cat: c })}>{c}</button>
+              ))}
+            </div>
+          </div>
+          <div className="pk-row2">
+            <label className="pk-field">
+              <span className="pk-flabel">Language</span>
+              <select className="pk-sel" value={ask.lang} onChange={(e) => set({ lang: e.target.value })}>
+                {["English", "Tamil", "Tanglish"].map((l) => <option key={l}>{l}</option>)}
+              </select>
+            </label>
+            <label className="pk-field">
+              <span className="pk-flabel">Who is this for?</span>
+              <select className="pk-sel" value={ask.pid} onChange={(e) => set({ pid: e.target.value })}>
+                {profiles.map((x) => <option key={x.id} value={x.id}>{x.name + " (" + (x.type === "Self" ? "Myself" : x.rel) + ")"}</option>)}
+              </select>
+            </label>
+          </div>
+          <label className="pk-field">
+            <span className="pk-flabel">Your question</span>
+            <textarea className="pk-ta" rows="5" maxLength={1000} autoFocus value={ask.text} onChange={(e) => set({ text: e.target.value })} placeholder="Example: Is mid-2027 a good time to change jobs? I have an offer in Bengaluru." aria-label="Your question" />
+          </label>
+          <div className="pk-hintrow">
+            <span className="pk-mut">Tip: include dates or the decision you are facing. At least 10 characters.</span>
+            <span className="pk-mut">{ask.text.length.toLocaleString("en-IN") + " / 1,000"}</span>
+          </div>
+          <div className="pk-field">
+            <span className="pk-flabel">Attachment <small>(optional)</small></span>
+            {ask.file ? (
+              <div className="pk-file"><span>{ask.file.name}</span><button type="button" className="pk-link" onClick={() => set({ file: null })}>Remove</button></div>
+            ) : (
+              <div className="pk-filerow">
+                <button type="button" className="btn-g pk-sm" onClick={() => askFile.current && askFile.current.click()}>Add horoscope or photo</button>
+                <button type="button" className="pk-link" onClick={() => set({ file: { name: "sample-birth-chart.png" } })}>Use a sample chart</button>
+                <input ref={askFile} type="file" accept=".pdf,image/*" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) set({ file: { name: f.name } }); e.target.value = ""; }} />
+              </div>
+            )}
+          </div>
           <div className="pk-acts">
-            <button className="btn-p pk-sm" disabled={!t || left < 1} onClick={() => { const qid = sendQuestion(ref, t, m.name); setModal(null); app.homeToast("Question sent to " + who + ". " + (left - 1) + " remaining. Track it in My Questions."); navigate("/text?open=" + qid); }}>Send question</button>
+            <button className="btn-p pk-sm" disabled={!ready} onClick={() => set({ step: "preview" })}>Preview</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
+          {!ask.cat || t.length < 10 ? <div className="pk-mut pk-need">{!ask.cat ? "Choose a topic" : ""}{!ask.cat && t.length < 10 ? " and " : ""}{t.length < 10 ? "write at least 10 characters" : ""} to continue.</div> : null}
         </>
       );
     }
