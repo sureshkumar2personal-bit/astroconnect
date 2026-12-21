@@ -25,7 +25,7 @@ export const CRITICAL = ["appt", "text", "subs", "pay", "security", "account"];
 export const DEFAULT_CATS = { appt: true, text: true, call: true, live: true, subs: true, posts: true, remedy: true, pay: true, security: true, account: true, offers: false };
 export const ALL_OFF = Object.fromEntries(SOURCES.map(([k]) => [k, CRITICAL.includes(k)]));
 export const AUDS = [["pub", "Public", "Anyone can see what you allow."], ["fol", "Followers", "Only people who follow you."], ["sub", "Subscribers", "Only your subscribers."]];
-export const VIS_LABELS = ["Profile details", "Profile photo", "Followers list", "Following list", "Subscriptions", "Followed / subscribed hashtags", "Public activity / profile info"];
+export const VIS_LABELS = ["Profile details", "Profile photo", "Following list", "Subscriptions", "Followed / subscribed hashtags", "Public activity / profile info"];
 export const audOpts = (a) => (a.pub ? ["Everyone", "Only me"] : a.fol && a.sub ? ["Followers", "Subscribers", "Followers & Subscribers", "Only me"] : a.fol ? ["Followers", "Only me"] : ["Subscribers", "Only me"]);
 export const IMPACT = [["Active appointments", "1 upcoming: 3 Dec, 6:00 PM", 1], ["Pending text questions", "1 awaiting an answer", 1], ["Active subscriptions", "2 subscriptions", 2], ["Wallet balance", "₹240.00 remaining", 1], ["Pending refunds", "1 refund of ₹150 in progress", 1], ["Open disputes", "None", 0], ["Open support tickets", "2 tickets open", 1]];
 export const DATA_LABELS = ["Not requested", "Requested", "Preparing", "Ready"];
@@ -43,7 +43,7 @@ export const INIT = {
     { id: 3, device: "Edge on Windows", loc: "Coimbatore, India", last: "8 days ago, 6:40 PM", cur: false },
   ],
   aud: { pub: false, fol: true, sub: true }, visOpen: false, blkOpen: false,
-  vis: { v0: "Followers & Subscribers", v1: "Followers & Subscribers", v2: "Followers", v3: "Followers", v4: "Only me", v5: "Followers & Subscribers", v6: "Followers" },
+  vis: { v0: "Followers & Subscribers", v1: "Followers & Subscribers", v2: "Followers", v3: "Only me", v4: "Followers & Subscribers", v5: "Followers" },
   blocked: [{ id: 1, name: "Pt. Mohan Das", type: "Astrologer" }, { id: 2, name: "user_9281", type: "User" }],
   dataStatus: 0, deactivated: false, dStep: 0, resolved: false, delReason: "", delAck: false, delDone: false,
   modal: "", vType: "mobile", vStep: 1, vVal: "", vCode: "", vErr: "", rStep: 1, rVia: "Mobile", rCode: "", rPw: "", rPw2: "", rErr: "", consentOn: false, delType: "",
