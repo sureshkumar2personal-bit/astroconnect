@@ -3,36 +3,19 @@
 Last updated: 2026-12-21 · Branch: `user-side`
 
 ## Where things stand
-- `user-side` was level with `main` after PR #98 (`58020d7`).
-- **Back button correction:** committed and pushed (`2793c8e`).
-  - Every User App page's "← Back" goes to the previous page, like the browser's back button; with no earlier page it goes to a parent page.
-  - Shared code: `src/components/BackButton/BackButton.jsx` (`useGoBack`, `useStep`, `BackButton`).
-  - Full notes and test results: `corrections/back-button-correction.md`.
-- **Fourth and fifth corrections, not yet committed:**
-  - Fourth: a post opened from Home's Astrology Updates goes back to Home (`src/pages/Perks/Perks.jsx`). Build passed and clicked through in the Orca browser.
-  - Fifth: Instant Call/Chat details page Back returns to the previous page, and the Call / Chat / History tabs are history steps (`src/pages/Instant/InstantDetails.jsx`, `src/pages/InstantList/InstantList.jsx`). Build passed and clicked through in the Orca browser.
-
-- **Navbar Profile tab removed, not yet committed:** `src/components/Navbar/Navbar.jsx`; notes in `corrections/navbar-profile-tab-correction.md`. Build passed and clicked through in the Orca browser.
-
-- **Profile page: Saved Posts, not yet committed:** My Activity section removed; Saved Posts moved up and opens the saved list, renamed from "Saved Astro Journals" (`src/pages/Profile/Profile.jsx`, `SavedJournals/SavedJournals.jsx`, `Perks/Perks.jsx`); notes in `corrections/profile-saved-posts-correction.md`. Build passed and clicked through in the Orca browser. The data files and CSS keep their old "journal" names. Also: "✓ Verified" removed from the Profile header (`Profile.jsx`, `Profile.css`).
-
-- **Kundli tabs by profile type, not yet committed:** Myself / Family / Others tabs with counts, default Myself, Add preselects the type; in the Add form the Other type button is gone and "Other Family Relationship" opens a text field (`src/pages/Kundli/Kundli.jsx`, `Kundli.css`). The Others tab, Arun and the quick-add in `data/savedProfiles.js` were left unchanged on purpose; notes in `corrections/kundli-profile-tabs-correction.md`. Build passed and clicked through in the Orca browser; empty-tab message not tested.
-
-- **Privacy: "Who can view your profile?" removed, not yet committed:** label and Public/Followers/Subscribers checkboxes gone; Fine-tune stays and uses the default audiences (`src/pages/Profile/Privacy.jsx`); notes in `corrections/privacy-profile-visibility-correction.md`. Build passed and checked in the Orca browser. `user-markdowns-flows/18-profile-and-settings.md` section E is now out of date.
-
-- **My Plans: simpler View Details, not yet committed:** the "Subscription details" window is a short summary (plan, valid dates, status with days left, auto-renew, benefit questions left, posts unlocked, payments) that fits without scrolling (`src/pages/Perks/Perks.jsx`, `Perks.css`); notes in `corrections/my-plans-subscription-details-correction.md`. Build passed and checked in the Orca browser. No extra perks were invented; add more only with confirmed wording. Manage Plan now offers every other tier as an upgrade or downgrade (Silver: Gold, Platinum; Gold: Platinum, Silver; Platinum: Gold, Silver), tested by clicking.
-
-- **My Plans: payment details popup, not yet committed:** each row in Payment history is clickable and opens a "Payment details" popup (type-specific details, "Back to payments") (`src/pages/Perks/Perks.jsx`, `Perks.css`); notes in `corrections/my-plans-payment-details-correction.md`. Build passed and clicked through in the Orca browser. No invoice/GST/transaction ID shown (not in the app data).
-
-- **Profile: Default Language and Reminder Preferences rows removed, not yet committed:** only the two rows (`src/pages/Profile/Profile.jsx`); their screens and routes are still in the code (`LanguageScreen.jsx`, `ReminderPrefs.jsx`) but unlinked; notes in `corrections/profile-settings-rows-correction.md`. Build passed and checked in the Orca browser. `user-markdowns-flows/18-profile-and-settings.md` is out of date.
-
-- **Instant Call and Chat merged, not yet committed:** one "Instant Call & Chat" tab plus History; every available row has Call Now and Chat Now with both rates; busy rows have a Call | Chat switch for Notify me / waiting list; `/services/call` and `/services/chat` both open the merged tab (`src/pages/InstantList/InstantList.jsx`, `Instant/InstantRow.jsx`, `InstantList/InstantList.css`); notes in `corrections/instant-call-chat-merge-correction.md`. Build passed and clicked through in the Orca browser. `user-markdowns-flows/08-instant-call.md`, `09-instant-chat.md` and `10-instant-history.md` are now out of date.
-
-- **Edit Profile: photo upload and code check, not yet committed:** real file picker for the photo (JPG/PNG/WEBP, 5 MB, session-only, shown on Edit and Profile hub); changing mobile/email now first confirms the current one with a code, then new value + code; Add path skips the confirm step (`src/pages/Profile/EditProfileScreen.jsx`, `Sheets.jsx`, `Security.jsx`, `Profile.jsx`, `profileData.js`, `Profile.css`); notes in `corrections/profile-photo-and-contact-otp-correction.md`. Build passed and clicked through in the Orca browser; Add path not tested. Edit Profile still shows "Verified" on a contact that is "Not added" (not changed).
-
-- **Place of birth search, not yet committed:** the Add/Edit Birth Profile place is a search box over a bundled India city list, "Use … as typed" for any other place, and now required; profiles store the place text (demo index values converted by `placeStr`) (`src/pages/Kundli/Kundli.jsx`, `kundliData.js`, `Kundli.css`, `src/data/savedProfiles.js`, `src/pages/Appointment/Appointment.jsx` suggestions and save check only); notes in `corrections/place-of-birth-search-correction.md`. Build passed and clicked through for the Kundli form; Appointment and Perks forms not clicked, no arrow-key selection yet.
-
-- **Edit Profile details and language, not yet committed:** Edit Profile shows Gender, Date of birth and Place of birth from/to the My Self birth profile; Language is English and Tamil only; the place search box is now the shared `src/components/PlaceField/`; the older, unrouted `src/pages/EditProfile/EditProfile.jsx` got the same language list and a Place row (build only); notes in `corrections/profile-edit-details-and-language-correction.md`. Clicked through for the new page; create-My-Self path and phone width not tested.
+- All of today's work is committed and merged: commit `36570e7`, PR #99, merge commit `70c9b0c` on `main`. `user-side`, local `main` and `origin/main` are all at `70c9b0c`. Nothing else is uncommitted except this note.
+- Notes and test results for each correction are in `corrections/` (one file per correction).
+- Done today (all clicked through in the Orca browser, build passing):
+  - Back button goes to the previous page; Home post back; Instant details Back and tabs as history steps.
+  - Navbar Profile tab removed. Profile page: My Activity group, "Verified" text, Default Language and Reminder rows removed; Saved Posts moved up and renamed.
+  - Kundli: Myself / Family / Others tabs; Add form has no Other button and an optional relationship text field.
+  - Privacy: "Who can view your profile?" checkboxes removed.
+  - My Plans: simpler View Details, clickable Payment details popup, upgrade/downgrade options.
+  - Instant Call and Chat merged into one tab (Call Now / Chat Now; busy rows have a Call | Chat switch).
+  - Edit Profile: browser photo upload (JPG/PNG/WEBP, 5 MB, session only); code check before changing mobile or email; Gender, Date and Place of birth from the My Self profile; Language English and Tamil only.
+  - Place of birth: search over a bundled India city list, any text allowed, now required. Shared component `src/components/PlaceField/`.
+- Not tested: phone width, Appointment and Perks place forms, creating My Self from Edit Profile, the unrouted older `src/pages/EditProfile/EditProfile.jsx` (build only), arrow-key choice of place suggestions, the Instant busy-row Notify me per service.
+- Flow documents in `user-markdowns-flows/` (08, 09, 10, 18 and others) are now out of date for these changes; not updated on purpose.
 
 ## Where to look
 - Flow documents (how each screen works today): `user-markdowns-flows/` (start at `00-index.md`). Its "Things found in the code" section lists known gaps that have not been fixed.
@@ -40,10 +23,23 @@ Last updated: 2026-12-21 · Branch: `user-side`
 
 ## Working tips
 - Run: `npm run dev` in `gateway/`, then open `http://localhost:5170/user/`. Live clicking: the `orca` CLI (`orca skills get orca-cli --reference browser`).
-- Demo login: the session is stored in localStorage under `astroconnect.demo.session`.
+- Demo login: the session is stored in localStorage under `astroconnect.demo.session`. Profile data is in memory, so a page reload resets it.
 - New back buttons: use `useGoBack(fallback)` from `BackButton.jsx`; don't hard-code a page.
 - Inner steps (tabs, an opened post, form steps): use `useStep` so the browser's back button also returns one step at a time.
 
-## Next
-- Commit the fourth, fifth, navbar, Saved Posts, Kundli tab, Privacy and My Plans (details, payments) Profile rows, Instant merge, Edit Profile, Place of birth and Edit Profile details corrections after the user approves the file list.
+## Next: the user's 28-item correction list (status at end of day)
+- **Done (3):** 1 duplicate Profile in navbar, 4 Myself/Family/Others differentiation, 19 Default Language and Reminder rows.
+- **Partly (9):**
+  - 2 Verified label: still shown beside Mobile and Email on Edit Profile and Login & Security.
+  - 3 OTP before mobile change: done with a code to the current contact; check it matches what the user wants.
+  - 5 Place of birth search: done; Appointment and Perks forms not clicked.
+  - 6 Upload limits: type limit on Kundli uploads, no size limit yet.
+  - 9 "Others" with relationship text: the Add form has no Other button (user asked); the item wording may need rechecking.
+  - 11 Profile Visibility: checkboxes gone; the "Profile visibility" heading and Fine-tune row remain.
+  - 15 View Details: benefits and payments shown; offers not (no offer data on the plan).
+  - 24 Instant merge: one tab with Call Now / Chat Now; no "Both" selection and no new availability indicators.
+  - 28 Duplicate My Activity in More: the Profile group is gone; More still has one "Activity" entry. Confirm which one is meant.
+- **Not started (14):** 7 lock Myself type, 8 no same profile as Myself and Family, 10 sharing consent, 12 wallet/payment privacy note, 13 privacy/data controls consistency, 14 My Activity duplicates, 16 Contents collapsed display, 17 subscription benefits and Perks redesign, 18 simplify login methods, 22 Need Your Attention, 25 wallet balance in Profile, 26 Skip and Close on Ratings and Reviews, 27 redesign Services (plus the Edit Profile "Verified" badge on a contact that is "Not added").
+- **Waiting on a decision (3):** 20 Home quotes backend or API, 21 Runner functions keep or remove (which functions?), 23 confirm service designs with Deepak Sir.
+- Start of next session: read this note, run the sync in `.claude/rules/git.md` (6.2) before coding, then pick the next item (research, plan, approval, then implement).
 - Keep this note up to date at the end of each task (see `CLAUDE.md` in this folder).
