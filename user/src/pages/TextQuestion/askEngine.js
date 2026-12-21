@@ -220,7 +220,7 @@ let qSeq = 24141, pSeq = 81261;
 
 /* ---------- State ---------- */
 /* Questions sent from My Benefits are listed with the others (waiting for an answer). */
-QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:'English',who:snap(ME),text:r.text,files:[]})));
+QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:r.cat||'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:r.lang||'English',who:r.who||snap(ME),text:r.text,files:(r.files||[]).map(f=>({name:f.name}))})));
 const S = {
   pop:null, rt:null, rtOpen:null,
   tab:initialTab||'questions',

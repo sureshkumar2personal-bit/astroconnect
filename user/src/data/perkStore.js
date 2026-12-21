@@ -61,10 +61,11 @@ export const addPurchase = (o) => commit({ ...state, seq: state.seq + 1,
 
 // Sends one question against a purchased pack ({kind:"pack", id}) or a subscription's benefit questions ({kind:"sub", key}).
 // The question is also kept as a full record so Ask Question -> My Questions can list it. Returns the new question's ID.
-export const sendQuestion = (ref, text, benefit) => {
+export const sendQuestion = (ref, text, benefit, extra) => {
   const at = Date.now(), entry = { q: text, at };
   const qid = "BQ-" + String(at).slice(-6);
-  const rec = { id: qid, text, astro: ref.astro, benefit: benefit || "Benefit question", at };
+  // extra: { cat, lang, who (birth details snapshot), files } from the Ask form
+  const rec = { id: qid, text, astro: ref.astro, benefit: benefit || "Benefit question", at, ...(extra || {}) };
   const questions = (state.questions || []).concat([rec]);
   if (ref.kind === "pack") {
     commit({ ...state, questions, bought: state.bought.map((b) => (b.id === ref.id ? { ...b, used: b.used + 1, sent: b.sent.concat([entry]) } : b)) });
