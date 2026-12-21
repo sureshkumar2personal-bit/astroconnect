@@ -1,12 +1,14 @@
 import React, { Fragment } from "react";
 import { useApp, cssToStyle } from "../../context/AppContext";
 import "./Notifications.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 function Notifications() {
   const app = useApp();
+  const goBack = useGoBack("/profile");
   return (
     <div className="notifications-page page">
-      <div><button className="btn-g u-16" onClick={app.goProfile}>← Profile</button></div>
+      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
       <h1 className="u-10">Notifications</h1>
       <div className="u-25">
         <section className="card u-37">

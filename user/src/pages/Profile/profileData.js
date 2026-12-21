@@ -1,11 +1,19 @@
 // Sample (prototype) data and helpers for the Profile section. Nothing here is real account data.
 export const ini = (n) => (n || "?").split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+// Profile photo: allowed types and size.
+export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const PHOTO_MAX_MB = 5;
+// Starting step of the change/add contact sheet. Changing an existing mobile number or email first confirms the current one with a code
+// (steps 0 and 1); adding one when none exists starts at the new value (step 2). Step 3 verifies the new value.
+export const verifyStart = (s, type) => ({ modal: "verify", vType: type, vStep: (type === "mobile" ? s.mobile : s.email) ? 0 : 2, vVal: "", vCode: "", vErr: "" });
 export const mobM = (m) => (m ? "+91 ••••• " + m.replace(/\D/g, "").slice(-4) : "");
 export const emM = (e) => (e ? e[0] + "•••" + e.slice(e.indexOf("@")) : "");
 export const pwScore = (p) => (p.length >= 12 ? "Strong" : p.length >= 8 && /\d/.test(p) ? "Good" : p ? "Weak" : "–");
 export const pwOK = (p, q) => (p.length < 8 || !/\d/.test(p) ? "Use at least 8 characters including a number." : p !== q ? "Passwords do not match." : "");
 
-export const LANGS = ["English", "Tamil", "Hindi", "Malayalam", "Telugu", "Marathi"];
+export const LANGS = ["English", "Tamil"];
+// A saved language that is no longer offered shows as English.
+export const langOf = (l) => (LANGS.indexOf(l) >= 0 ? l : "English");
 // Every notification source has its own switch and can be turned off by hand. warn = what you may miss when it is off.
 export const SOURCES = [
   ["appt", "Appointments", "You may miss reminders for your upcoming appointments."],
@@ -32,8 +40,8 @@ export const DATA_LABELS = ["Not requested", "Requested", "Preparing", "Ready"];
 export const DELETE_REASONS = ["I no longer need the service", "Privacy concerns", "Switching to another app", "Other"];
 
 export const INIT = {
-  photo: true, lang: "English", dailyTime: "07:00", remedyOn: true, remedyTime: "07:30", mobile: "9876543210", email: "priya.raman@example.com",
-  ed: { name: "", lang: "English", theme: "Light", photo: true }, nameErr: false,
+  photo: true, photoUrl: "", lang: "English", dailyTime: "07:00", remedyOn: true, remedyTime: "07:30", mobile: "9876543210", email: "priya.raman@example.com",
+  ed: { name: "", gender: "", dob: "", place: "", lang: "English", theme: "Light", photo: true, photoUrl: "", photoErr: "" }, nameErr: false,
   onlyFirst: true, kundliPaid: false, analytics: true, personalised: true, marketing: false,
   push: true, inapp: true, cats: { ...DEFAULT_CATS }, prevCats: null,
   googleLinked: true, pwOpen: false, pwCur: "", pwNew: "", pwConf: "", pwErr: "",

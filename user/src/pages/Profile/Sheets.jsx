@@ -1,5 +1,5 @@
 import React from "react";
-import { pwOK } from "./profileData";
+import { pwOK, mobM, emM } from "./profileData";
 import { Sheet, Field } from "./ui";
 
 // Modal sheets for the Profile section. All flows are simulated.
@@ -11,28 +11,38 @@ export default function Sheets({ s, set, toast, onLogout }) {
 
   if (m === "verify") {
     const mob = s.vType === "mobile";
+    const has = mob ? s.mobile : s.email;
+    const codeOk = () => /^\d{4,6}$/.test(s.vCode);
+    // 0 confirm it is you (send a code to the current contact) -> 1 enter that code -> 2 new value, Send code -> 3 enter the new code, Verify.
     const next = () => {
-      if (s.vStep === 1) {
+      if (s.vStep === 0) { set({ vStep: 1, vCode: "", vErr: "" }); toast("Code sent to " + (mob ? mobM(s.mobile) : emM(s.email))); return; }
+      if (s.vStep === 1) { if (!codeOk()) { set({ vErr: "Enter the 4–6 digit code." }); return; } set({ vStep: 2, vCode: "", vErr: "" }); return; }
+      if (s.vStep === 2) {
         const ok = mob ? /^\d{10}$/.test(s.vVal.replace(/\s/g, "")) : /^\S+@\S+\.\S+$/.test(s.vVal);
         if (!ok) { set({ vErr: mob ? "Enter a valid 10-digit number." : "Enter a valid email address." }); return; }
-        set({ vStep: 2, vErr: "" });
-      } else {
-        if (!/^\d{4,6}$/.test(s.vCode)) { set({ vErr: "Enter the 4–6 digit code." }); return; }
-        set({ [s.vType]: mob ? s.vVal.replace(/\s/g, "") : s.vVal, modal: "" }); toast((mob ? "Mobile number" : "Email") + " verified and updated");
+        set({ vStep: 3, vCode: "", vErr: "" }); toast("Code sent to the new " + (mob ? "number" : "email address")); return;
       }
+      if (!codeOk()) { set({ vErr: "Enter the 4–6 digit code." }); return; }
+      set({ [s.vType]: mob ? s.vVal.replace(/\s/g, "") : s.vVal, modal: "" }); toast((mob ? "Mobile number" : "Email") + " verified and updated");
     };
-    const has = mob ? s.mobile : s.email;
+    const what = mob ? "mobile number" : "email address";
+    const stepNo = has ? (s.vStep <= 1 ? 1 : 2) : 1, stepOf = has ? 2 : 1;
+    const heading = s.vStep <= 1 ? "Confirm it’s you" : (has ? "New " : "Add ") + what;
+    const btn = s.vStep === 0 ? "Send code" : s.vStep === 1 ? "Verify" : s.vStep === 2 ? "Send code" : "Verify";
     return (
-      <Sheet title={(has ? "Change" : "Add") + (mob ? " mobile number" : " email address")} onClose={close} label="Verify contact">
-        {s.vStep === 1 ? <Field id="pf-v1" label={mob ? "New mobile number (10 digits)" : "New email address"}><input id="pf-v1" className="pf-inp" value={s.vVal} onChange={(e) => set({ vVal: e.target.value, vErr: "" })} /></Field> : (
+      <Sheet title={(has ? "Change " : "Add ") + what} onClose={close} label="Verify contact">
+        <div className="pf-mut">{has ? "Step " + stepNo + " of " + stepOf + " · " : ""}{heading}</div>
+        {s.vStep === 0 ? <div className="pf-mut">{"To keep your account safe, we’ll send a code to your current " + what + " (" + (mob ? mobM(s.mobile) : emM(s.email)) + ")."}</div> : null}
+        {s.vStep === 2 ? <Field id="pf-v1" label={mob ? "New mobile number (10 digits)" : "New email address"}><input id="pf-v1" className="pf-inp" value={s.vVal} onChange={(e) => set({ vVal: e.target.value, vErr: "" })} /></Field> : null}
+        {s.vStep === 1 || s.vStep === 3 ? (
           <>
-            <div className="pf-mut">A verification code was sent. Enter the 4–6 digit code.</div>
+            <div className="pf-mut">{s.vStep === 1 ? "Enter the 4–6 digit code sent to your current " + what + "." : "A verification code was sent to the new " + what + ". Enter the 4–6 digit code."}</div>
             <Field id="pf-v2" label="Verification code"><input id="pf-v2" inputMode="numeric" className="pf-inp" value={s.vCode} onChange={(e) => set({ vCode: e.target.value.replace(/\D/g, ""), vErr: "" })} /></Field>
             <button className="pf-link" onClick={() => toast("Code resent")}>Resend code</button>
           </>
-        )}
+        ) : null}
         {s.vErr ? <div className="pf-err">{s.vErr}</div> : null}
-        <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={next}>{s.vStep === 1 ? "Send code" : "Verify"}</button></Btns>
+        <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={next}>{btn}</button></Btns>
       </Sheet>
     );
   }

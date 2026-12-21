@@ -6,6 +6,7 @@ import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { LiveCoverflow } from "../../components/ui/LiveCoverflow";
 import "./AstrologerProfile.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 function ServiceIcon({ name }) {
   const lower = (name || "").toLowerCase();
@@ -41,6 +42,7 @@ function ServiceIcon({ name }) {
 
 function AstrologerProfile() {
   const app = useApp();
+  const goBack = useGoBack("/explore");
   const navigate = useNavigate();
   const instant = useInstant();
   const handleJoinLive = (live) => {
@@ -79,8 +81,8 @@ function AstrologerProfile() {
             <button
               type="button"
               className="ico ap-back-btn"
-              aria-label="Back to astrologers"
-              onClick={app.goExplore}
+              aria-label="Back"
+              onClick={goBack}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M19 12H5M12 19l-7-7 7-7" />

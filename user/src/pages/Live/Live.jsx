@@ -5,6 +5,7 @@ import { TIERS } from "../../data/mockData";
 import { FEATURED, OTHERS, UPCOMING, ICON, findLive } from "./liveData";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import "./Live.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 export function Ic({ name, size = 12, stroke = 2 }) {
   return (
@@ -34,6 +35,7 @@ function StatusChip({ ok }) {
 // Astrologer Live (Services > Live): live sessions the user can watch and upcoming lives. Prototype data only: no real follow, subscription or reminder is processed.
 function Live() {
   const app = useApp();
+  const goBack = useGoBack("/services");
   const navigate = useNavigate();
   const [st, setSt] = useState({ reminded: {}, unlocked: {}, modalId: null, modalDone: false });
   const [rem, setRem] = useState(null); // reminder box: { id, sel: [hours before] }
@@ -212,7 +214,7 @@ function Live() {
 
   return (
     <div className="live-page page">
-      <div><button className="btn-g u-16" onClick={app.goServices}>← Services</button></div>
+      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
       <header className="lv-head">
         <h1 className="lv-h1">Astrologer Live</h1>
       </header>

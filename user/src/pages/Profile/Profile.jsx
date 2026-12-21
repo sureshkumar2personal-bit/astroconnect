@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { useProfiles } from "../../data/savedProfiles";
-import { INIT, ini, mobM, loadPrefs, savePrefs } from "./profileData";
+import { placeStr } from "../Kundli/kundliData";
+import { INIT, ini, mobM, langOf, loadPrefs, savePrefs } from "./profileData";
 import { Group, Row, Back } from "./ui";
 import EditProfileScreen from "./EditProfileScreen";
 import NotifPrefs from "./NotifPrefs";
@@ -14,6 +15,7 @@ import DeactivateAccount from "./DeactivateAccount";
 import DeleteAccount from "./DeleteAccount";
 import Sheets from "./Sheets";
 import "./Profile.css";
+import BackButton, { useGoBack } from "../../components/BackButton/BackButton";
 
 const TITLES = { edit: "Edit Profile", notifications: "Notification Preferences", security: "Login & Security", privacy: "Privacy & Visibility", language: "Default Language", reminders: "Reminder Preferences", deactivate: "Deactivate Account", delete: "Delete Account" };
 const SCREENS = ["hub", ...Object.keys(TITLES)];
@@ -41,8 +43,9 @@ function Profile() {
     return () => document.removeEventListener("keydown", onKey);
   }, [s.modal]);
   const go = (p) => navigate(p);
+  const goBack = useGoBack("/profile");
   // The Edit screen starts from the saved values each time it opens.
-  useEffect(() => { if (screen === "edit") set({ ed: { name: app.pname, lang: s.lang, theme: app.isDark ? "Dark" : "Light", photo: s.photo }, nameErr: false }); }, [screen]);
+  useEffect(() => { if (screen === "edit") { const me = profiles.find((x) => x.type === "Self"); set({ ed: { name: app.pname, gender: me ? me.gender || "" : "", dob: me ? me.dob || "" : "", place: me ? placeStr(me) : "", lang: langOf(s.lang), theme: app.isDark ? "Dark" : "Light", photo: s.photo, photoUrl: s.photoUrl, photoErr: "" }, nameErr: false }); } }, [screen]);
 
   // Small cue when the account holder's own birth details are not complete.
   const self = profiles.find((p) => p.type === "Self");
@@ -53,35 +56,27 @@ function Profile() {
     <div className="profile-page page">
       <div className="pfp">
         <main className="pf-wrap">
-          {screen !== "hub" && TITLES[screen] ? <Back title={TITLES[screen]} onBack={() => go("/profile")} /> : null}
+          {screen !== "hub" && TITLES[screen] ? <Back title={TITLES[screen]} onBack={goBack} /> : null}
 
           {screen === "hub" ? (
             <>
+              <BackButton fallback="/" />
               <section className="pf-hero pf-flat">
-                <div className="pf-av">{s.photo ? ini(app.pname) : "+"}</div>
-                <div className="pf-rt"><h1 className="pf-name">{app.pname}</h1><div className="pf-mut">{mobM(s.mobile)} · <span className="pf-ver">✓ Verified</span></div></div>
+                <div className="pf-av">{s.photoUrl ? <img src={s.photoUrl} alt="Your profile photo" /> : s.photo ? ini(app.pname) : "+"}</div>
+                <div className="pf-rt"><h1 className="pf-name">{app.pname}</h1><div className="pf-mut">{mobM(s.mobile)}</div></div>
                 <button className="pf-btn2" onClick={() => go("/profile/edit")}>Edit Profile</button>
               </section>
               {cue ? <div className="pf-cue">Birth details incomplete. <button className="pf-link" onClick={() => go(cue.to)}>{cue.t}</button></div> : null}
               <Group>
                 <Row icon="star" label="Birth Profiles & Kundli" onClick={() => go("/kundli")} chev />
                 <Row icon="help" label="Help & Support" onClick={() => go("/help")} chev />
-              </Group>
-              <h2 className="pf-hc">My Activity</h2>
-              <Group>
-                <Row icon="plans" label="Subscriptions & Plans" onClick={() => go("/perks/plans")} chev />
-                <Row icon="bookmark" label="Saved Posts" onClick={() => go("/perks/contents")} chev />
-                <Row icon="book" label="Saved Astro Journals" onClick={() => go("/journals")} chev />
-                <Row icon="heart" label="My Astrologers" onClick={() => go("/follow")} chev />
-                <Row icon="gift" label="Benefits & Contents" onClick={() => go("/perks/benefits")} chev />
+                <Row icon="bookmark" label="Saved Posts" onClick={() => go("/journals")} chev />
               </Group>
               <h2 className="pf-hc">Account Settings</h2>
               <Group>
                 <Row icon="bell" label="Notification Preferences" onClick={() => go("/profile/notifications")} chev />
                 <Row icon="lock" label="Login & Security" onClick={() => go("/profile/security")} chev />
                 <Row icon="eye" label="Privacy & Visibility" onClick={() => go("/profile/privacy")} chev />
-                <Row icon="globe" label="Default Language" sub={s.lang} onClick={() => go("/profile/language")} chev />
-                <Row icon="clock" label="Reminder Preferences" onClick={() => go("/profile/reminders")} chev />
               </Group>
               <div className="pf-grp pf-danger">
                 <Row icon="pause" tone="d" label="Deactivate Account" onClick={() => go("/profile/deactivate")} chev />

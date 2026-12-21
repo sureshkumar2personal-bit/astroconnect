@@ -4,6 +4,7 @@ import { useApp } from "../../context/AppContext";
 import NotificationsTab from "./NotificationsTab";
 import MyActivityTab from "./MyActivityTab";
 import "./Activity.css";
+import BackButton from "../../components/BackButton/BackButton";
 
 // Activity: one page with two tabs. Notifications = alerts and updates (the same list as the header bell).
 // My Activity = history of what happened. /activity?tab=notifications opens Notifications; /activity opens My Activity.
@@ -11,12 +12,13 @@ function Activity() {
   const app = useApp();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "notifications" ? "notifications" : "activity";
-  const pick = (t) => setParams(t === "notifications" ? { tab: "notifications" } : {}, { replace: true });
+  const pick = (t) => { if (t !== tab) setParams(t === "notifications" ? { tab: "notifications" } : {}); }; // each tab change is a Back step
   const tabs = [["notifications", "Notifications"], ["activity", "My Activity"]];
   return (
     <div className="activity-page page">
       <div className="axp">
         <main className="ax-wrap">
+          <BackButton fallback="/" />
           <div className="ax-pagehead"><h1>Activity</h1></div>
           <div className="ax-top" role="tablist" aria-label="Activity">
             {tabs.map(([k, l]) => (

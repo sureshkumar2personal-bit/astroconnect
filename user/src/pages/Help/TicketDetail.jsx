@@ -34,7 +34,7 @@ export default function TicketDetail({ t, created, onBack, flash }) {
   };
   return (
     <>
-      <div className="hp-top"><button className="hp-ib" aria-label="Back to Help & Support" onClick={onBack}>←</button><h1>{t.id}</h1><span className={"hp-b hp-b-" + STATUS_TONE[t.status]}>{t.status}</span></div>
+      <div className="hp-top"><button className="hp-ib" aria-label="Back" onClick={onBack}>←</button><h1>{t.id}</h1><span className={"hp-b hp-b-" + STATUS_TONE[t.status]}>{t.status}</span></div>
       {created ? <div className="hp-note hp-ok" role="status">Ticket {t.id} submitted. Our support team will reply here. You can find it under My Support Tickets.</div> : null}
       <section className="hp-card">
         <div className="hp-title">{t.subject}</div>

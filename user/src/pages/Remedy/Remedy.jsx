@@ -4,6 +4,7 @@ import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { remedyGroup, progressText } from "../../data/remedyModel";
 import "./Remedy.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const IST = 19800000;
@@ -37,6 +38,7 @@ function Card({ c }) {
 
 function List() {
   const app = useApp();
+  const goBack = useGoBack("/profile");
   const [doneOpen, setDoneOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const all = app.atoneAll;
@@ -51,7 +53,7 @@ function List() {
   const dueN = active.filter((c) => c.v.dueI >= 0 && c.v.status === "In Progress").length;
   return (
     <div className="remedy-page page">
-      <div><button className="btn-g u-16" onClick={app.goProfile}>← Profile</button></div>
+      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
       <div><h1 className="u-22">Atonement</h1></div>
       <section className="card rm-filters">
         <div className="rm-filter">
@@ -109,13 +111,14 @@ const makeThumb = (file) => new Promise((res, rej) => {
 function Detail({ id }) {
   const app = useApp();
   const d = app.atoneOf(id);
+  const goBack = useGoBack("/remedy");
   const [pick, setPick] = useState(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   if (!d) {
     return (
       <div className="remedy-page page">
-        <div><button className="btn-g u-16" onClick={app.goRemedy}>← Back to Atonements</button></div>
+        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
         <div className="card u-39"><div className="u-40">This atonement was not found</div></div>
       </div>
     );
@@ -139,7 +142,7 @@ function Detail({ id }) {
   const proofImg = (p) => (p && p.thumb ? <img className="rm-proofimg" src={p.thumb} alt={"Proof photo " + p.name} /> : p ? <span className="chip">{"Photo proof: " + p.name}</span> : null);
   return (
     <div className="remedy-page page">
-      <div><button className="btn-g u-16" onClick={app.goRemedy}>← Back to Atonements</button></div>
+      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
       <section className="card rm-hero">
         <div className="rm-hwho"><AstroAvatar id={d.astro} size={56} name={d.who} /><div><div className="u-13">{d.who}</div><div className="rm-hpills"><span className="pill rm-kind">{d.sourceLabel}</span><span className="pill rm-kind">{d.daysN + "-Day"}</span><span className={"pill " + TONE[v.status]}>{v.status}</span></div></div></div>
         <h1 className="rm-detail-title">{d.title}</h1>
