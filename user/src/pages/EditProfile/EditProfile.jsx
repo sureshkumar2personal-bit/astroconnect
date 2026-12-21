@@ -1,8 +1,10 @@
 import React, { useRef, useState } from "react";
 import { useApp } from "../../context/AppContext";
 import "./EditProfile.css";
+import { useProfiles, setProfiles, placeText } from "../../data/savedProfiles";
+import PlaceField from "../../components/PlaceField/PlaceField";
 
-const LANGS = ["English", "Tamil", "Hindi", "Malayalam", "Telugu", "Marathi"];
+const LANGS = ["English", "Tamil"];
 const GENDERS = ["", "Female", "Male", "Other", "Prefer not to say"];
 
 // Spec references such as "(D-16)" are for the documents, not for the screen.
@@ -74,10 +76,14 @@ function EditProfile() {
   const [photoErr, setPhotoErr] = useState("");
   const [name, setName] = useState(app.pname || "");
   const [p, setP] = useState(() => ({ email: "", gender: "", dob: "", city: "", lang: "English", hideName: false, kundliOnly: true, ...app.profile }));
+  // Place of birth is the one on the My Self birth profile.
+  const [profiles] = useProfiles();
+  const selfP = profiles.find((x) => x.type === "Self");
+  const [pob, setPob] = useState(() => (selfP ? placeText(selfP) : ""));
   const set = (k) => (e) => setP({ ...p, [k]: e.target.value });
   const emailBad = p.email.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim());
   const nameBad = name.trim() === "";
-  const save = () => { if (emailBad || nameBad) return; app.saveProfile(name, { ...p, email: p.email.trim(), city: p.city.trim() }); };
+  const save = () => { if (emailBad || nameBad) return; if (selfP) setProfiles((l) => l.map((x) => (x.id === selfP.id ? { ...x, place: pob.trim() } : x))); app.saveProfile(name, { ...p, email: p.email.trim(), city: p.city.trim() }); };
   const pick = (e) => {
     const f = e.target.files && e.target.files[0];
     e.target.value = "";
@@ -121,6 +127,11 @@ function EditProfile() {
             <Row label="Date of birth" htmlFor="pd">
               <input className="inp" id="pd" type="date" max={new Date().toISOString().slice(0, 10)} value={p.dob} onChange={set("dob")} />
             </Row>
+            {selfP ? (
+              <Row label="Place of birth" hint="From your My Self birth profile.">
+                <PlaceField id="pbp" label="Place of birth" value={pob} onChange={setPob} wrapClass="ep-pl" labelClass="sr-only" inputClass="inp" />
+              </Row>
+            ) : null}
             <Row label="City" htmlFor="pc">
               <input className="inp" id="pc" placeholder="Where you live" value={p.city} onChange={set("city")} />
             </Row>
@@ -133,7 +144,7 @@ function EditProfile() {
         <div className="ep-col">
           <Box icon="sliders" title="Preferences" sub="Language, theme and time.">
             <Row label="Language" htmlFor="pl">
-              <select className="inp" id="pl" value={p.lang} onChange={set("lang")}>
+              <select className="inp" id="pl" value={LANGS.indexOf(p.lang) >= 0 ? p.lang : "English"} onChange={set("lang")}>
                 {LANGS.map((l) => (<option key={l} value={l}>{l}</option>))}
               </select>
             </Row>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import { useGoBack } from "../../components/BackButton/BackButton";
 import { useInstant } from "./InstantContext";
 import { KIND } from "./instantUtils";
 
@@ -14,6 +15,8 @@ function InstantDetails() {
   const app = useApp();
   const navigate = useNavigate();
   const { bk, det, setDet, fillFromProfile, validate } = useInstant();
+  // Back = the page the user came from (Home, Explore, the call or chat list); opened directly, the list.
+  const goBack = useGoBack("/services/" + (bk ? bk.kind : "call"));
   const input = useRef(null);
   const [preview, setPreview] = useState(false);
   const [fileErr, setFileErr] = useState("");
@@ -50,7 +53,7 @@ function InstantDetails() {
   const next = () => { if (validate()) navigate(wl ? "/services/instant/pay" : "/services/instant/request"); };
   return (
     <div className="in-page page">
-      <div><button className="in-crumb" onClick={() => navigate("/services/" + bk.kind)}>{"‹  " + (wl ? "Waiting-list booking" : k.label)}</button></div>
+      <div><button className="in-crumb" onClick={goBack}>← Back</button></div>
       <div className="in-head">
         <h1 className="in-h1">Your Consultation Details</h1>
       </div>
@@ -96,7 +99,7 @@ function InstantDetails() {
       <div className="card in-foot">
         <div className="in-footwho"><AstroAvatar id={a.id} size={44} name={a.name} /><div><small>{a.name}</small><b>{k.label + (wl ? " waiting list" : "")}</b></div></div>
         <div className="in-footacts">
-          <button className="btn-g" onClick={() => navigate("/services/" + bk.kind)}>Back</button>
+          <button className="btn-g" onClick={goBack}>Back</button>
           <button className="btn-p" onClick={next}>{wl ? "Continue" : "Send Request"}</button>
         </div>
       </div>

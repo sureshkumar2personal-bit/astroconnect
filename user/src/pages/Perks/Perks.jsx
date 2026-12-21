@@ -11,7 +11,7 @@ import { useSavedJournals, toggleJournal } from "../../data/journalStore";
 import { useProfiles, placeText } from "../../data/savedProfiles";
 import { fmtD as kFmtD, fmtT as kFmtT } from "../Kundli/kundliData";
 import "./Perks.css";
-import BackButton, { useStep } from "../../components/BackButton/BackButton";
+import BackButton, { useStep, useGoBack } from "../../components/BackButton/BackButton";
 
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
 const TAB_OF = { offers: "Offers", benefits: "My Benefits", contents: "Contents", plans: "My Plans" };
@@ -37,6 +37,8 @@ function Perks() {
   const { tab: tabParam } = useParams();
   const [query] = useSearchParams();
   const postParam = query.get("post");
+  // A post opened by a link (for example from Home) goes back to the page it came from; opened directly, to the Contents list.
+  const goBackFromLink = useGoBack("/perks/contents");
   const now = useRef(Date.now()).current;
   // Tabs and an opened post are steps in the browser history, so Back returns to them one at a time.
   const [tab, setTab] = useStep("pkTab", TAB_OF[tabParam] || "Offers");
@@ -104,7 +106,7 @@ function Perks() {
       {(() => {
         const on = savedJ.includes(p.id);
         return (
-          <button className={"pk-bm" + (on ? " on" : "")} aria-pressed={on} aria-label={on ? "Remove from Saved Astro Journals" : "Save to Saved Astro Journals"} onClick={() => say(toggleJournal(p.id) ? "Saved to Saved Astro Journals" : "Removed from Saved Astro Journals")}>
+          <button className={"pk-bm" + (on ? " on" : "")} aria-pressed={on} aria-label={on ? "Remove from Saved Posts" : "Save to Saved Posts"} onClick={() => say(toggleJournal(p.id) ? "Saved to Saved Posts" : "Removed from Saved Posts")}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" /></svg>
           </button>
         );
@@ -592,7 +594,8 @@ function Perks() {
     if (m.k === "manage") {
       const s = subs.find((x) => x.id === m.id);
       if (!s) return <>{close}</>;
-      const up = TN[TIER_RANK[s.tier]], down = TIER_RANK[s.tier] > 1 ? TN[TIER_RANK[s.tier] - 2] : null;
+      // Every higher tier is an upgrade (lowest first); every lower tier is a downgrade (highest first).
+      const ups = TN.slice(TIER_RANK[s.tier]), downs = TN.slice(0, TIER_RANK[s.tier] - 1).reverse();
       const planOf = (t) => PLANS.find((p) => p.astro === s.a && p.tier === t);
       return (
         <>
@@ -601,8 +604,8 @@ function Perks() {
           <div className="pk-kv"><span>Auto-renew</span><button className={"pk-sw" + (s.auto ? " on" : "")} role="switch" aria-checked={s.auto} aria-label="Auto-renew" onClick={() => toggleAuto(s.id)} /></div>
           <div className="pk-acts pk-col">
             <button className="btn-p pk-sm" onClick={() => doRenew(s.id)}>{"Renew +30 days · " + inr(TIER_PRICE[s.tier])}</button>
-            {up ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(up) })}>{"Upgrade to " + up}</button> : null}
-            {down ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(down) })}>{"Downgrade to " + down}</button> : null}
+            {ups.map((t) => <button key={"up-" + t} className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(t) })}>{"Upgrade to " + t}</button>)}
+            {downs.map((t) => <button key={"dn-" + t} className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(t) })}>{"Downgrade to " + t}</button>)}
             <button className="btn-g pk-sm" onClick={() => setModal({ k: "det", id: s.id })}>View details</button>
             <button className="btn-g pk-sm pk-danger" onClick={() => setModal({ k: "cx", id: s.id })}>Cancel plan</button>
           </div>
@@ -625,12 +628,28 @@ function Perks() {
     }
     if (m.k === "det") {
       const s = subs.find((x) => x.id === m.id);
-      const rows = [["ID", s.id], ["Astrologer", nm(s.a)], ["Plan", s.tier], ["Price", inr(s.p) + " / 30 days"], ["Start", fmtDate(s.s)], ["End", fmtDate(s.e)], ["Auto-renew", s.auto ? "On" : "Off"], ["Status", subStatus(s, now)]];
+      const st = subStatus(s, now);
+      const q = TIER_QUESTIONS[s.tier], used = (perk.subUsed[s.id] || { used: 0 }).used;
+      const daysLeft = Math.max(0, Math.ceil((s.e - now) / DAY));
+      // Posts of this astrologer that the tier opens: Subscribers Only posts and posts of that tier or below.
+      const unlocked = POSTS.filter((p) => p.by === s.a && (p.vis === "Subscribers Only" || (TIER_RANK[p.vis] && TIER_RANK[p.vis] <= TIER_RANK[s.tier]))).length;
+      const rows = [
+        ["Plan", VIS_ICON[s.tier] + " " + s.tier + " · " + inr(s.p) + " / 30 days"],
+        ["Valid", fmtDate(s.s) + " – " + fmtDate(s.e)],
+        ["Status", st === "Active" ? "Active · " + plural(daysLeft, "day") + " left" : st],
+        ["Auto-renew", s.auto ? "On" : "Off"],
+      ];
+      const pays = perk.pay.filter((x) => x.r === s.id);
       return (
         <>
           <h2 className="pk-h2">Subscription details</h2>
+          <div className="pk-mut">{nm(s.a) + " · " + s.id}</div>
           {rows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
-          {perk.pay.filter((x) => x.r === s.id).map((x, i) => <div key={i} className="pk-kv"><span>{"Payment · " + fmtDate(x.d)}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
+          <h3 className="pk-dh">What’s included</h3>
+          <div className="pk-kv"><span>Benefit questions</span><span>{Math.max(0, q - used) + " of " + q + " left"}</span></div>
+          <div className="pk-kv"><span>Posts unlocked</span><span>{TN.slice(0, TIER_RANK[s.tier]).join(", ") + " & Subscribers Only · " + plural(unlocked, "post")}</span></div>
+          {pays.length ? <h3 className="pk-dh">Payments</h3> : null}
+          {pays.map((x, i) => <div key={i} className="pk-kv"><span>{"Payment · " + fmtDate(x.d)}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
           <div className="pk-acts">{close}</div>
         </>
       );
@@ -650,12 +669,40 @@ function Perks() {
         </>
       );
     }
+    if (m.k === "payd") {
+      const x = m.x;
+      const isPlat = !!x.pl, isSub = /^SUB-/.test(x.r);
+      const sub = isSub ? subs.find((y) => y.id === x.r) : null;
+      const offer = !isPlat && !isSub ? OFFERS.find((o) => o.t === x.t) : null;
+      const got = offer ? perk.bought.filter((b) => b.n === x.t).sort((a, b) => Math.abs(a.at - x.d) - Math.abs(b.at - x.d))[0] : null;
+      const rows = [
+        ["Item", x.t],
+        ["Type", isPlat ? "AstroConnect Plus" : isSub ? "Astrologer subscription" : "Offer purchase"],
+        ["Amount", inr(x.amt) + " · Paid ✓"],
+        ["Date", fmtDate(x.d)],
+        ["Reference", x.r],
+      ];
+      if (sub) rows.push(["Astrologer", nm(sub.a)], ["Plan", VIS_ICON[sub.tier] + " " + sub.tier], ["Valid", fmtDate(sub.s) + " – " + fmtDate(sub.e)], ["Status", subStatus(sub, now)], ["Auto-renew", sub.auto ? "On" : "Off"], ["Benefit questions", String(TIER_QUESTIONS[sub.tier])]);
+      if (offer) {
+        rows.push(["Offer type", offer.ty], ["Astrologer", nm(offer.by)], ["Includes", offer.inc], ["Valid for", plural(offer.days, "day")]);
+        if (got) rows.push(["Used", got.used + " of " + got.tot], [got.exp < now ? "Expired on" : "Valid until", fmtDate(got.exp)]);
+      }
+      if (isPlat) rows.push(["Price", inr(PLATFORM_PRICE) + " / month"], ["Includes", PLATFORM_PERKS.map((k) => k.n).join(", ")], ["AutoPay", plat.auto ? "On · UPI ••42" : "Off"], ["Next debit", plat.on ? fmtDate(plat.next) : "—"]);
+      return (
+        <>
+          <h2 className="pk-h2">Payment details</h2>
+          {rows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
+          <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => setModal({ k: "pay", f: m.f })}>Back to payments</button>{close}</div>
+        </>
+      );
+    }
     // payment history
     const rows = perk.pay.filter((x) => (m.f === "plat" ? x.pl : true)).slice().sort((x, y) => y.d - x.d);
     return (
       <>
         <h2 className="pk-h2">{m.f === "plat" ? "AstroConnect Plus payments" : "Payment history"}</h2>
-        {rows.map((x, i) => <div key={i} className="pk-kv"><span>{fmtDate(x.d) + " · " + x.t}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
+        <p className="pk-p pk-mut">Tap a payment to see its full details.</p>
+        {rows.map((x, i) => <button key={i} type="button" className="pk-kv pk-pr" aria-label={"Payment details: " + x.t + ", " + inr(x.amt)} onClick={() => setModal({ k: "payd", x, f: m.f })}><span>{fmtDate(x.d) + " · " + x.t}</span><span>{inr(x.amt) + " ✓"}<i aria-hidden="true">›</i></span></button>)}
         <div className="pk-acts">{close}</div>
       </>
     );
@@ -666,7 +713,7 @@ function Perks() {
     <div className="perks-page page">
       {openPost ? null : <BackButton fallback="/profile" />}
       <div className="pk-top">
-        {openPost ? <button className="btn-g u-16" onClick={() => (postIsStep ? navigate(-1) : setOpen(null))}>← Perks &amp; Benefits</button> : null}
+        {openPost ? <button className="btn-g u-16" onClick={() => (postIsStep ? navigate(-1) : postParam ? goBackFromLink() : setOpen(null))}>← Perks &amp; Benefits</button> : null}
         <h1 className="pk-h1">{openPost ? "Content" : "Perks & Benefits"}</h1>
       </div>
       {openPost ? postDetail(openPost) : (

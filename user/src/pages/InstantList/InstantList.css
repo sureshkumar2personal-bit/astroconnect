@@ -56,6 +56,12 @@
 :root .il-page .ir-cb { color:var(--acc); font-weight:600; }
 :root .il-page .ir-price { font-size:14px; } :root .il-page .ir-price small { color:var(--muted); font-size:12px; }
 :root .il-page .ir-cta { flex:none; min-height:42px; padding:0 16px; white-space:nowrap; }
+:root .il-page .ir-ctas { display:flex; flex-direction:column; gap:6px; flex:none; }
+:root .il-page .ir-cta-o { background:transparent; color:var(--acc); border:1px solid var(--acc); box-shadow:none; }
+:root .il-page .ir-dot { color:var(--muted); }
+:root .il-page .ir-sw { display:inline-flex; align-self:flex-start; width:fit-content; gap:4px; padding:3px; margin-bottom:8px; border-radius:10px; background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base)); }
+:root .il-page .ir-sw button { min-height:34px; padding:0 18px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-weight:600; font-size:14px; }
+:root .il-page .ir-sw button.on { background:#5a3cc0; color:#fff; }
 :root .il-page .ir-wait { display:flex; flex-direction:column; gap:8px; }
 :root .il-page .ir-wl { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--subtle); }
 :root .il-page .ir-btns { display:grid; grid-template-columns:1fr 1.3fr; gap:8px; }

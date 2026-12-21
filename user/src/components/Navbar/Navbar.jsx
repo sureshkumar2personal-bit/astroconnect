@@ -102,9 +102,6 @@ function Navbar() {
             <button key={l} className={byLabel(l).cls} onClick={byLabel(l).go}>{l}</button>
           ))}
           <button className={"nv" + (onWallet ? " on" : "")} onClick={app.goWallet}>Wallet</button>
-          {byLabel("Profile") && (
-            <button className={byLabel("Profile").cls.replace(" on", "") + (!onWallet && !moreOn && / on\b/.test(byLabel("Profile").cls) ? " on" : "")} onClick={byLabel("Profile").go}>Profile</button>
-          )}
           <div className="navbar-more" ref={moreRef}>
             <button className={"nv navbar-morebtn" + (moreOn ? " on" : "")} onClick={() => setMoreOpen(!moreOpen)} aria-haspopup="menu" aria-expanded={moreOpen}>
               <span className="navbar-moretxt">More</span>

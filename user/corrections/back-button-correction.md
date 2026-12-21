@@ -163,3 +163,28 @@ Planned but not changed:
 | --- | --- |
 | Home → remedy item → Atonement detail → Back (real click) | Returned to Home |
 | Open `/user/remedy/<id>` directly → Back | Atonements list |
+
+**Fourth correction (post opened from Home):** a post opened from Home's Astrology Updates (`/user/perks/contents?post=<id>`) showed "← Perks & Benefits", which only opened the Contents list, while the browser's back went to Home. Now the button goes back to the page the user came from (Home). Opened directly with no earlier page, it goes to the Contents list. Posts opened from inside Perks work as before (`pages/Perks/Perks.jsx`).
+
+| Test | Result |
+| --- | --- |
+| `npm run build` in `user/` | Passed |
+| Home → Astrology Updates row → "← Perks & Benefits" (Orca browser, real click) | Home |
+| Open `/user/perks/contents?post=p1` directly → "← Perks & Benefits" | Contents list |
+
+**Fifth correction (Instant Call and Chat):** Home → Call or Chat → consultation details showed "‹ Instant Call" (and a footer "Back") that always opened the call or chat list, adding a step, so the user looped and needed two Backs to reach Home. The Instant Call, Instant Chat and History tabs also replaced the history step, so Back skipped them.
+
+Fix: the details page's top button now reads "← Back" and, with the footer "Back", returns to the previous page (`pages/Instant/InstantDetails.jsx`); opened directly it goes to the call or chat list. The three tabs are now history steps, so Back retraces them one at a time (`pages/InstantList/InstantList.jsx`). Payment, waiting and refund screens are unchanged.
+
+| Test (Orca browser, real clicks) | Result |
+| --- | --- |
+| `npm run build` in `user/` | Passed |
+| Home → Call → details → top "← Back" | Home |
+| Home → Chat → details → footer "Back" | Home |
+| Instant list → Call Now → details → "← Back" | Instant Call list |
+| Home → Instant Call & Chat → Chat → History → Call tabs → app Back ×4 | History → Chat → Call → Home |
+| Same tabs → browser back ×3 | Chat → Call → Home |
+| Open `/user/services/call` directly → "← Back" | Services |
+| Open `/user/services/instant/details` directly | Redirects to the call list (no booking in progress, as before) |
+
+Not tested: the waiting-list booking details page, mobile screen sizes.

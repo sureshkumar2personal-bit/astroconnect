@@ -1,11 +1,11 @@
 import React from "react";
-import { mobM, emM, pwScore, pwOK } from "./profileData";
+import { mobM, emM, pwScore, pwOK, verifyStart } from "./profileData";
 import { Group, Row, H, Badge, Field } from "./ui";
 
 // Login & Security: contacts, password, login methods and activity. Everything is simulated.
 export default function Security({ s, set, toast }) {
   const others = s.sessions.filter((x) => !x.cur).length;
-  const startVerify = (type) => set({ modal: "verify", vType: type, vStep: 1, vVal: "", vCode: "", vErr: "" });
+  const startVerify = (type) => set(verifyStart(s, type));
   const savePw = () => {
     const e = !s.pwCur ? "Enter your current password." : pwOK(s.pwNew, s.pwConf);
     if (e) { set({ pwErr: e }); return; }

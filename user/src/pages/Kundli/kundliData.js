@@ -1,5 +1,11 @@
 // Sample (prototype) data and helpers for Birth Profiles & Kundli. Chart data is mock, not a real horoscope calculation.
 export const PLACES = [["Chennai", "Tamil Nadu"], ["Coimbatore", "Tamil Nadu"], ["Kochi", "Kerala"], ["Mumbai", "Maharashtra"], ["Hyderabad", "Telangana"], ["Bengaluru", "Karnataka"]];
+// Suggestions for the Place of birth search (India). Any other place can still be typed and used as entered.
+export const CITIES = ["Visakhapatnam, Andhra Pradesh","Vijayawada, Andhra Pradesh","Guntur, Andhra Pradesh","Tirupati, Andhra Pradesh","Nellore, Andhra Pradesh","Kurnool, Andhra Pradesh","Rajahmundry, Andhra Pradesh","Kakinada, Andhra Pradesh","Anantapur, Andhra Pradesh","Kadapa, Andhra Pradesh","Guwahati, Assam","Silchar, Assam","Dibrugarh, Assam","Jorhat, Assam","Patna, Bihar","Gaya, Bihar","Bhagalpur, Bihar","Muzaffarpur, Bihar","Darbhanga, Bihar","Chandigarh, Chandigarh","Raipur, Chhattisgarh","Bhilai, Chhattisgarh","Bilaspur, Chhattisgarh","New Delhi, Delhi","Delhi, Delhi","Panaji, Goa","Margao, Goa","Vasco da Gama, Goa","Ahmedabad, Gujarat","Surat, Gujarat","Vadodara, Gujarat","Rajkot, Gujarat","Bhavnagar, Gujarat","Jamnagar, Gujarat","Gandhinagar, Gujarat","Junagadh, Gujarat","Gurugram, Haryana","Faridabad, Haryana","Panipat, Haryana","Ambala, Haryana","Karnal, Haryana","Hisar, Haryana","Rohtak, Haryana","Shimla, Himachal Pradesh","Dharamshala, Himachal Pradesh","Manali, Himachal Pradesh","Srinagar, Jammu and Kashmir","Jammu, Jammu and Kashmir","Ranchi, Jharkhand","Jamshedpur, Jharkhand","Dhanbad, Jharkhand","Bokaro, Jharkhand","Bengaluru, Karnataka","Mysuru, Karnataka","Mangaluru, Karnataka","Hubballi, Karnataka","Belagavi, Karnataka","Davangere, Karnataka","Ballari, Karnataka","Udupi, Karnataka","Shivamogga, Karnataka","Thiruvananthapuram, Kerala","Kochi, Kerala","Kozhikode, Kerala","Thrissur, Kerala","Kollam, Kerala","Kannur, Kerala","Alappuzha, Kerala","Palakkad, Kerala","Kottayam, Kerala","Malappuram, Kerala","Bhopal, Madhya Pradesh","Indore, Madhya Pradesh","Gwalior, Madhya Pradesh","Jabalpur, Madhya Pradesh","Ujjain, Madhya Pradesh","Sagar, Madhya Pradesh","Mumbai, Maharashtra","Pune, Maharashtra","Nagpur, Maharashtra","Nashik, Maharashtra","Aurangabad, Maharashtra","Thane, Maharashtra","Solapur, Maharashtra","Kolhapur, Maharashtra","Amravati, Maharashtra","Navi Mumbai, Maharashtra","Imphal, Manipur","Shillong, Meghalaya","Bhubaneswar, Odisha","Cuttack, Odisha","Rourkela, Odisha","Puri, Odisha","Sambalpur, Odisha","Puducherry, Puducherry","Ludhiana, Punjab","Amritsar, Punjab","Jalandhar, Punjab","Patiala, Punjab","Bathinda, Punjab","Jaipur, Rajasthan","Jodhpur, Rajasthan","Udaipur, Rajasthan","Kota, Rajasthan","Ajmer, Rajasthan","Bikaner, Rajasthan","Gangtok, Sikkim","Chennai, Tamil Nadu","Coimbatore, Tamil Nadu","Madurai, Tamil Nadu","Tiruchirappalli, Tamil Nadu","Salem, Tamil Nadu","Tirunelveli, Tamil Nadu","Erode, Tamil Nadu","Vellore, Tamil Nadu","Thoothukudi, Tamil Nadu","Thanjavur, Tamil Nadu","Tiruppur, Tamil Nadu","Dindigul, Tamil Nadu","Kanchipuram, Tamil Nadu","Nagercoil, Tamil Nadu","Karur, Tamil Nadu","Hosur, Tamil Nadu","Cuddalore, Tamil Nadu","Kumbakonam, Tamil Nadu","Namakkal, Tamil Nadu","Sivakasi, Tamil Nadu","Rameswaram, Tamil Nadu","Hyderabad, Telangana","Warangal, Telangana","Nizamabad, Telangana","Karimnagar, Telangana","Khammam, Telangana","Agartala, Tripura","Lucknow, Uttar Pradesh","Kanpur, Uttar Pradesh","Varanasi, Uttar Pradesh","Agra, Uttar Pradesh","Prayagraj, Uttar Pradesh","Meerut, Uttar Pradesh","Ghaziabad, Uttar Pradesh","Noida, Uttar Pradesh","Gorakhpur, Uttar Pradesh","Mathura, Uttar Pradesh","Bareilly, Uttar Pradesh","Aligarh, Uttar Pradesh","Ayodhya, Uttar Pradesh","Dehradun, Uttarakhand","Haridwar, Uttarakhand","Rishikesh, Uttarakhand","Nainital, Uttarakhand","Kolkata, West Bengal","Howrah, West Bengal","Durgapur, West Bengal","Siliguri, West Bengal","Asansol, West Bengal"];
+// Full place text for a profile. Demo profiles store an index into PLACES; everything else stores the text.
+export const placeStr = (p) => { const v = String(p.place == null ? "" : p.place).trim(); if (/^\d+$/.test(v)) { const pl = PLACES[Number(v)]; return pl ? pl.join(", ") + ", India" : ""; } return v; };
+// A small number from the place text, used only by the mock chart.
+const placeSeed = (p) => { const v = String(p.place == null ? "" : p.place); if (/^\d+$/.test(v)) return +v; let h = 0; for (const c of v) h = (h * 31 + c.charCodeAt(0)) % 6; return h; };
 export const RELS = ["Son", "Daughter", "Husband", "Wife", "Father", "Mother", "Brother", "Sister", "Other Family Relationship"];
 export const CHARTS = ["Rasi", "Navamsa", "Hora", "Drekkana", "Chandra"];
 export const TYPES = ["Self", "Family Member", "Other"];
@@ -23,9 +29,9 @@ export const fsize = (f) => (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + 
 
 // Derived (mock) Kundli details for one profile.
 export function describe(p) {
-  const pi = +p.place || 0;
+  const pi = placeSeed(p), full = placeStr(p);
   return {
-    place: PLACES[pi][0], placeFull: PLACES[pi].join(", ") + ", India", gender: p.gender || "Not specified",
+    place: full.split(",")[0] || "Not given", placeFull: full || "Not given", gender: p.gender || "Not specified",
     moon: ["Mesha", "Vrishabha", "Mithuna", "Karka", "Simha", "Kanya"][(p.name.length + pi) % 6],
     lagna: p.unk ? "Approximate" : ["Tula", "Dhanu", "Makara", "Kumbha", "Meena", "Simha"][(p.name.length + pi) % 6],
     nak: ["Ashwini", "Rohini", "Pushya", "Hasta", "Anuradha", "Revati"][((p.dob || "").length + (p.name.length % 6) - 1 + 6) % 6] || "Pushya",
@@ -36,7 +42,7 @@ const SIGNS = ["Ar", "Ta", "Ge", "Cn", "Le", "Vi", "Li", "Sc", "Sg", "Cp", "Aq",
 const LAYOUT = [[11, 0, 0], [0, 0, 1], [1, 0, 2], [2, 0, 3], [10, 1, 0], [3, 1, 3], [9, 2, 0], [4, 2, 3], [8, 3, 0], [7, 3, 1], [6, 3, 2], [5, 3, 3]];
 const CO = { Rasi: [0, 5], Navamsa: [3, 7], Hora: [1, 11], Drekkana: [6, 5], Chandra: [2, 7] };
 export function chartCells(p, chart) {
-  const co = CO[chart], pi = +p.place || 0, seed = p.name.length + pi;
+  const co = CO[chart], pi = placeSeed(p), seed = p.name.length + pi;
   const hs = SIGNS.map(() => []);
   ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa", "Ra", "Ke", "As"].forEach((pl, i) => hs[(i * co[1] + co[0] + seed) % 12].push(pl));
   return LAYOUT.map(([i, r, c]) => ({ sign: SIGNS[i], pl: hs[i].join(" "), r: r + 1, c: c + 1 }));

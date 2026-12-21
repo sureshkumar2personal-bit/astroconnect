@@ -38,6 +38,12 @@
 :root .perks-page .pk-empty p { margin: 6px 0 12px; }
 :root .perks-page .pk-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(var(--ln), .25); font-size: 15px; }
 :root .perks-page .pk-kv span:first-child { color: var(--subtle); }
+:root .perks-page .pk-kv span:last-child { text-align: right; }
+:root .perks-page button.pk-pr { width: 100%; background: transparent; border: 0; border-bottom: 1px dashed rgba(var(--ln), .25); color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+:root .perks-page button.pk-pr:hover, :root .perks-page button.pk-pr:focus-visible { background: rgba(var(--gl), .14); }
+:root .perks-page button.pk-pr span:first-child { color: var(--ink); }
+:root .perks-page button.pk-pr i { font-style: normal; margin-left: 10px; color: var(--acc); }
+:root .perks-page .pk-dh { margin: 16px 0 4px; font-size: 16px; color: var(--em); }
 :root .perks-page .pk-bar { height: 6px; border-radius: 9px; background: rgba(var(--ln), .25); overflow: hidden; margin: 4px 0; }
 :root .perks-page .pk-bar i { display: block; height: 100%; background: var(--acc2); }
 

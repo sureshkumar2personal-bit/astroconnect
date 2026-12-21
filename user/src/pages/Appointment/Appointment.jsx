@@ -5,14 +5,14 @@ import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import AppointmentSession from "./AppointmentSession";
 import { apptHelpers } from "./appointmentData";
 import { focusKeys } from "../../components/FocusRow/focusRow";
-import { getProfiles, subscribeProfiles, placeText, placeIndexOf, addProfileFromDetails, PLACES } from "../../data/savedProfiles";
+import { getProfiles, subscribeProfiles, placeText, addProfileFromDetails, CITIES } from "../../data/savedProfiles";
 import "./Appointment.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
 
 const blankMember = () => ({ name: '', dob: '', tob: '', tobUnknown: false, pob: '', horo: '', profileId: '', save: false, purpose: '', notes: '' });
 const PURPOSES = ['Career', 'Marriage & relationships', 'Finance', 'Health', 'Education', 'Family', 'Other'];
-// A booking can save the typed birth details only when they are complete and the place is one of the listed places.
-const canSaveDetails = (f) => !f.profileId && !!(f.name.trim() && f.dob && (f.tob || f.tobUnknown) && placeIndexOf(f.pob) >= 0);
+// A booking can save the typed birth details only when they are complete (any place text is accepted).
+const canSaveDetails = (f) => !f.profileId && !!(f.name.trim() && f.dob && (f.tob || f.tobUnknown) && f.pob.trim());
 
 // Booking steps: Back from a finished booking skips these.
 const FLOW = ['sub', 'b1', 'b2', 'bd', 'b3'];
@@ -530,7 +530,7 @@ class Appointment extends Component {
       viewAppointments: () => set({ forms: [blankMember()], moreP: {}, openP: {}, tried: false, screen: 'history', view: 'list', filter: 'all', calDate: null, expanded: Object.assign({}, st.expanded, { [st.newId]: true }) }),
       completeSub: () => { set({ subs: Object.assign({}, st.subs, { [st.astroId]: true }) }); this.enterB2(st.astroId); },
 
-      todayIso: T, members: members, places: PLACES.map((pl) => pl.join(', ')), hasProfiles: savedProfiles.length > 0, profileOpts: savedProfiles.map((p) => ({ id: p.id, label: p.name + ' · ' + (p.type === 'Self' ? 'Self' : p.rel || p.type) })),
+      todayIso: T, members: members, places: CITIES.map((c) => c + ', India'), hasProfiles: savedProfiles.length > 0, profileOpts: savedProfiles.map((p) => ({ id: p.id, label: p.name + ' · ' + (p.type === 'Self' ? 'Self' : p.rel || p.type) })),
       detMsg: st.tried && !allOk ? 'Please complete: ' + forms.map((f, i) => (memberOk(f) ? '' : 'Person ' + (i + 1))).filter(Boolean).join(', ') + '. Each person needs a name, date of birth and one consultation purpose.' : '',
       rvPeople: rvPeople, rvAstroName: selA.name, rvAstroSpec: selA.spec, rvDate: st.bDate ? this.fLong(st.bDate) : '', rvTimes: selTimes.map((t) => this.fTime(t)).join(', '), rvDur: curDur.min + ' min', rvCount: selTimes.length + (selTimes.length === 1 ? ' slot' : ' slots'), rvUnit: this.money(unit), rvPrice: this.money(price),
       editAstro: stepGo[0], editTime: stepGo[1], editPeople: stepGo[2],
