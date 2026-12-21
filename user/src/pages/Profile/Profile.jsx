@@ -14,6 +14,7 @@ import DeactivateAccount from "./DeactivateAccount";
 import DeleteAccount from "./DeleteAccount";
 import Sheets from "./Sheets";
 import "./Profile.css";
+import BackButton, { useGoBack } from "../../components/BackButton/BackButton";
 
 const TITLES = { edit: "Edit Profile", notifications: "Notification Preferences", security: "Login & Security", privacy: "Privacy & Visibility", language: "Default Language", reminders: "Reminder Preferences", deactivate: "Deactivate Account", delete: "Delete Account" };
 const SCREENS = ["hub", ...Object.keys(TITLES)];
@@ -41,6 +42,7 @@ function Profile() {
     return () => document.removeEventListener("keydown", onKey);
   }, [s.modal]);
   const go = (p) => navigate(p);
+  const goBack = useGoBack("/profile");
   // The Edit screen starts from the saved values each time it opens.
   useEffect(() => { if (screen === "edit") set({ ed: { name: app.pname, lang: s.lang, theme: app.isDark ? "Dark" : "Light", photo: s.photo }, nameErr: false }); }, [screen]);
 
@@ -53,10 +55,11 @@ function Profile() {
     <div className="profile-page page">
       <div className="pfp">
         <main className="pf-wrap">
-          {screen !== "hub" && TITLES[screen] ? <Back title={TITLES[screen]} onBack={() => go("/profile")} /> : null}
+          {screen !== "hub" && TITLES[screen] ? <Back title={TITLES[screen]} onBack={goBack} /> : null}
 
           {screen === "hub" ? (
             <>
+              <BackButton fallback="/" />
               <section className="pf-hero pf-flat">
                 <div className="pf-av">{s.photo ? ini(app.pname) : "+"}</div>
                 <div className="pf-rt"><h1 className="pf-name">{app.pname}</h1><div className="pf-mut">{mobM(s.mobile)} · <span className="pf-ver">✓ Verified</span></div></div>

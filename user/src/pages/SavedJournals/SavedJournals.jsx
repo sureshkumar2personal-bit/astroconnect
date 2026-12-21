@@ -4,10 +4,12 @@ import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { POSTS, PERK_ASTROS } from "../Perks/perksData";
 import { useSavedJournals, toggleJournal } from "../../data/journalStore";
 import "./SavedJournals.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 // Saved Astro Journals: journals bookmarked from Perks > Contents. Separate from Saved Posts; saving never follows or subscribes.
 function SavedJournals() {
   const navigate = useNavigate();
+  const goBack = useGoBack("/profile");
   const ids = useSavedJournals();
   const [toast, setToast] = useState("");
   const tt = useRef(null);
@@ -17,7 +19,7 @@ function SavedJournals() {
   return (
     <div className="sj-page page">
       <div className="sj-wrap">
-        <div className="sj-top"><button className="sj-ib" aria-label="Back to Profile" onClick={() => navigate("/profile")}>←</button><h1>Saved Astro Journals</h1></div>
+        <div className="sj-top"><button className="sj-ib" aria-label="Back" onClick={goBack}>←</button><h1>Saved Astro Journals</h1></div>
         <div className="sj-mut">Journals you saved. Saving does not follow or subscribe to the astrologer.</div>
         <section className="sj-list">
           {items.map((p) => (

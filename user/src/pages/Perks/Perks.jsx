@@ -11,6 +11,7 @@ import { useSavedJournals, toggleJournal } from "../../data/journalStore";
 import { useProfiles, placeText } from "../../data/savedProfiles";
 import { fmtD as kFmtD, fmtT as kFmtT } from "../Kundli/kundliData";
 import "./Perks.css";
+import BackButton, { useStep } from "../../components/BackButton/BackButton";
 
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
 const TAB_OF = { offers: "Offers", benefits: "My Benefits", contents: "Contents", plans: "My Plans" };
@@ -37,10 +38,11 @@ function Perks() {
   const [query] = useSearchParams();
   const postParam = query.get("post");
   const now = useRef(Date.now()).current;
-  const [tab, setTab] = useState(TAB_OF[tabParam] || "Offers");
+  // Tabs and an opened post are steps in the browser history, so Back returns to them one at a time.
+  const [tab, setTab] = useStep("pkTab", TAB_OF[tabParam] || "Offers");
   const [feed, setFeed] = useState("Recommended");
   const [cat, setCat] = useState("All");
-  const [open, setOpen] = useState(POSTS.some((p) => p.id === postParam) ? postParam : null);
+  const [open, setOpen, postIsStep] = useStep("pkPost", POSTS.some((p) => p.id === postParam) ? postParam : null);
   const [reply, setReply] = useState(null);
   const [draft, setDraft] = useState("");
   const [liked, setLiked] = useState({});
@@ -59,11 +61,6 @@ function Perks() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [modal]);
-
-  useEffect(() => {
-    if (TAB_OF[tabParam]) setTab(TAB_OF[tabParam]);
-    setOpen(POSTS.some((p) => p.id === postParam) ? postParam : null);
-  }, [tabParam, postParam]);
 
   const say = (m) => { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 2600); };
   const liveSub = (a) => subs.find((x) => x.a === Number(a) && isLive(x, now));
@@ -667,8 +664,9 @@ function Perks() {
   const openPost = open ? POSTS.find((p) => p.id === open) : null;
   return (
     <div className="perks-page page">
+      {openPost ? null : <BackButton fallback="/profile" />}
       <div className="pk-top">
-        {openPost ? <button className="btn-g u-16" onClick={() => setOpen(null)}>← Perks &amp; Benefits</button> : null}
+        {openPost ? <button className="btn-g u-16" onClick={() => (postIsStep ? navigate(-1) : setOpen(null))}>← Perks &amp; Benefits</button> : null}
         <h1 className="pk-h1">{openPost ? "Content" : "Perks & Benefits"}</h1>
       </div>
       {openPost ? postDetail(openPost) : (

@@ -6,6 +6,7 @@ import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { useSavedAstros, toggleSavedAstro } from "../../data/savedAstroStore";
 import { rateOf } from "../../data/instantRates";
 import "./Following.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 const Star = () => (<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" /></svg>);
 const REL_FILTERS = ["All", "Following", "Subscribed", "Saved", "Following & Subscribed"];
@@ -17,6 +18,7 @@ const relOf = (a) => [a.saved ? "Saved" : "", a.sub ? "Subscribed" : "", a.fol ?
 // Following, subscribing and saving are separate states, so any of them moves a card between the two sections at once.
 function Following() {
   const app = useApp();
+  const goBack = useGoBack("/profile");
   const navigate = useNavigate();
   const savedIds = useSavedAstros();
   const all = app.relAll.map((a) => ({ ...a, saved: savedIds.includes(a.id) }));
@@ -107,7 +109,7 @@ function Following() {
 
   return (
     <div className="following-page page">
-      <div><button className="btn-g u-16" onClick={app.goProfile}>← Profile</button></div>
+      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
       <header className="fa-head">
         <div>
           <h1 className="fa-h1">My Astrologers</h1>

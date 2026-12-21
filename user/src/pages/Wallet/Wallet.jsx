@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine } from "./walletData";
 import { focusKeys, focusIndex } from "../../components/FocusRow/focusRow";
 import "./Wallet.css";
+import BackButton from "../../components/BackButton/BackButton";
 
 const Svg = ({ d, size = 18, w = 1.8 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -197,6 +198,7 @@ function Wallet() {
     <div className="wallet-page page">
       <div className="wxp">
         <main className="wx-main">
+          <BackButton fallback="/" />
           <h1 className="wx-title">Wallet</h1>
           <div className="wx-cols">
           <div className="wx-colL">

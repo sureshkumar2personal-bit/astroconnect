@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useProfiles, useDocs } from "../../data/savedProfiles";
 import { PLACES, RELS, CHARTS, TYPES, SEED_SHARES, ini, fmtD, fmtT, fsize, describe, chartCells } from "./kundliData";
 import "./Kundli.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 const Ic = ({ d, size = 18, w = 1.9 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>);
 const P = { plus: "M12 5v14M5 12h14", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", back: "M15 18l-6-6 6-6", doc: "M7 3h7l5 5v13H7zM14 3v5h5", up: "M12 16V5M7 10l5-5 5 5M5 20h14", star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" };
@@ -12,7 +13,7 @@ const blank = () => ({ id: "n" + Date.now(), type: "Self", rel: "Self", gender: 
 // Routes: /kundli, /kundli/new, /kundli/:id, /kundli/:id/edit. Prototype data only.
 function Kundli() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state: navState } = useLocation();
   const seg = pathname.replace(/^\/kundli\/?/, "").split("/").filter(Boolean);
   const mode = seg[0] === "new" ? "new" : seg[0] ? (seg[1] === "edit" ? "edit" : "view") : "list";
   const pid = seg[0] && seg[0] !== "new" ? seg[0] : null;
@@ -49,20 +50,25 @@ function Kundli() {
   }, [delId]);
 
   const prof = profiles.find((p) => p.id === pid);
+  // Back returns to the previous page. Screens opened from inside Birth Profiles carry { kd: true },
+  // so Save / Cancel / Delete also step back to it; opened from elsewhere they go to the parent screen.
+  const goBack = useGoBack(mode === "list" ? "/profile" : mode === "edit" ? "/kundli/" + pid : "/kundli");
+  const open = (to) => navigate(to, { state: { kd: true } });
+  const leave = (to) => (navState && navState.kd ? navigate(-1) : navigate(to, { replace: true }));
   const setF = (k, v) => { setBf((f) => ({ ...f, [k]: v })); setBErr(""); };
   const setType = (t) => { setBf((f) => ({ ...f, type: t, rel: t === "Self" ? "Self" : t === "Family Member" ? "Son" : "" })); setBErr(""); };
   const save = () => {
     if (!bf.name.trim() || !bf.dob || (!bf.unk && !bf.time)) { setBErr("Enter name, date of birth and time of birth (or mark it unknown)."); return; }
     const fixed = { ...bf, name: bf.name.trim(), time: bf.unk ? "" : bf.time, rel: bf.type === "Self" ? "Self" : bf.rel || (bf.type === "Other" ? "Other" : bf.rel) };
-    if (mode === "edit") { setProfiles((l) => l.map((p) => (p.id === fixed.id ? fixed : p))); flash("Profile updated. Kundli refreshed."); navigate("/kundli/" + fixed.id); }
-    else { setProfiles((l) => l.concat([fixed])); setDocs((d) => ({ ...d, [fixed.id]: [] })); flash("Profile saved. Kundli generated."); navigate("/kundli"); }
+    if (mode === "edit") { setProfiles((l) => l.map((p) => (p.id === fixed.id ? fixed : p))); flash("Profile updated. Kundli refreshed."); leave("/kundli/" + fixed.id); }
+    else { setProfiles((l) => l.concat([fixed])); setDocs((d) => ({ ...d, [fixed.id]: [] })); flash("Profile saved. Kundli generated."); leave("/kundli"); }
   };
   const upload = (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     if (!/\.(jpe?g|png|pdf)$/i.test(f.name)) { flash("Only JPG, PNG or PDF files are allowed"); return; }
     setDocs((d) => ({ ...d, [pid]: (d[pid] || []).concat([{ name: f.name, size: fsize(f) }]) })); flash("Document added");
   };
-  const confirmDelete = () => { setProfiles((l) => l.filter((p) => p.id !== delId)); setDelId(""); flash("Birth profile deleted"); if (mode === "view") navigate("/kundli"); };
+  const confirmDelete = () => { setProfiles((l) => l.filter((p) => p.id !== delId)); setDelId(""); flash("Birth profile deleted"); if (mode === "view") leave("/kundli"); };
 
   const relLbl = (p) => (p.type === "Self" ? "Myself" : p.type === "Family Member" ? "Family · " + p.rel : "Other" + (p.rel && p.rel !== "Other" ? " · " + p.rel : ""));
   const card = (p) => (
@@ -72,12 +78,12 @@ function Kundli() {
         <div className="kd-name">{p.name}<span className="kd-b nt">{relLbl(p)}</span></div>
         <div className="kd-mut">{fmtD(p.dob) + " · " + describe(p).place}</div>
       </div>
-      <button className="kd-btn kd-sm" onClick={() => navigate("/kundli/" + p.id)}>View Kundli</button>
+      <button className="kd-btn kd-sm" onClick={() => open("/kundli/" + p.id)}>View Kundli</button>
       <div className="kd-mw">
         <button className="kd-ib kd-dots" aria-label={"More actions for " + p.name} aria-haspopup="menu" aria-expanded={menu === p.id} onClick={() => setMenu(menu === p.id ? "" : p.id)}>⋮</button>
         {menu === p.id ? (
           <div className="kd-menu" role="menu">
-            <button role="menuitem" onClick={() => { setMenu(""); navigate("/kundli/" + p.id + "/edit"); }}><Ic d={P.edit} size={16} />Edit</button>
+            <button role="menuitem" onClick={() => { setMenu(""); open("/kundli/" + p.id + "/edit"); }}><Ic d={P.edit} size={16} />Edit</button>
             <button role="menuitem" className="kd-danger" onClick={() => { setMenu(""); setDelId(p.id); }}><Ic d={P.trash} size={16} />Delete</button>
           </div>
         ) : null}
@@ -85,7 +91,7 @@ function Kundli() {
     </article>
   );
 
-  const head = (title, back) => (<div className="kd-top"><button className="kd-ib" aria-label="Back" onClick={() => navigate(back)}><Ic d={P.back} size={20} /></button><h1>{title}</h1></div>);
+  const head = (title, back) => (<div className="kd-top"><button className="kd-ib" aria-label="Back" onClick={goBack}><Ic d={P.back} size={20} /></button><h1>{title}</h1></div>);
   const info = prof ? describe(prof) : null;
   const cells = prof ? chartCells(prof, chart) : [];
   const myDocs = (docs[pid] || []);
@@ -97,10 +103,10 @@ function Kundli() {
         <main className="kd-wrap">
           {mode === "list" ? (
             <>
-              <div className="kd-top"><button className="kd-ib" aria-label="Back to Profile" onClick={() => navigate("/profile")}><Ic d={P.back} size={20} /></button><h1>Birth Profiles &amp; Kundli</h1></div>
-              <div className="kd-listhead"><h2 className="kd-h">{"Saved birth profiles (" + profiles.length + ")"}</h2><button className="kd-btn" onClick={() => navigate("/kundli/new")}><Ic d={P.plus} />Add Birth Profile</button></div>
+              <div className="kd-top"><button className="kd-ib" aria-label="Back" onClick={goBack}><Ic d={P.back} size={20} /></button><h1>Birth Profiles &amp; Kundli</h1></div>
+              <div className="kd-listhead"><h2 className="kd-h">{"Saved birth profiles (" + profiles.length + ")"}</h2><button className="kd-btn" onClick={() => open("/kundli/new")}><Ic d={P.plus} />Add Birth Profile</button></div>
               <div className="kd-panel kd-list kd-rows">{profiles.map(card)}</div>
-              {profiles.length === 0 ? (<div className="kd-empty"><span className="kd-eico"><Ic d={P.star} size={26} /></span><div className="kd-t">No birth profiles yet</div><div className="kd-mut">Add your own or a family member’s birth details to generate a Kundli.</div><button className="kd-btn" onClick={() => navigate("/kundli/new")}>Add Birth Profile</button></div>) : null}
+              {profiles.length === 0 ? (<div className="kd-empty"><span className="kd-eico"><Ic d={P.star} size={26} /></span><div className="kd-t">No birth profiles yet</div><div className="kd-mut">Add your own or a family member’s birth details to generate a Kundli.</div><button className="kd-btn" onClick={() => open("/kundli/new")}>Add Birth Profile</button></div>) : null}
             </>
           ) : null}
 
@@ -121,7 +127,7 @@ function Kundli() {
                   <label className="kd-ck"><input type="checkbox" checked={bf.unk} onChange={() => setF("unk", !bf.unk)} />I don’t know the birth time</label>
                   <div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b4">Place of birth</label><select id="kd-b4" className="kd-inp" value={bf.place} onChange={(e) => setF("place", e.target.value)}>{PLACES.map((p, i) => (<option key={p[0]} value={String(i)}>{p[0] + ", " + p[1] + ", India"}</option>))}</select></div>
                   {bErr ? <div className="kd-err">{bErr}</div> : null}
-                  <div className="kd-btns kd-end"><button className="kd-btn2" onClick={() => navigate(mode === "edit" ? "/kundli/" + pid : "/kundli")}>Cancel</button><button className="kd-btn" onClick={save}>Save Profile</button></div>
+                  <div className="kd-btns kd-end"><button className="kd-btn2" onClick={() => leave(mode === "edit" ? "/kundli/" + pid : "/kundli")}>Cancel</button><button className="kd-btn" onClick={save}>Save Profile</button></div>
                 </section>
               )}
             </>
@@ -133,7 +139,7 @@ function Kundli() {
               {!prof ? <div className="kd-note">This profile was not found.</div> : (
                 <>
                   <section className="kd-panel">
-                    <div className="kd-chead"><div className="kd-av lg">{ini(prof.name)}</div><div className="kd-rt"><div className="kd-name">{prof.name}</div><div className="kd-badges"><span className="kd-b nt">{relLbl(prof)}</span>{prof.sample ? null : <span className="kd-b ok">Added by you</span>}</div></div><button className="kd-btn2" onClick={() => navigate("/kundli/" + prof.id + "/edit")}><Ic d={P.edit} size={16} />Edit</button></div>
+                    <div className="kd-chead"><div className="kd-av lg">{ini(prof.name)}</div><div className="kd-rt"><div className="kd-name">{prof.name}</div><div className="kd-badges"><span className="kd-b nt">{relLbl(prof)}</span>{prof.sample ? null : <span className="kd-b ok">Added by you</span>}</div></div><button className="kd-btn2" onClick={() => open("/kundli/" + prof.id + "/edit")}><Ic d={P.edit} size={16} />Edit</button></div>
                     <dl className="kd-kv"><dt>Date of birth</dt><dd>{fmtD(prof.dob)}</dd><dt>Time of birth</dt><dd>{fmtT(prof)}</dd><dt>Birth place</dt><dd>{info.placeFull}</dd><dt>Gender</dt><dd>{info.gender}</dd></dl>
                   </section>
 

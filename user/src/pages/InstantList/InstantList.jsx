@@ -7,6 +7,7 @@ import InstantRow from "../Instant/InstantRow";
 import InstantHistory from "../Instant/InstantHistory";
 import { inr } from "../Instant/instantUtils";
 import "./InstantList.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 const KINDS = {
   call: { title: "Instant Call", intro: "Talk to an astrologer now. Each astrologer sets their own price per minute; the minimum prepaid time is 5 minutes." },
@@ -20,6 +21,7 @@ const GROUPS_I = GROUPS.filter((g) => g.key !== "avail");
 function InstantList() {
   const { kind } = useParams();
   const app = useApp();
+  const goBack = useGoBack("/services");
   const navigate = useNavigate();
   const inst = useInstant();
   const k = KINDS[kind];
@@ -31,7 +33,7 @@ function InstantList() {
   if (!k) {
     return (
       <div className="explore-page xp-page page">
-        <div><button className="btn-g u-16" onClick={app.goServices}>← Services</button></div>
+        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
         <div className="card u-39"><div className="u-40">This service was not found</div></div>
       </div>
     );
@@ -51,7 +53,7 @@ function InstantList() {
   const begin = (a, mode) => inst.begin(a, kind, mode);
   return (
     <div className="explore-page xp-page page il-page">
-      <div><button className="btn-g u-16" onClick={app.goServices}>← Services</button></div>
+      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
       <div className="il-head">
         <h1 className="xp-h1">Instant Call &amp; Chat</h1>
         <div className="il-tabs" role="tablist" aria-label="Instant Call, Instant Chat or History">

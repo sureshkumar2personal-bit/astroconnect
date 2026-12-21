@@ -5,6 +5,7 @@ import { FAQS, STATUS_TONE, ago, fmtDate } from "./helpData";
 import TicketForm from "./TicketForm";
 import TicketDetail from "./TicketDetail";
 import "./Help.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 // Help & Support: new ticket, ticket history with conversations, FAQs and Contact Support.
 // Routes: /help, /help/new, /help/<ticket id>. Prototype data only.
@@ -18,14 +19,16 @@ function Help() {
   const tt = useRef(null);
   const flash = (m) => { setToast(m); clearTimeout(tt.current); tt.current = setTimeout(() => setToast(""), 2600); };
   useEffect(() => () => clearTimeout(tt.current), []);
-  const toList = () => navigate("/help");
+  // Back returns to the previous page; with no earlier page it goes to the parent screen.
+  const toList = useGoBack("/help");
+  const toPrev = useGoBack("/profile");
 
   let body;
-  if (seg === "new") body = <TicketForm onBack={toList} onCreated={(t) => navigate("/help/" + t.id, { state: { created: true } })} />;
+  if (seg === "new") body = <TicketForm onBack={toList} onCreated={(t) => navigate("/help/" + t.id, { replace: true, state: { created: true } })} />;
   else if (seg) body = <TicketDetail t={tickets.find((x) => x.id === seg)} created={!!(state && state.created)} onBack={toList} flash={flash} />;
   else body = (
     <>
-      <div className="hp-top"><button className="hp-ib" aria-label="Back to Profile" onClick={() => navigate("/profile")}>←</button><h1>Help &amp; Support</h1></div>
+      <div className="hp-top"><button className="hp-ib" aria-label="Back" onClick={toPrev}>←</button><h1>Help &amp; Support</h1></div>
       <button className="hp-btn hp-new" onClick={() => navigate("/help/new")}>+ New Ticket</button>
       <h2 className="hp-h">{"My Support Tickets (" + tickets.length + ")"}</h2>
       <section className="hp-card hp-list">

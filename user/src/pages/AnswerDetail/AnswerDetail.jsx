@@ -1,9 +1,11 @@
 import React, { Fragment, useEffect } from "react";
 import { useApp, cssToStyle } from "../../context/AppContext";
 import "./AnswerDetail.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 function AnswerDetail() {
   const app = useApp();
+  const goBack = useGoBack("/activity");
   const { needRate, rate } = app.ans;
   // A rating is required right after an answer is delivered (D-17).
   useEffect(() => {
@@ -12,7 +14,7 @@ function AnswerDetail() {
   return (
     <div className="answer-detail-page page">
       <div>
-        <button className="btn-g u-16" onClick={app.goActivity}>← Activity</button>
+        <button className="btn-g u-16" onClick={goBack}>← Back</button>
       </div>
       <h1 className="u-10">Your question</h1>
       <section className="card u-45">

@@ -6,6 +6,7 @@ import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { IC } from "./exploreIcons";
 import { useInstant } from "../Instant/InstantContext";
 import "./Explore.css";
+import BackButton, { useGoBack, useStep } from "../../components/BackButton/BackButton";
 
 function Icon({ d, size = 16, fill }) {
   return (
@@ -164,7 +165,9 @@ function ExploreMain() {
   const cards = app.exCards;
   const [cat, setCat] = useState(null);
   const [catsOpen, setCatsOpen] = useState(false);
-  const [view, setView] = useState(null);
+  // A "View more" list is a step in the browser history, so Back returns to the full Explore page.
+  const [view, setView, viewIsStep] = useStep("xpView", null);
+  const goBack = useGoBack("/");
   const [filters, setFilters] = useState(EMPTY_F());
   const [draft, setDraft] = useState(EMPTY_F());
   const [drawer, setDrawer] = useState(false);
@@ -238,6 +241,7 @@ function ExploreMain() {
 
   return (
     <div className="explore-page page xp-page">
+      <BackButton fallback="/" />
       <section className="xp-intro">
         <h1>Explore</h1>
         <div className="xp-searchrow">
@@ -283,7 +287,7 @@ function ExploreMain() {
         </Block>
       ) : view && SECS[view] ? (
         <div>
-          <button className="xp-back" onClick={() => setView(null)}><Icon d={IC.left} size={15} />Back to Explore</button>
+          <button className="xp-back" onClick={() => (viewIsStep ? goBack() : setView(null))}><Icon d={IC.left} size={15} />Back to Explore</button>
           <Block id="view" title={SECS[view].title} desc={SECS[view].desc} count={SECS[view].list.length + " astrologers"} empty={SECS[view].list.length ? null : SECS[view].empty}>
             {grid(SECS[view].list)}
           </Block>
@@ -314,11 +318,12 @@ function ExploreMain() {
 function Full({ section }) {
   const app = useApp();
   const g = app.exAll(section);
+  const goBack = useGoBack("/explore");
   const [shown, setShown] = useState(6);
   if (!g) {
     return (
       <div className="explore-page page">
-        <div><button className="btn-g u-16" onClick={app.goExplore}>← Back</button></div>
+        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
         <div className="card u-39"><div className="u-40">This list was not found</div></div>
       </div>
     );
@@ -327,7 +332,7 @@ function Full({ section }) {
     <div className="explore-page page xp-page">
       <div className="xp-bhead">
         <h1 className="xp-h1">{g.title}</h1>
-        <button className="btn-g u-16" onClick={app.goExplore}>← Back</button>
+        <button className="btn-g u-16" onClick={goBack}>← Back</button>
       </div>
       {g.items.length ? (
         <div className="xp-grid">{g.items.slice(0, shown).map((a) => (<ExCard key={a.id} a={a} onFollow={(x) => x.toggleFollow()} />))}</div>
