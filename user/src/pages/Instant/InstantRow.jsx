@@ -10,9 +10,9 @@ const Bell = () => (<svg width="15" height="15" viewBox="0 0 24 24" fill="none" 
 
 // One astrologer on the Instant list. The section heading says Available or Busy, so the row does not repeat it.
 // Price is the astrologer's own rate for this service. Busy rows offer a free alert (Notify me) and the waiting list (Join Waiting List).
-export default function InstantRow({ a, busy, prefer, inst, onStatus, onBegin }) {
+export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
   // Available rows have a button for each service the astrologer takes now (Call Now, Chat Now). A busy row has a Call | Chat switch: Notify me and the waiting list apply to the chosen service.
-  const [kind, setKind] = useState(() => (inst.wait && inst.wait.astroId === a.id ? inst.wait.kind : prefer && offersService(a.id, prefer) ? prefer : offersService(a.id, "call") ? "call" : "chat"));
+  const [kind, setKind] = useState(() => (inst.wait && inst.wait.astroId === a.id ? inst.wait.kind : offersService(a.id, "call") ? "call" : "chat"));
   const kinds = ["call", "chat"].filter((k) => offersService(a.id, k));
   const tier = a.sub ? ((/^(\w+) plan/.exec(a.planText || "") || [])[1] || "Plan") : "";
   const n = inst.waitingCount(a.id), kc = inst.kindCount(a.id, kind);

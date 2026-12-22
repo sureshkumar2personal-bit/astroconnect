@@ -3,6 +3,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import "./Navbar.css";
 
+// ₹500, ₹1,25,000 or ₹500.50 (paise only when there are any)
+const rupees = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
 function Navbar() {
   const app = useApp();
   const profRef = useRef(null);
@@ -16,15 +19,13 @@ function Navbar() {
   const byLabel = (l) => app.nav.find((n) => n.label === l);
   const onWallet = pathname.startsWith("/wallet");
   const navigate = useNavigate();
-  const activity = byLabel("Activity");
   const moreItems = [
-    { label: "Activity", paths: ["/activity", "/answer"], go: app.goNotifCenter },
     { label: "Remedy Tracker", paths: ["/remedy"], go: app.goRemedy },
     { label: "My Astrologers", paths: ["/follow"], go: () => navigate("/follow") },
     { label: "Perks & Benefits", paths: ["/perks"], go: () => navigate("/perks") },
   ];
   const itemOn = (it) => it.paths.some((p) => pathname === p || pathname.startsWith(p + "/"));
-  const moreOn = moreItems.some(itemOn) || (!!activity && / on\b/.test(activity.cls));
+  const moreOn = moreItems.some(itemOn);
   // "More…" menu: close on an outside click or the Escape key.
   useEffect(() => {
     if (!moreOpen) return undefined;
@@ -101,7 +102,6 @@ function Navbar() {
           {["Home", "Explore", "Services"].map((l) => byLabel(l) && (
             <button key={l} className={byLabel(l).cls} onClick={byLabel(l).go}>{l}</button>
           ))}
-          <button className={"nv" + (onWallet ? " on" : "")} onClick={app.goWallet}>Wallet</button>
           <div className="navbar-more" ref={moreRef}>
             <button className={"nv navbar-morebtn" + (moreOn ? " on" : "")} onClick={() => setMoreOpen(!moreOpen)} aria-haspopup="menu" aria-expanded={moreOpen}>
               <span className="navbar-moretxt">More</span>
@@ -118,6 +118,11 @@ function Navbar() {
             ) : null}
           </div>
         </div>
+        {/* Wallet balance: always visible (beside the ⋮ menu on phones); opens the Wallet page */}
+        <button className={"ico navbar-wallet" + (onWallet ? " on" : "")} onClick={app.goWallet} aria-label={"Wallet, balance " + rupees(app.walletNow)} aria-current={onWallet ? "page" : undefined} title="Wallet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5M16.500 13.500h.01" /></svg>
+          <span>{rupees(app.walletNow)}</span>
+        </button>
         <div className="navbar-desktop-actions">
         <button className="ico" onClick={app.toggleTheme} aria-label={app.themeLabel} title={app.themeLabel}>
           {app.isDark ? (

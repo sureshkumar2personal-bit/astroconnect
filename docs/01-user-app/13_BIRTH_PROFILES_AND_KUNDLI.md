@@ -40,7 +40,7 @@ up to date, and how users upload birth-chart files.
 | D-12 | Users can initially save **unlimited birth profiles**. Future free/paid limits are **not finalized** (see P-13-07). |
 | D-13 | Users can upload birth-chart files/images in **JPG, PNG, or PDF** format. |
 | D-14 | If **DOB, birth time, or birth place** is changed, the generated **Kundli updates automatically**. Uploaded JPG/PNG/PDF files **remain unchanged**. |
-| D-37 | **Consent for sharing birth data:** birth details and horoscope information are shared with an astrologer only with the user's **consent** for the relevant paid service. The User App follows normal privacy and consent practices commonly used in astrology applications; no additional privacy rules, retention periods, or legal claims are defined. |
+| D-37 | **Consent for sharing birth data:** birth details and horoscope information are shared with an astrologer only with the user's **consent** for the relevant paid service. The User App follows normal privacy and consent practices commonly used in astrology applications; no additional privacy rules, retention periods, or legal claims are defined. The Birth Profile Details page does not show a sharing history or consent list. *(Amended 2026-12-22: sharing history and consent list removed from the page — correction US-10. The consent rule is unchanged.)* |
 
 ## 5. User flows
 
@@ -81,7 +81,7 @@ up to date, and how users upload birth-chart files.
 | R-13-04 | Changing the DOB, birth time, or birth place automatically updates the generated Kundli. | D-14 |
 | R-13-05 | Uploaded JPG/PNG/PDF files are not changed when birth details change. | D-14 |
 
-- Birth details and horoscope information are shared with an astrologer only with the user's consent for the relevant paid service; normal astrology-app privacy and consent practices apply (D-37).
+- Birth details and horoscope information are shared with an astrologer only with the user's consent for the relevant paid service; normal astrology-app privacy and consent practices apply (D-37). The Birth Profile Details page does not show a sharing history or consent list.
 - Saved birth details can be used instead of uploading a horoscope file for a Personal Question (D-35 → [06](06_TEXT_QUESTION_SERVICE.md)).
 
 ## 8. States and edge cases
@@ -146,3 +146,4 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 |------|--------|
 | 2026-11-17 | Initial draft created from D-12 to D-14. |
 | 2026-11-19 | D-37 added (consent for sharing birth data); D-35 referenced in rules. |
+| 2026-12-22 | D-37 re-quoted (amended — no sharing history or consent list on the Birth Profile Details page; correction US-10). §7 updated. |

@@ -17,7 +17,7 @@
 :root .home-page .home-dash .ac-card { transition:transform .15s ease, box-shadow .15s ease; }
 :root .home-page .home-dash .ac-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(28,43,42,0.10); }
 :root .home-page .home-dash .ac-card:active { transform:translateY(0) scale(.995); }
-:root .home-page .home-dash .ac-tick { overflow:hidden; position:relative; }
+:root .home-page .home-dash .ac-tick { overflow:hidden; position:relative; cursor:default; }
 :root .home-page .home-dash .ac-track { display:flex; width:max-content; animation:acMarquee 48s linear infinite; }
 :root .home-page .home-dash .ac-tick:hover .ac-track, :root .home-page .home-dash .ac-tick:active .ac-track, :root .home-page .home-dash .ac-tick:focus-within .ac-track { animation-play-state:paused; }
 @keyframes acMarquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
@@ -157,10 +157,6 @@
   --h-b-DDF0E7: #DDF0E7;
 }
 
-/* Clickable ticker items */
-:root .home-page .home-dash .tk-item:hover .tk-text, :root .home-page .home-dash .tk-item:focus-visible .tk-text { text-decoration:underline; color:var(--acc); }
-:root .home-page .home-dash .tk-item:focus-visible { outline:2px solid var(--acc2); outline-offset:2px; border-radius:8px; }
-
 /* Next actions and recent activity: two columns, cards aligned row by row (subgrid) */
 :root .home-page .home-dash .d-pair { grid-template-rows:auto repeat(3,auto); align-items:stretch; }
 @media (max-width:640px) {
@@ -280,8 +276,34 @@
 :root .home-page .home-dash .hm-upd-lock { position:absolute; inset:0; display:grid; place-items:center; font-size:16px; }
 :root .home-page .home-dash .hm-go { transform:rotate(-90deg); }
 
-/* One opened attention row fills the list's space; the other rows are hidden */
-:root .home-page .home-dash .hm-att-list.has-open .hm-att { min-height:100%; }
+/* Needs Your Attention: count and View all, today's remedy, new times */
+:root .home-page .home-dash .hm-att-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+:root .home-page .home-dash .hm-att-n { display:inline-block; vertical-align:middle; margin-left:12px; min-width:28px; padding:0 8px; box-sizing:border-box; border-radius:999px; background:#5a3cc0; color:#fff; font-size:15px; line-height:28px; text-align:center; }
+:root .home-page .home-dash .hm-att-due { display:none; }
+:root .home-page .home-dash .hm-badge.hm-urgent { background:#b3261e; color:#fff; }
+:root .home-page .home-dash .hm-att-text { margin:0; font-size:14px; line-height:1.45; }
+/* An opened row fills the section, as tall as Astrology Updates beside it */
+:root .home-page .home-dash .hm-split { align-items:stretch; }
+:root .home-page .home-dash .hm-split .hm-sec { display:flex; flex-direction:column; }
+:root .home-page .home-dash .hm-att-list.one { flex:1; }
+:root .home-page .home-dash .hm-att-list.one .hm-att { flex:1; display:flex; flex-direction:column; }
+:root .home-page .home-dash .hm-att-list.one .hm-att-head { flex:none; }
+:root .home-page .home-dash .hm-att-list.one .hm-att-body { flex:1; }
+:root .home-page .home-dash .hm-att-list.one .hm-att-body .hm-att-acts { margin-top:auto; }
+:root .home-page .home-dash .hm-prog { display:flex; align-items:center; gap:12px; font-size:13px; color:var(--h-t-5E6866); white-space:nowrap; }
+:root .home-page .home-dash .hm-prog-bar { flex:1; height:8px; border-radius:999px; background:rgba(var(--ln), .28); overflow:hidden; }
+:root .home-page .home-dash .hm-prog-bar i { display:block; height:100%; border-radius:999px; background:#5a3cc0; }
+:root[data-theme="dark"] .home-page .home-dash .hm-prog-bar i { background:var(--acc); }
+:root .home-page .home-dash .hm-more { margin-left:auto; display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 4px; border:0; background:transparent; color:var(--h-t-0E4D4A); font-size:13.5px; font-weight:700; white-space:nowrap; }
+:root .home-page .home-dash .hm-times { display:flex; flex-wrap:wrap; gap:8px; }
+:root .home-page .home-dash .hm-times .hm-link { height:38px; padding:0 14px; font-size:13.5px; border-radius:12px; border:1.5px solid var(--h-o-0E4D4A); }
+@media (max-width:640px) {
+  :root .home-page .home-dash .hm-att-due { display:block; font-size:12.5px; font-weight:700; color:var(--h-t-7D5E1E); }
+  :root .home-page .home-dash .hm-att-n { margin-left:8px; }
+  :root .home-page .home-dash .hm-att-body .hm-att-acts { flex-wrap:wrap; }
+  :root .home-page .home-dash .hm-more { margin-left:0; }
+  :root .home-page .home-dash .hm-att-acts .hm-act, :root .home-page .home-dash .hm-att-acts .hm-link, :root .home-page .home-dash .hm-times .hm-link { height:42px; }
+}
 
 /* Light theme: frosted glass over the sky artwork */
 :root[data-theme="light"] .home-page .home-dash {

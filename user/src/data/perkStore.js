@@ -54,10 +54,11 @@ const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f); }
 export const usePerkStore = () => useSyncExternalStore(subscribe, () => state);
 
 // A purchased offer: question offers hold their questions, other offers hold one consultation.
-export const addPurchase = (o) => commit({ ...state, seq: state.seq + 1,
+// via: the payment method the user chose, shown in Payment details.
+export const addPurchase = (o, via) => commit({ ...state, seq: state.seq + 1,
   bought: state.bought.concat([{ id: "p" + Date.now(), offerId: o.id, n: o.t, d: o.d, kind: o.q > 0 ? "q" : "consult", tot: o.q || 1, used: 0,
     astro: o.by, link: NAMES[o.by] || "", exp: Date.now() + o.days * DAY, at: Date.now(), price: o.p, sent: [] }]),
-  pay: state.pay.concat([{ d: Date.now(), t: o.t, r: "OFR-" + (5600 + state.seq), amt: o.p }]) });
+  pay: state.pay.concat([{ d: Date.now(), t: o.t, r: "OFR-" + (5600 + state.seq), amt: o.p, via }]) });
 
 // Sends one question against a purchased pack ({kind:"pack", id}) or a subscription's benefit questions ({kind:"sub", key}).
 // The question is also kept as a full record so Ask Question -> My Questions can list it. Returns the new question's ID.
@@ -81,21 +82,21 @@ export const getPerkQuestions = () => state.questions || [];
 // ---- Astrologer subscriptions (30-day memberships). One live plan per astrologer; a new plan replaces the old one.
 export const isLive = (s, now) => s.st === "Active" && s.e > now;
 export const subStatus = (s, now) => (s.st === "Active" && s.e <= now ? "Expired" : s.st);
-export const subscribeTo = (a, tier) => {
+export const subscribeTo = (a, tier, via) => {
   const now = Date.now(), seq = state.seq + 1;
   const sub = { id: "SUB-" + (20600 + seq), a: Number(a), tier, p: TIERS[tier], s: now, e: now + 30 * DAY, auto: false, st: "Active" };
   const subs = state.subs.map((x) => (x.a === Number(a) && isLive(x, now) ? { ...x, st: "Cancelled", e: now, auto: false } : x));
-  commit({ ...state, seq, subs: [sub].concat(subs), pay: state.pay.concat([{ d: now, t: tier + " · " + NAMES[a], r: sub.id, amt: sub.p }]) });
+  commit({ ...state, seq, subs: [sub].concat(subs), pay: state.pay.concat([{ d: now, t: tier + " · " + NAMES[a], r: sub.id, amt: sub.p, via }]) });
   return sub;
 };
 // Renews 30 days from the end date while live, or starts a fresh 30 days from today when it has expired.
-export const renewSub = (id) => {
+export const renewSub = (id, via) => {
   const now = Date.now(), x = state.subs.find((y) => y.id === id); if (!x) return null;
   const live = isLive(x, now);
   const n = { ...x, e: (live ? x.e : now) + 30 * DAY, p: TIERS[x.tier], st: "Active", s: live ? x.s : now };
   const su = state.subUsed[id];
   commit({ ...state, subs: state.subs.map((y) => (y.id === id ? n : y)), subUsed: live || !su ? state.subUsed : { ...state.subUsed, [id]: { ...su, used: 0 } },
-    pay: state.pay.concat([{ d: now, t: x.tier + " · " + NAMES[x.a], r: id, amt: n.p }]) });
+    pay: state.pay.concat([{ d: now, t: x.tier + " · " + NAMES[x.a], r: id, amt: n.p, via }]) });
   return n;
 };
 export const cancelSub = (id) => commit({ ...state, subs: state.subs.map((x) => (x.id === id ? { ...x, st: "Cancelled", e: Date.now(), auto: false } : x)) });

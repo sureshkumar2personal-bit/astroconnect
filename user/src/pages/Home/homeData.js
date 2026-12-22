@@ -71,21 +71,21 @@ export function astrologyUpdates(rel, now, limit = 3) {
   return out.sort((a, b) => a.score - b.score).slice(0, limit);
 }
 
-// ---- Ticker items for offers and live sessions (sample data with real validity windows) ----
+// ---- Updates runner: messages for offers and live sessions (sample data with real validity windows) ----
 const LOAD = Date.now();
 const OFFER_END = { o1: LOAD + 20 * 3600000, o2: LOAD + 3 * 86400000 };
 const LIVE_NOW_END = LOAD + 40 * 60000;
 
-export function extraTicker(now, go) {
+export function extraTicker(now) {
   const out = [];
   OFFERS.filter((o) => OFFER_END[o.id] && OFFER_END[o.id] > now).forEach((o) => {
     const h = Math.ceil((OFFER_END[o.id] - now) / 3600000);
-    out.push({ key: "offer" + o.id, icon: "🏷", text: "Offer: " + o.t + " ₹" + o.p + " · ends in " + (h < 48 ? h + " hr" : Math.ceil(h / 24) + " days"), go: go.offers });
+    out.push({ key: "offer" + o.id, icon: "🏷", text: "Offer: " + o.t + " ₹" + o.p + " · ends in " + (h < 48 ? h + " hr" : Math.ceil(h / 24) + " days") });
   });
-  if (FEATURED.isLive && LIVE_NOW_END > now) out.push({ key: "livenow", icon: "🔴", text: "Live now: " + FEATURED.name + " · " + FEATURED.topic, go: go.live });
+  if (FEATURED.isLive && LIVE_NOW_END > now) out.push({ key: "livenow", icon: "🔴", text: "Live now: " + FEATURED.name + " · " + FEATURED.topic });
   UPCOMING.forEach((u) => {
     const at = new Date(u.at[0], u.at[1], u.at[2], u.at[3], u.at[4]).getTime();
-    if (at > now && at - now <= 86400000) out.push({ key: "live" + u.id, icon: "📡", text: "Live today: " + u.name + " · " + u.topic + " (" + u.when.split("·").pop().trim() + ")", go: go.live });
+    if (at > now && at - now <= 86400000) out.push({ key: "live" + u.id, icon: "📡", text: "Live today: " + u.name + " · " + u.topic + " (" + u.when.split("·").pop().trim() + ")" });
   });
   return out;
 }

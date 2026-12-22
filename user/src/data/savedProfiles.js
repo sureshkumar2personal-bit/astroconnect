@@ -27,7 +27,14 @@ export const placeFromText = (text) => {
   const hit = CITIES.find((c) => c.toLowerCase() === l || c.split(",")[0].toLowerCase() === l);
   return hit ? hit + ", India" : t;
 };
+// Names are compared without capitals, spaces and dots, so "Priya Raman" and "priyaraman" are the same name.
+const nameKey = (n) => (n || "").replace(/[\s.]+/g, "").toLowerCase();
+export const sameName = (a, b) => nameKey(a.name) === nameKey(b.name);
+// Two profiles are the same person when the name and the date of birth match.
+export const samePerson = (a, b) => a.dob === b.dob && sameName(a, b);
+// Saves the details typed while booking. Returns null, and saves nothing, when the person is already saved.
 export const addProfileFromDetails = ({ name, dob, time, unk, pob }) => {
+  if (profiles.some((p) => samePerson(p, { name, dob }))) return null;
   const hasSelf = profiles.some((p) => p.type === "Self");
   const rec = { id: "n" + Date.now(), type: hasSelf ? "Other" : "Self", rel: hasSelf ? "Other" : "Self", gender: "", name: name.trim(), dob, time: unk ? "" : time, unk: !!unk, place: placeFromText(pob), sample: false };
   setProfiles((l) => l.concat([rec])); setDocs((d) => ({ ...d, [rec.id]: [] }));

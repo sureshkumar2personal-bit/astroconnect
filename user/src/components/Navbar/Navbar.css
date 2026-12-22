@@ -85,6 +85,13 @@
 :root .navbar .navbar-more-menu { min-width:280px; }
 :root .navbar .navbar-more-menu .navbar-item.on { background:#5a3cc0; color:#fff; }
 
+/* Wallet amount button */
+:root .navbar .navbar-wallet { flex:none; margin-right:-12px; padding:0 14px 0 12px; font-size:16px; font-weight:700; white-space:nowrap; cursor:pointer; }
+:root .navbar .navbar-wallet svg { flex:none; color:var(--acc); }
+:root .navbar .navbar-wallet.on { background:#5a3cc0; border-color:transparent; color:#fff; }
+:root .navbar .navbar-wallet.on svg { color:#fff; }
+@media (max-width: 1100px) { :root .navbar .navbar-wallet { margin-right:0; } }
+
 /* Notification bell badge */
 .navbar-bell { position: relative; }
 .navbar-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f6c244; color: #26175c; font: 700 11px/18px var(--font-body); text-align: center; box-sizing: border-box; border: 2px solid var(--surf); line-height: 14px; }
@@ -186,3 +193,11 @@
   :root .navbar .navbar-mob-more { display: flex; flex-direction: column; border-top: 1px solid rgba(var(--ln), .2); margin-top: 4px; padding-top: 4px; }
 }
 :root .navbar .navbar-mob-more .navbar-item { width: 100%; box-sizing: border-box; text-align: left; }
+
+/* Phones: logo, Wallet amount and ⋮ always share the top row; the logo gives way if the amount is very long */
+@media (max-width: 480px) {
+  :root .navbar .navbar-wallet { padding: 0 11px 0 9px; gap: 6px; font-size: 15px; }
+  :root .navbar .navbar-2 { flex: 1 1 0; min-width: 0; overflow: hidden; gap: 8px; }
+  :root .navbar .navbar-2 svg { flex: none; width: 24px; height: 24px; }
+  :root .navbar .navbar-3 { font-size: 17px; letter-spacing: .06em; white-space: nowrap; }
+}

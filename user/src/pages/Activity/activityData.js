@@ -38,52 +38,65 @@ export const SEARCH_PH = { all: "Search astrologer, ID or activity…", question
 const nm = (id) => (ASTRO[id] || { name: "Astrologer" }).name;
 const cut = (t, n) => ((t || "").length > n ? t.slice(0, n - 1) + "…" : t || "");
 
+const ist = (t) => fmtDT(t) + " IST";
+const rated = (rating, text) => ["Your rating", "★ " + rating + (text ? " · " + text : "")];
+
+// One row per service, showing its latest step; the earlier steps and the rating are inside the row.
+// Reviews are also added as type "review": the list shows them only when the Reviews type is chosen (see MyActivityTab.jsx).
 export function buildFeed({ acts, cards, subs, reviews, now }) {
   const out = [];
   const add = (e) => out.push({ ...e, search: [e.text, e.rid, e.astroName, e.title || "", e.typeLabel || ""].join(" ").toLowerCase() });
 
   (acts || []).filter((a) => a.type === "Question").forEach((a) => {
     const st = a.cancelled ? "Cancelled" : a.answeredAt ? "Answered" : "Awaiting answer", qid = "Q-" + a.id;
-    const sum = [["Submitted", fmtDT(a.submittedAt) + " IST"], ["Question ID", qid], ["Astrologer", a.who], ["Status", st]];
-    add({ id: "n-" + a.id + "-s", rid: qid, type: "question", at: a.submittedAt, text: "Question sent to " + a.who, astroName: a.who, statusKey: st, to: "/text", sum });
-    if (a.answeredAt && !a.cancelled) add({ id: "n-" + a.id + "-a", rid: qid, type: "question", at: a.answeredAt, text: a.who + " answered your question", astroName: a.who, statusKey: st, to: { screen: "answer", patch: { ansId: a.id } }, sum });
+    const cxAt = Math.min(now, a.submittedAt + 30 * DAY); // an unanswered question is cancelled after 30 days (D-18)
+    const at = st === "Cancelled" ? cxAt : st === "Answered" ? a.answeredAt : a.submittedAt;
+    const text = st === "Cancelled" ? "Your question to " + a.who + " was cancelled" : st === "Answered" ? a.who + " answered your question" : "Question sent to " + a.who;
+    const to = st === "Answered" ? { screen: "answer", patch: { ansId: a.id } } : "/text";
+    const sum = [["Submitted", ist(a.submittedAt)]];
+    if (st !== "Awaiting answer") sum.push([st, ist(at)]);
+    sum.push(["Question ID", qid], ["Status", st]);
+    if (a.rating) sum.push(rated(a.rating, a.review));
+    add({ id: "n-" + a.id, rid: qid, type: "question", at, text, astroName: a.who, statusKey: st, to, sum });
     if (a.rating) add({ id: "n-" + a.id + "-rv", rid: qid, type: "review", at: (a.answeredAt || a.submittedAt) + HOUR, text: "You rated " + a.who + "’s answer · ★ " + a.rating, astroName: a.who, statusKey: "Submitted", to: { screen: "answer", patch: { ansId: a.id } }, sum: [["For", "Question " + qid], ["Rating", a.rating + " / 5"], ["Feedback", a.review || "No written feedback"]] });
   });
 
   (acts || []).filter((a) => a.type === "Appointment" && a.start).forEach((a) => {
-    const end = a.start + (a.dur || 30) * MIN, can = /^Cancelled|no-show/.test(a.status);
+    const end = a.start + (a.dur || 30) * MIN, can = /^Cancelled|no-show/.test(a.status), bid = a.txn || "APT-" + a.id;
     const st = can ? "Cancelled" : a.status === "Completed" ? "Completed" : a.reschedCount ? "Rescheduled" : "Booked";
     const text = can ? "Appointment with " + a.who + (/no-show/.test(a.status) ? " — astrologer did not join" : " was cancelled") : st === "Completed" ? "Appointment with " + a.who + " completed" : st === "Rescheduled" ? "Appointment with " + a.who + " rescheduled" : "Appointment booked with " + a.who;
-    add({ id: "n-ap-" + a.id, rid: a.txn || "APT-" + a.id, type: "appointment", at: st === "Completed" ? end : can ? a.start : a.bookedAt || a.start - DAY, text, astroName: a.who, statusKey: st, to: "/appt/my",
-      sum: [["Appointment", fmtDT(a.start) + " IST"], ["Booking ID", a.txn || "APT-" + a.id], ["Duration", (a.dur || 30) + " min"], ["Status", st]] });
-    if (a.rating) add({ id: "n-ap-" + a.id + "-rv", rid: a.txn || "APT-" + a.id, type: "review", at: end + HOUR, text: "You rated " + a.who + "’s appointment · ★ " + a.rating, astroName: a.who, statusKey: "Submitted", to: "/appt/my", sum: [["For", "Appointment " + (a.txn || "APT-" + a.id)], ["Rating", a.rating + " / 5"]] });
+    const sum = [["Appointment", ist(a.start)], ["Booking ID", bid], ["Duration", (a.dur || 30) + " min"], ["Status", st]];
+    if (a.rating) sum.push(rated(a.rating, a.review));
+    // The appointment's own date and time tell two bookings with the same astrologer apart.
+    add({ id: "n-ap-" + a.id, rid: bid, type: "appointment", at: st === "Completed" ? end : can ? a.start : a.bookedAt || a.start - DAY, text: text + " · " + fShort(a.start) + ", " + fTime(a.start), astroName: a.who, statusKey: st, to: "/appt/my", sum });
+    if (a.rating) add({ id: "n-ap-" + a.id + "-rv", rid: bid, type: "review", at: end + HOUR, text: "You rated " + a.who + "’s appointment · ★ " + a.rating, astroName: a.who, statusKey: "Submitted", to: "/appt/my", sum: [["For", "Appointment " + bid], ["Rating", a.rating + " / 5"]] });
   });
 
   HISTORY.forEach((r) => {
-    const who = nm(r.astro), word = r.kind === "call" ? "call" : "chat";
+    const who = nm(r.astro), word = r.kind === "call" ? "call" : "chat", Word = r.kind === "call" ? "Call" : "Chat";
     const ok = r.status === "Completed", st = ok ? "Completed" : r.kind === "call" ? "Not connected" : "Not accepted";
     const text = ok ? "Your " + word + " with " + who + " was completed" : "Your " + word + " with " + who + (r.kind === "call" ? " was not connected" : " was not accepted");
-    add({ id: "n-" + r.id, rid: r.id, type: r.kind, at: r.startAt || r.bookedAt, text, astroName: who, statusKey: st, to: "/services/history?h=" + r.kind,
-      sum: [["Date & time", fmtDT(r.startAt || r.bookedAt) + " IST"], [(r.kind === "call" ? "Call" : "Chat") + " ID", r.id], ["Duration", r.mins ? r.mins + " min" : "—"], ["Status", st]] });
-    const rv = r.review || (reviews || {})[r.id];
-    if (rv) add({ id: "n-" + r.id + "-rv", rid: r.id, type: "review", at: rv.at, text: "You rated " + who + " · ★ " + rv.rating, astroName: who, statusKey: "Submitted", to: "/services/history?h=" + r.kind, sum: [["For", (r.kind === "call" ? "Call " : "Chat ") + r.id], ["Rating", rv.rating + " / 5"], ["Feedback", rv.text || "No written feedback"]] });
+    const rv = r.review || (reviews || {})[r.id], to = "/services/history?h=" + r.kind;
+    const sum = [["Date & time", ist(r.startAt || r.bookedAt)], [Word + " ID", r.id], ["Duration", r.mins ? r.mins + " min" : "—"], ["Status", st]];
+    if (rv) sum.push(rated(rv.rating, rv.text));
+    add({ id: "n-" + r.id, rid: r.id, type: r.kind, at: r.startAt || r.bookedAt, text, astroName: who, statusKey: st, to, sum });
+    if (rv) add({ id: "n-" + r.id + "-rv", rid: r.id, type: "review", at: rv.at, text: "You rated " + who + " · ★ " + rv.rating, astroName: who, statusKey: "Submitted", to, sum: [["For", Word + " " + r.id], ["Rating", rv.rating + " / 5"], ["Feedback", rv.text || "No written feedback"]] });
   });
 
   (subs || []).forEach((s) => {
-    const who = nm(s.a), st = subStatus(s, now);
-    const sum = [["Plan", s.tier + " · " + who], ["Period", fShort(s.s) + " – " + fShort(s.e)], ["Subscription ID", s.id], ["Status", st]];
-    add({ id: "n-" + s.id + "-p", rid: s.id, type: "subscription", at: s.s, text: "You subscribed to " + s.tier + " with " + who, astroName: who, statusKey: st, to: "/perks/plans", sum });
-    if (st === "Cancelled") add({ id: "n-" + s.id + "-c", rid: s.id, type: "subscription", at: s.e, text: "Your subscription with " + who + " was cancelled", astroName: who, statusKey: st, to: "/perks/plans", sum });
-    if (st === "Expired") add({ id: "n-" + s.id + "-e", rid: s.id, type: "subscription", at: s.e, text: "Your subscription with " + who + " expired", astroName: who, statusKey: st, to: "/perks/plans", sum });
+    const who = nm(s.a), st = subStatus(s, now), ended = st === "Cancelled" || st === "Expired";
+    add({ id: "n-" + s.id, rid: s.id, type: "subscription", at: ended ? s.e : s.s, text: ended ? "Your " + s.tier + " subscription with " + who + (st === "Expired" ? " expired" : " was cancelled") : "You subscribed to " + s.tier + " with " + who, astroName: who, statusKey: st, to: "/perks/plans",
+      sum: [["Plan", s.tier + " · " + who], ["Started", ist(s.s)], [ended ? st : "Valid until", ist(s.e)], ["Subscription ID", s.id], ["Status", st]] });
   });
 
   (cards || []).forEach((c) => {
-    const v = c.v;
-    const sum = [["Remedy", cut(c.title, 60)], ["Assigned", fmtDT(v.startDate) + " IST"], ["Duration", v.n + (v.n === 1 ? " day" : " days")], ["Progress", v.doneN + " of " + v.n + " days · " + v.status]];
-    const prog = { pct: v.pct, text: v.doneN + "/" + v.n };
-    add({ id: "n-" + c.id + "-a", rid: c.id, type: "remedy", at: v.startDate + 8 * HOUR, text: "New remedy assigned by " + c.who, astroName: c.who, title: c.title, statusKey: v.status, to: "/remedy/" + c.id, sum, prog });
-    const done = v.days.filter((d) => d.done && d.doneAt);
-    if (done.length) { const d = done.reduce((x, y) => (y.doneAt > x.doneAt ? y : x)); add({ id: "n-" + c.id + "-p", rid: c.id, type: "remedy", at: d.doneAt, text: v.status === "Successfully Completed" ? "Remedy completed: " + cut(c.title, 40) : "Day " + d.n + " of your remedy completed", astroName: c.who, title: c.title, statusKey: v.status, to: "/remedy/" + c.id, sum, prog }); }
+    const v = c.v, start = v.startDate + 8 * HOUR;
+    const last = v.days.filter((d) => d.done && d.doneAt).reduce((x, y) => (!x || y.doneAt > x.doneAt ? y : x), null);
+    const sum = [["Remedy", cut(c.title, 60)], ["Assigned", ist(v.startDate)], ["Duration", v.n + (v.n === 1 ? " day" : " days")]];
+    if (last) sum.push(["Last completed", "Day " + last.n + " · " + ist(last.doneAt)]);
+    sum.push(["Progress", v.doneN + " of " + v.n + " days · " + v.status]);
+    const text = !last ? "New remedy assigned by " + c.who : v.status === "Successfully Completed" ? "Remedy completed: " + cut(c.title, 40) : "Day " + last.n + " of your remedy from " + c.who + " completed";
+    add({ id: "n-" + c.id, rid: c.id, type: "remedy", at: last ? last.doneAt : start, text, astroName: c.who, title: c.title, statusKey: v.status, to: "/remedy/" + c.id, sum, prog: { pct: v.pct, text: v.doneN + "/" + v.n } });
   });
   return out;
 }

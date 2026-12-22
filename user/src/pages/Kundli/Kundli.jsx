@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useProfiles, useDocs } from "../../data/savedProfiles";
-import { placeStr, RELS, CHARTS, TYPES, SEED_SHARES, ini, fmtD, fmtT, fsize, DOC_MAX_MB, docFileErr, describe, chartCells } from "./kundliData";
+import { useProfiles, useDocs, sameName, samePerson } from "../../data/savedProfiles";
+import { placeStr, RELS, CHARTS, TYPES, ini, fmtD, fmtT, fsize, DOC_MAX_MB, docFileErr, describe, chartCells } from "./kundliData";
 import "./Kundli.css";
 import PlaceField from "../../components/PlaceField/PlaceField";
 import { useGoBack, useStep } from "../../components/BackButton/BackButton";
@@ -9,10 +9,6 @@ import { useGoBack, useStep } from "../../components/BackButton/BackButton";
 const Ic = ({ d, size = 18, w = 1.9 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>);
 const P = { plus: "M12 5v14M5 12h14", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", back: "M15 18l-6-6 6-6", doc: "M7 3h7l5 5v13H7zM14 3v5h5", up: "M12 16V5M7 10l5-5 5 5M5 20h14", star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" };
 const blank = (type = "Self") => ({ id: "n" + Date.now(), type, rel: type === "Self" ? "Self" : type === "Family Member" ? "Son" : "", gender: "", name: "", dob: "", time: "", unk: false, place: "", sample: false });
-
-// Two profiles are the same person when the full name (ignoring capitals and extra spaces) and the date of birth match.
-const nameKey = (n) => (n || "").trim().replace(/\s+/g, " ").toLowerCase();
-const samePerson = (a, b) => a.dob === b.dob && nameKey(a.name) === nameKey(b.name);
 
 // The list is split into three tabs by profile type.
 // "Others" in the Family Member list opens a text field for the exact relationship.
@@ -23,7 +19,7 @@ const FORM_TYPES = ["Self", "Family Member"];
 const KD_TABS = [["Self", "Myself"], ["Family Member", "Family"], ["Other", "Others"]];
 const KD_EMPTY = { "Self": "You have not added your own birth details yet.", "Family Member": "No family members added yet.", "Other": "No other birth profiles added yet." };
 
-// Birth Profiles & Kundli: list, add/edit form and a profile view with a mock Kundli, documents and sharing history (D-12, D-13, D-14, D-37).
+// Birth Profiles & Kundli: list, add/edit form and a profile view with a mock Kundli and documents (D-12, D-13, D-14).
 // Routes: /kundli, /kundli/new, /kundli/:id, /kundli/:id/edit. Prototype data only.
 function Kundli() {
   const navigate = useNavigate();
@@ -34,7 +30,6 @@ function Kundli() {
   const [profiles, setProfiles] = useProfiles();
   const selfProf = profiles.find((p) => p.type === "Self");
   const [docs, setDocs] = useDocs();
-  const [shares] = useState(SEED_SHARES);
   const [bf, setBf] = useState(blank());
   const [bErr, setBErr] = useState("");
   const [chart, setChart] = useState("Rasi");
@@ -43,6 +38,7 @@ function Kundli() {
   const [docOpen, setDocOpen] = useState("");
   const [docErr, setDocErr] = useState("");
   const [delId, setDelId] = useState("");
+  const [twin, setTwin] = useState(null); // a saved profile with the same name but another date of birth: ask before saving
   const [menu, setMenu] = useState("");
   const [toast, setToast] = useState("");
   const tt = useRef(null);
@@ -67,6 +63,14 @@ function Kundli() {
     return () => document.removeEventListener("keydown", onKey);
   }, [delId]);
 
+  useEffect(() => {
+    if (!twin) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setTwin(null); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [twin]);
+  useEffect(() => setTwin(null), [mode, pid]);
+
   const prof = profiles.find((p) => p.id === pid);
   const shown = profiles.filter((p) => p.type === tab);
   const typeLocked = mode === "edit" && !!prof && prof.type === "Self";
@@ -78,15 +82,21 @@ function Kundli() {
   const leave = (to) => (navState && navState.kd ? navigate(-1) : navigate(to, { replace: true }));
   const setF = (k, v) => { setBf((f) => ({ ...f, [k]: v })); setBErr(""); };
   const setType = (t) => { setBf((f) => ({ ...f, type: t, rel: t === "Self" ? "Self" : t === "Family Member" ? "Son" : "", relOther: "" })); setBErr(""); };
-  const save = () => {
+  const tabName = (p) => KD_TABS.find(([t]) => t === p.type)[1];
+  // Same name and same date of birth as a saved profile: a red caution shows while typing, and the profile cannot be saved.
+  const dup = bf.name.trim() && bf.dob ? profiles.find((p) => p.id !== bf.id && samePerson(p, bf)) : null;
+  const save = (sure) => {
+    if (dup) { setBErr(""); const el = document.getElementById("kd-b1"); if (el) el.focus(); return; }
     if (!bf.name.trim() || !bf.dob || (!bf.unk && !bf.time)) { setBErr("Enter name, date of birth and time of birth (or mark it unknown)."); return; }
     if (!bf.place.trim()) { setBErr("Enter the place of birth."); return; }
     const { relOther, ...rest } = bf;
     const rel = bf.type === "Self" ? "Self" : bf.type === "Family Member" && bf.rel === OTHER_REL ? (relOther || "").trim() || OTHER_REL : bf.rel || (bf.type === "Other" ? "Other" : bf.rel);
     const fixed = { ...rest, name: bf.name.trim(), time: bf.unk ? "" : bf.time, rel };
     if (fixed.type === "Self" && selfProf && selfProf.id !== fixed.id) { setBErr("You already have a Myself profile. Choose another profile type."); return; }
-    const dup = profiles.find((p) => p.id !== fixed.id && samePerson(p, fixed));
-    if (dup) { setBErr("This person is already saved as " + KD_TABS.find(([t]) => t === dup.type)[1] + "."); return; }
+    // Same name, other date of birth: ask, unless this is an edit that leaves the name and date as they were.
+    const same = profiles.find((p) => p.id !== fixed.id && sameName(p, fixed));
+    if (same && !sure && !(mode === "edit" && prof && samePerson(prof, fixed))) { setTwin(same); return; }
+    setTwin(null);
     if (mode === "edit") { setProfiles((l) => l.map((p) => (p.id === fixed.id ? fixed : p))); flash("Profile updated. Kundli refreshed."); leave("/kundli/" + fixed.id); }
     else { setProfiles((l) => l.concat([fixed])); setDocs((d) => ({ ...d, [fixed.id]: [] })); flash("Profile saved. Kundli generated."); leave("/kundli"); }
   };
@@ -122,7 +132,6 @@ function Kundli() {
   const info = prof ? describe(prof) : null;
   const cells = prof ? chartCells(prof, chart) : [];
   const myDocs = (docs[pid] || []);
-  const myShares = shares.filter((x) => x.pid === pid);
 
   return (
     <div className="kundli-page page">
@@ -147,15 +156,18 @@ function Kundli() {
                   {bf.type === "Family Member" && bf.rel === OTHER_REL ? (<div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b0r">Specify the relationship (optional)</label><input id="kd-b0r" className="kd-inp" maxLength={30} placeholder="e.g. Cousin, Aunt" value={bf.relOther || ""} onChange={(e) => setF("relOther", e.target.value)} /></div>) : null}
                   {bf.type === "Other" ? (<div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b0o">Relationship / label (optional)</label><input id="kd-b0o" className="kd-inp" placeholder="e.g. Friend, Colleague" value={bf.rel} onChange={(e) => setF("rel", e.target.value)} /></div>) : null}
                   <div className="kd-two">
-                    <div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b1">Full name</label><input id="kd-b1" className="kd-inp" value={bf.name} onChange={(e) => setF("name", e.target.value)} /></div>
+                    <div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b1">Full name</label><input id="kd-b1" className={"kd-inp" + (dup ? " bad" : "")} aria-invalid={!!dup} aria-describedby={dup ? "kd-dup" : undefined} value={bf.name} onChange={(e) => setF("name", e.target.value)} /></div>
                     <div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b5">Gender</label><select id="kd-b5" className="kd-inp" value={bf.gender} onChange={(e) => setF("gender", e.target.value)}><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></div>
-                    <div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b2">Date of birth</label><input id="kd-b2" type="date" className="kd-inp" value={bf.dob} onChange={(e) => setF("dob", e.target.value)} /></div>
+                    <div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b2">Date of birth</label><input id="kd-b2" type="date" className={"kd-inp" + (dup ? " bad" : "")} aria-invalid={!!dup} value={bf.dob} onChange={(e) => setF("dob", e.target.value)} /></div>
                     <div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b3">Time of birth</label><input id="kd-b3" type="time" className="kd-inp" disabled={bf.unk} value={bf.time} onChange={(e) => setF("time", e.target.value)} /></div>
                   </div>
+                  {dup ? (
+                    <div className="kd-caution" id="kd-dup" role="alert"><span aria-hidden="true">⚠</span><div><b>{dup.name + " is already saved as " + tabName(dup)}</b>Same name and date of birth, so this person can’t be added again.</div></div>
+                  ) : null}
                   <label className="kd-ck"><input type="checkbox" checked={bf.unk} onChange={() => setF("unk", !bf.unk)} />I don’t know the birth time</label>
                   <PlaceField value={bf.place} onChange={(v) => setF("place", v)} />
                   {bErr ? <div className="kd-err">{bErr}</div> : null}
-                  <div className="kd-btns kd-end"><button className="kd-btn2" onClick={() => leave(mode === "edit" ? "/kundli/" + pid : "/kundli")}>Cancel</button><button className="kd-btn" onClick={save}>Save Profile</button></div>
+                  <div className="kd-btns kd-end"><button className="kd-btn2" onClick={() => leave(mode === "edit" ? "/kundli/" + pid : "/kundli")}>Cancel</button><button className="kd-btn" onClick={() => save(false)}>Save Profile</button></div>
                 </section>
               )}
             </>
@@ -196,18 +208,21 @@ function Kundli() {
                     {myDocs.length === 0 ? <div className="kd-pad kd-mut">No documents uploaded.</div> : null}
                     <div className="kd-pad"><label className="kd-btn2 kd-file"><Ic d={P.up} size={16} />Upload JPG, PNG or PDF<input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={upload} /></label>{docErr ? <div className="kd-err" role="alert">{docErr}</div> : null}<div className="kd-mut">{"Up to " + DOC_MAX_MB + " MB per file. Documents are separate from the generated Kundli."}</div></div>
                   </section>
-
-                  <h2 className="kd-h">Sharing history &amp; consent</h2>
-                  <section className="kd-panel kd-list">
-                    {myShares.map((x, i) => (<div className="kd-row" key={i}><div className="kd-rt"><div className="kd-t">{x.astro}</div><div className="kd-mut">{x.svc + " · Consent " + x.at}</div></div><span className={"kd-b " + (x.status === "Active" ? "ok" : x.status === "Revoked" ? "bd" : "nt")}>{x.status}</span></div>))}
-                    {myShares.length === 0 ? <div className="kd-pad kd-mut">This Kundli has never been shared.</div> : null}
-                  </section>
-                  <div className="kd-note">Kundli is shared only with your consent and only for the selected paid service.</div>
                 </>
               )}
             </>
           ) : null}
         </main>
+
+        {twin ? (
+          <div className="kd-ov" onMouseDown={(e) => { if (e.target === e.currentTarget) setTwin(null); }}>
+            <div className="kd-sheet" role="dialog" aria-modal="true" aria-label="Is this a different person?">
+              <div className="kd-sh">Is this a different person?</div>
+              <div className="kd-mut">{twin.name + " is already saved as " + tabName(twin) + ", born " + fmtD(twin.dob) + ". You entered " + fmtD(bf.dob) + "."}</div>
+              <div className="kd-btns kd-end"><button className="kd-btn2" autoFocus onClick={() => setTwin(null)}>Go back</button><button className="kd-btn" onClick={() => save(true)}>Yes, save</button></div>
+            </div>
+          </div>
+        ) : null}
 
         {delId ? (
           <div className="kd-ov" onMouseDown={(e) => { if (e.target === e.currentTarget) setDelId(""); }}>

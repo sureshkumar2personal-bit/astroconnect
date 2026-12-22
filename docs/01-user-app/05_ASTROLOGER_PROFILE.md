@@ -47,7 +47,7 @@ Defines the astrologer profile page as seen by a user.
 |----|-------|-------------|
 | D-04 | Subscription prerequisite for Text Questions | [06](06_TEXT_QUESTION_SERVICE.md) |
 | D-05 | Purchasing question slots from campaigns | [06](06_TEXT_QUESTION_SERVICE.md) |
-| D-10 | Mandatory rating after consultations | [07](07_APPOINTMENT_SERVICE.md), [08](08_INSTANT_CALL.md), [09](09_INSTANT_CHAT.md) |
+| D-10 | Optional rating after consultations | [07](07_APPOINTMENT_SERVICE.md), [08](08_INSTANT_CALL.md), [09](09_INSTANT_CHAT.md) |
 | D-17 | Text Question rating and review | [06](06_TEXT_QUESTION_SERVICE.md) |
 | D-20 | Campaigns and pricing shown to users (including the mandatory Special Campaign label) | [06](06_TEXT_QUESTION_SERVICE.md) |
 | D-45 | Prepaid Instant Call/Chat packages | [08](08_INSTANT_CALL.md), [09](09_INSTANT_CHAT.md) |
@@ -141,3 +141,4 @@ verified in their owning files.
 | 2026-11-19 | Referenced D-17 (Text Question reviews) and D-20 (campaign content and pricing display). |
 | 2026-11-19 | D-38 added (profile hidden during DND); D-36 and D-39 referenced; P-14-01 marked Resolved. |
 | 2026-11-20 | Aligned with the Astrologer App (X-18, X-24, X-25): D-48, D-49 added; D-10 and D-20 topics updated; D-45 referenced; P-05-01, P-05-03, P-05-06 partially answered. |
+| 2026-12-22 | D-10 topic updated (rating optional; correction US-26). |
