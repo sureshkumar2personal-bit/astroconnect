@@ -15,7 +15,7 @@ const seed = () => {
     v: 2, seq: 100,
     bought: [
       { id: "seed-1", n: "Quick Question", d: "Single question to " + NAMES[1] + ".", kind: "q", tot: 1, used: 1, astro: 1, link: NAMES[1], exp: now - 20 * DAY, at: now - 27 * DAY, price: 149, sent: [] },
-      { id: "seed-2", n: "Career Clarity Pack", d: "Five questions to " + NAMES[0] + ".", kind: "q", tot: 5, used: 2, astro: 0, link: NAMES[0], exp: now + 21 * DAY, at: now - 9 * DAY, price: 499, sent: [] },
+      { id: "seed-2", n: "Career Clarity Pack", d: "Five questions to " + NAMES[0] + ".", kind: "q", tot: 5, used: 2, astro: 0, link: NAMES[0], exp: now + 2 * DAY, at: now - 5 * DAY, price: 499, sent: [] },
       { id: "seed-3", n: "Muhurtham Selection", d: "Consultation with " + NAMES[3] + ".", kind: "consult", tot: 1, used: 0, astro: 3, link: NAMES[3], exp: now - 50 * DAY, at: now - 65 * DAY, price: 699, sent: [] },
     ],
     subUsed: {},

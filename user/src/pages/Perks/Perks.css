@@ -45,6 +45,7 @@
 :root .perks-page button.pk-pr i { font-style: normal; margin-left: 10px; color: var(--acc); }
 :root .perks-page .pk-ofr { align-items: center; }
 :root .perks-page .pk-ofr small { display: block; font-size: 13px; }
+:root .perks-page .pk-kv span > small { display: block; font-size: 13px; opacity: .8; }
 :root .perks-page .pk-ofr span:last-child { display: flex; align-items: center; justify-content: flex-end; gap: 4px 8px; flex-wrap: wrap; }
 :root .perks-page .pk-ofr s { color: var(--subtle); font-size: 13px; }
 :root .perks-page .pk-dh { margin: 16px 0 4px; font-size: 16px; color: var(--em); }
@@ -266,3 +267,8 @@
 :root .perks-page .pk-addm { margin-top: 6px; }
 /* Add money opens from the payment window, so it must sit above it */
 :root:has(.topup-modal) .perks-page .pk-modal { z-index: 29; }
+
+/* Offer already bought, shown inside Subscription details */
+:root .perks-page .pk-own { margin-top: 6px; padding: 4px 12px 10px; border: 1px solid rgba(var(--ln), .3); border-radius: 14px; background: rgba(var(--ln), .06); }
+:root .perks-page .pk-own .pk-acts { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+:root .perks-page .pk-got { color: var(--green); font-size: 13px; }

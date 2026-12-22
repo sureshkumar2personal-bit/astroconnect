@@ -1,7 +1,6 @@
-// Home dashboard helpers: sample Panchang, Astrology Updates selection and the offer / live ticker items.
+// Home dashboard helpers: sample Panchang, and Astrology Updates selection.
 // The Panchang here is an approximation computed from the date; it is not an almanac.
-import { POSTS, TIER_RANK, PERK_ASTROS, OFFERS } from "../Perks/perksData";
-import { FEATURED, UPCOMING } from "../Live/liveData";
+import { POSTS, TIER_RANK, PERK_ASTROS } from "../Perks/perksData";
 
 const NAKSHATRA = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"];
 const TITHI = ["Prathama", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"];
@@ -69,23 +68,4 @@ export function astrologyUpdates(rel, now, limit = 3) {
     out.push({ p, locked: !ok, name: PERK_ASTROS[p.by].name, score: ageOf(p.d) - (sub ? 2160 : fol ? 720 : 0) });
   });
   return out.sort((a, b) => a.score - b.score).slice(0, limit);
-}
-
-// ---- Updates runner: messages for offers and live sessions (sample data with real validity windows) ----
-const LOAD = Date.now();
-const OFFER_END = { o1: LOAD + 20 * 3600000, o2: LOAD + 3 * 86400000 };
-const LIVE_NOW_END = LOAD + 40 * 60000;
-
-export function extraTicker(now) {
-  const out = [];
-  OFFERS.filter((o) => OFFER_END[o.id] && OFFER_END[o.id] > now).forEach((o) => {
-    const h = Math.ceil((OFFER_END[o.id] - now) / 3600000);
-    out.push({ key: "offer" + o.id, icon: "🏷", text: "Offer: " + o.t + " ₹" + o.p + " · ends in " + (h < 48 ? h + " hr" : Math.ceil(h / 24) + " days") });
-  });
-  if (FEATURED.isLive && LIVE_NOW_END > now) out.push({ key: "livenow", icon: "🔴", text: "Live now: " + FEATURED.name + " · " + FEATURED.topic });
-  UPCOMING.forEach((u) => {
-    const at = new Date(u.at[0], u.at[1], u.at[2], u.at[3], u.at[4]).getTime();
-    if (at > now && at - now <= 86400000) out.push({ key: "live" + u.id, icon: "📡", text: "Live today: " + u.name + " · " + u.topic + " (" + u.when.split("·").pop().trim() + ")" });
-  });
-  return out;
 }

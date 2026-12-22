@@ -17,11 +17,6 @@
 :root .home-page .home-dash .ac-card { transition:transform .15s ease, box-shadow .15s ease; }
 :root .home-page .home-dash .ac-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(28,43,42,0.10); }
 :root .home-page .home-dash .ac-card:active { transform:translateY(0) scale(.995); }
-:root .home-page .home-dash .ac-tick { overflow:hidden; position:relative; cursor:default; }
-:root .home-page .home-dash .ac-track { display:flex; width:max-content; animation:acMarquee 48s linear infinite; }
-:root .home-page .home-dash .ac-tick:hover .ac-track, :root .home-page .home-dash .ac-tick:active .ac-track, :root .home-page .home-dash .ac-tick:focus-within .ac-track { animation-play-state:paused; }
-@keyframes acMarquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { :root .home-page .home-dash .ac-track { animation:none; } :root .home-page .home-dash .ac-tick { overflow-x:auto; } }
 @media (max-width:1024px) {
   :root .home-page .home-dash .d-top { grid-template-columns:minmax(0,1fr); }
   :root .home-page .home-dash .d-g3, :root .home-page .home-dash .d-g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -166,7 +161,6 @@
 }
 
 /* ===== Refined Home: Today's Astrology, Needs Your Attention, Astrologers Available Now, Astrology Updates ===== */
-:root .home-page .home-dash .ac-track.hold { animation-play-state:paused; }
 :root .home-page .home-dash .hm-sec { display:flex; flex-direction:column; gap:18px; }
 :root .home-page .home-dash .hm-sec-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 :root .home-page .home-dash .hm-link { height:40px; padding:0 6px; align-items:center; border:none; background:transparent; color:var(--h-t-0E4D4A); font-weight:700; font-size:14.5px; white-space:nowrap; }
@@ -347,3 +341,12 @@
 :root[data-theme="light"] .home-page .home-dash .d-hero h1,
 :root[data-theme="light"] .home-page .home-dash .d-hero p { color: #1d1440 !important; }
 :root[data-theme="light"] .home-page .home-dash .d-hero h1 span { color: inherit !important; }
+
+/* Hero positive note: elegant italic serif with a gold line and opening quote mark. */
+:root .home-page .home-dash .d-hero .hero-quote-line { width:44px; height:2px; border-radius:2px; background:linear-gradient(90deg, #E8C987, rgba(232,201,135,0)); }
+:root .home-page .home-dash .d-hero .hero-quote { position:relative; margin:0 !important; font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif !important; font-style:italic; font-weight:600 !important; font-size:34px !important; line-height:1.18 !important; letter-spacing:.2px; text-shadow:0 2px 14px rgba(14,10,38,.55); }
+:root .home-page .home-dash .d-hero .hero-quote-mark { color:#E8C987; font-size:1.25em; line-height:0; margin-right:4px; vertical-align:-.12em; }
+@media (max-width:1024px) { :root .home-page .home-dash .d-hero .hero-quote { font-size:27px !important; } }
+:root[data-theme="light"] .home-page .home-dash .d-hero .hero-quote { text-shadow:none; }
+:root[data-theme="light"] .home-page .home-dash .d-hero .hero-quote-mark { color:#8a5a12; }
+:root[data-theme="light"] .home-page .home-dash .d-hero .hero-quote-line { background:linear-gradient(90deg, #8a5a12, rgba(138,90,18,0)); }

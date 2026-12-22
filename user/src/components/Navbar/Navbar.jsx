@@ -54,7 +54,8 @@ function Navbar() {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [mobileOpen]);
 
-  // Hide on scroll down, show on scroll up (always shown near the top, after a page change, or while a navbar menu is open).
+  // Phones only (720px or less): hide on scroll down, show on scroll up (always shown near the top, after a page change, or while a navbar menu is open).
+  // Wider screens keep the whole bar, including the More tab, on screen all the time.
   const headRef = useRef(null);
   const [hidden, setHidden] = useState(false);
   const menuOpen = moreOpen || mobileOpen || !!app.profMenu || !!app.notifOpen;
@@ -69,15 +70,18 @@ function Navbar() {
   }, []);
   useEffect(() => {
     let last = window.scrollY;
+    const phone = () => window.innerWidth <= 720;
     const onScroll = () => {
       const y = window.scrollY;
+      if (!phone()) { setHidden(false); last = y; return; }
       if (y < 80) setHidden(false);
       else if (y > last + 4) setHidden(true);
       else if (y < last - 4) setHidden(false);
       last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
   }, []);
   useEffect(() => { setHidden(false); }, [pathname]);
   useEffect(() => { document.documentElement.style.setProperty("--nav-h", isHidden ? "0px" : "var(--nav-full, 72px)"); }, [isHidden]);

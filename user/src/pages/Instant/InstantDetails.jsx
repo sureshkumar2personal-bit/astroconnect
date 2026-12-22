@@ -6,8 +6,8 @@ import { useGoBack } from "../../components/BackButton/BackButton";
 import { useInstant } from "./InstantContext";
 import { KIND } from "./instantUtils";
 
+import { totalErr, limitText } from "../../data/uploadLimits";
 const OK_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
-const MAX_MB = 5;
 const sizeTxt = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 
 // Step 1 of the Instant flow: birth details and an optional horoscope.
@@ -44,7 +44,7 @@ function InstantDetails() {
     ev.target.value = "";
     if (!f) return;
     if (OK_TYPES.indexOf(f.type) < 0) { setFileErr("Choose a PDF, JPG, PNG or WEBP file."); return; }
-    if (f.size > MAX_MB * 1048576) { setFileErr("That file is larger than " + MAX_MB + " MB."); return; }
+    const tErr = totalErr(0, f); if (tErr) { setFileErr(tErr); return; }
     setFileErr("");
     startUpload({ name: f.name, kind: f.type === "application/pdf" ? "pdf" : "img", sizeTxt: sizeTxt(f.size), url: URL.createObjectURL(f), sample: false });
   };
@@ -87,7 +87,7 @@ function InstantDetails() {
               <div className="in-drop">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></svg>
                 <b>Upload your horoscope</b>
-                <span>PDF, JPG, PNG or WEBP, up to {MAX_MB} MB. Optional: you can continue without one.</span>
+                <span>PDF, JPG, PNG or WEBP. {limitText} Optional: you can continue without one.</span>
                 <button className="btn-p in-choose" onClick={() => input.current && input.current.click()}>Choose file</button>
                 <button className="in-link" onClick={useSample}>No file handy? Use a sample chart</button>
               </div>

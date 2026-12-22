@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { useApp } from "../../context/AppContext";
-import { ini, mobM, emM, LANGS, PHOTO_TYPES, PHOTO_MAX_MB, verifyStart } from "./profileData";
+import { ini, mobM, emM, LANGS, PHOTO_TYPES, verifyStart } from "./profileData";
+import { totalErr, limitText } from "../../data/uploadLimits";
 import { Group, Row, Field, Ic } from "./ui";
 import { useProfiles, setProfiles, setDocs } from "../../data/savedProfiles";
 import PlaceField from "../../components/PlaceField/PlaceField";
@@ -13,11 +14,11 @@ export default function EditProfileScreen({ s, set, toast, go }) {
   const me = profiles.find((x) => x.type === "Self");
   const setEd = (p) => set((x) => ({ ed: { ...x.ed, ...p } }));
   const fileRef = useRef(null);
-  // Photo: pick a file from this device; JPG, PNG or WEBP up to PHOTO_MAX_MB.
+  // Photo: pick a file from this device; JPG, PNG or WEBP; counted against the shared upload total (data/uploadLimits.js).
   const pickPhoto = (e) => {
     const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
     if (PHOTO_TYPES.indexOf(f.type) < 0) { setEd({ photoErr: "Choose a JPG, PNG or WEBP picture." }); return; }
-    if (f.size > PHOTO_MAX_MB * 1048576) { setEd({ photoErr: "The picture is larger than " + PHOTO_MAX_MB + " MB." }); return; }
+    { const tErr = totalErr(0, f); if (tErr) { setEd({ photoErr: tErr }); return; } }
     if (ed.photoUrl && ed.photoUrl !== s.photoUrl) URL.revokeObjectURL(ed.photoUrl);
     setEd({ photo: true, photoUrl: URL.createObjectURL(f), photoErr: "" }); toast("New photo selected. Save to keep it.");
   };
@@ -40,7 +41,7 @@ export default function EditProfileScreen({ s, set, toast, go }) {
           <div><div className="pf-t">Profile photo</div>
             <input ref={fileRef} type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} tabIndex={-1} aria-hidden="true" />
             <div className="pf-btns"><button className="pf-btn2" onClick={() => fileRef.current && fileRef.current.click()}><Ic n="camera" size={16} />Upload photo</button><button className="pf-btn2" onClick={() => setEd({ photo: false, photoUrl: "", photoErr: "" })}>Remove</button></div>
-            <div className="pf-mut">{"JPG, PNG or WEBP, up to " + PHOTO_MAX_MB + " MB."}</div>
+            <div className="pf-mut">{"JPG, PNG or WEBP. " + limitText}</div>
             {ed.photoErr ? <div className="pf-err">{ed.photoErr}</div> : null}</div>
         </div>
       </Group>

@@ -1,3 +1,4 @@
+import { totalErr } from "../../data/uploadLimits";
 // Sample (prototype) data and helpers for Birth Profiles & Kundli. Chart data is mock, not a real horoscope calculation.
 export const PLACES = [["Chennai", "Tamil Nadu"], ["Coimbatore", "Tamil Nadu"], ["Kochi", "Kerala"], ["Mumbai", "Maharashtra"], ["Hyderabad", "Telangana"], ["Bengaluru", "Karnataka"]];
 // Suggestions for the Place of birth search (India). Any other place can still be typed and used as entered.
@@ -20,9 +21,9 @@ export const ini = (n) => (n || "?").split(" ").map((x) => x[0]).slice(0, 2).joi
 export const fmtD = (s) => { if (!s) return "—"; const p = s.split("-"); return +p[2] + " " + MON[+p[1] - 1] + " " + p[0]; };
 export const fmtT = (p) => { if (p.unk) return "Time unknown"; if (!p.time) return "—"; let [h, m] = p.time.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m).padStart(2, "0") + " " + ap; };
 export const typeLbl = (p) => (p.type === "Self" ? "Self" : p.type === "Family Member" ? "Family · " + p.rel : "Other" + (p.rel && p.rel !== "Other" ? " · " + p.rel : ""));
-// Birth certificate, birth chart and horoscope files: JPG, PNG or PDF (D-13), up to DOC_MAX_MB. Returns an error text, or "" when the file is allowed.
-export const DOC_MAX_MB = 5;
-export const docFileErr = (f) => (!/\.(jpe?g|png|pdf)$/i.test(f.name) ? "Only JPG, PNG or PDF files are allowed." : f.size > DOC_MAX_MB * 1048576 ? "That file is larger than " + DOC_MAX_MB + " MB." : "");
+// Birth certificate, birth chart and horoscope files: JPG, PNG or PDF (D-13); all files in one place add up to the shared total (data/uploadLimits.js).
+// usedBytes = what is already added in that place. Returns an error text, or "" when the file is allowed.
+export const docFileErr = (f, usedBytes = 0) => (!/\.(jpe?g|png|pdf)$/i.test(f.name) ? "Only JPG, PNG or PDF files are allowed." : totalErr(usedBytes, f));
 export const fsize = (f) => (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB");
 
 // Derived (mock) Kundli details for one profile.

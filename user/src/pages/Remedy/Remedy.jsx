@@ -4,6 +4,7 @@ import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { remedyGroup, progressText } from "../../data/remedyModel";
 import "./Remedy.css";
+import { totalErr, limitText } from "../../data/uploadLimits";
 import { useGoBack } from "../../components/BackButton/BackButton";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -128,7 +129,7 @@ function Detail({ id }) {
     const f = e.target.files && e.target.files[0]; e.target.value = "";
     if (!f) return;
     if (!/^image\//.test(f.type)) { setErr("Choose a photo (JPG, PNG or WEBP)."); return; }
-    if (f.size > 8 * 1024 * 1024) { setErr("Photos can be up to 8 MB."); return; }
+    { const tErr = totalErr(0, f); if (tErr) { setErr(tErr); return; } }
     setErr(""); if (pick) URL.revokeObjectURL(pick.url);
     setPick({ file: f, url: URL.createObjectURL(f) });
   };
@@ -169,7 +170,7 @@ function Detail({ id }) {
                 {x.state === "Due Today" && needProof ? (
                   <div className="rm-upload">
                     <strong>Final day: photo proof</strong>
-                    <span className="u-13">Add a photo of your completed pooja, then submit to complete the remedy. The photo stays on this device in the prototype.</span>
+                    <span className="u-13">Add a photo of your completed pooja, then submit to complete the remedy. The photo stays on this device in the prototype. {"JPG, PNG or WEBP. " + limitText}</span>
                     {pick ? (
                       <div className="rm-preview"><img src={pick.url} alt="Selected proof preview" /><div className="rm-pacts"><label className="chip rm-add" htmlFor="rm-pf">Replace</label><button className="chip" onClick={() => { URL.revokeObjectURL(pick.url); setPick(null); }}>Remove</button></div></div>
                     ) : (<label className="rm-drop" htmlFor="rm-pf">+ Choose a photo</label>)}

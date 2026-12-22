@@ -7,6 +7,7 @@ import {
   RASI, RASI_GLYPH, TIER_ORDER, TIER_PRICE, TIER_QUESTIONS, TIER_RANK, PLAN_DAYS, fmtDate, rasiLines,
 } from "./perksData";
 import { usePerkStore, addPurchase, sendQuestion, subscribeTo, renewSub, cancelSub, toggleAuto, togglePlatAuto, isLive, subStatus } from "../../data/perkStore";
+import { totalErr, limitText } from "../../data/uploadLimits";
 import { useSavedJournals, toggleJournal } from "../../data/journalStore";
 import { useProfiles, placeText } from "../../data/savedProfiles";
 import { fmtD as kFmtD, fmtT as kFmtT } from "../Kundli/kundliData";
@@ -520,7 +521,7 @@ function Perks() {
         <>
           <div className="pk-row"><AstroAvatar id={o.by} size={56} name={nm(o.by)} /><div><h2 className="pk-h2">{o.t}</h2><div className="pk-mut">{nm(o.by) + " · " + o.ty}</div></div></div>
           <p className="pk-p">{o.d}</p>
-          <ul className="pk-ben"><li>{o.inc}</li><li>{"Valid " + o.days + " days from purchase"}</li><li>Appears in My Benefits after purchase</li></ul>
+          <ul className="pk-ben"><li>{o.inc}</li><li>{"Valid " + o.days + " days from purchase"}</li>{o.q > 0 ? <li>Unused questions expire after 7 days, with no refund</li> : null}<li>Appears in My Benefits after purchase</li></ul>
           <div className="pk-kv"><span>Price</span><span>{inr(o.p)}</span></div>
           <details className="pk-terms"><summary>Terms</summary><p className="pk-mut">Benefits must be used before the validity date. Fully used or expired benefits can’t be used again.</p></details>
           <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => setModal({ k: "buy", id: o.id })}>{"Buy for " + inr(o.p)}</button>{close}</div>
@@ -657,11 +658,14 @@ function Perks() {
             {ask.file ? (
               <div className="pk-file"><span>{ask.file.name}</span><button type="button" className="pk-link" onClick={() => set({ file: null })}>Remove</button></div>
             ) : (
+              <>
               <div className="pk-filerow">
                 <button type="button" className="btn-g pk-sm" onClick={() => askFile.current && askFile.current.click()}>Add horoscope or photo</button>
                 <button type="button" className="pk-link" onClick={() => set({ file: { name: "sample-birth-chart.png" } })}>Use a sample chart</button>
-                <input ref={askFile} type="file" accept=".pdf,image/*" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) set({ file: { name: f.name } }); e.target.value = ""; }} />
+                <input ref={askFile} type="file" accept=".pdf,image/*" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; const err = !/\.(jpe?g|png|webp|pdf)$/i.test(f.name) ? "Choose a PDF, JPG, PNG or WEBP file." : totalErr(0, f); set(err ? { fileErr: err } : { file: { name: f.name, bytes: f.size }, fileErr: "" }); }} />
               </div>
+              {ask.fileErr ? <div className="pk-mut pk-need" role="alert">{ask.fileErr}</div> : <div className="pk-mut">{"PDF, JPG, PNG or WEBP. " + limitText}</div>}
+              </>
             )}
           </div>
           <div className="pk-acts">
@@ -757,30 +761,28 @@ function Perks() {
     if (m.k === "det") {
       const s = subs.find((x) => x.id === m.id);
       const st = subStatus(s, now);
-      const q = TIER_QUESTIONS[s.tier], used = (perk.subUsed[s.id] || { used: 0 }).used;
-      const daysLeft = Math.max(0, Math.ceil((s.e - now) / DAY));
-      // Posts of this astrologer that the tier opens: Subscribers Only posts and posts of that tier or below.
-      const unlocked = POSTS.filter((p) => p.by === s.a && (p.vis === "Subscribers Only" || (TIER_RANK[p.vis] && TIER_RANK[p.vis] <= TIER_RANK[s.tier]))).length;
+      const q = TIER_QUESTIONS[s.tier];
       const rows = [
         ["Plan", VIS_ICON[s.tier] + " " + s.tier + " · " + inr(s.p) + " / 30 days"],
         ["Valid", fmtDate(s.s) + " – " + fmtDate(s.e)],
-        ["Status", st === "Active" ? "Active · " + plural(daysLeft, "day") + " left" : st],
+        ["Status", st],
         ["Auto-renew", s.auto ? "On" : "Off"],
       ];
-      const pays = perk.pay.filter((x) => x.r === s.id);
-      const offers = OFFERS.filter((o) => o.by === s.a);
+      // Package: details of what this plan includes (no usage or counts). Questions follow the tier (D-31); live access follows D-50.
+      const pkgRows = [
+        ["Benefit questions", plural(q, "question") + " to this astrologer, valid " + BENEFIT_DAYS + " days from receipt"],
+        ["Daily & weekly predictions", "Daily and weekly predictions shared for subscribers"],
+        ["Monthly predictions", "Monthly predictions shared for subscribers"],
+        ["Special occasion predictions", "Predictions for festivals and special events, shared for subscribers"],
+        ["Live access", "Subscriber live sessions, free to join. The astrologer chooses who can join."],
+      ];
       return (
         <>
           <h2 className="pk-h2">Subscription details</h2>
           <div className="pk-mut">{nm(s.a) + " · " + s.id}</div>
           {rows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
-          <h3 className="pk-dh">What’s included</h3>
-          <div className="pk-kv"><span>Benefit questions</span><span>{Math.max(0, q - used) + " of " + q + " left"}</span></div>
-          <div className="pk-kv"><span>Posts unlocked</span><span>{TN.slice(0, TIER_RANK[s.tier]).join(", ") + " & Subscribers Only · " + plural(unlocked, "post")}</span></div>
-          {pays.length ? <h3 className="pk-dh">Payments</h3> : null}
-          {pays.map((x, i) => <div key={i} className="pk-kv"><span>{"Payment · " + fmtDate(x.d)}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
-          {offers.length ? <h3 className="pk-dh">Offers from this astrologer</h3> : null}
-          {offers.map((o) => <div key={o.id} className="pk-kv pk-ofr"><span>{o.t}<small>{"Sold separately · " + o.inc}</small></span><span><b>{inr(o.p)}</b>{o.orig > o.p ? <s>{inr(o.orig)}</s> : null}<button className="btn-g pk-sm" aria-label={"View offer: " + o.t} onClick={() => setModal({ k: "offer", id: o.id })}>View offer</button></span></div>)}
+          <h3 className="pk-dh">Package</h3>
+          {pkgRows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
           <div className="pk-acts">{close}</div>
         </>
       );

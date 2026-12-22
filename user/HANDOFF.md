@@ -1,39 +1,45 @@
 # User App — Handoff note
 
-Last updated: 2026-12-22 · Branch: `user-side`
+Last updated: 2026-12-23 · Branch: `user-side`
 
 ## Where things stand
-- `main` is at `3137b4f` (PR #100). `user-side` has the 2026-12-22 work on top of it; no pull request yet.
-- **Committed on `user-side` (2026-12-22):** items 2, 6, 7, 8, 9, 11, 15 and 24 (code in `src/pages/` Kundli, Profile, Appointment, Perks, Instant, InstantList and `src/data/instantRates.js`), their notes, `corrections/` sorted into folders, the tracker spreadsheet and its Markdown copy `corrections/CORRECTION_TRACKER.md` (update both together), and this note. Build and browser checks passed; dark mode not tested. **Uncommitted:** the model rule in the root `CLAUDE.md` (Opus 5.6), a shared file that needs its own commit and an approved branch.
-- Notes and test results for each correction are in `corrections/`, one file per correction, in a folder per section: `birth-profiles/`, `profile/`, `privacy/`, `subscriptions/`, `instant-call-chat/`, `navigation/`. Add a folder when a new section gets its first note.
-- Done 2026-12-21 (all clicked through in the Orca browser, build passing):
-  - Back button goes to the previous page; Home post back; Instant details Back and tabs as history steps.
-  - Navbar Profile tab removed. Profile page: My Activity group, "Verified" text, Default Language and Reminder rows removed; Saved Posts moved up and renamed.
-  - Kundli: Myself / Family / Others tabs; Add form has no Other button and an optional relationship text field.
-  - Privacy: "Who can view your profile?" checkboxes removed.
-  - My Plans: simpler View Details, clickable Payment details popup, upgrade/downgrade options.
-  - Instant Call and Chat merged into one tab (Call Now / Chat Now; busy rows have a Call | Chat switch).
-  - Edit Profile: browser photo upload (JPG/PNG/WEBP, 5 MB, session only); code check before changing mobile or email; Gender, Date and Place of birth from the My Self profile; Language English and Tamil only.
-  - Place of birth: search over a bundled India city list, any text allowed, now required. Shared component `src/components/PlaceField/`.
-- Not tested: phone width, Appointment and Perks place forms, creating My Self from Edit Profile, the unrouted older `src/pages/EditProfile/EditProfile.jsx` (build only), arrow-key choice of place suggestions, the Instant busy-row Notify me per service.
-- Flow documents in `user-markdowns-flows/` (08, 09, 10, 18 and others) are now out of date for these changes; not updated on purpose.
+- `main`, `origin/main` and `user-side` were all at `aa914c5` (PR #103) at the start of this session. Everything below from 2026-12-22/23 is **uncommitted** (33 paths including this note, see the list at the end). Nothing has been committed or pushed since `aa914c5`.
+- **Corrections: 24 of 28 done.** The up-to-date record is `corrections/CORRECTION_TRACKER.md` (tick, section, counts, progress bar, date, note link). `AstroConnect_User_Side_Correction_Tracker.xlsx` is not updated any more, at the user's request; it stops at US-28 (2026-12-22).
+- **Not done (4):** US-23 service designs (waiting for Deepak Sir); US-12 wallet/payment/account privacy note, US-13 privacy and data controls consistency, US-27 Services redesign (not started).
+- **Done on 2026-12-23 (all uncommitted; each checked with `npm run build` and in the Orca browser):**
+  - US-21 Home Updates runner (moving bar) **removed** (earlier decision was "keep"). Note: `corrections/home/updates-runner-correction.md`.
+  - US-20 Home hero: the old fixed quote ("Today's insight · Leo ...") is removed; one fixed positive note "A calm mind is a quiet strength." shows with no label, in an italic serif (Cormorant Garamond, added in `src/styles/global.css`, so every page downloads one more small font) with a gold line and quote mark. Same text for everyone every day; a real source (backend/API or a team-approved list) can come later. Note: `corrections/home/hero-insight-removed-correction.md`.
+  - US-24 Instant Call & Chat: every row shows **Call Now** and **Chat Now**, greyed out with "Busy" or "Not available" when it cannot be used; the "Call available / Chat available" text is gone; busy rows keep the Call | Chat switch, Notify me and Join Waiting List. Note: `corrections/instant-call-chat/instant-availability-correction.md` (2c).
+  - Extra: the top bar stays on screen on wider screens (it hides on scroll only on phones, 720 px or less), and the More dropdown is no longer cut off by the scrolling tab row up to 1100 px (it opens as a fixed panel under More). Note: `corrections/navigation/navbar-always-visible-correction.md`.
+  - US-15 My Plans View Details (final form): the dialog shows Plan, Valid, Status, Auto-renew and a **Package** with details only, no usage or counts: Benefit questions ("N question(s) to this astrologer, valid 7 days from receipt"; 1 Silver, 3 Gold, 4 Platinum), Daily & weekly, Monthly, Special occasion predictions, Live access. The "Offers from this astrologer" section, payments and "days left" were removed. Note: `corrections/subscriptions/my-plans-subscription-details-correction.md` (2c-2g).
+  - Question offers follow D-07: valid **7 days** from purchase (Career Clarity Pack and Marriage Compatibility were 30 and 45; Muhurtham Selection, a consultation, stays 15). The offer page says unused questions expire after 7 days with no refund. The sample Career Clarity purchase was changed to bought 5 days ago. There is no campaign end date in the sample data, so only the 7 days apply.
+  - **Uploads: 2 MB in total per place** (one profile, booking, question, chat session or ticket) on every upload screen, replacing 5 MB per file. Shared code: `src/data/uploadLimits.js`. The Perks Ask form now also checks the file type. Note: `corrections/birth-profiles/upload-limits-correction.md`. **Conflict to raise with the team:** D-35 says 10 MB per file for Personal Question attachments; documents were not edited. Phone photos are often over 2 MB.
+- **Not tested:** a real phone and widths between 721 and 1000 px for the navbar and Instant rows; the new hero style at narrow widths and on a phone; Gold and Platinum in View Details after the details-only change; the font when offline (falls back to Georgia); the Expired state of a 7-day offer; Appointment uploads with more than one member and all upload screens on a phone. Upload screens tested live (file picks simulated in the page): Kundli, Help, Perks Ask, Edit Profile photo, Remedy, text question, Appointment, Instant details, Instant chat session. Not reachable from any screen, so untested: the reading dialog (`app.onRdFile`) and the old `pages/EditProfile/EditProfile.jsx`.
+- Earlier known gaps (from the notes): the Appointment and Perks place-of-birth fields were not clicked; US-08 is not checked in Edit Profile; OTP codes are simulated; availability on Instant Call & Chat is sample data; arrow-key choice of place suggestions is not done. "Team verified" is still empty for all 28.
+- Flow documents in `user-markdowns-flows/` are out of date for these changes (for example `02-home-dashboard.md` still describes the old quote and the runner); not updated on purpose.
+- Root `CLAUDE.md` names Claude Opus 5.6 (`claude-opus-5-6`) for all work; this session ran Sonnet 5.5.
 
 ## Where to look
 - Flow documents (how each screen works today): `user-markdowns-flows/` (start at `00-index.md`). Its "Things found in the code" section lists known gaps that have not been fixed.
-- Correction notes: `corrections/`.
+- Correction notes and the tracker: `corrections/`, one note per correction in a folder per section: `activity/`, `birth-profiles/`, `contents/`, `home/`, `instant-call-chat/`, `navigation/`, `privacy/`, `profile/`, `ratings/`, `subscriptions/`. Add a folder when a new section gets its first note.
 
 ## Working tips
-- Run: `npm run dev` in `gateway/`, then open `http://localhost:5170/user/`. Live clicking: the `orca` CLI (`orca skills get orca-cli --reference browser`).
-- Demo login: the session is stored in localStorage under `astroconnect.demo.session`. Profile data is in memory, so a page reload resets it.
+- Run: `npm run dev` in `gateway/`, then open `http://localhost:5170/user/`. Live clicking: the `orca` CLI (`orca skills get orca-cli --reference browser`). If a tab stops answering or screenshots time out, open a new one with `orca tab create`; `orca viewport` does not always change the size.
+- Demo login: the session is stored in localStorage under `astroconnect.demo.session`. Profile data is in memory, so a page reload resets it. After buying something in a test, clear `ac-perks-v2` in localStorage (it re-seeds on reload; a test may have left the sample plan on a different tier). `orca upload` cannot reach hidden file inputs; set `input.files` with a `DataTransfer` in `orca eval` instead.
 - New back buttons: use `useGoBack(fallback)` from `BackButton.jsx`; don't hard-code a page.
 - Inner steps (tabs, an opened post, form steps): use `useStep` so the browser's back button also returns one step at a time.
+- Place of birth search box: shared component `src/components/PlaceField/`.
 
-## Next: the user's 28-item correction list (status on 2026-12-22)
-- **Done (13):** 1 duplicate Profile in navbar, 4 Myself/Family/Others differentiation, 7 lock Myself type, 8 no same profile as Myself and Family (not checked in Appointment booking or Edit Profile), 19 Default Language and Reminder rows.
-  Also done: 2 Verified label, 3 OTP before mobile change (codes simulated), 5 Place of birth search (Appointment and Perks place fields not tested), 6 upload limits (5 MB; not the Perks Ask form), 9 Others with relationship text, 11 Profile Visibility, 15 offers in View Details, 24 Instant Both choice and availability (sample data; list only, not the astrologer profile).
-- **Partly (1):** 28 Duplicate My Activity in More: the Profile group is gone; More still has one "Activity" entry. Confirm which one is meant.
-- **Not started (11):** 10 sharing consent, 12 wallet/payment privacy note, 13 privacy/data controls consistency, 14 My Activity duplicates, 16 Contents collapsed display, 17 subscription benefits and Perks redesign, 18 simplify login methods, 22 Need Your Attention, 25 wallet balance in Profile, 26 Skip and Close on Ratings and Reviews, 27 redesign Services.
-- **Waiting on a decision (3):** 20 Home quotes backend or API, 21 Runner functions keep or remove (which functions?), 23 confirm service designs with Deepak Sir.
+## Uncommitted files (2026-12-23)
+- Components and context: `src/components/Dialog/Dialog.jsx`, `Navbar/Navbar.jsx`, `Navbar/Navbar.css`, `src/context/AppContext.jsx`
+- Data: `src/data/perkStore.js`, `src/data/uploadLimits.js` (new)
+- Pages: `Appointment/Appointment.jsx`, `EditProfile/EditProfile.jsx`, `Help/TicketForm.jsx`, `Home/Home.jsx`, `Home.css`, `homeData.js`, `Instant/InstantDetails.jsx`, `InstantRow.jsx`, `InstantSession.jsx`, `InstantList/InstantList.css`, `Kundli/Kundli.jsx`, `kundliData.js`, `Perks/Perks.jsx`, `Perks.css`, `perksData.js`, `Profile/EditProfileScreen.jsx`, `profileData.js`, `Remedy/Remedy.jsx`, `TextQuestion/askEngine.js` (all under `src/pages/`)
+- `src/styles/global.css`
+- Notes: `corrections/CORRECTION_TRACKER.md`, `birth-profiles/upload-limits-correction.md`, `home/updates-runner-correction.md`, `home/hero-insight-removed-correction.md` (new), `instant-call-chat/instant-availability-correction.md`, `navigation/navbar-always-visible-correction.md` (new), `subscriptions/my-plans-subscription-details-correction.md`
+- this note
+
+## Next
+- Commit and push these after the user approves the file list; then a pull request if asked.
 - Start of next session: read this note, run the sync in `.claude/rules/git.md` (6.2) before coding, then pick the next item (research, plan, approval, then implement).
-- When a work item or fix is completed, update `corrections/CORRECTION_TRACKER.md` in the same task (tick, section, counts, progress bar, date, note link), and the spreadsheet with it.
+- When a work item or fix is completed, update `corrections/CORRECTION_TRACKER.md` in the same task.
 - Update this note only when the user asks or is moving to another computer, tab or session (see `CLAUDE.md` in this folder).

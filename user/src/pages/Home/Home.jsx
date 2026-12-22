@@ -1,10 +1,10 @@
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { Fragment, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp, cssToStyle } from "../../context/AppContext";
 import heroImg from "../../assets/images/hero.jpg";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import HeroWheel from "../../components/HeroWheel/HeroWheel";
-import { astrologyUpdates, extraTicker, panchang } from "./homeData";
+import { astrologyUpdates, panchang } from "./homeData";
 import { useInstant } from "../Instant/InstantContext";
 import { usePerkStore } from "../../data/perkStore";
 import { useTickets } from "../../data/supportStore";
@@ -96,19 +96,6 @@ function Home() {
   const now = app.nowMs;
   const pan = panchang(now);
 
-  // ----- Updates runner: a showcase only, nothing in it can be clicked. General messages: offers and live sessions that are
-  // still valid, and a tip. Personal updates are in the bell and in Needs Your Attention. -----
-  const general = extraTicker(now).concat([{ key: "tip", text: "Astrology tip: Rahu Kalam today is " + pan.rahu + ", avoid starting new work then" }]);
-  const tickerItems = Array.from({ length: Math.ceil(4 / general.length) }, () => general).flat(); // repeat a short list so the bar is never half empty
-  const tickerCount = tickerItems.length;
-  const tickerLoop = tickerItems.concat(tickerItems);
-  const [tkHold, setTkHold] = useState(false);
-  const tkTimer = useRef(null);
-  useEffect(() => () => clearTimeout(tkTimer.current), []);
-  const holdTouch = () => { clearTimeout(tkTimer.current); setTkHold(true); };
-  const releaseTouch = () => { clearTimeout(tkTimer.current); tkTimer.current = setTimeout(() => setTkHold(false), 2500); };
-
-  // ----- Needs Your Attention: everything that waits for the user, most urgent first. -----
   const [openKey, setOpenKey] = useState(null);
   const [allAtt, setAllAtt] = useState(false);
   const perks = usePerkStore();
@@ -206,9 +193,9 @@ function Home() {
         </div>
         <h1 style={S("margin: 0; font-family: var(--font-body); font-size: 44px; font-weight: 700; line-height: 1.05")}>{app.pname}{" "}<span aria-hidden="true">🙏</span></h1>
       </div>
-      <div style={S("position: relative; display: flex; flex-direction: column; gap: 10px; max-width: 440px")}>
-        <span style={S("font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: #E8C987; font-weight: 700")}>Today's insight · Leo</span>
-        <p style={S("margin: 0; font-family: var(--font-body); font-size: 26px; font-weight: 600; line-height: 1.2")}>A calm Moon favours steady decisions about work and money.</p>
+      <div className="hero-quote-wrap" style={S("position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 460px")}>
+        <span className="hero-quote-line" aria-hidden="true" />
+        <p className="hero-quote"><span className="hero-quote-mark" aria-hidden="true">“</span>A calm mind is a quiet strength.</p>
       </div>
     </section>
     <section id="home-astro" className="hm-astro" aria-label="Today's Astrology">
@@ -221,24 +208,6 @@ function Home() {
       </dl>
     </section>
   </div>
-  {tickerLoop.length ? (
-<section aria-label="Latest updates" style={S("margin-top: -18px; display: flex; align-items: stretch; height: 46px; border-radius: 999px; background: var(--h-b-EEF4F1); border: 1px solid var(--h-o-D9E7E1); overflow: hidden")}>
-    <div style={S("flex-shrink: 0; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 16px; background: var(--h-b-0E4D4A); color: #F5DFAE; font-size: 12.5px; font-weight: 700; letter-spacing: 0.4px")}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
-      Updates
-    </div>
-    <div className="ac-tick" role="group" tabIndex={0} aria-label="Scrolling updates, hover or focus to pause" onTouchStart={holdTouch} onTouchEnd={releaseTouch} onTouchCancel={releaseTouch} style={S("flex: 1; min-width: 0; display: flex; align-items: center")}>
-      <div className={"ac-track" + (tkHold ? " hold" : "")} style={{ animationDuration: tickerCount * 11 + "s" }}>
-        {tickerLoop.map((n, i_n) => (<Fragment key={i_n}>
-          <span className="tk-item" aria-hidden={i_n >= general.length ? "true" : undefined} style={S("display: inline-flex; align-items: center; gap: 14px; padding: 0 0 0 18px; white-space: nowrap; font-size: 14px; color: var(--h-t-1F3B38)")}>
-            <span className="tk-text" style={S("font-weight: 500")}>{n.text}</span>
-            <span aria-hidden="true" style={S("color: var(--h-t-B8903F); font-size: 12px")}>✦</span>
-          </span>
-        </Fragment>))}
-      </div>
-    </div>
-  </section>
-) : null}
   <div className="hm-split">
   <section className="hm-sec">
     <div className="hm-att-top">
