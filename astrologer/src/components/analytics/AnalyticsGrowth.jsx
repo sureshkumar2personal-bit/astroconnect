@@ -74,7 +74,6 @@ export default function AnalyticsGrowth({ D, P, s, cur = '' }) {
             onHover={setHi} onClick={(i) => setSi((x) => (x === i ? null : i))} tipAt={tipAt} />
         )}
       </div>
-      {detail}
     </section>
   );
 }

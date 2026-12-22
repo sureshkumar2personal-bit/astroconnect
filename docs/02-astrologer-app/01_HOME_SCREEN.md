@@ -64,7 +64,7 @@ Astrologer App bottom navigation.
 |----|----------|
 | AD-01 | Home Screen design direction is a **Balanced Dashboard**. Work, earnings, peak demand, and availability must all be prominent. |
 | AD-02 | Home Screen sections: 1. Welcome & Profile; 2. Availability; 3. Today's Earnings, with weekly/monthly summaries; 4. Peak Demand Hours chart; 5. Today's Work; 6. Recent Activity; 7. Exactly four Quick Actions. Welcome & Profile shows the astrologer's name, profile photo, and notification access. |
-| AD-03 | Bottom navigation has exactly five tabs: **Home, My Work, Live, Earnings, Profile**. |
+| AD-03 | Bottom navigation has four tabs: **Home, My Work, Live, Earnings**. Profile is not a tab; it opens from **View Profile** in the header profile menu. *(Amended 2026-12-22; supersedes "exactly five tabs: Home, My Work, Live, Earnings, Profile".)* |
 | AD-04 | **Online:** services can be available, subject to the individual Instant Call and Instant Chat switches. |
 | AD-05 | **Offline:** Text-Based Questions and Appointments can still arrive. Instant Call and Instant Chat cannot arrive. |
 | AD-06 | Only **Instant Call** and **Instant Chat** have individual ON/OFF switches. Text-Based Questions and Appointments have no individual availability switches. |
@@ -220,7 +220,8 @@ changes, and important security/account notifications.
 | My Work | [`02_TEXT_BASED_QUESTIONS.md`](02_TEXT_BASED_QUESTIONS.md) (Text Questions part, AD-46); Appointments part out of scope |
 | Live | Live Sessions — [07](07_LIVE_SESSIONS.md) (AD-23) |
 | Earnings | Wallet and Earnings — [08](08_WALLET_AND_EARNINGS.md) (AD-23) |
-| Profile | Profile and Verification — [04](04_PROFILE_AND_VERIFICATION.md) (AD-23) |
+
+Profile is not a tab; it opens from View Profile in the header profile menu — [04](04_PROFILE_AND_VERIFICATION.md) (AD-03, AD-23).
 
 ### 6.7 Remedy Tracker (astrologer view) (AD-22)
 
@@ -313,7 +314,7 @@ Mock figures are illustrative only (AD-15).
 
 ### 7.6 Recent Activity (AD-20)
 - Four latest activities on Home; each with small icon, short description, time.
-- View All opens the **dedicated Recent Activity tab** — a screen of its own, not one of the five bottom-navigation tabs (AD-03).
+- View All opens the **dedicated Recent Activity tab** — a screen of its own, not one of the bottom-navigation tabs (AD-03).
 
 ### 7.7 Quick Actions (AD-21)
 - Exactly four, in this order: Campaign Questions, Go Live, Content Creation, Remedy Tracker.
@@ -426,7 +427,7 @@ Confirmed rules only.
 
 - [ ] Home uses a Balanced Dashboard in which work, earnings, peak demand, and availability are all prominent (AD-01).
 - [ ] Home shows the seven sections in the order of AD-02, with name, photo, and notification access in Welcome & Profile.
-- [ ] Bottom navigation has exactly five tabs: Home, My Work, Live, Earnings, Profile (AD-03).
+- [ ] Bottom navigation has four tabs: Home, My Work, Live, Earnings; Profile opens from View Profile in the header profile menu (AD-03).
 - [ ] When Online, services can be available, subject to the Instant Call and Instant Chat switches (AD-04).
 - [ ] When Offline, Text-Based Questions and Appointments can still arrive; Instant Call and Instant Chat cannot (AD-05).
 - [ ] Only Instant Call and Instant Chat have individual ON/OFF switches (AD-06).

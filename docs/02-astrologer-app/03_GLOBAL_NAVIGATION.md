@@ -37,7 +37,7 @@ navigation, deep links, and Back behaviour.
 ## 3. Entry points
 
 - App launch opens Home (AD-63 → [01](01_HOME_SCREEN.md)).
-- The five primary tabs are always the top-level entry points (AD-03 → [01](01_HOME_SCREEN.md)).
+- The four primary tabs are always the top-level entry points (AD-03 → [01](01_HOME_SCREEN.md)).
 - Notification bell (AD-66 → [01](01_HOME_SCREEN.md); AD-75).
 - Deep links to individual records (AD-76).
 
@@ -47,7 +47,7 @@ navigation, deep links, and Back behaviour.
 
 | ID | Decision |
 |----|----------|
-| AD-75 | **My Work and notification access:** My Work is the main work-management page. The notification bell must be available. (Five primary tabs: AD-03; app opens on Home: AD-63.) |
+| AD-75 | **My Work and notification access:** My Work is the main work-management page. The notification bell must be available. (Four primary tabs: AD-03; app opens on Home: AD-63.) |
 | AD-76 | **Record navigation:** every card, button, list row, history record, and action must open its corresponding detail page or record, using the correct record ID and deep link. No dead-end, broken, generic, or incorrect-record navigation is allowed. This applies throughout the entire app. |
 | AD-77 | **Back navigation:** Back returns to the exact previous page and preserves the applicable filters, search, sorting, and selected tabs. |
 | AD-78 | **Required record targets:** Text Question dispute → that exact question's Dispute Details; Appointment list/history row → expands in place on the Appointments page to show that Appointment's Details (inline dropdown with an expand/collapse arrow; one row open at a time; expanding counts as opening the details, AD-89); the Appointment Details page remains for other links to that appointment (e.g. Calendar, Home); Call/Chat history row → that Consultation's Details; Wallet transaction → that Transaction's Details; Audience user → that exact User Profile; Review → that Review's Details; Content post → that post's Content Details/Edit page. |
@@ -56,7 +56,7 @@ navigation, deep links, and Back behaviour.
 
 | ID | Topic | Owning file |
 |----|-------|-------------|
-| AD-03 | Five primary tabs: Home, My Work, Live, Earnings, Profile | [01](01_HOME_SCREEN.md) |
+| AD-03 | Four primary tabs: Home, My Work, Live, Earnings; Profile via the header profile menu | [01](01_HOME_SCREEN.md) |
 | AD-14 | "Earnings/Wallet section" (Gross Revenue, Commission, Net Earnings; refunds in Wallet) | [01](01_HOME_SCREEN.md) |
 | AD-20 | Recent Activity and the dedicated Recent Activity tab | [01](01_HOME_SCREEN.md) |
 | AD-23 | Live, Earnings, and Profile are separate modules | [01](01_HOME_SCREEN.md) |
@@ -69,7 +69,7 @@ navigation, deep links, and Back behaviour.
 
 ### 5.1 Open the app
 1. The app opens on Home (AD-63).
-2. The five primary tabs are shown (AD-03).
+2. The four primary tabs are shown (AD-03).
 
 ### 5.2 Open a record from a list
 1. The astrologer taps a card, list row, history record, button, or action.
@@ -94,7 +94,8 @@ My Work is the main work-management page (AD-75). Its contents — Total Work, T
 | My Work | Main work-management page (AD-75): Text Questions, Appointments | [02](02_TEXT_BASED_QUESTIONS.md), [05](05_APPOINTMENTS.md) |
 | Live | Live Sessions | [07](07_LIVE_SESSIONS.md) |
 | Earnings | Earnings/Wallet section (AD-14 wording) | [08](08_WALLET_AND_EARNINGS.md) |
-| Profile | Profile and Verification | [04](04_PROFILE_AND_VERIFICATION.md) |
+
+Profile is not a primary tab; Profile and Verification ([04](04_PROFILE_AND_VERIFICATION.md)) opens from View Profile in the profile menu (AD-03).
 
 Placement of the remaining modules (Audience, Ratings & Reviews, Analytics,
 Content Management, Settings, Help & Support, Remedy Tracker) within these
@@ -179,7 +180,7 @@ Full wording in [`00_ASTROLOGER_APP_REVIEW_LIST.md` §4](00_ASTROLOGER_APP_REVIE
 
 | ID | Topic | Status |
 |----|-------|--------|
-| AP-GL-02 | Placement of Audience, Reviews, Analytics, Content, Settings, Help, Remedy Tracker within the five tabs; exact Wallet placement | Open — missing source information |
+| AP-GL-02 | Placement of Audience, Reviews, Analytics, Content, Settings, Help, Remedy Tracker within the main tabs; exact Wallet placement | Open — missing source information |
 
 ## 12. Acceptance criteria
 

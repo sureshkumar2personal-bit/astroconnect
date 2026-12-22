@@ -91,7 +91,7 @@ function AstrologerApp() {
             availability={availability} ui={home.ui} earnToday={earnings.today} actions={quickActions} peak={peakDemand} />
           <DndBanner a={availability} ui={home.ui} />
           <RequestRail a={availability} home />
-          <ActivityTicker paused={availability.dnd} />
+          <ActivityTicker apt={appointments} paused={availability.dnd} />
           <TodaysWorkSection tq={textQuestions} apt={appointments} a={availability} />
           <div className="ac-grid ac-grid--dashboard">
             <EarningsCard data={earnings} />

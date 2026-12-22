@@ -3,7 +3,7 @@ import Card from '@/components/ui/Card.jsx';
 import Icon from '@/components/ui/Icon.jsx';
 import { TODAY, dt, fmtDate, fmtDateTime, fmtTime, sameDay } from '@/lib/format.js';
 import { answerBy, answeredToday, disputeDue, isOpen, openDisputes, priority, receivedToday } from '@/lib/textQuestions.js';
-import { isUpcoming } from '@/hooks/useAppointments.js';
+import { upcomingQueue } from '@/hooks/useAppointments.js';
 
 const ViewAll = ({ href, children = 'View All' }) => (
   <a href={href} className="ac-viewall">{children}<Icon name="chevronRight" size={16} stroke={2.2} /></a>
@@ -31,8 +31,7 @@ export default function TodaysWorkSection({ tq, apt, a }) {
   const campaignBacklog = campaignQs.filter(isOpen).length;
 
   // The next three upcoming appointments (including later today), soonest first.
-  const upcoming = appts.filter((x) => isUpcoming(x) && dt(x.at) > TODAY)
-    .sort((x, y) => dt(x.at) - dt(y.at));
+  const upcoming = upcomingQueue(appts);
   const upcomingShown = upcoming.slice(0, 3);
 
   // Each row: lead (P1 / P2 / A / Q) · title and detail · status (where one exists) · arrow.

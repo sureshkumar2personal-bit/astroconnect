@@ -13,7 +13,7 @@
   .ac-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .ac-bottomnav {
     position: sticky; bottom: 14px; z-index: 5;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
     max-width: 620px; margin: 0 auto 14px; width: calc(100% - 20px);
     border: 1.5px solid var(--card-border); border-radius: 22px; background: var(--card-surface); padding: 8px;
     box-shadow: var(--card-shadow); backdrop-filter: blur(8px);

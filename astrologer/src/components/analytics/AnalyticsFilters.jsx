@@ -19,10 +19,6 @@ export default function AnalyticsFilters({ s, P }) {
               <button key={id} type="button" className={s.per === id ? 'on' : ''} aria-pressed={s.per === id} onClick={() => analyticsActions.set({ per: id })}>{label}</button>
             ))}
           </div>
-          <div className="dates">
-            <label>Start<input type="date" value={from} max={today} onChange={(e) => analyticsActions.set({ per: 'custom', from: e.target.value, to })} /></label>
-            <label>End<input type="date" value={to} max={today} onChange={(e) => analyticsActions.set({ per: 'custom', from, to: e.target.value })} /></label>
-          </div>
         </div>
         <div className="fbar__r">
           <div className="fbar__range">{P.label} <span>· {P.len === 1 ? '24 hourly points' : `${P.len} days · ${P.coarse.length} ${P.unit}s`}</span></div>

@@ -35,7 +35,7 @@ the edit-and-approval rule.
 
 ## 3. Entry points
 
-- **Profile** tab (AD-03 → [01](01_HOME_SCREEN.md)).
+- **View Profile** in the header profile menu (AD-03 → [01](01_HOME_SCREEN.md)).
 - Welcome & Profile card on Home (AD-02 → [01](01_HOME_SCREEN.md)).
 
 ## 4. Confirmed decisions
@@ -59,7 +59,7 @@ the edit-and-approval rule.
 | ID | Topic | Owning file |
 |----|-------|-------------|
 | AD-02 | Welcome & Profile card on Home | [01](01_HOME_SCREEN.md) |
-| AD-03 | Profile tab | [01](01_HOME_SCREEN.md) |
+| AD-03 | Profile opened from View Profile (no Profile tab) | [01](01_HOME_SCREEN.md) |
 | AD-74 | Profile invisible to all users during DND | [01](01_HOME_SCREEN.md) |
 | AD-106 | Instant Call/Chat packages shown on the profile (User App) | [06](06_INSTANT_CALL_AND_CHAT.md) |
 | AD-112 | Verified Astrologers can start Live Sessions | [07](07_LIVE_SESSIONS.md) |
@@ -68,7 +68,7 @@ the edit-and-approval rule.
 ## 5. User flows
 
 ### 5.1 View the profile
-1. The astrologer opens the Profile tab.
+1. The astrologer opens View Profile from the header profile menu.
 2. The profile is shown as separate sections (AD-79): Personal Information, Professional Information, Astrology Expertise, Profile Media, Service Information, Verification, Profile Preview, and the Profile Completion indicator.
 
 ### 5.2 Edit a section
@@ -140,7 +140,7 @@ not defined in the Master Decision Document and are not invented.
 
 ## 10. Dependencies on other modules
 
-- [01](01_HOME_SCREEN.md) — Profile tab, Welcome & Profile card, DND visibility (AD-02, AD-03, AD-74).
+- [01](01_HOME_SCREEN.md) — Profile entry via View Profile, Welcome & Profile card, DND visibility (AD-02, AD-03, AD-74).
 - [02](02_TEXT_BASED_QUESTIONS.md), [05](05_APPOINTMENTS.md), [06](06_INSTANT_CALL_AND_CHAT.md) — service settings reached from Service Information (AD-84).
 - [07](07_LIVE_SESSIONS.md) — Verified status for Live (AD-112).
 - [14](14_NOTIFICATIONS_AND_REMINDERS.md) — account and KYC notifications.

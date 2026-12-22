@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { chg, dl, hm, inB, n, pct } from '@/lib/analytics.js';
 import { C, Detail } from './AnalyticsCharts.jsx';
 import { Stat, prevTxt } from './Metric.jsx';
-import { Breakdown, DataTable, Disc, Pill, SLAB, TableFoot, usePager } from './AnalyticsTable.jsx';
+import { Breakdown, DataTable, Pill, SLAB, TableFoot, usePager } from './AnalyticsTable.jsx';
 
 // Text Questions (AD-145): received, answered (Answered and Completed are one status, counted once),
 // pending, expired unanswered and the answer rate. Tap a status — or a day in the breakdown — to list
@@ -61,21 +61,9 @@ export default function AnalyticsQuestions({ D, P, cur = '' }) {
         </div>
         <div>
           <h3 className="bt">Status breakdown</h3>
-          <Breakdown segs={segs} total={QC.rec} sel={sel && sel.startsWith('s:') ? sel.slice(2) : null} onPick={(id) => pick('s:' + id)} />
+          <Breakdown segs={segs} total={QC.rec} sel={sel && sel.startsWith('s:') ? sel.slice(2) : null} />
         </div>
       </div>
-      {detail}
-      <Disc label={'breakdown by ' + unitF}>
-        <DataTable tall cols={[unitF === 'hour' ? 'Hour' : 'Day', ['Received', 'r'], ['Answered', 'r'], ['Pending', 'r'], ['Expired', 'r'], ['Answer rate', 'r'], ['Previous received', 'r']]}
-          rows={P.fine.map((b, i) => {
-            const t = stat(inB(D.Q, b)), pr = inB(D.Q, P.fineP[i]).length;
-            return {
-              key: i, cls: sel === 't:' + i ? 'on' : '',
-              cells: [<button key="b" type="button" className="linkb" onClick={() => pick('t:' + i)}>{P.per === 'daily' ? b.label + ':00' : b.long}</button>,
-                [<b key="r">{t.rec}</b>, 'r num'], [t.ans, 'r num'], [t.pen, 'r num'], [t.exp, 'r num'], [pct(t.ans, t.rec), 'r num'], [pr, 'r num muted']],
-            };
-          })} />
-      </Disc>
     </section>
   );
 }

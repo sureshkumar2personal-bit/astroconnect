@@ -36,6 +36,8 @@ export const sameDay = (a, b) => isoDay(a) === isoDay(b);
 export const fmtTime = (d) => (typeof d === 'string' ? dt(d) : d).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 export const inr = (n) => '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 export const isUpcoming = (a) => ['Confirmed', 'Under Review'].includes(a.status);
+// The upcoming appointment queue (Home): upcoming, still ahead of now, soonest first.
+export const upcomingQueue = (list) => list.filter((x) => isUpcoming(x) && dt(x.at) > TODAY).sort((x, y) => dt(x.at) - dt(y.at));
 // Event times (activity log, cancellation, sharing) on the app's clock: its fixed today plus the time since the page opened.
 const LOADED = Date.now();
 export const appNow = () => TODAY.getTime() + (Date.now() - LOADED);
