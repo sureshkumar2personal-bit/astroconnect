@@ -409,9 +409,9 @@ class Appointment extends Component {
       if (exN + selTimes.length > MAXD) { set({ error: 'You can book a maximum of 4 slots per day.' }); return; }
       this._paying = true;
       const made = selTimes.map((t, i) => ({ id: 'AC-APT-' + (2100 + st.newAppts.length + i + 1), astro: selA.id, dateIso: st.bDate, time: t, dur: curDur.min, status: 'booked', resched: [], cancel: null, refund: null, amount: unit, bookedOn: T, bookedAt: this.nowMin(), payMode: 'Wallet', payRef: null, notes: null, remedies: null, attach: [], slotNo: i + 1, form: Object.assign({}, fm[i]) }));
-      let saved = 0;
-      fm.forEach((f) => { if (f.save && canSaveDetails(f)) { addProfileFromDetails({ name: f.name, dob: f.dob, time: f.tob, unk: f.tobUnknown, pob: f.pob }); saved++; } });
-      set(Object.assign({ screen: 'success', newAppts: st.newAppts.concat(made), wallet: st.wallet - price, newId: made[0].id, lastBatch: made.map((m) => m.id), error: '', tried: false }, saved ? { toast: 'Birth details saved to your birth profiles' } : {}));
+      let saved = 0, already = 0; // a person who is already in the birth profiles is not saved again
+      fm.forEach((f) => { if (f.save && canSaveDetails(f)) { if (addProfileFromDetails({ name: f.name, dob: f.dob, time: f.tob, unk: f.tobUnknown, pob: f.pob })) saved++; else already++; } });
+      set(Object.assign({ screen: 'success', newAppts: st.newAppts.concat(made), wallet: st.wallet - price, newId: made[0].id, lastBatch: made.map((m) => m.id), error: '', tried: false }, saved ? { toast: 'Birth details saved to your birth profiles' } : already ? { toast: 'Already in your birth profiles, so not saved again' } : {}));
     };
     const dlgType = st.dlg ? st.dlg.type : '';
     const dlgA = st.dlg ? (dlgType === 'cancel' || dlgType === 'refund' ? all.find((x) => x.id === st.dlg.id) : all.find((x) => x.id === st.rsId)) : null;

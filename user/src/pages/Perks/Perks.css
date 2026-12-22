@@ -77,6 +77,57 @@
 :root .perks-page .pk-ft { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; border-top: 1px solid rgba(var(--ln), .25); padding-top: 8px; }
 :root .perks-page .pk-count { color: var(--subtle); font-size: 14px; margin-right: auto; }
 :root .perks-page .pk-ib { background: none; border: 0; border-radius: 10px; padding: 8px 10px; min-height: 40px; font-size: 14px; color: var(--muted); }
+/* Contents filters: one rounded bar with two styled dropdowns; number of posts and Clear below it */
+:root .perks-page .pk-flt { max-width: 640px; margin: 0 auto 14px; position: relative; z-index: 5; }
+:root .perks-page .pk-fbar { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; border: 1px solid rgba(var(--ln), .35); background: color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); box-shadow: 0 6px 20px rgba(0, 0, 0, .08); }
+:root .perks-page .pk-fd { position: relative; min-width: 0; }
+:root .perks-page .pk-fd + .pk-fd { border-left: 1px solid rgba(var(--ln), .3); }
+:root .perks-page .pk-fbtn { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 16px; border: 0; border-radius: 17px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
+:root .perks-page .pk-fbtn:hover, :root .perks-page .pk-fd.open .pk-fbtn { background: rgba(var(--gl), .16); }
+:root .perks-page .pk-fbtn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+:root .perks-page .pk-fic, :root .perks-page .pk-far, :root .perks-page .pk-fck { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:root .perks-page .pk-fbtn .pk-fic { box-sizing: border-box; width: 36px; height: 36px; padding: 8px; border-radius: 11px; color: var(--em); background: rgba(var(--gl), .2); }
+:root .perks-page .pk-fd.set .pk-fbtn .pk-fic { background: var(--acc); color: rgb(var(--bg0)); }
+:root .perks-page .pk-ftx { flex: 1; min-width: 0; }
+:root .perks-page .pk-ftx small { display: block; font-size: 12px; color: var(--subtle); }
+:root .perks-page .pk-ftx b { display: block; font-size: 15px; line-height: 1.25; }
+:root .perks-page .pk-fd.set .pk-ftx b { color: var(--em); }
+:root .perks-page .pk-far { color: var(--subtle); transition: transform .2s; }
+:root .perks-page .pk-fd.open .pk-far { transform: rotate(180deg); }
+:root .perks-page .pk-fmenu { position: absolute; top: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; border-radius: 16px; border: 1px solid rgba(var(--ln), .35); background: rgb(var(--bg0)); box-shadow: 0 16px 40px rgba(0, 0, 0, .24); animation: pk-fin .16s ease-out; }
+:root .perks-page .pk-fmenu li { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 10px; border-radius: 11px; font-size: 15px; color: var(--ink); cursor: pointer; }
+:root .perks-page .pk-fmenu li > span { flex: 1; min-width: 0; }
+:root .perks-page .pk-fmenu li.at { background: rgba(var(--gl), .16); }
+:root .perks-page .pk-fmenu li.on { font-weight: 600; color: var(--em); background: rgba(var(--gl), .24); }
+:root .perks-page .pk-fmenu em { font-style: normal; font-size: 13px; font-weight: 600; min-width: 26px; padding: 2px 6px; box-sizing: border-box; text-align: center; border-radius: 999px; background: rgba(var(--ln), .16); color: var(--ink); }
+:root .perks-page .pk-finfo { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 4px; }
+:root .perks-page .pk-fn { font-size: 14px; color: var(--ink); }
+:root .perks-page .pk-clr { color: var(--ink); font-weight: 600; text-decoration: underline; min-height: 44px; }
+@keyframes pk-fin { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { :root .perks-page .pk-fmenu { animation: none; } :root .perks-page .pk-far { transition: none; } }
+@media (max-width: 480px) {
+  :root .perks-page .pk-fd { position: static; }
+  :root .perks-page .pk-fbtn { gap: 6px; padding: 8px 6px 8px 8px; min-height: 68px; }
+  :root .perks-page .pk-fbtn .pk-fic { width: 30px; height: 30px; padding: 6px; }
+  :root .perks-page .pk-fbtn .pk-far { width: 16px; height: 16px; }
+  :root .perks-page .pk-ftx b { font-size: 14px; }
+}
+:root .perks-page .pk-mini { padding: 14px 16px 10px; }
+:root .perks-page .pk-mini .pk-mid { display: flex; align-items: flex-start; gap: 14px; margin: 6px 0; }
+:root .perks-page .pk-mini .pk-mtx { flex: 1; min-width: 0; }
+:root .perks-page .pk-mini .pk-title { margin: 0 0 2px; font-size: 19px; line-height: 1.25; }
+:root .perks-page .pk-mini .pk-pv { margin: 0 0 4px; font-size: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+:root .perks-page .pk-mini .pk-mcat { color: var(--subtle); font-size: 13px; }
+:root .perks-page .pk-mini .pk-th { flex: none; width: 128px; margin: 0; border-radius: 12px; }
+:root .perks-page .pk-mini .pk-th.blur img { filter: blur(4px) brightness(.7); }
+:root .perks-page .pk-mini .pk-th .pk-lk { font-size: 22px; }
+:root .perks-page .pk-mini .pk-lkl { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--em); }
+:root .perks-page .pk-mini .pk-ft { flex-wrap: nowrap; padding-top: 6px; }
+:root .perks-page .pk-mini .pk-ib { min-height: 44px; min-width: 44px; white-space: nowrap; }
+:root .perks-page .pk-mini .pk-ft .pk-sm { white-space: nowrap; }
+@media (max-width: 480px) { :root .perks-page .pk-mini .pk-th { width: 92px; aspect-ratio: 1; } :root .perks-page .pk-mini .pk-ib { padding: 8px 6px; }
+  :root .perks-page .pk-mini > .pk-row { flex-wrap: nowrap; gap: 8px; } :root .perks-page .pk-mini > .pk-row .pk-who { flex: 1; min-width: 0; } :root .perks-page .pk-mini > .pk-row .pk-sp { display: none; }
+  :root .perks-page .pk-mini > .pk-row .pk-tag { font-size: 11px; padding: 2px 6px; } :root .perks-page .pk-mini > .pk-row .pk-who b { font-size: 15px; } :root .perks-page .pk-mini > .pk-row .pk-bm { flex: none; } }
 :root .perks-page .pk-ib:hover { background: rgba(var(--gl), .15); }
 :root .perks-page .pk-ib.on { color: var(--acc); font-weight: 600; }
 :root .perks-page .pk-body p { margin: 0 0 10px; }
@@ -202,3 +253,16 @@
   :root .perks-page .pk-row2 { grid-template-columns: minmax(0, 1fr); }
   :root .perks-page .pk-sheet:has(.pk-steps) { max-height: 92vh; overflow-y: auto; }
 }
+
+/* Payment method choice (offers, subscriptions, renewals) */
+:root .perks-page .pk-pms { display: flex; flex-direction: column; gap: 8px; }
+:root .perks-page .pk-pm { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left; font: inherit; color: inherit; border-radius: 14px; border: 1px solid rgba(var(--ln), .25); background: color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); cursor: pointer; }
+:root .perks-page .pk-pm.on { border-color: var(--acc2); background: color-mix(in srgb, rgb(var(--gl)) 16%, var(--glass-base)); }
+:root .perks-page .pk-pm:disabled { opacity: .55; cursor: not-allowed; }
+:root .perks-page .pk-pm i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--subtle); }
+:root .perks-page .pk-pm.on i { border-color: var(--acc2); background: radial-gradient(circle, var(--acc2) 45%, transparent 50%); }
+:root .perks-page .pk-pm span { display: flex; flex-direction: column; }
+:root .perks-page .pk-pm small { color: var(--subtle); font-size: 13px; }
+:root .perks-page .pk-addm { margin-top: 6px; }
+/* Add money opens from the payment window, so it must sit above it */
+:root:has(.topup-modal) .perks-page .pk-modal { z-index: 29; }

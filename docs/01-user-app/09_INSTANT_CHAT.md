@@ -39,7 +39,7 @@ available astrologer, without prior booking, paid as a prepaid package (D-44, D-
 | ID | Decision |
 |----|----------|
 | D-09 | Appointments, Instant Calls, and Instant Chats **do not** have a dispute option. |
-| D-10 | **Reviews after consultations:** after an Appointment, Instant Call, or Instant Chat consultation, the user gives a **mandatory** 1–5 star rating; written feedback is **optional**. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support. *(Amended 2026-11-20: rating mandatory, written feedback optional, no user edit/delete — Astrologer AD-129, X-18; supersedes "Users can submit a review after an Appointment, Instant Call, or Instant Chat consultation". Enforcement mechanism not confirmed — Astrologer AP-10-01.)* |
+| D-10 | **Reviews after consultations:** after an Appointment, Instant Call, or Instant Chat consultation, the user is asked for a 1–5 star rating; the rating and the written feedback are both **optional**. The user can **skip** or **close** the rating request and rate later. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support. *(Amended 2026-11-20: rating mandatory, written feedback optional, no user edit/delete — Astrologer AD-129, X-18; supersedes "Users can submit a review after an Appointment, Instant Call, or Instant Chat consultation".)* *(Amended 2026-12-22: rating optional, with Skip and Close — correction US-26; supersedes "the user gives a **mandatory** 1–5 star rating". Astrologer AD-129 still says mandatory and is not aligned yet.)* |
 | D-44 | **Instant Call and Instant Chat requests:** Instant Call and Instant Chat are separate choices for a consultation started immediately, without prior booking. After choosing one, the user sees the astrologers currently available for that service, selects one, and sends a request; the user is never routed automatically to another astrologer. The astrologer must accept within **30 seconds**; otherwise the request **expires**. A rejected request is **Declined**, and the user is offered **Try Again** or **Try Some Other Astrologer**; the same request is not re-sent automatically to the same astrologer. The user may cancel a request before it is accepted. A request sent while the astrologer already has a pending request or active consultation receives a **Busy** response. |
 | D-45 | **Prepaid packages and sessions:** Instant Call and Instant Chat use **prepaid packages**, not per-minute billing. Packages (minimum **5 minutes**) are shown on the astrologer's profile, and the user pays the whole package before the session starts. Either party may end the session early; there is **no refund for early termination**. The extension option appears **1 minute before** the package ends; paying for the next package before expiry continues the same session, otherwise the session ends automatically. If an astrologer deliberately ends a session early without answering, the user may submit a Platform complaint/review; the Platform investigates; no automatic refund is issued. |
 | D-46 | **Instant Call and Chat technical failure:** for an Instant Call, automatic reconnection is attempted for **5 minutes** and the remaining paid time is preserved. Instant Chat messages are saved and available after reconnection. The session ends automatically when the package time expires. Handling when reconnection permanently fails is not confirmed (Astrologer AP-06-01). |
@@ -65,7 +65,7 @@ available astrologer, without prior booking, paid as a prepaid package (D-44, D-
    - Chat messages stay visible for 24 hours only; records remain afterwards (D-47).
 3. During the chat, if the astrologer prescribes or attaches a remedy, it
    also appears in the Remedy Tracker (D-11 → [16](16_REMEDY_TRACKER.md)).
-4. After the consultation, the user gives a mandatory 1–5 star rating; written feedback is optional (D-10). Time limit and enforcement: `PENDING DISCUSSION` (P-07-10).
+4. After the consultation, the user is asked for an optional 1–5 star rating with optional written feedback, and can skip or close the request and rate later (D-10). Time limit: `PENDING DISCUSSION` (P-07-10).
 
 ## 6. Screens and content
 
@@ -76,7 +76,7 @@ Request screen, packages, extension prompt (D-44, D-45); chat history with 24-ho
 | # | Rule | Source |
 |---|------|--------|
 | R-09-01 | An Instant Chat has no dispute option. | D-09 |
-| R-09-02 | After the Instant Chat consultation, a 1–5 star rating is mandatory; written feedback is optional; the user cannot edit or delete a submitted review. | D-10 |
+| R-09-02 | After the Instant Chat consultation, the user is asked for a 1–5 star rating; rating and written feedback are optional; the request can be skipped or closed, and the user can rate later; the user cannot edit or delete a submitted review. | D-10 |
 | R-09-03 | A remedy prescribed or attached during an Instant Chat must also appear in the user's Remedy Tracker. | D-11 → [16](16_REMEDY_TRACKER.md) |
 | R-09-04 | Requests go only to the astrologer the user selected; no automatic routing; 30-second expiry; a declined request is not re-sent automatically. | D-44 |
 | R-09-05 | Prepaid packages, minimum 5 minutes, paid in full before the chat; the session lasts for the package and can be extended. | D-45 |
@@ -146,7 +146,7 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 ## 12. Acceptance criteria
 
 - [ ] No dispute option is offered for an Instant Chat (D-09).
-- [ ] After an Instant Chat consultation, the user must give a 1–5 rating; written feedback optional (D-10).
+- [ ] After an Instant Chat consultation, the user can give a 1–5 rating, skip it or close it; written feedback optional (D-10).
 - [ ] The user chooses Instant Chat separately, sees only available astrologers, and is never auto-routed; 30-second expiry; Declined with Try Again / Try Some Other Astrologer; cancel before acceptance; Busy when the astrologer is engaged (D-44).
 - [ ] Prepaid packages (minimum 5 minutes) are paid in full before the session; no refund for early termination; extension offered 1 minute before expiry (D-45).
 - [ ] Reconnection and session end follow D-46.
@@ -160,3 +160,4 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | 2026-11-17 | Initial draft created from D-09, D-10. |
 | 2026-11-19 | Referenced D-38 (no Instant Chat during astrologer DND). |
 | 2026-11-20 | Aligned with the Astrologer App (X-18, X-20): D-10 re-quoted (amended — mandatory rating); D-44 – D-47 added; R-09-04 – R-09-08 added; P-09-items resolved or partially answered per the review list; D-33, D-48 referenced. |
+| 2026-12-22 | D-10 re-quoted (amended — rating optional, with Skip and Close; correction US-26). §5, R-09-02 and acceptance criteria updated. |

@@ -12,9 +12,9 @@ function Session() {
     const t = setInterval(() => { tick((n) => n + 1); app.tickNow(); }, 1000);
     return () => clearInterval(t);
   }, [running]);
-  // A rating is required right after a consultation (D-10).
+  // Ask for an optional rating right after a consultation, unless the user skipped it (D-10).
   useEffect(() => {
-    if (app.sesEnd && app.sesNeedRate && !app.dlgOn) app.rateSes();
+    if (app.sesEnd && app.sesNeedRate && !app.sesRateSkipped && !app.dlgOn) app.rateSes();
   }, [app.sesEnd, app.sesNeedRate]);
   return (
     <div className="session-page page">
@@ -143,7 +143,7 @@ function Session() {
           <div className="u-13">{app.endPaid}</div>
           <p className="u-15">It is now in Activity. A remedy from the astrologer is added to your Remedy Tracker.{app.isChat ? " Chat messages stay available for 24 hours." : ""}</p>
           <div className="ss-row">
-            {app.sesNeedRate ? <button className="btn-p" onClick={app.rateSes}>Rate this consultation (required)</button> : null}
+            {app.sesNeedRate ? <button className="btn-p" onClick={app.rateSes}>Rate this consultation</button> : null}
             {app.astroEarly && !app.complained ? <button className="btn-g" onClick={app.complainSes}>Submit Platform complaint</button> : null}
             {app.complained ? <span className="pill ss-pill">Platform complaint submitted</span> : null}
             <button className={app.sesNeedRate ? "btn-g" : "btn-p"} onClick={app.startAnother}>Start another</button>

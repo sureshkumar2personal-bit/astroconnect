@@ -53,6 +53,11 @@
 .kd-ck { display:flex; align-items:center; gap:10px; font-size:15px; cursor:pointer; }
 .kd-ck input { width:20px; height:20px; accent-color:#5a3cc0; }
 .kd-err { color:var(--red); font-size:14px; }
+/* Red caution: the person being added is already saved */
+.kd-caution { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:14px; border:1.5px solid var(--red); background:color-mix(in srgb, var(--red) 12%, var(--surf)); color:var(--red); font-size:14px; line-height:1.4; }
+.kd-caution b { display:block; font-size:15px; }
+.kd-caution span { font-size:18px; line-height:1.2; }
+.kundli-page .kd-inp.bad { border-color:var(--red); }
 .kd-kv { display:grid; grid-template-columns:auto 1fr; gap:8px 20px; }
 .kd-kv dt { color:var(--muted); font-size:14px; } .kd-kv dd { font-weight:600; }
 .kd-pills { display:flex; gap:8px; flex-wrap:wrap; }
@@ -101,3 +106,7 @@
 .kd-row .kd-t { overflow-wrap:anywhere; min-width:0; }
 .kd-row .kd-rt { flex:1 1 120px; }
 
+/* The dark theme's red text colour is pale pink, so the caution uses a stronger red there */
+:root:not([data-theme="light"]) .kd-caution { border-color:#ff5a5a; background:#4a1424; color:#ffb3b3; }
+:root:not([data-theme="light"]) .kd-caution b, :root:not([data-theme="light"]) .kd-caution span { color:#ff7b7b; }
+:root:not([data-theme="light"]) .kundli-page .kd-inp.bad { border-color:#ff5a5a; }

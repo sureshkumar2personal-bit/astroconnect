@@ -15,11 +15,6 @@ export const SEED_PROFILES = [
   { id: "p3", type: "Other", rel: "Friend", gender: "Male", name: "Arun", dob: "1989-12-05", time: "22:15", unk: false, place: "4", sample: true },
 ];
 export const SEED_DOCS = { p1: [{ name: "birth_certificate.pdf", size: "210 KB" }], p2: [], p3: [] };
-export const SEED_SHARES = [
-  { pid: "p1", astro: "Acharya Ravi Shankar", svc: "Appointment – 45 min", at: "12 Nov 2026, 5:30 PM", status: "Active" },
-  { pid: "p1", astro: "Pt. Venkat Sharma", svc: "Instant Call", at: "20 Oct 2026, 8:10 PM", status: "Revoked" },
-  { pid: "p2", astro: "Smt. Lakshmi Iyer", svc: "Text Question", at: "02 Nov 2026, 11:05 AM", status: "Expired" },
-];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const ini = (n) => (n || "?").split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase();
 export const fmtD = (s) => { if (!s) return "—"; const p = s.split("-"); return +p[2] + " " + MON[+p[1] - 1] + " " + p[0]; };

@@ -10,7 +10,7 @@ function Dialog() {
       <div className="card dialog-1" role="dialog" aria-label={app.dlgTitle}>
         <div className="dialog-2">
           <h2 className="u-47">{app.dlgTitle}</h2>
-          {app.noClose ? null : <button className="ico u-46" onClick={app.closeDlg} aria-label="Close">✕</button>}
+          <button className="ico u-46" onClick={app.closeDlg} aria-label="Close">✕</button>
         </div>
         {app.dQrate ? (
           <>
@@ -27,6 +27,7 @@ function Dialog() {
             <p className="u-15">A submitted review cannot be edited or deleted. Ask Platform Support for changes.</p>
             <div className="u-1">
               <button className="btn-p" onClick={app.submitRate}>Submit rating</button>
+              <button className="btn-g" onClick={app.skipRate}>Skip for now</button>
             </div>
           </>
         ) : null}

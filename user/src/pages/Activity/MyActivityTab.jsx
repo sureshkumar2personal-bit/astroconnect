@@ -35,7 +35,7 @@ export default function MyActivityTab() {
   const ql = q.trim().toLowerCase();
   const base = all.filter((r) => inRange(istKey(r.at)) && (!ql || r.search.includes(ql)));
   const curStatus = tab === "all" ? null : (statusBy[tab] || "all");
-  const list = (tab === "all" ? base.filter((r) => typeF === "all" || r.type === typeF) : base.filter((r) => r.type === tab && (curStatus === "all" || r.statusKey === curStatus))).slice().sort((a, b) => b.at - a.at);
+  const list = (tab === "all" ? base.filter((r) => (typeF === "all" ? r.type !== "review" : r.type === typeF)) : base.filter((r) => r.type === tab && (curStatus === "all" || r.statusKey === curStatus))).slice().sort((a, b) => b.at - a.at);
   const tabs = TABS.map((t) => ({ ...t, on: t.key === tab, count: t.key === "all" ? base.length : base.filter((r) => r.type === t.key).length }));
   const chips = tab !== "all" && STATUS[tab].opts.length ? [{ label: "All", val: "all", count: base.filter((r) => r.type === tab).length }].concat(STATUS[tab].opts.map((o) => ({ label: o, val: o, count: base.filter((r) => r.type === tab && r.statusKey === o).length }))) : [];
   const pages = Math.max(1, Math.ceil(list.length / PAGE)), page = Math.min(pageBy[tab] || 1, pages);

@@ -43,7 +43,7 @@ booked in advance for a specific date and time (D-40).
 | ID | Decision |
 |----|----------|
 | D-09 | Appointments, Instant Calls, and Instant Chats **do not** have a dispute option. |
-| D-10 | **Reviews after consultations:** after an Appointment, Instant Call, or Instant Chat consultation, the user gives a **mandatory** 1–5 star rating; written feedback is **optional**. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support. *(Amended 2026-11-20: rating mandatory, written feedback optional, no user edit/delete — Astrologer AD-129, X-18; supersedes "Users can submit a review after an Appointment, Instant Call, or Instant Chat consultation". Enforcement mechanism not confirmed — Astrologer AP-10-01.)* |
+| D-10 | **Reviews after consultations:** after an Appointment, Instant Call, or Instant Chat consultation, the user is asked for a 1–5 star rating; the rating and the written feedback are both **optional**. The user can **skip** or **close** the rating request and rate later. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support. *(Amended 2026-11-20: rating mandatory, written feedback optional, no user edit/delete — Astrologer AD-129, X-18; supersedes "Users can submit a review after an Appointment, Instant Call, or Instant Chat consultation".)* *(Amended 2026-12-22: rating optional, with Skip and Close — correction US-26; supersedes "the user gives a **mandatory** 1–5 star rating". Astrologer AD-129 still says mandatory and is not aligned yet.)* |
 | D-30 | **Astrologer DND / Planned Unavailability:** during this period no new service with the astrologer can be purchased, booked, submitted, or started, and the astrologer's profile is hidden (D-38). **Existing confirmed appointments remain valid.** If the astrologer closes a date that already has confirmed appointments, D-41 applies. *(Amended 2026-11-20: confirmed appointments remain valid — Astrologer AD-07, AD-09, X-17; supersedes "Already-booked appointments falling within the period are cancelled and the user receives a full refund; new appointment bookings are blocked for the unavailable dates".)* |
 | D-40 | **Appointment definition and booking:** an Appointment is a **voice-only** consultation booked in advance for a specific date and time; there are no video appointments. The user chooses an astrologer, views available slots and prices, books, and pays. Successful payment **immediately confirms** the appointment, without astrologer approval. Durations are **15 or 30 minutes**, each with its own price. Slots can be booked within a **rolling 90-day** booking horizon. Price changes apply only to future bookings; a confirmed booking keeps its booked price. During payment the selected slot is held for **10 minutes**; if payment fails or the hold expires, the slot is released. The same slot can never be booked twice. |
 | D-41 | **Appointment cancellation, rescheduling, and no-shows:** the user cancellation policy is **12 hours before the appointment**; late cancellation follows the late-cancellation percentage deduction, whose value is not yet recorded (Astrologer AP-05-01); a user no-show follows the same policy. If the astrologer cancels, the user chooses a reschedule or a **full refund to the Wallet**. If the astrologer closes a date that has the user's confirmed appointment, the user is offered a reschedule or a full Wallet refund; if the user cannot be informed in advance, the appointment is cancelled automatically and refunded. The astrologer cannot reschedule the user's booking; the user may reschedule **once**. If the astrologer does not show, the user receives a full Wallet refund. |
@@ -82,7 +82,7 @@ booked in advance for a specific date and time (D-40).
 5. If the astrologer prescribes or attaches a remedy, it also appears in the Remedy Tracker (D-11 → [16](16_REMEDY_TRACKER.md)); post-appointment notes, remedies, recommendations, and reports link back to the appointment (D-51).
 
 ### 5.3 After the appointment
-The user gives a mandatory 1–5 star rating; written feedback is optional (D-10). Time limit and enforcement: `PENDING DISCUSSION` (P-07-10).
+The user is asked for an optional 1–5 star rating with optional written feedback, and can skip or close the request and rate later (D-10). Time limit: `PENDING DISCUSSION` (P-07-10).
 
 ### 5.4 Cancel or reschedule
 | Situation | What the user gets | Source |
@@ -109,7 +109,7 @@ New appointments cannot be booked while the astrologer's DND is active, and the 
 | # | Rule | Source |
 |---|------|--------|
 | R-07-01 | An appointment has no dispute option. | D-09 |
-| R-07-02 | After the appointment, a 1–5 star rating is mandatory; written feedback is optional; the user cannot edit or delete a submitted review. | D-10 |
+| R-07-02 | After the appointment, the user is asked for a 1–5 star rating; rating and written feedback are optional; the request can be skipped or closed, and the user can rate later; the user cannot edit or delete a submitted review. | D-10 |
 | R-07-03 | A remedy prescribed or attached during an appointment must also appear in the user's Remedy Tracker. | D-11 → [16](16_REMEDY_TRACKER.md) |
 | R-07-04 | An existing confirmed appointment remains valid when the astrologer activates DND / Planned Unavailability; new bookings are not possible during DND. *(Rule text updated 2026-11-20 with the D-30 amendment.)* | D-30 |
 | R-07-05 | Appointments are voice-only; 15 or 30 minutes; bookable within a rolling 90-day horizon. | D-40 |
@@ -127,7 +127,7 @@ New appointments cannot be booked while the astrologer's DND is active, and the 
 | Case | Behaviour |
 |------|-----------|
 | User wants to dispute an appointment | No dispute option (D-09) |
-| Consultation completed | Mandatory rating; optional written feedback (D-10) |
+| Consultation completed | Optional rating and written feedback; can be skipped or closed (D-10) |
 | Payment not completed within 10 minutes | Slot released (D-40) |
 | Two users select the same slot | Only one booking succeeds (D-40) |
 | Astrologer activates DND after the booking | Appointment remains valid (D-30) |
@@ -186,7 +186,7 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 ## 12. Acceptance criteria
 
 - [ ] No dispute option is offered for an appointment (D-09).
-- [ ] After an appointment, the user must give a 1–5 rating; written feedback is optional; the review cannot be edited or deleted by the user (D-10).
+- [ ] After an appointment, the user can give a 1–5 rating, skip it or close it; written feedback is optional; the review cannot be edited or deleted by the user (D-10).
 - [ ] A remedy prescribed or attached during an appointment appears in the Remedy Tracker (D-11).
 - [ ] Confirmed appointments remain valid when the astrologer activates DND; no new booking is possible during DND (D-30).
 - [ ] Voice-only, 15/30-minute appointments are bookable within 90 days and confirmed immediately on payment; the slot is held for 10 minutes and cannot be double-booked; the booked price is kept (D-40).
@@ -202,3 +202,4 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | 2026-11-19 | D-30 added (astrologer DND / Planned Unavailability: booked appointments cancelled with full refund; dates blocked). D-28 referenced. R-07-04 added. |
 | 2026-11-19 | Referenced D-32 (refunds to Wallet) and D-38 (no bookings during astrologer DND). |
 | 2026-11-20 | Aligned with the Astrologer App (X-17, X-18, X-19): D-10 and D-30 re-quoted (amended); D-40 – D-43 added; R-07-02 and R-07-04 updated; R-07-05 – R-07-13 added; P-07-01 – P-07-03, P-07-07, P-07-09 Resolved; P-07-04 – P-07-06, P-07-10 partially answered. D-33, D-37, D-51 referenced. |
+| 2026-12-22 | D-10 re-quoted (amended — rating optional, with Skip and Close; correction US-26). §5, R-07-02, §8 and acceptance criteria updated. |

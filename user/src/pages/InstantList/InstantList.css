@@ -36,7 +36,6 @@
 
 /* Compact astrologer rows */
 :root .il-page .il-sub { display:flex; justify-content:space-between; align-items:center; gap:8px 16px; flex-wrap:wrap; color:var(--subtle); font-size:14px; }
-:root .il-page .il-wallet b { color:var(--ink); }
 :root .il-page .il-sec { margin:14px 0 8px; font-size:20px; }
 :root .il-page .il-tab { max-width:none; }
 :root .il-page .ir-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
@@ -75,9 +74,7 @@
 :root .il-page .ir-nl { display:inline-flex; align-items:center; gap:5px; }
 @media (max-width:480px) { :root .il-page .il-tab { padding:0 6px; font-size:14px; white-space:nowrap; } }
 
-/* Both / Call / Chat choice, and what each astrologer is available for */
-:root .il-page .il-svc { margin:4px 0 0; }
-:root .il-page .il-svc button { min-height:44px; padding:0 22px; }
+/* What each astrologer is available for */
 :root .il-page .ir-avs { display:flex; flex-wrap:wrap; gap:2px 12px; font-size:12px; font-weight:600; }
 :root .il-page .ir-av { display:inline-flex; align-items:center; gap:5px; color:var(--subtle); }
 :root .il-page .ir-av::before { content:""; width:8px; height:8px; border-radius:50%; box-sizing:border-box; border:1.5px solid currentColor; }

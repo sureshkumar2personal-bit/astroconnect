@@ -54,7 +54,7 @@ and raising a Platform Complaint.
 | D-06 | A purchased slot can be **used immediately or held** for later. There is **no waiting period**: the user can submit a question immediately after purchase. **Holding a slot does not pause or extend** its expiry period. |
 | D-07 | A purchased question slot must be used by the **earlier of (1) 7 days from its purchase date and (2) the campaign expiry date**. An unused slot **expires automatically** at that point. **No refund** is given for an expired unused slot, even if expiry reminders were sent. *(Amended 2026-11-19.)* |
 | D-08 | Text Questions have a **dispute** option. A dispute can be raised **within 7 days after receiving the astrologer's answer**; its purpose is to **request an additional answer**. |
-| D-17 | Immediately after a Text Question answer is delivered, the user gives a **mandatory** rating (1–5 stars); a written review is **optional**. Rating and review do not block or prevent a dispute. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support. *(Amended 2026-11-20: rating mandatory — Astrologer AD-40, X-18; supersedes "Users can rate (1–5 stars) and review a Text Question answer immediately after it is delivered".)* |
+| D-17 | Immediately after a Text Question answer is delivered, the user is asked for a rating (1–5 stars); the rating and the written review are both **optional**. The user can **skip** or **close** the rating request and rate later. Rating and review do not block or prevent a dispute. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support. *(Amended 2026-11-20: rating mandatory — Astrologer AD-40, X-18; supersedes "Users can rate (1–5 stars) and review a Text Question answer immediately after it is delivered".)* *(Amended 2026-12-22: rating optional, with Skip and Close — correction US-26; supersedes "the user gives a **mandatory** rating (1–5 stars)". Astrologer AD-40 still says mandatory and is not aligned yet.)* |
 | D-18 | The astrologer must answer a submitted Text Question within **30 days** (IST calendar days, D-28). If it is not answered within the deadline, the system automatically cancels the question and the user is refunded. |
 | D-19 | **Disputes:** one dispute per question, raised within 7 days after the answer (D-08). The astrologer answers the dispute once, within **3 days**; if it is not answered within 3 days, the dispute moves to **Admin Review**. No further dispute can be raised after the dispute answer. |
 | D-20 | **Campaigns and pricing (user view):** a campaign offers General only, Personal only, or both. General Questions are answered without the user's Horoscope/Birth Chart; Personal Questions are answered based on it. General and Personal have separate prices and optional, separate discounts (maximum 99%). The user sees the **original price, discount percentage, and final payable price**. A special or occasion-based campaign uses the same campaign workflow and always carries a clear **Special Campaign label/type**; the label is **mandatory**. Open Questions (asked without a campaign) also offer General and Personal. *(Amended 2026-11-20: Special Campaign label mandatory — Astrologer AD-26, X-25; supersedes "shown as a normal campaign with an optional special title/label, not as a separate workflow".)* |
@@ -117,7 +117,7 @@ and raising a Platform Complaint.
 5. If the astrologer prescribes or attaches a remedy, it also appears in the Remedy Tracker (D-11 → [16](16_REMEDY_TRACKER.md)).
 
 ### 5.4 Rate and review
-Immediately after the answer is delivered, the user gives a mandatory rating (1–5 stars); a written review is optional; this does not block a dispute. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support (D-17).
+Immediately after the answer is delivered, the user is asked for an optional rating (1–5 stars) with an optional written review, and can skip or close the request and rate later; this does not block a dispute. A submitted review cannot be edited or deleted by the user; changes are requested through Platform Support (D-17).
 
 ### 5.5 Raise a dispute
 1. Within 7 days after the answer, the user can raise one dispute to request an additional answer (D-08, D-19).
@@ -178,7 +178,7 @@ P-11-01. Content confirmed for those screens:
 | R-06-11 | A dispute must be raised within 7 days after the user receives the astrologer's answer (IST calendar days). | D-08, D-28 |
 | R-06-12 | The purpose of a dispute is to request an additional answer. | D-08 |
 | R-06-13 | A remedy prescribed or attached in an answer or dispute answer must also appear in the user's Remedy Tracker. | D-11 → [16](16_REMEDY_TRACKER.md) |
-| R-06-14 | A rating (1–5) is mandatory immediately after the answer; a written review is optional; neither blocks a dispute; the user cannot edit or delete a submitted review. | D-17 |
+| R-06-14 | The user is asked for a rating (1–5) immediately after the answer; rating and written review are optional; the request can be skipped or closed, and the user can rate later; neither blocks a dispute; the user cannot edit or delete a submitted review. | D-17 |
 | R-06-15 | The astrologer must answer within 30 days; otherwise the question is automatically cancelled and refunded. | D-18 |
 | R-06-16 | One dispute per question; the astrologer answers it once within 3 days, otherwise it moves to Admin Review; no further dispute after the dispute answer. | D-19 |
 | R-06-17 | Prices show original price, discount percentage, and final payable price; General and Personal have separate prices and optional discounts (maximum 99%). | D-20 |
@@ -303,7 +303,7 @@ Retired: P-06-01 (→ D-31); P-06-02 (→ D-06, D-07); P-06-04 (→ D-21); P-06-
 - [ ] A user can submit a question immediately after purchasing a slot, or hold it; holding does not pause or extend expiry (D-06).
 - [ ] An unused slot expires at the earlier of 7 days from purchase and campaign expiry, without refund (D-07).
 - [ ] A dispute must be raised within 7 days after the answer and requests an additional answer (D-08).
-- [ ] A rating (1–5) is required immediately after the answer, a written review is optional, neither blocks a dispute, and the user cannot edit or delete the review (D-17).
+- [ ] A rating (1–5) is requested immediately after the answer and can be skipped or closed, a written review is optional, neither blocks a dispute, and the user cannot edit or delete the review (D-17).
 - [ ] Unanswered questions are automatically cancelled and refunded after 30 days (D-18).
 - [ ] One dispute per question, answered within 3 days or moved to Admin Review (D-19).
 - [ ] Prices show original price, discount percentage, and final payable price; Special Campaigns always show a clear Special Campaign label/type (D-20).
@@ -333,3 +333,4 @@ Retired: P-06-01 (→ D-31); P-06-02 (→ D-06, D-07); P-06-04 (→ D-21); P-06-
 | 2026-11-19 | D-34, D-35, D-39 added; D-32, D-33, D-37, D-38 referenced. P-06-06 and P-06-14 Resolved. X-12 and AD-73 user-side alignment added (§5.8, §5.9). New §5.10; R-06-30 – R-06-33 added. |
 | 2026-11-19 | X-05 resolved: §5.11 (correction requested by the astrologer, user side), R-06-34, an edge case, and an acceptance criterion added, referencing Astrologer AD-35 (amended: no General-to-Personal upgrade). |
 | 2026-11-20 | Aligned with the Astrologer App (X-16, X-18, X-25): D-17, D-20, D-21 re-quoted (amended — mandatory rating; mandatory Special Campaign label; refund on campaign cancellation). §5.1, §5.4, §5.7, R-06-14, R-06-18, R-06-19, R-06-29, edge cases, and acceptance criteria updated. |
+| 2026-12-22 | D-17 re-quoted (amended — rating optional, with Skip and Close; correction US-26). §5, R-06-14 and acceptance criteria updated. |

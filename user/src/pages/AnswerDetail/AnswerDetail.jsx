@@ -6,10 +6,10 @@ import { useGoBack } from "../../components/BackButton/BackButton";
 function AnswerDetail() {
   const app = useApp();
   const goBack = useGoBack("/activity");
-  const { needRate, rate } = app.ans;
-  // A rating is required right after an answer is delivered (D-17).
+  const { needRate, rateSkipped, rate } = app.ans;
+  // Ask for an optional rating when an answer is opened, unless the user skipped it (D-17).
   useEffect(() => {
-    if (needRate && !app.dlgOn) rate();
+    if (needRate && !rateSkipped && !app.dlgOn) rate();
   }, [needRate, app.ans.id]);
   return (
     <div className="answer-detail-page page">
@@ -66,7 +66,7 @@ function AnswerDetail() {
                 ))}
               </div>
             ) : null}
-            {app.ans.rated ? <div className="u-13">{"Your rating: "}{app.ans.stars}{" · reviews cannot be edited or deleted"}</div> : <div><button className="btn-p" onClick={app.ans.rate}>Rate this answer (required)</button></div>}
+            {app.ans.rated ? <div className="u-13">{"Your rating: "}{app.ans.stars}{" · reviews cannot be edited or deleted"}</div> : <div><button className="btn-p" onClick={app.ans.rate}>Rate this answer</button></div>}
             <button className="card hov answer-detail-4" onClick={app.goRemedy}>
               <span className="answer-detail-5">REMEDY ATTACHED</span>
               <span className="answer-detail-6">Open the Remedy Tracker to see the remedy attached to this answer.</span>

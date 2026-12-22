@@ -35,8 +35,9 @@ export default function Security({ s, set, toast }) {
       </Group>
       <H>Login methods</H>
       <Group>
-        <Row icon="key" label="Mobile / email + password" sub="Sign in with your verified contact and password." right={<Badge tone="ok">Active</Badge>} />
-        <Row icon="globe" label="Google" sub={s.googleLinked ? "Linked to priya.raman@gmail.com. Sign in with one tap." : "Link Google to sign in with one tap."} right={<><Badge tone={s.googleLinked ? "ok" : "nt"}>{s.googleLinked ? "Linked" : "Not linked"}</Badge><button className="pf-btn2" onClick={() => set({ modal: "google" })}>Manage</button></>} />
+        <Row icon="device" label="Mobile number" sub={s.mobile ? <>{mobM(s.mobile)}<br />Sign in with this number and your password.</> : "Not added"} right={s.mobile ? <Badge tone="ok">On</Badge> : null} />
+        <Row icon="google" label="Google" sub={s.googleLinked ? <>priya.raman@gmail.com<br />Sign in with one tap, no password.</> : "Link your Google account to sign in with one tap, no password."} right={<><Badge tone={s.googleLinked ? "ok" : "nt"}>{s.googleLinked ? "Linked" : "Not linked"}</Badge><button className="pf-btn2" aria-label={s.googleLinked ? "Unlink Google" : "Link Google"} onClick={() => set({ modal: "google" })}>{s.googleLinked ? "Unlink" : "Link"}</button></>} />
+        {s.email ? <div className="pf-pad pf-mut">You can also use your email with the same password.</div> : null}
       </Group>
       <H>Login activity</H>
       <Group>

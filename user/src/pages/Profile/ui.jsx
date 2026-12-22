@@ -28,6 +28,15 @@ const PATHS = {
   book: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10",
   clock: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3 2",
 };
+// Google's own logo colours; used instead of a line icon so Google is recognised at once.
+const GoogleLogo = ({ size = 20 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    <path fill="#4285F4" d="M22.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h5.9a5.05 5.05 0 0 1-2.19 3.31v2.75h3.54c2.07-1.91 3.25-4.72 3.25-8.09Z" />
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.54-2.75c-.98.66-2.24 1.05-3.74 1.05-2.87 0-5.31-1.94-6.18-4.55H2.17v2.84A11 11 0 0 0 12 23Z" />
+    <path fill="#FBBC05" d="M5.82 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.17a11 11 0 0 0 0 9.88l3.65-2.84Z" />
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.96 10.96 0 0 0 12 1 11 11 0 0 0 2.17 7.06L5.82 9.9C6.69 7.3 9.13 5.38 12 5.38Z" />
+  </svg>
+);
 export const Ic = ({ n, size = 20, w = 1.8 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[n]} /></svg>
 );
@@ -42,7 +51,7 @@ export const Switch = ({ on, label, onClick, locked }) => (
 export function Row({ icon, tone, label, sub, right, onClick, chev, expanded, children }) {
   const inner = (
     <>
-      {icon ? <span className={"pf-ico" + (tone ? " " + tone : "")}><Ic n={icon} /></span> : null}
+      {icon ? <span className={"pf-ico" + (tone ? " " + tone : "")}>{icon === "google" ? <GoogleLogo /> : <Ic n={icon} />}</span> : null}
       <span className="pf-rt"><span className="pf-t">{label}</span>{sub ? <span className="pf-mut">{sub}</span> : null}</span>
       {right}
       {chev ? <span className={"pf-chev" + (expanded ? " open" : "")}><Ic n="chev" size={18} /></span> : null}

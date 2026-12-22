@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine } from "./walletData";
 import { focusKeys, focusIndex } from "../../components/FocusRow/focusRow";
+import { useApp } from "../../context/AppContext";
 import "./Wallet.css";
 import BackButton from "../../components/BackButton/BackButton";
 
@@ -11,7 +12,7 @@ const TITLES = { add: "Add Money", withdraw: "Withdraw", txn: "Transaction detai
 
 // Wallet: balance, add money, withdraw, payout methods, transaction history and statement download. Prototype data only: nothing is charged or sent.
 function Wallet() {
-  const [balance, setBalance] = useState(2500);
+  const { walletNow: balance, walletChange } = useApp(); // the same balance the navbar and payments use
   const [txns, setTxns] = useState(SEED_TXNS);
   const [banks, setBanks] = useState([{ id: "b1", ...SEED_BANK }]); // a user can save many bank accounts
   const [editId, setEditId] = useState(null);
@@ -153,10 +154,10 @@ function Wallet() {
     later(() => {
       if (isAdd) {
         const t = addTxn("recharge", "Wallet Recharge", num, "Successful", { party: "Payment gateway", purpose: "Wallet recharge", method: "Payment gateway" });
-        setBalance((b) => b + num); setDone({ ref: t.ref, amt: num }); setStep("done");
+        walletChange(num); setDone({ ref: t.ref, amt: num }); setStep("done");
       } else {
         const t = addTxn("withdraw", "Withdrawal", -num, "Pending", { party: payLabel, purpose: "Withdrawal to your account", method: "Bank / UPI transfer" });
-        setBalance((b) => b - num); setDone({ ref: t.ref, amt: num }); setStep("done");
+        walletChange(-num); setDone({ ref: t.ref, amt: num }); setStep("done");
         later(() => { setTxns((l) => l.map((x) => (x.ref === t.ref ? { ...x, status: "Successful" } : x))); flash("Withdrawal of " + inr(num) + " completed"); }, 5000);
       }
     }, 900);

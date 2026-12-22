@@ -79,9 +79,9 @@ export default function Sheets({ s, set, toast, onLogout }) {
     );
   }
   if (m === "google") return (
-    <Sheet title="Google login" onClose={close} label="Manage Google login">
-      <div className="pf-mut">{s.googleLinked ? "Unlinking Google means you will sign in with your mobile/email and password. Your account and data stay the same." : "Link your Google account to sign in without a password."}</div>
-      <Btns><button className="pf-btn2" onClick={close}>Close</button><button className="pf-btn" onClick={() => { set({ googleLinked: !s.googleLinked, modal: "" }); toast(s.googleLinked ? "Google unlinked" : "Google linked"); }}>{s.googleLinked ? "Unlink Google" : "Link Google"}</button></Btns>
+    <Sheet title={s.googleLinked ? "Unlink Google?" : "Link Google?"} onClose={close} label="Google login">
+      <div className="pf-mut">{s.googleLinked ? "You will sign in with your mobile number and password instead. Your account and data stay the same." : "You can then sign in with one tap, without a password."}</div>
+      <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={() => { set({ googleLinked: !s.googleLinked, modal: "" }); toast(s.googleLinked ? "Google unlinked" : "Google linked"); }}>{s.googleLinked ? "Unlink Google" : "Link Google"}</button></Btns>
     </Sheet>
   );
   if (m === "logout") return (
@@ -105,7 +105,7 @@ export default function Sheets({ s, set, toast, onLogout }) {
   );
   if (m === "consent") return (
     <Sheet title="Share Kundli for selected paid services?" onClose={close} label="Kundli sharing consent">
-      <div className="pf-mut">Your Kundli is shared only with the astrologer you book, only for that paid service, and each share appears in Sharing History.</div>
+      <div className="pf-mut">Your Kundli is shared only with the astrologer you book, and only for that paid service.</div>
       <label className="pf-ck"><input type="checkbox" checked={s.consentOn} onChange={() => set({ consentOn: !s.consentOn })} /><span className="pf-t">I consent to this.</span></label>
       <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" disabled={!s.consentOn} onClick={() => { set({ kundliPaid: true, modal: "" }); toast("Kundli sharing allowed for selected paid services"); }}>Allow</button></Btns>
     </Sheet>

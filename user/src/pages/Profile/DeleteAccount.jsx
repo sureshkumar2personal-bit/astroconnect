@@ -1,12 +1,15 @@
 import React from "react";
 import { IMPACT, DELETE_REASONS } from "./profileData";
 import { useOpenTicketCount } from "../../data/supportStore";
+import { useApp } from "../../context/AppContext";
+import { inr } from "../Wallet/walletData";
 import { Group, Row, H, Note, Badge, Field, Ic } from "./ui";
 
 // Delete (permanent): impact review, then two more confirmations. Simulated: nothing is changed.
 export default function DeleteAccount({ s, set }) {
   const open = useOpenTicketCount();
-  const impact = IMPACT.map((r) => (r[0] === "Open support tickets" ? [r[0], open ? open + (open === 1 ? " ticket is open" : " tickets are open") : "None", open] : r));
+  const { walletNow } = useApp();
+  const impact = IMPACT.map((r) => (r[0] === "Open support tickets" ? [r[0], open ? open + (open === 1 ? " ticket is open" : " tickets are open") : "None", open] : r[0] === "Wallet balance" ? [r[0], walletNow > 0 ? inr(walletNow) + " remaining" : "None", walletNow > 0 ? 1 : 0] : r));
   return (
     <>
       {s.delDone ? <Note tone="w">Deletion request recorded.</Note> : null}
