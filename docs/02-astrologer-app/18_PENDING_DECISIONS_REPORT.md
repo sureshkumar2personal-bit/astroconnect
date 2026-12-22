@@ -34,7 +34,7 @@ not present in the repository. They stay Open until the text is supplied.
 
 | ID | Item | Module |
 |----|------|--------|
-| AP-GL-02 | Placement of Audience, Ratings & Reviews, Analytics, Content Management, Settings, Help & Support, Remedy Tracker within the five tabs; exact Wallet placement inside Earnings (M5) | [03](03_GLOBAL_NAVIGATION.md) |
+| AP-GL-02 | Placement of Audience, Ratings & Reviews, Analytics, Content Management, Settings, Help & Support, Remedy Tracker within the main tabs; exact Wallet placement inside Earnings (M5) | [03](03_GLOBAL_NAVIGATION.md) |
 | AP-05-01 | User late-cancellation percentage and calculation; also used for User no-shows (M1). The 12-hour policy itself is recorded in AD-99. | [05](05_APPOINTMENTS.md) |
 | AP-08-01 | Definition of Pending Balance (M4) | [08](08_WALLET_AND_EARNINGS.md) |
 | AP-08-02 | Text Questions commission rate (M2) | [08](08_WALLET_AND_EARNINGS.md) |

@@ -603,28 +603,32 @@
 }
 
 .ac-ticker { overflow: hidden; }
-.ac-ticker__view {
-  position: relative; overflow: hidden; min-height: 24px; padding: 4px 0;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+.ac-ticker__list {
+  list-style: none; margin: 0; padding: 4px 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
 }
-.ac-ticker__track { display: flex; width: max-content; animation: ac-ticker-scroll var(--ticker-secs, 60s) linear infinite; will-change: transform; }
+.ac-ticker__slot { min-width: 0; }
+.ac-ticker__msg { animation: ac-ticker-blink 2.4s ease-in-out var(--blink-delay, 0s) infinite; }
 .ac-ticker__msg {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding-right: 64px;
-  font-size: 14.5px; font-weight: 500; color: var(--text); text-decoration: none;
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px 0;
+  font-size: 14px; font-weight: 500; color: var(--text); text-decoration: none;
 }
-.ac-ticker__msg:hover span { text-decoration: underline; }
-.ac-ticker__msg svg { flex: none; color: var(--heading); }
-.ac-ticker__msg--urgent svg { color: var(--danger); }
-.ac-ticker__msg--pending svg { color: var(--accent); }
-.ac-ticker.is-paused .ac-ticker__track { animation-play-state: paused; }
-@keyframes ac-ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (max-width: 600px) {
-  .ac-ticker__msg { font-size: 12.5px; gap: 6px; padding-right: 44px; }
+.ac-ticker__msg:hover .ac-ticker__text { text-decoration: underline; }
+.ac-ticker__msg svg { flex: none; color: var(--accent); }
+.ac-ticker__num {
+  flex: none; color: var(--heading); font-size: 13px; font-weight: 700;
 }
-@media (prefers-reduced-motion: reduce) {
-  .ac-ticker__track { animation: none; width: auto; }
-  .ac-ticker__view { overflow-x: auto; }
+.ac-ticker__num::after { content: "."; }
+.ac-ticker__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-ticker__text b { color: var(--heading); font-weight: 600; }
+.ac-ticker.is-paused .ac-ticker__msg { animation: none; }
+@keyframes ac-ticker-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+@media (max-width: 760px) {
+  .ac-ticker__list { gap: 8px; }
+  .ac-ticker__msg { font-size: 12px; gap: 5px; }
 }
 .ac-qa__short { display: none; }
 

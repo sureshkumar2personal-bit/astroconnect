@@ -92,28 +92,6 @@ export default function AnalyticsCalls({ D, P, s, cur = '' }) {
           </div>
         </div>
       </div>
-      <div className="block">
-        <h3 className="bt bt-gap">Instant Call vs Instant Chat</h3>
-        <DataTable cmp cols={['Metric', ['Instant Call', 'r'], ['Change', 'r'], ['Instant Chat', 'r'], ['Change', 'r']]}
-          rows={cmp.map((m) => ({ key: m.k, cells: [m.k, [<b key="a">{m.a}</b>, 'r num'], [<Chg key="ac" c={m.ac} />, 'r'], [<b key="b">{m.b}</b>, 'r num'], [<Chg key="bc" c={m.bc} />, 'r']] }))} />
-      </div>
-      <div className="block">
-        <div className="tools">
-          <div><h3 className="bt">Request details</h3><p className="bs">{(sSel != null ? P.coarse[sSel].long : P.label) + ' · ' + (f === 'all' ? 'both services' : svcName)}</p></div>
-          {sSel != null && <button type="button" className="xbtn" onClick={() => { setSi(null); pg.reset(); }}>Show whole period <span aria-hidden="true">×</span></button>}
-        </div>
-        {list.length ? (
-          <>
-            <DataTable cols={['Request', 'Service', 'Client', 'Time', 'Outcome', ['Minutes', 'r'], ['Gross', 'r']]}
-              rows={list.slice(0, pg.lim).map((x) => ({
-                key: x.id,
-                cells: [[x.id, 'muted num'], <span key="s" className="svc"><i className="sw" style={{ background: x.svc === 'call' ? C.c4 : C.c3 }} />{x.svc === 'call' ? 'Instant Call' : 'Instant Chat'}</span>,
-                  <b key="c">{x.client}</b>, [dl(x.day) + ', ' + hm(x.hour, x.min), 'num'], <Pill key="o" s={x.out} label={SLAB[x.out]} />, [x.mins ? x.mins + ' min' : '—', 'r num'], [x.gross ? r(x.gross) : '—', 'r num']],
-              }))} />
-            <TableFoot shown={pg.lim} total={list.length} noun="requests" onMore={pg.more} />
-          </>
-        ) : <div className="empty">No requests {sSel != null ? 'in this ' + P.unit : P.word}.</div>}
-      </div>
     </section>
   );
 }

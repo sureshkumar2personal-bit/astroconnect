@@ -63,16 +63,14 @@ export default function AnalyticsLive({ D, P, cur = '' }) {
               const on = open === x.id;
               return (
                 <div key={x.id} className={'lrow' + (on ? ' on' : '')}>
-                  <div className="lrh" role="button" tabIndex={0} aria-expanded={on} aria-label={`${on ? 'Collapse' : 'Expand'} ${x.title}`}
-                    onClick={() => toggle(x.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(x.id); } }}>
+                  <div className="lrh">
                     <span className="lt"><span className="t">{x.title}</span><span className="m">{when(x)} · {n(x.participants)} participants · {n(x.comments)} comments</span></span>
                     <span className="hm muted lsm">{when(x)}</span>
                     <span className="n num hm">{n(x.participants)}</span>
                     <span className="n num hm">{n(x.comments)}</span>
                     <span className="n num">{n(peakOf(x))}<small>peak</small></span>
-                    <RowChevron open={on} />
+                    <span />
                   </div>
-                  {on && detail(x)}
                 </div>
               );
             })}

@@ -84,7 +84,6 @@ export default function PostsList({ s, ui }) {
         })}
         {visible.length === 0 && <div className="cs-empty">No posts here yet. <button type="button" className="cs-link" onClick={() => C.startNew('general')}>Create a post</button></div>}
       </div>
-      <div className="cs-pfoot">Showing {visible.length} post{visible.length === 1 ? '' : 's'} · scheduled first (soonest), then published (newest), then drafts</div>
     </>
   );
 }

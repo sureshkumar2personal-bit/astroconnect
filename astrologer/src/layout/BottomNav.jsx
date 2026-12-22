@@ -1,7 +1,7 @@
 import Icon from '@/components/ui/Icon.jsx';
 import { mainNav, navHref } from '@/data/mockHome.js';
 
-// Mobile navigation: exactly five tabs (AD-03). Home and My Work navigate.
+// Mobile navigation: four tabs (Profile moved to the header profile menu). Home and My Work navigate.
 export default function BottomNav({ active = 'home' }) {
   return (
     <nav aria-label="Main" className="ac-bottomnav">

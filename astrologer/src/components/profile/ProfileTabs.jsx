@@ -1,4 +1,4 @@
-// The six profile sections as one horizontal tab bar (reference "AstroConnect – Astrologer My Profile").
+// The six profile sections, shown as three grouped tabs (reference "AstroConnect – Astrologer My Profile").
 // Shared by the profile view and Edit Profile. When they do not fit in one row, the tabs wrap onto further rows.
 // Section structure: AD-79 – AD-85 (docs/02-astrologer-app/04_PROFILE_AND_VERIFICATION.md).
 export const PROFILE_TABS = [
@@ -10,18 +10,28 @@ export const PROFILE_TABS = [
   { key: 'services', label: 'Service Overview', desc: 'Shortcuts to your services. Pricing and availability are managed in each service.' },
 ];
 
+// The six sections are grouped into three tabs so the page needs fewer clicks.
+// Each section keeps its own card and its own Edit screen (AD-79).
+export const PROFILE_GROUPS = [
+  { key: 'about', label: 'About', sections: ['personal', 'professional', 'expertise'] },
+  { key: 'documents', label: 'Media & Documents', sections: ['media', 'verification'] },
+  { key: 'services', label: 'Services', sections: ['services'] },
+];
+
 export const tabOf = (key) => PROFILE_TABS.find((t) => t.key === key) || null;
-export const stepOf = (key) => `Section ${PROFILE_TABS.findIndex((t) => t.key === key) + 1} of ${PROFILE_TABS.length}`;
+export const groupOf = (key) => PROFILE_GROUPS.find((g) => g.key === key || g.sections.includes(key)) || PROFILE_GROUPS[0];
+export const stepOf = (key) => groupOf(key).label;
 
 /** The tab shown when the profile is opened again (e.g. after Save Changes or Cancel). */
-export const lastTab = { key: 'personal' };
+export const lastTab = { key: 'about' };
 
-/** flags: { [key]: title } — a small dot on that tab (e.g. a verification still under review). */
+/** current: a group key or section key. flags: { [groupKey]: title } — a small dot on that tab. */
 export default function ProfileTabs({ current, onPick, flags = {} }) {
+  const active = groupOf(current).key;
   return (
     <div className="pf-tabs" role="tablist" aria-label="Profile sections">
-      {PROFILE_TABS.map((t) => {
-        const on = t.key === current;
+      {PROFILE_GROUPS.map((t) => {
+        const on = t.key === active;
         return (
           <button
             key={t.key}
