@@ -6,7 +6,7 @@ export const CITIES = ["Visakhapatnam, Andhra Pradesh","Vijayawada, Andhra Prade
 export const placeStr = (p) => { const v = String(p.place == null ? "" : p.place).trim(); if (/^\d+$/.test(v)) { const pl = PLACES[Number(v)]; return pl ? pl.join(", ") + ", India" : ""; } return v; };
 // A small number from the place text, used only by the mock chart.
 const placeSeed = (p) => { const v = String(p.place == null ? "" : p.place); if (/^\d+$/.test(v)) return +v; let h = 0; for (const c of v) h = (h * 31 + c.charCodeAt(0)) % 6; return h; };
-export const RELS = ["Son", "Daughter", "Husband", "Wife", "Father", "Mother", "Brother", "Sister", "Other Family Relationship"];
+export const RELS = ["Son", "Daughter", "Husband", "Wife", "Father", "Mother", "Brother", "Sister", "Others"];
 export const CHARTS = ["Rasi", "Navamsa", "Hora", "Drekkana", "Chandra"];
 export const TYPES = ["Self", "Family Member", "Other"];
 export const SEED_PROFILES = [
@@ -25,6 +25,9 @@ export const ini = (n) => (n || "?").split(" ").map((x) => x[0]).slice(0, 2).joi
 export const fmtD = (s) => { if (!s) return "—"; const p = s.split("-"); return +p[2] + " " + MON[+p[1] - 1] + " " + p[0]; };
 export const fmtT = (p) => { if (p.unk) return "Time unknown"; if (!p.time) return "—"; let [h, m] = p.time.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m).padStart(2, "0") + " " + ap; };
 export const typeLbl = (p) => (p.type === "Self" ? "Self" : p.type === "Family Member" ? "Family · " + p.rel : "Other" + (p.rel && p.rel !== "Other" ? " · " + p.rel : ""));
+// Birth certificate, birth chart and horoscope files: JPG, PNG or PDF (D-13), up to DOC_MAX_MB. Returns an error text, or "" when the file is allowed.
+export const DOC_MAX_MB = 5;
+export const docFileErr = (f) => (!/\.(jpe?g|png|pdf)$/i.test(f.name) ? "Only JPG, PNG or PDF files are allowed." : f.size > DOC_MAX_MB * 1048576 ? "That file is larger than " + DOC_MAX_MB + " MB." : "");
 export const fsize = (f) => (f.size > 1048576 ? (f.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB");
 
 // Derived (mock) Kundli details for one profile.

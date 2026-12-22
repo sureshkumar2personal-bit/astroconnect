@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { useApp } from "../../context/AppContext";
 import { ini, mobM, emM, LANGS, PHOTO_TYPES, PHOTO_MAX_MB, verifyStart } from "./profileData";
-import { Group, Row, Badge, Field, Ic } from "./ui";
+import { Group, Row, Field, Ic } from "./ui";
 import { useProfiles, setProfiles, setDocs } from "../../data/savedProfiles";
 import PlaceField from "../../components/PlaceField/PlaceField";
 
@@ -49,8 +49,8 @@ export default function EditProfileScreen({ s, set, toast, go }) {
           <Field id="pf-e1" label="Full name"><input id="pf-e1" className="pf-inp" value={ed.name} onChange={(e) => { setEd({ name: e.target.value }); set({ nameErr: false }); }} /></Field>
           {s.nameErr ? <div className="pf-err">Full name is required.</div> : null}
         </div>
-        <Row icon="phone" label={<span className="pf-mut">Mobile number</span>} sub={s.mobile ? mobM(s.mobile) : "Not added"} right={<><Badge tone="ok">Verified</Badge><button className="pf-btn2" onClick={() => set(verifyStart(s, "mobile"))}>{s.mobile ? "Change" : "Add"}</button></>} />
-        <Row icon="mail" label={<span className="pf-mut">Email address</span>} sub={s.email ? emM(s.email) : "Not added"} right={<><Badge tone="ok">Verified</Badge><button className="pf-btn2" onClick={() => set(verifyStart(s, "email"))}>{s.email ? "Change" : "Add"}</button></>} />
+        <Row icon="phone" label={<span className="pf-mut">Mobile number</span>} sub={s.mobile ? mobM(s.mobile) : "Not added"} right={<button className="pf-btn2" onClick={() => set(verifyStart(s, "mobile"))}>{s.mobile ? "Change" : "Add"}</button>} />
+        <Row icon="mail" label={<span className="pf-mut">Email address</span>} sub={s.email ? emM(s.email) : "Not added"} right={<button className="pf-btn2" onClick={() => set(verifyStart(s, "email"))}>{s.email ? "Change" : "Add"}</button>} />
         <div className="pf-pad">
           <Field id="pf-e4" label="Gender"><select id="pf-e4" className="pf-inp" value={ed.gender} onChange={(e) => setEd({ gender: e.target.value })}><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></Field>
           <Field id="pf-e5" label="Date of birth"><input id="pf-e5" type="date" className="pf-inp" max={new Date().toISOString().slice(0, 10)} value={ed.dob} onChange={(e) => setEd({ dob: e.target.value })} /></Field>

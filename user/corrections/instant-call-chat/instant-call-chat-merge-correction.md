@@ -14,7 +14,7 @@ Instant Call and Instant Chat were two separate tabs showing the same astrologer
 3. The price line shows both rates: "Call ₹52/min · Chat ₹34/min · min 5 min".
 4. A **busy** astrologer row has a small **Call | Chat** switch. Notify me, the waiting-list count and **Join Waiting List** apply to the chosen service. If the user is already on that astrologer's waiting list, the switch starts on that service.
 5. The old addresses `/user/services/call` and `/user/services/chat` both open the merged tab, so the links from Home, Services and the booking pages still work. History stays at `/user/services/history`.
-6. Tab switches are still history steps, so Back retraces them (see `back-button-correction.md`, fifth correction).
+6. Tab switches are still history steps, so Back retraces them (see `../navigation/back-button-correction.md`, fifth correction).
 
 ## 3. Files changed (all under `user/src/pages/`)
 

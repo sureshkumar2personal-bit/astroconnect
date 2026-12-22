@@ -15,8 +15,8 @@ export default function Security({ s, set, toast }) {
     <>
       <H>Contact information</H>
       <Group>
-        <Row icon="phone" label={<span className="pf-mut">Mobile number</span>} sub={s.mobile ? mobM(s.mobile) : "Not added"} right={<>{s.mobile ? <Badge tone="ok">Verified</Badge> : null}<button className="pf-btn2" onClick={() => startVerify("mobile")}>{s.mobile ? "Change" : "Add"}</button></>} />
-        <Row icon="mail" label={<span className="pf-mut">Email address</span>} sub={s.email ? emM(s.email) : "Not added"} right={<>{s.email ? <Badge tone="ok">Verified</Badge> : null}<button className="pf-btn2" onClick={() => startVerify("email")}>{s.email ? "Change" : "Add"}</button></>} />
+        <Row icon="phone" label={<span className="pf-mut">Mobile number</span>} sub={s.mobile ? mobM(s.mobile) : "Not added"} right={<button className="pf-btn2" onClick={() => startVerify("mobile")}>{s.mobile ? "Change" : "Add"}</button>} />
+        <Row icon="mail" label={<span className="pf-mut">Email address</span>} sub={s.email ? emM(s.email) : "Not added"} right={<button className="pf-btn2" onClick={() => startVerify("email")}>{s.email ? "Change" : "Add"}</button>} />
         <Row label="Lost access to your mobile or email?" onClick={() => set({ modal: "recover" })} chev />
       </Group>
       <H>Password &amp; recovery</H>

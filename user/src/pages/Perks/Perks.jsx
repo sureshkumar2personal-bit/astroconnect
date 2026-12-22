@@ -640,6 +640,7 @@ function Perks() {
         ["Auto-renew", s.auto ? "On" : "Off"],
       ];
       const pays = perk.pay.filter((x) => x.r === s.id);
+      const offers = OFFERS.filter((o) => o.by === s.a);
       return (
         <>
           <h2 className="pk-h2">Subscription details</h2>
@@ -650,6 +651,8 @@ function Perks() {
           <div className="pk-kv"><span>Posts unlocked</span><span>{TN.slice(0, TIER_RANK[s.tier]).join(", ") + " & Subscribers Only · " + plural(unlocked, "post")}</span></div>
           {pays.length ? <h3 className="pk-dh">Payments</h3> : null}
           {pays.map((x, i) => <div key={i} className="pk-kv"><span>{"Payment · " + fmtDate(x.d)}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
+          {offers.length ? <h3 className="pk-dh">Offers from this astrologer</h3> : null}
+          {offers.map((o) => <div key={o.id} className="pk-kv pk-ofr"><span>{o.t}<small>{"Sold separately · " + o.inc}</small></span><span><b>{inr(o.p)}</b>{o.orig > o.p ? <s>{inr(o.orig)}</s> : null}<button className="btn-g pk-sm" aria-label={"View offer: " + o.t} onClick={() => setModal({ k: "offer", id: o.id })}>View offer</button></span></div>)}
           <div className="pk-acts">{close}</div>
         </>
       );

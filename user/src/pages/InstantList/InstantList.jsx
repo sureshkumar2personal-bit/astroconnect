@@ -5,6 +5,7 @@ import { FiltersDrawer, GROUPS, EMPTY_F, matchF, nSel } from "../Explore/Explore
 import { useInstant } from "../Instant/InstantContext";
 import InstantRow from "../Instant/InstantRow";
 import InstantHistory from "../Instant/InstantHistory";
+import { offersService } from "../../data/instantRates";
 import { inr } from "../Instant/instantUtils";
 import "./InstantList.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
@@ -16,6 +17,8 @@ const KINDS = {
 };
 // Call and Chat share one list (each row has both buttons); /services/call and /services/chat open the same tab.
 const TABS = [["call", "Instant Call & Chat"], ["history", "History"]];
+// Service choice above the list: Both shows everyone; Call or Chat keeps astrologers who take that service.
+const SVCS = [["both", "Both"], ["call", "Call"], ["chat", "Chat"]];
 const SORTS = [["rec", "Recommended"], ["rating", "Highest rated"], ["exp", "Most experienced"], ["fol", "Most followed"]];
 const GROUPS_I = GROUPS.filter((g) => g.key !== "avail");
 
@@ -29,6 +32,7 @@ function InstantList() {
   const k = KINDS[kind];
   const tab = kind === "history" ? "history" : "call";
   const [q, setQ] = useState("");
+  const [svc, setSvc] = useState("both");
   const [sort, setSort] = useState("rec");
   const [filters, setFilters] = useState(EMPTY_F());
   const [draft, setDraft] = useState(EMPTY_F());
@@ -44,16 +48,16 @@ function InstantList() {
   const fCount = nSel(filters);
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const hay = (a) => [a.name, a.spec, a.specLabel].concat(a.topics, a.langList, a.expertise).join(" ").toLowerCase();
-  const pass = (a) => words.every((w) => hay(a).indexOf(w) > -1) && matchF(a, filters);
+  const pass = (a) => words.every((w) => hay(a).indexOf(w) > -1) && matchF(a, filters) && (svc === "both" || offersService(a.id, svc));
   const rank = (a) => (a.sub || a.fol ? 1 : 0);
   const sortFn = (x, y) => (sort === "rating" ? Number(y.ratingAvg) - Number(x.ratingAvg) : sort === "exp" ? y.yearsN - x.yearsN : sort === "fol" ? y.followersN - x.followersN : rank(y) - rank(x) || Number(y.ratingAvg) - Number(x.ratingAvg));
   const all = app.exCards.filter(pass);
   const available = all.filter((a) => a.avail === "Online").sort(sortFn);
   const busy = all.filter((a) => a.avail === "Busy").sort(sortFn);
   const wa = inst.wait ? app.exCards.find((a) => a.id === inst.wait.astroId) : null;
-  const clearAll = () => { setQ(""); setFilters(EMPTY_F()); };
+  const clearAll = () => { setSvc("both"); setQ(""); setFilters(EMPTY_F()); };
   const status = () => navigate("/services/instant/waiting");
-  const begin = (a, mode, svc) => inst.begin(a, svc, mode);
+  const begin = (a, mode, service) => inst.begin(a, service, mode);
   return (
     <div className="explore-page xp-page page il-page">
       <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
@@ -78,6 +82,7 @@ function InstantList() {
               <button className="btn-p il-b" onClick={status}>View status</button>
             </div>
           ) : null}
+          <div className="ir-sw il-svc" role="group" aria-label="Show astrologers for">{SVCS.map(([key, label]) => (<button key={key} type="button" aria-pressed={svc === key} className={svc === key ? "on" : ""} onClick={() => setSvc(key)}>{label}</button>))}</div>
           <div className="il-tools">
             <label className="il-search">
               <span className="sr-only">Search astrologers</span>
@@ -96,7 +101,7 @@ function InstantList() {
             <section aria-label="Busy astrologers">
               <h2 className="il-sec">Busy Astrologers</h2>
               <p className="il-note"><b>Join Waiting List</b> holds your place in line. It is free to wait and you pay only when your turn starts. <b>Notify me</b> is a free alert: it does not hold a place.</p>
-              <div className="ir-list">{busy.map((a) => (<InstantRow key={a.id} a={a} busy inst={inst} onStatus={status} onBegin={begin} />))}</div>
+              <div className="ir-list">{busy.map((a) => (<InstantRow key={a.id + svc} a={a} busy prefer={svc === "both" ? "" : svc} inst={inst} onStatus={status} onBegin={begin} />))}</div>
             </section>
           ) : null}
         </>
