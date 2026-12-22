@@ -1,11 +1,12 @@
 # User App — Handoff note
 
-Last updated: 2026-12-21 · Branch: `user-side`
+Last updated: 2026-12-22 · Branch: `user-side`
 
 ## Where things stand
-- All of today's work is committed and merged: commit `36570e7`, PR #99, merge commit `70c9b0c` on `main`. `user-side`, local `main` and `origin/main` are all at `70c9b0c`. Nothing else is uncommitted except this note.
-- Notes and test results for each correction are in `corrections/` (one file per correction).
-- Done today (all clicked through in the Orca browser, build passing):
+- `main` is at `3137b4f` (PR #100). `user-side` has the 2026-12-22 work on top of it; no pull request yet.
+- **Committed on `user-side` (2026-12-22):** items 2, 6, 7, 8, 9, 11, 15 and 24 (code in `src/pages/` Kundli, Profile, Appointment, Perks, Instant, InstantList and `src/data/instantRates.js`), their notes, `corrections/` sorted into folders, the tracker spreadsheet and its Markdown copy `corrections/CORRECTION_TRACKER.md` (update both together), and this note. Build and browser checks passed; dark mode not tested. **Uncommitted:** the model rule in the root `CLAUDE.md` (Opus 5.6), a shared file that needs its own commit and an approved branch.
+- Notes and test results for each correction are in `corrections/`, one file per correction, in a folder per section: `birth-profiles/`, `profile/`, `privacy/`, `subscriptions/`, `instant-call-chat/`, `navigation/`. Add a folder when a new section gets its first note.
+- Done 2026-12-21 (all clicked through in the Orca browser, build passing):
   - Back button goes to the previous page; Home post back; Instant details Back and tabs as history steps.
   - Navbar Profile tab removed. Profile page: My Activity group, "Verified" text, Default Language and Reminder rows removed; Saved Posts moved up and renamed.
   - Kundli: Myself / Family / Others tabs; Add form has no Other button and an optional relationship text field.
@@ -27,19 +28,12 @@ Last updated: 2026-12-21 · Branch: `user-side`
 - New back buttons: use `useGoBack(fallback)` from `BackButton.jsx`; don't hard-code a page.
 - Inner steps (tabs, an opened post, form steps): use `useStep` so the browser's back button also returns one step at a time.
 
-## Next: the user's 28-item correction list (status at end of day)
-- **Done (3):** 1 duplicate Profile in navbar, 4 Myself/Family/Others differentiation, 19 Default Language and Reminder rows.
-- **Partly (9):**
-  - 2 Verified label: still shown beside Mobile and Email on Edit Profile and Login & Security.
-  - 3 OTP before mobile change: done with a code to the current contact; check it matches what the user wants.
-  - 5 Place of birth search: done; Appointment and Perks forms not clicked.
-  - 6 Upload limits: type limit on Kundli uploads, no size limit yet.
-  - 9 "Others" with relationship text: the Add form has no Other button (user asked); the item wording may need rechecking.
-  - 11 Profile Visibility: checkboxes gone; the "Profile visibility" heading and Fine-tune row remain.
-  - 15 View Details: benefits and payments shown; offers not (no offer data on the plan).
-  - 24 Instant merge: one tab with Call Now / Chat Now; no "Both" selection and no new availability indicators.
-  - 28 Duplicate My Activity in More: the Profile group is gone; More still has one "Activity" entry. Confirm which one is meant.
-- **Not started (14):** 7 lock Myself type, 8 no same profile as Myself and Family, 10 sharing consent, 12 wallet/payment privacy note, 13 privacy/data controls consistency, 14 My Activity duplicates, 16 Contents collapsed display, 17 subscription benefits and Perks redesign, 18 simplify login methods, 22 Need Your Attention, 25 wallet balance in Profile, 26 Skip and Close on Ratings and Reviews, 27 redesign Services (plus the Edit Profile "Verified" badge on a contact that is "Not added").
+## Next: the user's 28-item correction list (status on 2026-12-22)
+- **Done (13):** 1 duplicate Profile in navbar, 4 Myself/Family/Others differentiation, 7 lock Myself type, 8 no same profile as Myself and Family (not checked in Appointment booking or Edit Profile), 19 Default Language and Reminder rows.
+  Also done: 2 Verified label, 3 OTP before mobile change (codes simulated), 5 Place of birth search (Appointment and Perks place fields not tested), 6 upload limits (5 MB; not the Perks Ask form), 9 Others with relationship text, 11 Profile Visibility, 15 offers in View Details, 24 Instant Both choice and availability (sample data; list only, not the astrologer profile).
+- **Partly (1):** 28 Duplicate My Activity in More: the Profile group is gone; More still has one "Activity" entry. Confirm which one is meant.
+- **Not started (11):** 10 sharing consent, 12 wallet/payment privacy note, 13 privacy/data controls consistency, 14 My Activity duplicates, 16 Contents collapsed display, 17 subscription benefits and Perks redesign, 18 simplify login methods, 22 Need Your Attention, 25 wallet balance in Profile, 26 Skip and Close on Ratings and Reviews, 27 redesign Services.
 - **Waiting on a decision (3):** 20 Home quotes backend or API, 21 Runner functions keep or remove (which functions?), 23 confirm service designs with Deepak Sir.
 - Start of next session: read this note, run the sync in `.claude/rules/git.md` (6.2) before coding, then pick the next item (research, plan, approval, then implement).
-- Keep this note up to date at the end of each task (see `CLAUDE.md` in this folder).
+- When a work item or fix is completed, update `corrections/CORRECTION_TRACKER.md` in the same task (tick, section, counts, progress bar, date, note link), and the spreadsheet with it.
+- Update this note only when the user asks or is moving to another computer, tab or session (see `CLAUDE.md` in this folder).

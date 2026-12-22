@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
-import { rateOf, minTotal, MIN_PREPAID } from "../../data/instantRates";
+import { rateOf, offersService, MIN_PREPAID } from "../../data/instantRates";
 import { consultedBefore } from "./instantHistoryData";
 import { WAIT_LIMIT } from "./InstantContext";
 import { inr } from "./instantUtils";
@@ -10,9 +10,10 @@ const Bell = () => (<svg width="15" height="15" viewBox="0 0 24 24" fill="none" 
 
 // One astrologer on the Instant list. The section heading says Available or Busy, so the row does not repeat it.
 // Price is the astrologer's own rate for this service. Busy rows offer a free alert (Notify me) and the waiting list (Join Waiting List).
-export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
-  // Available rows have both Call Now and Chat Now. A busy row has a Call | Chat switch: Notify me and the waiting list apply to the chosen service.
-  const [kind, setKind] = useState(() => (inst.wait && inst.wait.astroId === a.id ? inst.wait.kind : "call"));
+export default function InstantRow({ a, busy, prefer, inst, onStatus, onBegin }) {
+  // Available rows have a button for each service the astrologer takes now (Call Now, Chat Now). A busy row has a Call | Chat switch: Notify me and the waiting list apply to the chosen service.
+  const [kind, setKind] = useState(() => (inst.wait && inst.wait.astroId === a.id ? inst.wait.kind : prefer && offersService(a.id, prefer) ? prefer : offersService(a.id, "call") ? "call" : "chat"));
+  const kinds = ["call", "chat"].filter((k) => offersService(a.id, k));
   const tier = a.sub ? ((/^(\w+) plan/.exec(a.planText || "") || [])[1] || "Plan") : "";
   const n = inst.waitingCount(a.id), kc = inst.kindCount(a.id, kind);
   const mine = inst.wait && inst.wait.astroId === a.id;
@@ -27,18 +28,19 @@ export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
             <span className="ir-badges">{a.fol && !a.sub ? <i className="ir-b">Following</i> : null}{tier ? <i className="ir-b plan">{tier}</i> : null}{a.isNew ? <i className="ir-b new">New</i> : null}</span></div>
           <div className="ir-spec">{a.specLabel}</div>
           <div className="ir-meta"><span><b><Star />{a.ratingAvg}</b> ({a.ratingN})</span><span>{a.langList.join(", ")}</span>{consultedBefore(a.id) ? <span className="ir-cb">Consulted before</span> : null}</div>
-          <div className="ir-price"><b>{"Call " + inr(rateOf(a.id, "call")) + "/min"}</b><span className="ir-dot"> · </span><b>{"Chat " + inr(rateOf(a.id, "chat")) + "/min"}</b><small>{" · min " + MIN_PREPAID + " min"}</small></div>
+          <div className="ir-avs">{["call", "chat"].map((k) => { const st = !kinds.includes(k) ? "off" : busy ? "busy" : "ok"; return <span key={k} className={"ir-av " + st}>{(k === "call" ? "Call " : "Chat ") + (st === "ok" ? "available" : st === "busy" ? "busy" : "not available")}</span>; })}</div>
+          <div className="ir-price">{kinds.map((k, i) => (<React.Fragment key={k}>{i ? <span className="ir-dot"> · </span> : null}<b>{(k === "call" ? "Call " : "Chat ") + inr(rateOf(a.id, k)) + "/min"}</b></React.Fragment>))}<small>{" · min " + MIN_PREPAID + " min"}</small></div>
         </div>
         {busy ? null : (
           <div className="ir-ctas">
-            <button className="btn-p ir-cta" onClick={() => onBegin(a, "book", "call")}>Call Now</button>
-            <button className="btn-p ir-cta ir-cta-o" onClick={() => onBegin(a, "book", "chat")}>Chat Now</button>
+            {kinds.includes("call") ? <button className="btn-p ir-cta" onClick={() => onBegin(a, "book", "call")}>Call Now</button> : null}
+            {kinds.includes("chat") ? <button className="btn-p ir-cta ir-cta-o" onClick={() => onBegin(a, "book", "chat")}>Chat Now</button> : null}
           </div>
         )}
       </div>
       {busy ? (
         <div className="ir-wait">
-          <div className="ir-sw" role="group" aria-label="Wait for a call or a chat">{["call", "chat"].map((k) => (<button key={k} type="button" aria-pressed={kind === k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{k === "call" ? "Call" : "Chat"}</button>))}</div>
+          <div className="ir-sw" role="group" aria-label="Wait for a call or a chat">{kinds.map((k) => (<button key={k} type="button" aria-pressed={kind === k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{k === "call" ? "Call" : "Chat"}</button>))}</div>
           <div className="ir-wl" role="img" aria-label={n + " of " + WAIT_LIMIT + " waiting list places filled"}>
             <span className="il-boxes" aria-hidden="true">{Array.from({ length: WAIT_LIMIT }, (_, i) => (<i key={i} className={i < n ? "il-box on" : "il-box"} />))}</span>
             <span>{full ? "Waiting list full (" + WAIT_LIMIT + " of " + WAIT_LIMIT + "). Try Notify me." : kc + " waiting for a " + kind + " · " + (WAIT_LIMIT - n) + (WAIT_LIMIT - n === 1 ? " place" : " places") + " left" + (mine ? " · You’re #" + inst.myPos : "")}</span>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useProfiles, useDocs } from "../../data/savedProfiles";
-import { placeStr, RELS, CHARTS, TYPES, SEED_SHARES, ini, fmtD, fmtT, fsize, describe, chartCells } from "./kundliData";
+import { placeStr, RELS, CHARTS, TYPES, SEED_SHARES, ini, fmtD, fmtT, fsize, DOC_MAX_MB, docFileErr, describe, chartCells } from "./kundliData";
 import "./Kundli.css";
 import PlaceField from "../../components/PlaceField/PlaceField";
 import { useGoBack, useStep } from "../../components/BackButton/BackButton";
@@ -10,10 +10,15 @@ const Ic = ({ d, size = 18, w = 1.9 }) => (<svg width={size} height={size} viewB
 const P = { plus: "M12 5v14M5 12h14", eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3", back: "M15 18l-6-6 6-6", doc: "M7 3h7l5 5v13H7zM14 3v5h5", up: "M12 16V5M7 10l5-5 5 5M5 20h14", star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" };
 const blank = (type = "Self") => ({ id: "n" + Date.now(), type, rel: type === "Self" ? "Self" : type === "Family Member" ? "Son" : "", gender: "", name: "", dob: "", time: "", unk: false, place: "", sample: false });
 
+// Two profiles are the same person when the full name (ignoring capitals and extra spaces) and the date of birth match.
+const nameKey = (n) => (n || "").trim().replace(/\s+/g, " ").toLowerCase();
+const samePerson = (a, b) => a.dob === b.dob && nameKey(a.name) === nameKey(b.name);
+
 // The list is split into three tabs by profile type.
-// "Other Family Relationship" in the Family Member list opens a text field for the exact relationship.
-const OTHER_REL = "Other Family Relationship";
-// The Add form offers Self and Family Member; "Other" is shown only when editing an existing Other profile.
+// "Others" in the Family Member list opens a text field for the exact relationship.
+const OTHER_REL = "Others";
+// The form offers Self and Family Member; "Other" is shown only when the profile being added or edited is an Other one.
+// Only one Self profile is allowed: Self is hidden once it exists, and the Self profile itself keeps its type.
 const FORM_TYPES = ["Self", "Family Member"];
 const KD_TABS = [["Self", "Myself"], ["Family Member", "Family"], ["Other", "Others"]];
 const KD_EMPTY = { "Self": "You have not added your own birth details yet.", "Family Member": "No family members added yet.", "Other": "No other birth profiles added yet." };
@@ -27,6 +32,7 @@ function Kundli() {
   const mode = seg[0] === "new" ? "new" : seg[0] ? (seg[1] === "edit" ? "edit" : "view") : "list";
   const pid = seg[0] && seg[0] !== "new" ? seg[0] : null;
   const [profiles, setProfiles] = useProfiles();
+  const selfProf = profiles.find((p) => p.type === "Self");
   const [docs, setDocs] = useDocs();
   const [shares] = useState(SEED_SHARES);
   const [bf, setBf] = useState(blank());
@@ -35,6 +41,7 @@ function Kundli() {
   // The tab is a history step, so Back retraces tab changes one at a time.
   const [tab, setTab] = useStep("kdTab", "Self");
   const [docOpen, setDocOpen] = useState("");
+  const [docErr, setDocErr] = useState("");
   const [delId, setDelId] = useState("");
   const [menu, setMenu] = useState("");
   const [toast, setToast] = useState("");
@@ -42,9 +49,9 @@ function Kundli() {
   const flash = (m) => { setToast(m); clearTimeout(tt.current); tt.current = setTimeout(() => setToast(""), 2600); };
   useEffect(() => () => clearTimeout(tt.current), []);
   useEffect(() => {
-    if (mode === "new") { setBf(blank(navState && navState.type ? navState.type : "Self")); setBErr(""); }
+    if (mode === "new") { const t = navState && navState.type ? navState.type : "Self"; setBf(blank(t === "Self" && selfProf ? "Family Member" : t)); setBErr(""); }
     if (mode === "edit") { const p = profiles.find((x) => x.id === pid); if (p) setBf(p.type === "Family Member" && !RELS.includes(p.rel) ? { ...p, place: placeStr(p), rel: OTHER_REL, relOther: p.rel } : { ...p, place: placeStr(p) }); setBErr(""); }
-    if (mode === "view") { setChart("Rasi"); setDocOpen(""); }
+    if (mode === "view") { setChart("Rasi"); setDocOpen(""); setDocErr(""); }
   }, [mode, pid]);
   useEffect(() => {
     if (!menu) return undefined;
@@ -62,6 +69,8 @@ function Kundli() {
 
   const prof = profiles.find((p) => p.id === pid);
   const shown = profiles.filter((p) => p.type === tab);
+  const typeLocked = mode === "edit" && !!prof && prof.type === "Self";
+  const typeOpts = (bf.type === "Other" ? TYPES : FORM_TYPES).filter((t) => t !== "Self" || !selfProf);
   // Back returns to the previous page. Screens opened from inside Birth Profiles carry { kd: true },
   // so Save / Cancel / Delete also step back to it; opened from elsewhere they go to the parent screen.
   const goBack = useGoBack(mode === "list" ? "/profile" : mode === "edit" ? "/kundli/" + pid : "/kundli");
@@ -75,12 +84,15 @@ function Kundli() {
     const { relOther, ...rest } = bf;
     const rel = bf.type === "Self" ? "Self" : bf.type === "Family Member" && bf.rel === OTHER_REL ? (relOther || "").trim() || OTHER_REL : bf.rel || (bf.type === "Other" ? "Other" : bf.rel);
     const fixed = { ...rest, name: bf.name.trim(), time: bf.unk ? "" : bf.time, rel };
+    if (fixed.type === "Self" && selfProf && selfProf.id !== fixed.id) { setBErr("You already have a Myself profile. Choose another profile type."); return; }
+    const dup = profiles.find((p) => p.id !== fixed.id && samePerson(p, fixed));
+    if (dup) { setBErr("This person is already saved as " + KD_TABS.find(([t]) => t === dup.type)[1] + "."); return; }
     if (mode === "edit") { setProfiles((l) => l.map((p) => (p.id === fixed.id ? fixed : p))); flash("Profile updated. Kundli refreshed."); leave("/kundli/" + fixed.id); }
     else { setProfiles((l) => l.concat([fixed])); setDocs((d) => ({ ...d, [fixed.id]: [] })); flash("Profile saved. Kundli generated."); leave("/kundli"); }
   };
   const upload = (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    if (!/\.(jpe?g|png|pdf)$/i.test(f.name)) { flash("Only JPG, PNG or PDF files are allowed"); return; }
+    const err = docFileErr(f); setDocErr(err); if (err) return;
     setDocs((d) => ({ ...d, [pid]: (d[pid] || []).concat([{ name: f.name, size: fsize(f) }]) })); flash("Document added");
   };
   const confirmDelete = () => { setProfiles((l) => l.filter((p) => p.id !== delId)); setDelId(""); flash("Birth profile deleted"); if (mode === "view") leave("/kundli"); };
@@ -119,7 +131,7 @@ function Kundli() {
           {mode === "list" ? (
             <>
               <div className="kd-top"><button className="kd-ib" aria-label="Back" onClick={goBack}><Ic d={P.back} size={20} /></button><h1>Birth Profiles &amp; Kundli</h1></div>
-              <div className="kd-listhead"><h2 className="kd-h">{"Saved birth profiles (" + profiles.length + ")"}</h2><button className="kd-btn" onClick={() => open("/kundli/new", tab)}><Ic d={P.plus} />Add Birth Profile</button></div>
+              <div className="kd-listhead"><h2 className="kd-h">{"Saved birth profiles (" + profiles.length + ")"}</h2>{tab === "Self" && selfProf ? null : <button className="kd-btn" onClick={() => open("/kundli/new", tab)}><Ic d={P.plus} />Add Birth Profile</button>}</div>
               <div className="kd-pills kd-tabs" role="tablist" aria-label="Profile type">{KD_TABS.map(([t, label]) => (<button key={t} role="tab" aria-selected={tab === t} className={"kd-pill" + (tab === t ? " on" : "")} onClick={() => setTab(t)}>{label + " (" + profiles.filter((p) => p.type === t).length + ")"}</button>))}</div>
               {shown.length ? <div className="kd-panel kd-list kd-rows">{shown.map(card)}</div> : (<div className="kd-empty"><span className="kd-eico"><Ic d={P.star} size={26} /></span><div className="kd-t">No profiles here yet</div><div className="kd-mut">{KD_EMPTY[tab]}</div><button className="kd-btn" onClick={() => open("/kundli/new", tab)}>Add Birth Profile</button></div>)}
             </>
@@ -130,7 +142,7 @@ function Kundli() {
               {head(mode === "edit" ? "Edit Birth Profile" : "Add Birth Profile", mode === "edit" ? "/kundli/" + pid : "/kundli")}
               {mode === "edit" && !prof ? <div className="kd-note">This profile was not found.</div> : (
                 <section className="kd-panel kd-form">
-                  <div className="kd-fld"><span className="kd-lbl">Profile type</span><div className="kd-seg">{(bf.type === "Other" ? TYPES : FORM_TYPES).map((t) => (<button key={t} className={bf.type === t ? "on" : ""} aria-pressed={bf.type === t} onClick={() => setType(t)}>{t}</button>))}</div></div>
+                  <div className="kd-fld"><span className="kd-lbl">Profile type</span>{typeLocked ? <div className="kd-t">Myself</div> : <div className="kd-seg">{typeOpts.map((t) => (<button key={t} className={bf.type === t ? "on" : ""} aria-pressed={bf.type === t} onClick={() => setType(t)}>{t}</button>))}</div>}</div>
                   {bf.type === "Family Member" ? (<div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b0">Relationship</label><select id="kd-b0" className="kd-inp" value={bf.rel} onChange={(e) => setF("rel", e.target.value)}>{RELS.map((r) => (<option key={r}>{r}</option>))}</select></div>) : null}
                   {bf.type === "Family Member" && bf.rel === OTHER_REL ? (<div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b0r">Specify the relationship (optional)</label><input id="kd-b0r" className="kd-inp" maxLength={30} placeholder="e.g. Cousin, Aunt" value={bf.relOther || ""} onChange={(e) => setF("relOther", e.target.value)} /></div>) : null}
                   {bf.type === "Other" ? (<div className="kd-fld"><label className="kd-lbl" htmlFor="kd-b0o">Relationship / label (optional)</label><input id="kd-b0o" className="kd-inp" placeholder="e.g. Friend, Colleague" value={bf.rel} onChange={(e) => setF("rel", e.target.value)} /></div>) : null}
@@ -182,7 +194,7 @@ function Kundli() {
                       </div>
                     ))}
                     {myDocs.length === 0 ? <div className="kd-pad kd-mut">No documents uploaded.</div> : null}
-                    <div className="kd-pad"><label className="kd-btn2 kd-file"><Ic d={P.up} size={16} />Upload JPG, PNG or PDF<input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={upload} /></label><div className="kd-mut">Documents are separate from the generated Kundli.</div></div>
+                    <div className="kd-pad"><label className="kd-btn2 kd-file"><Ic d={P.up} size={16} />Upload JPG, PNG or PDF<input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={upload} /></label>{docErr ? <div className="kd-err" role="alert">{docErr}</div> : null}<div className="kd-mut">{"Up to " + DOC_MAX_MB + " MB per file. Documents are separate from the generated Kundli."}</div></div>
                   </section>
 
                   <h2 className="kd-h">Sharing history &amp; consent</h2>

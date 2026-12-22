@@ -43,6 +43,10 @@
 :root .perks-page button.pk-pr:hover, :root .perks-page button.pk-pr:focus-visible { background: rgba(var(--gl), .14); }
 :root .perks-page button.pk-pr span:first-child { color: var(--ink); }
 :root .perks-page button.pk-pr i { font-style: normal; margin-left: 10px; color: var(--acc); }
+:root .perks-page .pk-ofr { align-items: center; }
+:root .perks-page .pk-ofr small { display: block; font-size: 13px; }
+:root .perks-page .pk-ofr span:last-child { display: flex; align-items: center; justify-content: flex-end; gap: 4px 8px; flex-wrap: wrap; }
+:root .perks-page .pk-ofr s { color: var(--subtle); font-size: 13px; }
 :root .perks-page .pk-dh { margin: 16px 0 4px; font-size: 16px; color: var(--em); }
 :root .perks-page .pk-bar { height: 6px; border-radius: 9px; background: rgba(var(--ln), .25); overflow: hidden; margin: 4px 0; }
 :root .perks-page .pk-bar i { display: block; height: 100%; background: var(--acc2); }

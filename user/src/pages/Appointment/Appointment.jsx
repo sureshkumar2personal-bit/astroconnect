@@ -6,6 +6,7 @@ import AppointmentSession from "./AppointmentSession";
 import { apptHelpers } from "./appointmentData";
 import { focusKeys } from "../../components/FocusRow/focusRow";
 import { getProfiles, subscribeProfiles, placeText, addProfileFromDetails, CITIES } from "../../data/savedProfiles";
+import { DOC_MAX_MB, docFileErr } from "../Kundli/kundliData";
 import "./Appointment.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
 
@@ -457,13 +458,13 @@ class Appointment extends Component {
         onPick: (e) => {
           const p = savedProfiles.find((x) => x.id === e.target.value);
           if (!p) { setM(i, { profileId: '', horo: '' }); return; }
-          setM(i, { profileId: p.id, name: p.name, dob: p.dob, tob: p.unk ? '' : (p.time || ''), tobUnknown: !!p.unk, pob: placeText(p), horo: 'Saved horoscope · ' + p.name });
+          setM(i, { profileId: p.id, name: p.name, dob: p.dob, tob: p.unk ? '' : (p.time || ''), tobUnknown: !!p.unk, pob: placeText(p), horo: 'Saved horoscope · ' + p.name, horoErr: '' });
         },
         name: f.name, dob: f.dob, tob: f.tob, pob: f.pob, tobUnknown: f.tobUnknown, notes: f.notes, hasHoro: !!f.horo, horoName: f.horo,
         onName: (e) => editM(i, { name: e.target.value }), onDob: (e) => editM(i, { dob: e.target.value }), onTob: (e) => editM(i, { tob: e.target.value }),
         onPob: (e) => editM(i, { pob: e.target.value }), onNotes: (e) => setM(i, { notes: e.target.value }),
         onTobUnknown: (e) => editM(i, { tobUnknown: e.target.checked, tob: e.target.checked ? '' : f.tob }),
-        onHoro: (e) => { const fl = e.target.files && e.target.files[0]; setM(i, { horo: fl ? fl.name : '', profileId: '' }); }, clearHoro: () => setM(i, { horo: '', profileId: '' }),
+        onHoro: (e) => { const fl = e.target.files && e.target.files[0]; const err = fl ? docFileErr(fl) : ''; if (err) { e.target.value = ''; setM(i, { horoErr: err }); return; } setM(i, { horo: fl ? fl.name : '', profileId: '', horoErr: '' }); }, horoErr: f.horoErr, clearHoro: () => setM(i, { horo: '', profileId: '', horoErr: '' }),
         showMore: more, toggleMore: () => set({ moreP: Object.assign({}, st.moreP, { [i]: !more }) }), moreLabel: more ? 'Hide birth time, place and horoscope' : '+ Add birth time, place or horoscope (optional)',
         purposes: PURPOSES.map((l) => ({ label: l, on: f.purpose === l, pick: () => setM(i, { purpose: l }) })),
         errName: bad && !f.name.trim(), errDob: bad && !f.dob, errPurpose: bad && !f.purpose,
@@ -966,7 +967,9 @@ Appointment.prototype.render = function render() {
             <div className="f"><label htmlFor={"pob" + m.i}>Place of birth</label><input id={"pob" + m.i} className="ta" type="text" placeholder="City, state, country" list="f-places" value={m.pob} onChange={m.onPob} /></div>
           </div>
           <div className="f"><span className="lbl">Horoscope</span>
-            <input className="ta" type="file" accept="image/*,.pdf" aria-label="Upload horoscope" onChange={m.onHoro} />
+            <input className="ta" type="file" accept=".jpg,.jpeg,.png,.pdf" aria-label="Upload horoscope" onChange={m.onHoro} />
+            {m.horoErr ? (<div className="ferr" role="alert">{m.horoErr}</div>) : null}
+            <div className="fhint">{"JPG, PNG or PDF, up to " + DOC_MAX_MB + " MB."}</div>
             {m.hasHoro ? (<div className="fhint">Attached: {m.horoName} <button type="button" className="link" style={{ minHeight: "44px" }} onClick={m.clearHoro}>Remove</button></div>) : null}</div>
         </>) : null}
         <div className="f"><span className="lbl">Consultation purpose <span className="req">*</span></span>

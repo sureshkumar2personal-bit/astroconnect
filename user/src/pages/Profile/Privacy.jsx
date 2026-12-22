@@ -1,11 +1,9 @@
 import React from "react";
-import { VIS_LABELS, audOpts, DATA_LABELS } from "./profileData";
+import { DATA_LABELS } from "./profileData";
 import { Group, Row, H, Note, Switch } from "./ui";
 
-// Privacy & Visibility: audiences, controls, blocked accounts, data and Kundli consent (D-37). Prototype only.
+// Privacy & Visibility: controls, blocked accounts, data and Kundli consent (D-37). Prototype only.
 export default function Privacy({ s, set, toast, later }) {
-  const a = s.aud;
-  const opts = audOpts(a);
   const sw = (on, label, desc, fn) => (<div className="pf-row" key={label}><span className="pf-rt"><span className="pf-t">{label}</span>{desc ? <span className="pf-mut">{desc}</span> : null}</span><Switch on={on} label={label} onClick={fn} /></div>);
   const reqData = () => {
     if (s.dataStatus === 1 || s.dataStatus === 2) return;
@@ -14,19 +12,6 @@ export default function Privacy({ s, set, toast, later }) {
   };
   return (
     <>
-      <H>Profile visibility</H>
-      <Group>
-        <Row label="Fine-tune what each audience sees" onClick={() => set({ visOpen: !s.visOpen })} chev expanded={s.visOpen} />
-        {s.visOpen ? (
-          <div className="pf-vis">
-            {VIS_LABELS.map((l, i) => {
-              let v = s.vis["v" + i]; if (!opts.includes(v)) v = opts[0];
-              return (<div className="pf-row" key={l}><label htmlFor={"pf-vis" + i} className="pf-t">{l}</label><select id={"pf-vis" + i} className="pf-inp pf-sel" value={v} onChange={(e) => set({ vis: { ...s.vis, ["v" + i]: e.target.value } })}>{opts.map((o) => (<option key={o}>{o}</option>))}</select></div>);
-            })}
-          </div>
-        ) : null}
-      </Group>
-      <Note>Wallet, payments and account details are never visible to others.</Note>
       <H>Privacy controls</H>
       <Group>
         {sw(s.onlyFirst, "Show only first name to astrologers", "", () => set({ onlyFirst: !s.onlyFirst }))}
@@ -39,6 +24,7 @@ export default function Privacy({ s, set, toast, later }) {
           </div>
         ) : null}
       </Group>
+      <Note>Wallet, payments and account details are never visible to others.</Note>
       <H>Data &amp; consent</H>
       <Group>
         {sw(s.analytics, "Usage analytics", "", () => set({ analytics: !s.analytics }))}
