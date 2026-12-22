@@ -70,7 +70,6 @@ export const mainNav = [
   { key: 'work', label: 'My Work', icon: 'briefcase' },
   { key: 'live', label: 'Live', icon: 'live' },
   { key: 'earnings', label: 'Earnings', icon: 'coins' },
-  { key: 'profile', label: 'Profile', icon: 'user' },
 ];
 
 export const navHref = { home: '#/', work: '#/work', live: '#/live', earnings: '#/earnings', profile: '#/profile' };

@@ -55,8 +55,12 @@ export default function AnalyticsContent({ D, P, s, cur = '' }) {
   const avgV = posts.length ? totV / posts.length : 0;
   const avgE = posts.reduce((a, p) => a + p.likes + p.comments, 0) / Math.max(1, totV) * 100;
   const avgEP = postsP.length ? postsP.reduce((a, p) => a + p.likes + p.comments, 0) / Math.max(1, totVP) * 100 : null;
-  const filters = [['all', 'All'], ...Object.keys(TYPES).map((k) => [k, k === 'general' ? 'General Posts' : TYPES[k]])];
-  const fl = (s.cFilter === 'all' ? posts.slice() : posts.filter((p) => typeOf(p) === s.cFilter))
+  // Grouped type filter: All · General Posts · Predictions (one chip; a compact picker narrows it to Daily / Weekly / Monthly / Special).
+  const PRED = ['daily', 'weekly', 'monthly', 'special'];
+  const isPred = s.cFilter === 'pred' || PRED.includes(s.cFilter);
+  const count = (id) => (id === 'all' ? posts.length : id === 'pred' ? posts.filter((p) => typeOf(p) !== 'general').length : posts.filter((p) => typeOf(p) === id).length);
+  const filters = [['all', 'All'], ['general', 'General Posts'], ['pred', 'Predictions']];
+  const fl = (s.cFilter === 'all' ? posts.slice() : s.cFilter === 'pred' ? posts.filter((p) => typeOf(p) !== 'general') : posts.filter((p) => typeOf(p) === s.cFilter))
     .sort((a, b) => (s.cSort === 'eng' ? eng(b) - eng(a) : b[s.cSort] - a[s.cSort]));
   const toggle = (id) => setOpenId((v) => (v === id ? null : id));
 
@@ -69,19 +73,30 @@ export default function AnalyticsContent({ D, P, s, cur = '' }) {
         <Stat name="Engagement rate" val={avgE.toFixed(1) + '%'} chg={avgEP == null ? chg(0, null) : chg(Math.round(avgE * 10), Math.round(avgEP * 10), false, (v) => (v / 10).toFixed(1) + '%')} sub="(likes + comments) ÷ views" />
       </div>
       <div className="block">
-        <div className="tools tools--col">
-          <div className="chips" role="group" aria-label="Content type">
-            {filters.map(([id, label]) => (
-              <button key={id} type="button" className={s.cFilter === id ? 'on' : ''} aria-pressed={s.cFilter === id} onClick={() => analyticsActions.set({ cFilter: id })}>
-                {label} <small>{id === 'all' ? posts.length : posts.filter((p) => typeOf(p) === id).length}</small>
-              </button>
-            ))}
-          </div>
-          <div className="sortw"><span className="muted">Sort</span>
-            <div className="chips" role="group" aria-label="Sort posts">
-              {SORTS.map(([id, label]) => <button key={id} type="button" className={s.cSort === id ? 'on' : ''} aria-pressed={s.cSort === id} onClick={() => analyticsActions.set({ cSort: id })}>{label}</button>)}
+        <div className="tools ctools">
+          <div className="ctools__l">
+            <div className="chips" role="group" aria-label="Content type">
+              {filters.map(([id, label]) => {
+                const on = id === 'pred' ? isPred : s.cFilter === id;
+                return (
+                  <button key={id} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => analyticsActions.set({ cFilter: id })}>
+                    {label} <small>{count(id)}</small>
+                  </button>
+                );
+              })}
             </div>
+            {isPred && (
+              <select className="csel" aria-label="Prediction type" value={s.cFilter} onChange={(e) => analyticsActions.set({ cFilter: e.target.value })}>
+                <option value="pred">All predictions ({count('pred')})</option>
+                {PRED.map((k) => <option key={k} value={k}>{TYPES[k].replace(' Prediction', '')} ({count(k)})</option>)}
+              </select>
+            )}
           </div>
+          <label className="csort"><span className="muted">Sort</span>
+            <select className="csel" value={s.cSort} onChange={(e) => analyticsActions.set({ cSort: e.target.value })}>
+              {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
         </div>
         <div className="chead"><span /><span>Post</span><span>Audience</span><span className="r">Views</span><span className="r">Likes</span><span className="r">Comments</span><span className="r">Engagement</span><span /></div>
         {!fl.length && <div className="empty empty--top">{posts.length ? `No posts of this type ${P.word}.` : `No posts were published ${P.word}.`}</div>}
@@ -89,8 +104,7 @@ export default function AnalyticsContent({ D, P, s, cur = '' }) {
           const t = typeOf(p), on = openId === p.id;
           return (
             <div key={p.id} className={'lrow' + (on ? ' on' : '')}>
-              <div className="crh" role="button" tabIndex={0} aria-expanded={on} aria-label={`${on ? 'Collapse' : 'Expand'} ${p.title}`}
-                onClick={() => toggle(p.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p.id); } }}>
+              <div className="crh">
                 <span className={'thumb t-' + t}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[t]} /></svg></span>
                 <span className="lt"><span className="ct">{p.title}</span><span className="cm">{TYPES[t]} · {dl(p.day)}</span></span>
                 <span className="hm caud">{p.aud.join(' · ')}</span>
@@ -98,9 +112,8 @@ export default function AnalyticsContent({ D, P, s, cur = '' }) {
                 <span className="cnum num hm">{n(p.likes)}</span>
                 <span className="cnum num hm">{n(p.comments)}</span>
                 <span className="cnum num hm ceng">{eng(p).toFixed(1)}%</span>
-                <RowChevron open={on} />
+                <span />
               </div>
-              {on && <PostDetail p={p} avgV={avgV} avgE={avgE} />}
             </div>
           );
         })}

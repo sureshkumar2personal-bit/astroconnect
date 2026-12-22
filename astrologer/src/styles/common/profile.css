@@ -197,3 +197,16 @@
   .tq .pv-main, .tq .pv-side { padding: 16px; flex-basis: 100%; }
   .tq .pv-q { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
+
+/* Grouped profile view: three tabs, one quiet card per section (AD-79). */
+.tq .pf-stack { display: flex; flex-direction: column; gap: 16px; }
+.tq .pf-sec { box-shadow: none; }
+.tq .pf-sec .pf-card__h { align-items: center; padding: 16px 24px 10px; border-bottom: 0; }
+.tq .pf-sec .pf-card__h h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--text); }
+.tq .pf-sec .pf-card__b { padding: 0 24px 12px; }
+.tq .pf-tabs { box-shadow: none; }
+@media (max-width: 760px) {
+  .tq .pf-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tq .pf-sec .pf-card__h { padding: 14px 16px 8px; }
+  .tq .pf-sec .pf-card__b { padding: 0 16px 10px; }
+}

@@ -127,6 +127,9 @@
   .erow .ev { font-weight: 700; text-align: right; }
   .erow .ep { font-size: 12.5px; text-align: right; }
   .erow .ec { text-align: right; }
+  /* Analytics rows are display-only (no click-to-open): plain cursor, no hover/selected highlight. */
+  .leg--static, .erow { cursor: default; }
+  .leg--static:hover, .erow:hover { background: transparent; }
   .share { display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px 64px 170px; align-items: center; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--an-row); font-size: 13.5px; }
   .share-n { display: inline-flex; align-items: center; gap: 7px; }
   .share-v { font-weight: 700; text-align: right; }
@@ -203,6 +206,22 @@
   .chips button small { font-size: 11px; opacity: .75; }
   .tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; margin-bottom: 12px; }
   .tools--col { flex-direction: column; align-items: flex-start; }
+  .ctools { align-items: center; }
+  .ctools__l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .csort { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+  .csel { height: 36px; border: 1px solid var(--an-line); background: var(--an-solid); color: var(--an-ink); border-radius: 999px; padding: 0 30px 0 13px; font: inherit; font-size: 13px; cursor: pointer;
+    appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .csel:hover { border-color: var(--accent-border); }
+  .csel:focus-visible { outline: 2px solid var(--an-pri); outline-offset: 2px; }
+  /* Content filters: text-only tabs, subtle active state (underline + stronger text). */
+  .ctools .chips { gap: 2px 18px; }
+  .ctools .chips button { border: 0; background: none; border-radius: 0; padding: 0 2px; height: 32px; color: var(--an-mut); font-weight: 500; box-shadow: inset 0 -2px 0 transparent; transition: color .15s, box-shadow .15s; }
+  .ctools .chips button:hover { color: var(--an-ink); border: 0; }
+  .ctools .chips button.on { background: none; color: var(--an-pri); font-weight: 600; box-shadow: inset 0 -2px 0 var(--an-pri); }
+  .ctools .csel { border: 0; background-color: transparent; border-radius: 0; height: 32px; padding: 0 20px 0 2px; color: var(--an-ink); font-weight: 500; background-position: calc(100% - 8px) 50%, calc(100% - 3px) 50%; }
+  .ctools .csel:hover { border: 0; color: var(--an-pri); }
+  @media (max-width: 600px) { .ctools { flex-direction: column; align-items: stretch; } .csort { justify-content: space-between; } .csel { height: 34px; } }
   .tools-r { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .sortw { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
   .tfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--an-mut); }
@@ -241,11 +260,8 @@
   .lhead .r, .chead .r { text-align: right; }
   .lrow { border-bottom: 1px solid var(--an-row); }
   .lrow.on { border: 1px solid var(--an-line); border-radius: 16px; margin: 8px 0; background: color-mix(in srgb, var(--an-fill) 40%, var(--an-solid)); }
-  .lrh, .crh { width: 100%; padding: 12px; text-align: left; cursor: pointer; border-radius: 14px; font-size: 14px; color: var(--an-ink); }
+  .lrh, .crh { width: 100%; padding: 12px; text-align: left; border-radius: 14px; font-size: 14px; color: var(--an-ink); }
   .lrh { min-height: 60px; }
-  .lrh:hover, .crh:hover { background: var(--an-hover); }
-  .lrh:focus-visible, .crh:focus-visible { outline: 2px solid var(--an-pri); outline-offset: -2px; }
-  .lrh:hover .row-chev, .crh:hover .row-chev { background: color-mix(in srgb, var(--accent) 26%, var(--card)); }
   .lt { min-width: 0; }
   .lrh .t { font-weight: 600; line-height: 1.35; display: block; }
   .lrh .m { font-size: 12px; color: var(--an-mut); display: none; margin-top: 2px; }

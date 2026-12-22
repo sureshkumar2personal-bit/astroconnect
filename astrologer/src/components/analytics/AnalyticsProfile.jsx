@@ -73,7 +73,6 @@ export default function AnalyticsProfile({ s, P, cur: curCls = '' }) {
           aria={(i) => `${P.fine[i].long}: ${main[i]} ${cur.name.toLowerCase()}`}
           onHover={setHi} onClick={(i) => setSi((x) => (x === i ? null : i))} tipAt={tipAt} />
       </div>
-      {detail}
     </section>
   );
 }

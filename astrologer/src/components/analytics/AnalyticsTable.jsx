@@ -69,6 +69,7 @@ export function Breakdown({ segs, total, sel, onPick }) {
       <div className="sbar" aria-hidden="true">{segs.map((x) => <span key={x.id} style={{ width: (total ? x.n / total * 100 : 0).toFixed(2) + '%', background: x.c }} />)}</div>
       <div className="legs">
         {segs.map((x) => (
+          onPick ? (
           <button key={x.id} type="button" className={'leg' + (sel === x.id ? ' on' : '')} aria-pressed={sel === x.id} onClick={() => onPick(x.id)}>
             <i style={{ background: x.c }} />
             <span>{x.label}</span>
@@ -76,6 +77,15 @@ export function Breakdown({ segs, total, sel, onPick }) {
             <span className="p num">{total ? (x.n / total * 100).toFixed(1) + '%' : '—'}</span>
             <span className="c"><Chg c={x.chg} /></span>
           </button>
+          ) : (
+          <div key={x.id} className="leg leg--static">
+            <i style={{ background: x.c }} />
+            <span>{x.label}</span>
+            <span className="n num">{x.n.toLocaleString('en-IN')}</span>
+            <span className="p num">{total ? (x.n / total * 100).toFixed(1) + '%' : '—'}</span>
+            <span className="c"><Chg c={x.chg} /></span>
+          </div>
+          )
         ))}
       </div>
     </>

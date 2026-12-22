@@ -16,9 +16,8 @@ export function PriorityBadge({ q }) {
 }
 
 /** Marks a rule the specification has not decided yet (review-list ID). */
-export const PendingTag = ({ id }) => (
-  <span className="pend" title="Not decided yet in the spec">Pending decision · {id}</span>
-);
+// Pending-decision tags are hidden app-wide (design feedback 2026-12-22); call sites keep the ids for reference.
+export const PendingTag = () => null;
 
 export const Avatar = ({ q, large }) => (
   <span className={`av${large ? ' av-l' : ''}`} style={{ '--av-bg': q.color }} aria-hidden="true">{q.ini}</span>

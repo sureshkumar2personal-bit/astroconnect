@@ -105,7 +105,7 @@ exactly one owning file.
 |----|----------|-------------|---------------|-----------|
 | AD-01 | Home Screen design direction is a **Balanced Dashboard**. Work, earnings, peak demand, and availability must all be prominent. | 01 | — | ✅ |
 | AD-02 | Home Screen sections: 1. Welcome & Profile; 2. Availability; 3. Today's Earnings, with weekly/monthly summaries; 4. Peak Demand Hours chart; 5. Today's Work; 6. Recent Activity; 7. Exactly four Quick Actions. Welcome & Profile shows the astrologer's name, profile photo, and notification access. | 01 | 04 | ✅ |
-| AD-03 | Bottom navigation has exactly five tabs: **Home, My Work, Live, Earnings, Profile**. | 01 | 02, 03, 04, 07, 08 | ✅ |
+| AD-03 | Bottom navigation has four tabs: **Home, My Work, Live, Earnings**. Profile is not a tab; it opens from **View Profile** in the header profile menu. *(Amended 2026-12-22; supersedes "exactly five tabs: Home, My Work, Live, Earnings, Profile".)* | 01 | 02, 03, 04, 07, 08 | ✅ |
 | AD-04 | **Online:** services can be available, subject to the individual Instant Call and Instant Chat switches. | 01 | 06 | ✅ |
 | AD-05 | **Offline:** Text-Based Questions and Appointments can still arrive. Instant Call and Instant Chat cannot arrive. | 01 | 02, 05, 06 | ✅ |
 | AD-06 | Only **Instant Call** and **Instant Chat** have individual ON/OFF switches. Text-Based Questions and Appointments have no individual availability switches. | 01 | 06, 14 | ✅ |
@@ -197,7 +197,7 @@ Source: Master Decision Document (2026-11-20).
 
 | ID | Decision | Owning file | Referenced by | Confirmed |
 |----|----------|-------------|---------------|-----------|
-| AD-75 | **My Work and notification access:** My Work is the main work-management page. The notification bell must be available. (Five primary tabs: AD-03; app opens on Home: AD-63.) | 03 | 01, 05, 14 | ✅ |
+| AD-75 | **My Work and notification access:** My Work is the main work-management page. The notification bell must be available. (Four primary tabs: AD-03; app opens on Home: AD-63.) | 03 | 01, 05, 14 | ✅ |
 | AD-76 | **Record navigation:** every card, button, list row, history record, and action must open its corresponding detail page or record, using the correct record ID and deep link. No dead-end, broken, generic, or incorrect-record navigation is allowed. This applies throughout the entire app. | 03 | 01, 02, 05, 14 | ✅ |
 | AD-77 | **Back navigation:** Back returns to the exact previous page and preserves the applicable filters, search, sorting, and selected tabs. | 03 | 01, 02, 05, 08, 11, 14 | ✅ |
 | AD-78 | **Required record targets:** Text Question dispute → that exact question's Dispute Details; Appointment list/history row → expands in place on the Appointments page to show that Appointment's Details (inline dropdown with an expand/collapse arrow; one row open at a time; expanding counts as opening the details, AD-89); the Appointment Details page remains for other links to that appointment (e.g. Calendar, Home); Call/Chat history row → that Consultation's Details; Wallet transaction → that Transaction's Details; Audience user → that exact User Profile; Review → that Review's Details; Content post → that post's Content Details/Edit page. | 03 | 01, 02, 05, 06, 08, 10, 11, 12, 17 | ✅ |
@@ -442,7 +442,7 @@ AP-GL-01 was resolved by AD-71.
 
 | ID | Question | Related | Status |
 |----|----------|---------|--------|
-| AP-GL-02 | Under which of the five main tabs (AD-03) are Audience, Ratings & Reviews, Analytics, Content Management, Settings, Help & Support, and the Remedy Tracker placed? Finalized per the product owner but not present in the repository. Wallet is associated with Earnings only through the existing "Earnings/Wallet section" wording of AD-14; its exact placement inside the Earnings tab is not documented. | AD-03, AD-14, AD-23; files 08, 10–17 | Open — missing source information |
+| AP-GL-02 | Under which of the main tabs (AD-03) are Audience, Ratings & Reviews, Analytics, Content Management, Settings, Help & Support, and the Remedy Tracker placed? Finalized per the product owner but not present in the repository. Wallet is associated with Earnings only through the existing "Earnings/Wallet section" wording of AD-14; its exact placement inside the Earnings tab is not documented. | AD-03, AD-14, AD-23; files 08, 10–17 | Open — missing source information |
 
 ### AP-01 — Home Screen (owner: `01_HOME_SCREEN.md`)
 
@@ -809,6 +809,7 @@ Run this checklist on each Astrologer App specification file before marking it *
 | 2026-11-30 | `00`, `20` | **Installation Dashboard added** at the product owner's request: AD-188 recorded (first page of the Assistant portal; modules, access levels, who has access, available vs still required, locked modules). AP-20-05 opened (tools, resources and setup requirements are not defined). |
 | 2026-12-11 | `00`, `01`, `02`, `03`, `05`, `06`, `07`, `12`, `17`, `18` | **Prototype features not yet in the specifications documented as built**, at the product owner's request: Astrology Feed (01, 03), header theme toggle and profile menu (03), incoming requests strip, session window and session details panel (06), Refund summary card (05), Subscription Questions view and Add Link dialog (02), Live comment handling (07), Post details comments (12), User upload preview (17). No decision added or changed. New open questions AP-01-18, AP-02-31, AP-03-01, AP-05-06, AP-06-02 – AP-06-04, AP-07-01, AP-12-03, AP-17-03. | Product owner | Recorded |
 | 2026-12-12 | `00`, `01`, `02`, `03`, `05`, `06`, `07`, `12`, `17`, `18`, `21` | **Ten open questions resolved:** the product owner accepted the recommendations in file 21. AD-189 – AD-198 added; AP-01-18, AP-02-31, AP-03-01, AP-05-06, AP-06-02, AP-06-03, AP-06-04, AP-07-01, AP-12-03, AP-17-03 set to Resolved (IDs kept). Module files updated with the confirmed rules. The prototype does not yet implement AD-190, AD-195 (switch lock), AD-196 (Block), AD-197 and AD-198. | Product owner | Approved |
+| 2026-12-22 | `00`, `01`, `03`, `04`, `18` | **AD-03 amended:** Profile removed from the bottom navigation (now four tabs: Home, My Work, Live, Earnings); the Profile page opens from View Profile in the header profile menu. | Product owner | Approved |
 
 **Retired IDs (never reuse):** AP-GL-01, AP-01-02, AP-01-06, AP-01-07, AP-01-08, AP-01-09, AP-01-10, AP-01-11, AP-01-12, AP-02-01, AP-02-02, AP-02-03, AP-02-04, AP-02-05, AP-02-06, AP-02-07, AP-02-08, AP-02-09, AP-02-10, AP-02-11, AP-02-12, AP-02-13, AP-02-14, AP-02-15, AP-02-17, AP-01-13, AP-02-18, AP-02-20, AP-01-01, AP-02-16, AP-02-19, AP-02-21, AP-01-04, AP-02-22, AP-02-23, AP-08-09, AP-20-02.
 
