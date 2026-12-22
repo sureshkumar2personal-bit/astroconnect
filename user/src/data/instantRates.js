@@ -11,3 +11,6 @@ const RATES = {
 export const rateOf = (id, kind) => (RATES[id] || RATES[0])[kind === "chat" ? "chat" : "call"];
 export const minTotal = (id, kind) => rateOf(id, kind) * MIN_PREPAID;
 export const pkgPrice = (id, kind, mins) => rateOf(id, kind) * mins;
+// Services each astrologer takes right now. Sample values: anyone not listed takes both calls and chats.
+const ONLY = { 7: "call", 9: "chat", 17: "call" };
+export const offersService = (id, kind) => !ONLY[id] || ONLY[id] === kind;

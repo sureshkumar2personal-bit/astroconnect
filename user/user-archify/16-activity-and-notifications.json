@@ -1,0 +1,265 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Activity and notifications flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/16-activity-and-notifications.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "act",
+   "label": "My Activity"
+  },
+  {
+   "id": "bell",
+   "label": "Bell dropdown"
+  },
+  {
+   "id": "notif",
+   "label": "Notifications tab"
+  },
+  {
+   "id": "target",
+   "label": "Target page"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "a_open",
+   "lane": "act",
+   "col": 0,
+   "type": "external",
+   "label": "/activity",
+   "sublabel": "Navbar Activity"
+  },
+  {
+   "id": "a_feed",
+   "lane": "act",
+   "col": 1,
+   "type": "frontend",
+   "label": "Activity feed",
+   "sublabel": "newest first · 10 per page",
+   "explanation": "Built from questions, appointments, call/chat history, subscriptions (Perks store), remedies and reviews. Grouped Today / Yesterday / This Week / Earlier (IST, week starts Monday). Filters: Activity type select, search, date range."
+  },
+  {
+   "id": "a_row",
+   "lane": "act",
+   "col": 2,
+   "type": "frontend",
+   "label": "Row summary",
+   "sublabel": "one open at a time"
+  },
+  {
+   "id": "a_page",
+   "lane": "act",
+   "col": 3,
+   "type": "external",
+   "label": "Owning page",
+   "sublabel": "text · appt · history · plans · remedy",
+   "explanation": "Question → /text (answered → answer screen); Appointment → /appt/my; Call/Chat → /services/history?h=call|chat; Subscription → /perks/plans; Remedy → /remedy/<id>."
+  },
+  {
+   "id": "n_open",
+   "lane": "notif",
+   "col": 0,
+   "type": "external",
+   "label": "Notifications tab",
+   "sublabel": "or ?tab=notifications"
+  },
+  {
+   "id": "n_list",
+   "lane": "notif",
+   "col": 1,
+   "type": "frontend",
+   "label": "Merged list",
+   "sublabel": "logged · derived · sample",
+   "explanation": "Three sources: events logged while the app runs, notifications derived from records, stored samples. Newest first, no duplicates, nothing in the future. Filters: search, Category, Date. 'Mark all as read' in the tab header."
+  },
+  {
+   "id": "n_row",
+   "lane": "notif",
+   "col": 2,
+   "type": "backend",
+   "label": "Tap row",
+   "sublabel": "expand + mark read"
+  },
+  {
+   "id": "n_sum",
+   "lane": "notif",
+   "col": 3,
+   "type": "frontend",
+   "label": "Tap summary"
+  },
+  {
+   "id": "n_go",
+   "lane": "notif",
+   "col": 4,
+   "type": "backend",
+   "label": "Mark read + open",
+   "sublabel": "target link"
+  },
+  {
+   "id": "b_open",
+   "lane": "bell",
+   "col": 0,
+   "type": "external",
+   "label": "Bell",
+   "sublabel": "unread badge · 9+"
+  },
+  {
+   "id": "b_drop",
+   "lane": "bell",
+   "col": 1,
+   "type": "frontend",
+   "label": "Dropdown",
+   "sublabel": "5 newest · Critical tag"
+  },
+  {
+   "id": "t_page",
+   "lane": "target",
+   "col": 4,
+   "type": "external",
+   "label": "Target page",
+   "sublabel": "?focus=key1|key2"
+  },
+  {
+   "id": "t_focus",
+   "lane": "target",
+   "col": 5,
+   "type": "backend",
+   "label": "useFocusRow",
+   "sublabel": "retry 120 ms × 25"
+  },
+  {
+   "id": "t_hl",
+   "lane": "target",
+   "col": 3,
+   "type": "frontend",
+   "label": "Row highlighted",
+   "sublabel": "centred · 3.2 s"
+  }
+ ],
+ "edges": [
+  {
+   "from": "a_open",
+   "to": "a_feed",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "a_feed",
+   "to": "a_row",
+   "label": "tap row"
+  },
+  {
+   "from": "a_row",
+   "to": "a_page",
+   "label": "tap summary"
+  },
+  {
+   "from": "n_open",
+   "to": "n_list",
+   "variant": "emphasis"
+  },
+  {
+   "from": "n_list",
+   "to": "n_row"
+  },
+  {
+   "from": "n_row",
+   "to": "n_sum"
+  },
+  {
+   "from": "n_sum",
+   "to": "n_go"
+  },
+  {
+   "from": "b_open",
+   "to": "b_drop",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "b_drop",
+   "to": "n_list",
+   "label": "View All"
+  },
+  {
+   "from": "b_drop",
+   "to": "n_go",
+   "label": "tap item",
+   "role": "main"
+  },
+  {
+   "from": "n_go",
+   "to": "t_page",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "t_page",
+   "to": "t_focus",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "t_focus",
+   "to": "t_hl",
+   "label": "found",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Priority: Critical = Security · Important = 8 listed titles · Normal",
+    "Unread if newer than 2 days before first app load",
+    "Notifications never change My Activity, and the other way round",
+    "Call/chat 'not accepted' and refund notices only for last 14 days"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Categories",
+   "items": [
+    "Appointments · Questions · Calls · Chats",
+    "Wallet / Payments · Subscriptions · Remedies",
+    "Security · General"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Type tabs and the read/unread filter are built but not shown",
+    "/notifs (older list + preferences) is not linked from anywhere",
+    "Notification preferences don't change what appears"
+   ]
+  }
+ ],
+ "mainPath": [
+  "b_open",
+  "b_drop",
+  "n_go",
+  "t_page",
+  "t_focus"
+ ]
+}

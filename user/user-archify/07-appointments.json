@@ -1,0 +1,230 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Appointment booking and status flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/07-appointments.html"
+ },
+ "mainPath": [
+  "slot",
+  "review",
+  "booked",
+  "incall",
+  "completed"
+ ],
+ "states": [
+  {
+   "id": "subscribe",
+   "type": "waiting",
+   "label": "Subscribe screen",
+   "sublabel": "placeholder"
+  },
+  {
+   "id": "slot",
+   "type": "start",
+   "label": "Book (steps 1–3)",
+   "sublabel": "astrologer · slot · details",
+   "explanation": "Step 1: pick a subscribed astrologer (Available to Book / Subscribe to Book). Step 2: 15 or 30 min, 7-day window, bookable up to 90 days, same-day slots only if more than 30 min away, several slots per day (max 4 incl. booked). Step 3: one form per slot. Required: full name, date of birth, consultation purpose. Optional: birth time, place, horoscope upload, note, save to birth profiles."
+  },
+  {
+   "id": "review",
+   "type": "decision",
+   "label": "Review & Pay",
+   "sublabel": "Step 4 · wallet",
+   "explanation": "Slots are re-checked on Confirm & Pay; missing details return to Step 3."
+  },
+  {
+   "id": "topup",
+   "type": "waiting",
+   "label": "Wallet short",
+   "sublabel": "Add ₹X to wallet"
+  },
+  {
+   "id": "booked",
+   "type": "success",
+   "label": "Confirmed",
+   "sublabel": "Booked",
+   "explanation": "Reminders 3 d, 2 d, 1 d, 1 h and 15 min before the start."
+  },
+  {
+   "id": "incall",
+   "type": "active",
+   "label": "In call",
+   "sublabel": "voice · −5/+5 min",
+   "explanation": "Fixed length, no Extend, no charges. Ends when the user ends it, time runs out, or it cannot reconnect within 5 minutes."
+  },
+  {
+   "id": "completed",
+   "type": "success",
+   "label": "Completed",
+   "sublabel": "notes added"
+  },
+  {
+   "id": "rated",
+   "type": "success",
+   "label": "Rated",
+   "sublabel": "1–5 stars"
+  },
+  {
+   "id": "resched",
+   "type": "waiting",
+   "label": "Rescheduled",
+   "sublabel": "once only"
+  },
+  {
+   "id": "cancelled",
+   "type": "failure",
+   "label": "Cancelled by you",
+   "sublabel": "refund pending",
+   "explanation": "On the Appointments page the 12-hour rule is not checked. In the Activity dialog: more than 12 h left → free cancel, full refund; less than 12 h → cancel disabled."
+  },
+  {
+   "id": "awaiting",
+   "type": "waiting",
+   "label": "Astro cancelled",
+   "sublabel": "awaiting decision"
+  },
+  {
+   "id": "refunded",
+   "type": "neutral",
+   "label": "Refunded",
+   "sublabel": "full refund"
+  },
+  {
+   "id": "replaced",
+   "type": "success",
+   "label": "New appointment",
+   "sublabel": "within 7 days · free",
+   "explanation": "Creates a new linked appointment (Replaces …); the old one shows Rescheduled to …."
+  },
+  {
+   "id": "noshow",
+   "type": "failure",
+   "label": "Missed / No-show",
+   "sublabel": "astrologer absent",
+   "explanation": "Astrologer offline 5 min after start → 'Astrologer no-show · refunded', full refund to Wallet. Online but nobody joined → No-show."
+  }
+ ],
+ "transitions": [
+  {
+   "from": "slot",
+   "to": "subscribe",
+   "label": "not subscribed"
+  },
+  {
+   "from": "subscribe",
+   "to": "slot",
+   "label": "subscribed"
+  },
+  {
+   "from": "slot",
+   "to": "review"
+  },
+  {
+   "from": "review",
+   "to": "topup",
+   "label": "balance low",
+   "variant": "dashed"
+  },
+  {
+   "from": "topup",
+   "to": "review",
+   "label": "added"
+  },
+  {
+   "from": "review",
+   "to": "booked",
+   "label": "pay",
+   "variant": "emphasis"
+  },
+  {
+   "from": "booked",
+   "to": "incall",
+   "label": "join",
+   "variant": "emphasis"
+  },
+  {
+   "from": "incall",
+   "to": "completed"
+  },
+  {
+   "from": "completed",
+   "to": "rated",
+   "label": "rate"
+  },
+  {
+   "from": "booked",
+   "to": "resched",
+   "label": "Reschedule"
+  },
+  {
+   "from": "resched",
+   "to": "booked",
+   "label": "new slot"
+  },
+  {
+   "from": "booked",
+   "to": "cancelled",
+   "label": "you cancel",
+   "variant": "dashed"
+  },
+  {
+   "from": "booked",
+   "to": "awaiting",
+   "label": "astrologer cancels",
+   "variant": "dashed"
+  },
+  {
+   "from": "awaiting",
+   "to": "refunded",
+   "label": "Refund to Wallet"
+  },
+  {
+   "from": "awaiting",
+   "to": "replaced",
+   "label": "Reschedule"
+  },
+  {
+   "from": "booked",
+   "to": "noshow",
+   "label": "no astrologer",
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "15 min ₹199 · 30 min ₹349",
+    "Only subscribed astrologers; following does not unlock",
+    "Reschedule by you: once",
+    "Cancel policy 12 h before; later charges not decided",
+    "Under Review: sample badge only"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Key messages",
+   "items": [
+    "Appointment cancelled.",
+    "₹X refunded to your Wallet.",
+    "New time confirmed with no extra charge.",
+    "End this appointment call?"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Page keeps its own wallet (₹700) and subscription flags",
+    "Bookings, cancels and reschedules here are lost on reload",
+    "Call is simulated; no real audio",
+    "Availability is generated (~32% of slots taken)"
+   ]
+  }
+ ]
+}

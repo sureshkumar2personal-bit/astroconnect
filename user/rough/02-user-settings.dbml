@@ -32,13 +32,36 @@ Table user_settings {
   default_language varchar [note: 'English, Tamil, Hindi, Malayalam, Telugu, Marathi']
   theme varchar [note: 'Light | Dark']
   data_export_status data_export_status [default: 'not_requested']
+  data_export_requested_at timestamp [null]
+  data_export_ready_at timestamp [null]
+  data_export_url varchar [null]
+  data_export_expires_at timestamp [null]
+  show_first_name_only boolean [default: false]
+  usage_analytics boolean [default: true]
+  personalised_recs boolean [default: true]
+  marketing_comms boolean [default: false]
+  push_enabled boolean [default: true, note: 'Master switch for push notifications']
+  in_app_enabled boolean [default: true, note: 'Master switch for in-app notifications']
+  kundli_share_consent boolean [default: false]
+  kundli_consent_at timestamp [null]
+  kundli_consent_withdrawn_at timestamp [null]
   updated_at timestamp
+}
+
+Table user_profile_audiences {
+  user_id varchar [ref: > users.id]
+  audience audience
+  Note: 'Who can view your profile (multi-select: Public, Followers, Subscribers)'
+
+  indexes {
+    (user_id, audience) [pk]
+  }
 }
 
 Table notification_preferences {
   id varchar [pk]
   user_id varchar [ref: > users.id]
-  category varchar [note: 'appt, text, call, live, subs, posts, remedy, pay, security, account']
+  category varchar [note: 'appt, text, call, live, subs, posts, remedy, pay, security, account, offers']
   push boolean [default: true]
   email boolean [default: false]
   sms boolean [default: false]
@@ -52,8 +75,9 @@ Table notification_preferences {
 Table reminder_preferences {
   id varchar [pk]
   user_id varchar [ref: > users.id]
-  kind varchar [note: 'appointment, remedy, slot expiry, subscription renewal']
-  minutes_before int
+  kind varchar [note: 'appointment, remedy, slot expiry, subscription renewal, daily_insight']
+  minutes_before int [null, note: 'For reminders before an event']
+  reminder_time time [null, note: 'For daily reminders at a time of day (daily insight, remedy)']
   enabled boolean [default: true]
 }
 

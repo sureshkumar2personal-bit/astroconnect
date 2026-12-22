@@ -9,7 +9,7 @@ import devMalhotra from "../../assets/astrologers/dev-malhotra.png";
 // Profile pictures are re-used from the app's existing astrologer photos, matched by gender.
 const PHOTO = { x0:drRani, x1:arjunSharma, x3:acharyaMeena, a1:devMalhotra, a2:drRani, a3:arjunSharma, a4:ishitaSen, a5:priyaSharma, a6:acharyaMeena };
 /* Ported from the approved "Ask an Astrologer" prototype. Sample data is local to this screen. */
-export function mountAsk(root,initialTab,openId){
+export function mountAsk(root,initialTab,openId,onTab){
 const $id=id=>root.querySelector('#'+CSS.escape(id));
 const cleanups=[];
 const on=(t,fn)=>{ root.addEventListener(t,fn); cleanups.push(()=>root.removeEventListener(t,fn)); };
@@ -220,7 +220,7 @@ let qSeq = 24141, pSeq = 81261;
 
 /* ---------- State ---------- */
 /* Questions sent from My Benefits are listed with the others (waiting for an answer). */
-QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:'English',who:snap(ME),text:r.text,files:[]})));
+QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:r.cat||'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:r.lang||'English',who:r.who||snap(ME),text:r.text,files:(r.files||[]).map(f=>({name:f.name}))})));
 const S = {
   pop:null, rt:null, rtOpen:null,
   tab:initialTab||'questions',
@@ -1027,7 +1027,7 @@ function renderOverlay(){
 
 /* ---------- Events ---------- */
 const act = {
-  tab:t=>{ S.tab=t.dataset.k; renderPanel(); window.scrollTo({top:0,behavior:'smooth'}); },
+  tab:t=>{ const k=t.dataset.k; if(k===S.tab) return; if(onTab){ onTab(k); return; } S.tab=k; renderPanel(); window.scrollTo({top:0,behavior:'smooth'}); },
   'toggle-q':t=>toggleRow(t,S.openQ),
   'toggle-p':t=>toggleRow(t,S.openP),
   'mq-page':t=>{ S.mq.page=+t.dataset.p; renderMQList(); const l=$id('mq-list'); l&&l.scrollIntoView({behavior:'smooth',block:'start'}); },
@@ -1213,5 +1213,8 @@ if(openId && QUESTIONS.some(q=>q.id===openId)){ S.tab='questions'; S.openQ.add(o
 renderPanel();
 if(openId){ setTimeout(()=>{ const el=root.querySelector(`.q-row[data-id="${openId}"]`); if(el) el.scrollIntoView({block:'center'}); },80); }
 
-return ()=>{ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('no-scroll'); };
+const stop=()=>{ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('no-scroll'); };
+/* Show a tab when the browser history moves (Back / Forward); the page passes the tab of that step. */
+stop.setTab=k=>{ if(k && k!==S.tab){ S.tab=k; renderPanel(); window.scrollTo({top:0,behavior:'smooth'}); } };
+return stop;
 }

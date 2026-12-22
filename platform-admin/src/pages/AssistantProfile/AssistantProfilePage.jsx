@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../../components/icons.jsx';
 import { href } from '../../router/useHashRoute.js';
 import { assistantProfilePath, astrologerProfilePath } from '../../router/navigation.js';
-import { getAssistant, loadAssistant } from '../../data/assistantsStore.js';
+import { ASTROLOGER_TYPE, PLATFORM_TYPE, getAssistant, loadAssistant } from '../../data/assistantsStore.js';
 import { Avatar } from '../Users/components/UserBits.jsx';
 import { AssistantStatus, RoleTag, TypeTag } from '../Assistants/components/AssistantBits.jsx';
 import { d, dt } from '../UserProfile/components/ui.jsx';
@@ -18,7 +18,10 @@ import '../Assistants/AssistantsPage.css';
 import '../UserProfile/UserProfilePage.css';
 import './AssistantProfilePage.css';
 
-// People Management → Assistants → Assistant Profile. Six tabs, in order.
+// Assistant Profile, shown in two places over the same records:
+// People Management → Astrologer Assistants (view-only; no Assigned Tasks tab,
+// Astrologer Assistants never receive tasks) and Platform Management → Platform
+// Assistants (all six tabs, Super Admin actions).
 export const TABS = [
   { id: 'profile', label: 'Profile', Component: ProfileTab },
   { id: 'permissions', label: 'Permissions', Component: PermissionsTab },
@@ -28,9 +31,16 @@ export const TABS = [
   { id: 'account', label: 'Account', Component: AccountTab },
 ];
 
-export default function AssistantProfilePage({ assistantId, initialTab, session }) {
+const SCOPES = {
+  astrologer: { type: ASTROLOGER_TYPE, group: 'People Management', list: '/people/assistants', title: 'Astrologer Assistants', tabs: TABS.filter((t) => t.id !== 'tasks') },
+  platform: { type: PLATFORM_TYPE, group: 'Platform Management', list: '/access/platform-assistants', title: 'Platform Assistants', tabs: TABS },
+};
+
+export default function AssistantProfilePage({ assistantId, initialTab, session, scope = 'astrologer' }) {
+  const cfg = SCOPES[scope] ?? SCOPES.astrologer;
+  const tabs = cfg.tabs;
   const [state, setState] = useState({ status: 'loading', assistant: null, message: '' });
-  const [tab, setTab] = useState(() => (TABS.some((t) => t.id === initialTab) ? initialTab : 'profile'));
+  const [tab, setTab] = useState(() => (tabs.some((t) => t.id === initialTab) ? initialTab : 'profile'));
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
   const tabRefs = useRef([]);
@@ -39,13 +49,13 @@ export default function AssistantProfilePage({ assistantId, initialTab, session 
     let cancelled = false;
     setState((s) => ({ ...s, status: 'loading' }));
     loadAssistant(assistantId).then(
-      (assistant) => !cancelled && setState({ status: assistant ? 'ready' : 'missing', assistant, message: '' }),
+      (assistant) => !cancelled && setState({ status: assistant && assistant.type === cfg.type ? 'ready' : 'missing', assistant: assistant && assistant.type === cfg.type ? assistant : null, message: '' }),
       (err) => !cancelled && setState({ status: 'error', assistant: null, message: err.message })
     );
     return () => {
       cancelled = true;
     };
-  }, [assistantId]);
+  }, [assistantId, cfg.type]);
   useEffect(() => load(), [load]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const refresh = useCallback(() => setState((s) => ({ ...s, assistant: getAssistant(assistantId) })), [assistantId]);
@@ -56,14 +66,14 @@ export default function AssistantProfilePage({ assistantId, initialTab, session 
   }, []);
   function selectTab(id) {
     setTab(id);
-    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${href(assistantProfilePath(assistantId))}?tab=${id}`);
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${href(assistantProfilePath(assistantId, cfg.type))}?tab=${id}`);
   }
   function onKey(e, i) {
-    const last = TABS.length - 1;
+    const last = tabs.length - 1;
     const next = e.key === 'ArrowRight' ? (i === last ? 0 : i + 1) : e.key === 'ArrowLeft' ? (i === 0 ? last : i - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
     if (next === null) return;
     e.preventDefault();
-    selectTab(TABS[next].id);
+    selectTab(tabs[next].id);
     tabRefs.current[next]?.focus();
   }
 
@@ -87,8 +97,8 @@ export default function AssistantProfilePage({ assistantId, initialTab, session 
               Retry
             </button>
           ) : (
-            <a className="u-btn" href={href('/people/assistants')}>
-              Back to Assistants
+            <a className="u-btn" href={href(cfg.list)}>
+              Back to {cfg.title}
             </a>
           )}
         </div>
@@ -97,26 +107,23 @@ export default function AssistantProfilePage({ assistantId, initialTab, session 
   }
 
   const a = state.assistant;
-  const Active = TABS.find((t) => t.id === tab).Component;
+  const Active = tabs.find((t) => t.id === tab).Component;
   return (
-    <div className="p-page">
+    <div className="p-page as-profile">
       <header className="p-header">
         <div className="p-header__nav">
           <nav aria-label="Breadcrumb" className="u-crumbs">
             <ol>
+              {cfg.group !== 'People Management' && <li>{cfg.group}</li>}
               <li>
-                <a href={href('/dashboard')}>Dashboard</a>
-              </li>
-              <li>People Management</li>
-              <li>
-                <a href={href('/people/assistants')}>Assistants</a>
+                <a href={href(cfg.list)}>{cfg.title}</a>
               </li>
               <li aria-current="page">Assistant Profile</li>
             </ol>
           </nav>
-          <a className="u-btn p-back" href={href('/people/assistants')}>
+          <a className="u-btn p-back" href={href(cfg.list)}>
             <Icon name="chevronLeft" size={16} />
-            Back to Assistants
+            Back to {cfg.title}
           </a>
         </div>
         <div className="p-summary">
@@ -154,7 +161,7 @@ export default function AssistantProfilePage({ assistantId, initialTab, session 
       </header>
       <div className="p-tabs-wrap">
         <div className="p-tabs" role="tablist" aria-label="Assistant profile sections">
-          {TABS.map((t, i) => (
+          {tabs.map((t, i) => (
             <button
               key={t.id}
               ref={(el) => (tabRefs.current[i] = el)}

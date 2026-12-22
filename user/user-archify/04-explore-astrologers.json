@@ -1,0 +1,255 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Explore astrologers flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/04-explore-astrologers.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "explore",
+   "label": "Explore page"
+  },
+  {
+   "id": "find",
+   "label": "Search and results"
+  },
+  {
+   "id": "card",
+   "label": "Astrologer card"
+  },
+  {
+   "id": "act",
+   "label": "Card actions"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "open",
+   "lane": "explore",
+   "col": 0,
+   "type": "external",
+   "label": "Open /explore",
+   "sublabel": "Navbar · Home See All · Back"
+  },
+  {
+   "id": "default",
+   "lane": "explore",
+   "col": 1,
+   "type": "frontend",
+   "label": "Default view",
+   "sublabel": "Subscribed · Following · Popular",
+   "explanation": "3 cards per section with View more, then 'Explore all astrologers' with Sort and Filters. Lists all astrologers except those in Do Not Disturb."
+  },
+  {
+   "id": "viewmore",
+   "lane": "explore",
+   "col": 2,
+   "type": "frontend",
+   "label": "View more",
+   "sublabel": "in-page list · Back"
+  },
+  {
+   "id": "filters",
+   "lane": "explore",
+   "col": 3,
+   "type": "frontend",
+   "label": "Filters drawer",
+   "sublabel": "Show N astrologers",
+   "explanation": "Availability, Specialization, Expertise and topics, Language, Experience, Rating (single), Relationship. Any option within a group; groups combine with AND. Scrim, ✕ or Escape closes without applying."
+  },
+  {
+   "id": "search",
+   "lane": "find",
+   "col": 1,
+   "type": "backend",
+   "label": "Search / chip / category",
+   "sublabel": "every word must match",
+   "explanation": "Words like and, &, the, of, for, in, astrologer(s) are ignored. Each remaining word must appear in name, specialization, topics, languages or topic keywords."
+  },
+  {
+   "id": "results",
+   "lane": "find",
+   "col": 3,
+   "type": "frontend",
+   "label": "Results",
+   "sublabel": "sort · chips · Load more +6",
+   "explanation": "Sorts: Recommended, Highest rated, Most experienced, Most followed, Newest first. Remove one chip or Clear all."
+  },
+  {
+   "id": "empty",
+   "lane": "find",
+   "col": 4,
+   "type": "messagebus",
+   "label": "No astrologers match",
+   "sublabel": "Try different words…"
+  },
+  {
+   "id": "cardn",
+   "lane": "card",
+   "col": 3,
+   "type": "frontend",
+   "label": "Astrologer card",
+   "sublabel": "Available · Busy · Offline"
+  },
+  {
+   "id": "follow",
+   "lane": "act",
+   "col": 1,
+   "type": "backend",
+   "label": "Follow / Unfollow",
+   "sublabel": "toast + Undo 3.6 s"
+  },
+  {
+   "id": "save",
+   "lane": "act",
+   "col": 2,
+   "type": "backend",
+   "label": "Save bookmark",
+   "sublabel": "My Astrologers"
+  },
+  {
+   "id": "profile",
+   "lane": "act",
+   "col": 3,
+   "type": "external",
+   "label": "View Profile",
+   "sublabel": "/astro"
+  },
+  {
+   "id": "instant",
+   "lane": "act",
+   "col": 4,
+   "type": "external",
+   "label": "Call Now / Chat Now",
+   "sublabel": "online only → instant details"
+  }
+ ],
+ "edges": [
+  {
+   "from": "open",
+   "to": "default",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "default",
+   "to": "viewmore",
+   "label": "View more",
+   "role": "branch"
+  },
+  {
+   "from": "default",
+   "to": "filters",
+   "label": "Filters"
+  },
+  {
+   "from": "default",
+   "to": "search",
+   "label": "type / tap",
+   "role": "main"
+  },
+  {
+   "from": "search",
+   "to": "results",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "filters",
+   "to": "results",
+   "label": "apply"
+  },
+  {
+   "from": "results",
+   "to": "empty",
+   "label": "none",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "results",
+   "to": "cardn",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "cardn",
+   "to": "follow"
+  },
+  {
+   "from": "cardn",
+   "to": "save"
+  },
+  {
+   "from": "cardn",
+   "to": "profile",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "cardn",
+   "to": "instant",
+   "label": "5 min default"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Following section = followed and not subscribed",
+    "Popular = followers × rating",
+    "Recommended sort: subscribed, followed, then rating",
+    "'New' badge: joined ≤45 days ago",
+    "Follow button hidden for subscribed",
+    "Price: 5-min package, prepaid"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Messages",
+   "items": [
+    "You're now following {name} (Undo)",
+    "{name} saved to My Astrologers",
+    "Showing N of M astrologers"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Astrologers, ratings, prices are sample data",
+    "Search runs on the local sample list",
+    "/explore/:section pages exist but View more opens an in-page view"
+   ]
+  }
+ ],
+ "mainPath": [
+  "open",
+  "default",
+  "search",
+  "results",
+  "cardn",
+  "profile"
+ ]
+}

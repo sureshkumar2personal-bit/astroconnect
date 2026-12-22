@@ -1,7 +1,7 @@
 // Saved birth profiles shared by Birth Profiles & Kundli and by Appointment booking.
 // Prototype data: it lives in memory and starts from the sample profiles.
 import { useSyncExternalStore } from "react";
-import { SEED_PROFILES, SEED_DOCS, PLACES } from "../pages/Kundli/kundliData";
+import { SEED_PROFILES, SEED_DOCS, PLACES, CITIES, placeStr } from "../pages/Kundli/kundliData";
 
 let profiles = SEED_PROFILES.slice();
 let docs = { ...SEED_DOCS };
@@ -18,17 +18,19 @@ export const setDocs = (next) => { docs = typeof next === "function" ? next(docs
 export const useProfiles = () => [useSyncExternalStore(subscribeProfiles, getProfiles), setProfiles];
 export const useDocs = () => [useSyncExternalStore(subscribeProfiles, getDocs), setDocs];
 
-// "Chennai, Tamil Nadu" for a profile (its place is an index into PLACES).
-export const placeText = (p) => { const pl = PLACES[Number(p.place)]; return pl ? pl.join(", ") : ""; };
-// Finds a listed place from free text such as "Chennai" or "chennai, tamil nadu"; -1 when there is no match.
-export const placeIndexOf = (text) => {
-  const t = (text || "").trim().toLowerCase(); if (!t) return -1;
-  return PLACES.findIndex((pl) => t === pl.join(", ").toLowerCase() || t === pl[0].toLowerCase() || t.startsWith(pl[0].toLowerCase() + ","));
+// Place text for a profile, e.g. "Chennai, Tamil Nadu, India" (or whatever the user typed).
+export const placeText = (p) => placeStr(p);
+// A listed city for free text such as "Chennai" or "kochi, kerala"; returns its full text, or the typed text itself when it is not listed ("" when empty).
+export const placeFromText = (text) => {
+  const t = (text || "").trim(); if (!t) return "";
+  const l = t.toLowerCase().replace(/,\s*india$/, "");
+  const hit = CITIES.find((c) => c.toLowerCase() === l || c.split(",")[0].toLowerCase() === l);
+  return hit ? hit + ", India" : t;
 };
 export const addProfileFromDetails = ({ name, dob, time, unk, pob }) => {
   const hasSelf = profiles.some((p) => p.type === "Self");
-  const rec = { id: "n" + Date.now(), type: hasSelf ? "Other" : "Self", rel: hasSelf ? "Other" : "Self", gender: "", name: name.trim(), dob, time: unk ? "" : time, unk: !!unk, place: String(placeIndexOf(pob)), sample: false };
+  const rec = { id: "n" + Date.now(), type: hasSelf ? "Other" : "Self", rel: hasSelf ? "Other" : "Self", gender: "", name: name.trim(), dob, time: unk ? "" : time, unk: !!unk, place: placeFromText(pob), sample: false };
   setProfiles((l) => l.concat([rec])); setDocs((d) => ({ ...d, [rec.id]: [] }));
   return rec;
 };
-export { PLACES };
+export { PLACES, CITIES };

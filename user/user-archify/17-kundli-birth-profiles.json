@@ -1,0 +1,247 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Kundli and birth profiles flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/17-kundli-birth-profiles.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "database": {
+     "label": "Saved data"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "list",
+   "label": "Profiles"
+  },
+  {
+   "id": "form",
+   "label": "Add / edit form"
+  },
+  {
+   "id": "view",
+   "label": "View Kundli /kundli/:id"
+  },
+  {
+   "id": "del",
+   "label": "Delete",
+   "variant": "exception"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "hub",
+   "lane": "list",
+   "col": 0,
+   "type": "external",
+   "label": "Profile hub",
+   "sublabel": "→ /kundli"
+  },
+  {
+   "id": "klist",
+   "lane": "list",
+   "col": 1,
+   "type": "frontend",
+   "label": "/kundli list",
+   "sublabel": "3 sample profiles"
+  },
+  {
+   "id": "menu",
+   "lane": "list",
+   "col": 2,
+   "type": "frontend",
+   "label": "Row actions",
+   "sublabel": "View Kundli · ⋮ Edit, Delete"
+  },
+  {
+   "id": "kview",
+   "lane": "list",
+   "col": 3,
+   "type": "frontend",
+   "label": "/kundli/:id",
+   "sublabel": "details + Rasi chart",
+   "explanation": "Chart tabs: Rasi, Navamsa, Hora, Drekkana, Chandra. Moon sign, Lagna, Nakshatra; Lagna shows 'Approximate' when birth time is unknown."
+  },
+  {
+   "id": "fill",
+   "lane": "form",
+   "col": 1,
+   "type": "frontend",
+   "label": "Profile form",
+   "sublabel": "/kundli/new or /:id/edit",
+   "explanation": "Type: Self, Family Member (relationship select), Other (free text). Full name, gender (optional), date of birth, time of birth or 'I don't know the birth time', place from a fixed list of 6 cities."
+  },
+  {
+   "id": "check",
+   "lane": "form",
+   "col": 2,
+   "type": "security",
+   "label": "Valid?",
+   "sublabel": "name · DOB · time unless unknown"
+  },
+  {
+   "id": "saved",
+   "lane": "form",
+   "col": 3,
+   "type": "database",
+   "label": "Saved",
+   "sublabel": "Kundli generated / refreshed"
+  },
+  {
+   "id": "err",
+   "lane": "del",
+   "col": 2,
+   "type": "messagebus",
+   "label": "Error shown",
+   "sublabel": "missing field"
+  },
+  {
+   "id": "docs",
+   "lane": "view",
+   "col": 3,
+   "type": "backend",
+   "label": "Documents",
+   "sublabel": "JPG · PNG · PDF · View · Remove"
+  },
+  {
+   "id": "share",
+   "lane": "view",
+   "col": 4,
+   "type": "frontend",
+   "label": "Sharing history",
+   "sublabel": "read only · Active/Revoked/Expired"
+  },
+  {
+   "id": "confirm",
+   "lane": "del",
+   "col": 3,
+   "type": "security",
+   "label": "Delete this birth profile?",
+   "sublabel": "Cancel or Delete"
+  },
+  {
+   "id": "gone",
+   "lane": "del",
+   "col": 4,
+   "type": "database",
+   "label": "Removed",
+   "sublabel": "Birth profile deleted"
+  }
+ ],
+ "edges": [
+  {
+   "from": "hub",
+   "to": "klist",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "klist",
+   "to": "fill",
+   "label": "Add Birth Profile",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "fill",
+   "to": "check",
+   "label": "Save Profile",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "check",
+   "to": "saved",
+   "label": "yes",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "check",
+   "to": "err",
+   "label": "no",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "klist",
+   "to": "menu",
+   "label": "pick profile"
+  },
+  {
+   "from": "menu",
+   "to": "kview",
+   "label": "View Kundli"
+  },
+  {
+   "from": "kview",
+   "to": "docs",
+   "label": "upload"
+  },
+  {
+   "from": "kview",
+   "to": "share"
+  },
+  {
+   "from": "menu",
+   "to": "confirm",
+   "label": "Delete",
+   "variant": "dashed"
+  },
+  {
+   "from": "confirm",
+   "to": "gone",
+   "label": "Delete"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Types: Self · Family Member · Other",
+    "No limit on profiles; a second Self is not stopped",
+    "Documents: one file at a time, no size limit",
+    "Edit from ⋮ or the view's Edit button"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Charts and signs are mock values from name length and place",
+    "Profiles and documents reset on reload",
+    "Files not stored: name and size only",
+    "Sharing history is fixed sample data; no share/revoke"
+   ]
+  }
+ ],
+ "mainPath": [
+  "hub",
+  "klist",
+  "fill",
+  "check",
+  "saved"
+ ]
+}

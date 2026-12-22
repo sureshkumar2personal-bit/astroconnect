@@ -1,0 +1,217 @@
+{
+ "schema_version": 1,
+ "diagram_type": "tree",
+ "meta": {
+  "title": "Navbar and navigation map",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "output": "user/user-archify/03-navbar-and-navigation.html"
+ },
+ "layout": {
+  "direction": "right"
+ },
+ "nodes": [
+  {
+   "id": "bar",
+   "label": "Navbar",
+   "sublabel": "fixed top bar · every screen"
+  },
+  {
+   "id": "logo",
+   "label": "Logo ASTROCONNECT",
+   "parent": "bar",
+   "sublabel": "→ /"
+  },
+  {
+   "id": "tabs",
+   "label": "Tabs",
+   "parent": "bar"
+  },
+  {
+   "id": "t_home",
+   "label": "Home",
+   "parent": "tabs",
+   "sublabel": "/"
+  },
+  {
+   "id": "t_explore",
+   "label": "Explore",
+   "parent": "tabs",
+   "sublabel": "/explore · also active on /astro"
+  },
+  {
+   "id": "t_services",
+   "label": "Services",
+   "parent": "tabs",
+   "sublabel": "/services · active on text, appt, session"
+  },
+  {
+   "id": "t_wallet",
+   "label": "Wallet",
+   "parent": "tabs",
+   "sublabel": "/wallet"
+  },
+  {
+   "id": "t_profile",
+   "label": "Profile",
+   "parent": "tabs",
+   "sublabel": "/profile"
+  },
+  {
+   "id": "more",
+   "label": "More ▾",
+   "parent": "bar",
+   "sublabel": "highlighted when an item is active"
+  },
+  {
+   "id": "m_act",
+   "label": "Activity",
+   "parent": "more",
+   "sublabel": "/activity?tab=notifications"
+  },
+  {
+   "id": "m_rem",
+   "label": "Remedy Tracker",
+   "parent": "more",
+   "sublabel": "/remedy"
+  },
+  {
+   "id": "m_follow",
+   "label": "My Astrologers",
+   "parent": "more",
+   "sublabel": "/follow"
+  },
+  {
+   "id": "m_perks",
+   "label": "Perks & Benefits",
+   "parent": "more",
+   "sublabel": "/perks"
+  },
+  {
+   "id": "theme",
+   "label": "Theme button",
+   "parent": "bar",
+   "sublabel": "light ↔ dark · saved in ac-theme"
+  },
+  {
+   "id": "bell",
+   "label": "Bell",
+   "parent": "bar",
+   "sublabel": "unread badge · 9+ above 9"
+  },
+  {
+   "id": "b_items",
+   "label": "Dropdown items",
+   "parent": "bell",
+   "sublabel": "first 5 · click opens + marks read"
+  },
+  {
+   "id": "b_all",
+   "label": "View All",
+   "parent": "bell",
+   "sublabel": "/activity?tab=notifications"
+  },
+  {
+   "id": "prof",
+   "label": "Profile circle",
+   "parent": "bar",
+   "sublabel": "first letter of name"
+  },
+  {
+   "id": "p_view",
+   "label": "View profile",
+   "parent": "prof",
+   "sublabel": "/profile"
+  },
+  {
+   "id": "p_out",
+   "label": "Log out",
+   "parent": "prof",
+   "sublabel": "remove session → /login"
+  },
+  {
+   "id": "kebab",
+   "label": "⋮ Quick actions",
+   "parent": "bar",
+   "sublabel": "≤1100 px: replaces theme, bell, profile"
+  },
+  {
+   "id": "k_theme",
+   "label": "Light / Dark theme",
+   "parent": "kebab"
+  },
+  {
+   "id": "k_notif",
+   "label": "Notifications (N)",
+   "parent": "kebab"
+  },
+  {
+   "id": "k_prof",
+   "label": "Profile",
+   "parent": "kebab"
+  },
+  {
+   "id": "k_more",
+   "label": "More group",
+   "parent": "kebab",
+   "sublabel": "phones ≤720 px only"
+  },
+  {
+   "id": "beh",
+   "label": "Behaviour",
+   "parent": "bar"
+  },
+  {
+   "id": "scroll",
+   "label": "Hide on scroll",
+   "parent": "beh",
+   "sublabel": "down >4 px hides · up >4 px / top <80 px shows"
+  },
+  {
+   "id": "top",
+   "label": "Page change",
+   "parent": "beh",
+   "sublabel": "scroll to top · bar shown"
+  },
+  {
+   "id": "focus",
+   "label": "?focus=key1|key2",
+   "parent": "beh",
+   "sublabel": "scroll to row · flash 3.2 s · retry 25×120 ms"
+  },
+  {
+   "id": "close",
+   "label": "Menus close",
+   "parent": "beh",
+   "sublabel": "outside click or Escape"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Screen sizes",
+   "items": [
+    ">1100 px: one row with tabs, More, theme, bell, profile",
+    "721–1100 px: tabs in a scrolling row; theme, bell, profile in ⋮",
+    "≤720 px: More moves into ⋮ as a group"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Messages",
+   "items": [
+    "Empty bell: You have no notifications.",
+    "Critical tag on critical items",
+    "Tooltip: Switch to light mode / Switch to dark mode"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Notifications are sample data plus app events in the browser",
+    "More › Activity opens the Notifications tab, not All"
+   ]
+  }
+ ]
+}

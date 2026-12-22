@@ -1,0 +1,38 @@
+// AstroConnect — User App schema 27: Verification Code
+// OTP codes for login, contact change, password reset and recovery
+// Grey tables are links to schemas defined in other files.
+
+Project user_verification_code {
+  database_type: 'PostgreSQL'
+  Note: '27. Verification Code: OTP codes for login, contact change, password reset and recovery'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Enum verification_channel {
+  mobile
+  email
+}
+
+Enum verification_purpose {
+  login
+  contact_change
+  password_reset
+  recovery
+}
+
+Table verification_codes {
+  id varchar [pk]
+  user_id varchar [null, ref: > users.id, note: 'Null for a login before the account is known']
+  channel verification_channel
+  target varchar [not null, note: 'Mobile number or email the code was sent to']
+  purpose verification_purpose
+  code_hash varchar [not null]
+  attempts int [default: 0]
+  expires_at timestamp
+  consumed_at timestamp [null]
+  created_at timestamp [default: `now()`]
+}

@@ -166,5 +166,5 @@ export const recentActivity = [
   { id: 'ACT-220917', time: '13:40', category: 'Astrologer registration', description: 'New astrologer registered', actor: 'Lakshmi Narayanan', icon: 'people', path: '/people/astrologers' },
   { id: 'ACT-220912', time: '13:22', category: 'Payout update', description: 'Payout marked Paid · PO-11861', actor: 'Super Admin', icon: 'finance', path: '/finance/payouts', ref: 'PO-11861' },
   { id: 'ACT-220908', time: '13:05', category: 'Cancellation', description: 'Cancellation request received · APT-30402', actor: 'Harish Kumar', icon: 'cancel', path: '/services/appointments', ref: 'APT-30402' },
-  { id: 'ACT-220903', time: '12:47', category: 'Dispute update', description: 'Note added to dispute · DSP-1208', actor: 'Admin Assistant · Kavya R', icon: 'alert', path: '/services/disputes', ref: 'DSP-1208' },
+  { id: 'ACT-220903', time: '12:47', category: 'Dispute update', description: 'Note added to dispute · DSP-1208', actor: 'Platform Assistant · Kavya R', icon: 'alert', path: '/services/disputes', ref: 'DSP-1208' },
 ];

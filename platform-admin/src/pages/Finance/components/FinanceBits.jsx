@@ -50,9 +50,6 @@ export function FinanceHead({ title }) {
     <header className="u-head">
       <nav aria-label="Breadcrumb" className="u-crumbs">
         <ol>
-          <li>
-            <a href={href('/dashboard')}>Dashboard</a>
-          </li>
           <li>Finance</li>
           <li aria-current="page">{title}</li>
         </ol>

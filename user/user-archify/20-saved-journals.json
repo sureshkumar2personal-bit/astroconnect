@@ -1,0 +1,203 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Saved journals flow",
+    "output": "user/user-archify/20-saved-journals.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "parentHref": "00-index.html",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Entry point"
+        },
+        "frontend": {
+          "label": "Screen"
+        },
+        "security": {
+          "label": "Check"
+        },
+        "backend": {
+          "label": "App action + toast"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "entry",
+      "label": "Profile hub"
+    },
+    {
+      "id": "journals",
+      "label": "Saved Astro Journals · /journals"
+    },
+    {
+      "id": "perks",
+      "label": "Perks › Contents · /perks/contents"
+    }
+  ],
+  "mainPath": [
+    "hub",
+    "list",
+    "openPost"
+  ],
+  "nodes": [
+    {
+      "id": "hub",
+      "lane": "entry",
+      "col": 0,
+      "type": "external",
+      "label": "Profile hub",
+      "sublabel": "row \"Saved Astro Journals\""
+    },
+    {
+      "id": "list",
+      "lane": "journals",
+      "col": 1,
+      "type": "frontend",
+      "label": "/journals list",
+      "sublabel": "in saved order, oldest first",
+      "explanation": "Back button to /profile, title \"Saved Astro Journals\" and the helper line \"Journals you saved. Saving does not follow or subscribe to the astrologer.\" Each row shows the astrologer avatar, title, \"<astrologer> · <category> · <date>\" and a filled bookmark button."
+    },
+    {
+      "id": "empty",
+      "lane": "journals",
+      "col": 2,
+      "type": "frontend",
+      "label": "Empty state",
+      "sublabel": "No saved journals yet",
+      "tag": "Browse journals"
+    },
+    {
+      "id": "removed",
+      "lane": "journals",
+      "col": 5,
+      "type": "backend",
+      "label": "Removed",
+      "sublabel": "toast: Removed from Saved Astro Journals"
+    },
+    {
+      "id": "post",
+      "lane": "perks",
+      "col": 3,
+      "type": "frontend",
+      "label": "Post header bookmark",
+      "sublabel": "post card or opened post",
+      "explanation": "The bookmark sits in the post header, which is shown for every post, so locked posts can be saved too. No bookmark/save code exists on the Home page; saving happens only in Perks."
+    },
+    {
+      "id": "isSaved",
+      "lane": "perks",
+      "col": 4,
+      "type": "security",
+      "label": "Already saved?",
+      "sublabel": "toggle one list of post ids"
+    },
+    {
+      "id": "saved",
+      "lane": "perks",
+      "col": 5,
+      "type": "backend",
+      "label": "Saved, icon fills",
+      "sublabel": "toast: Saved to Saved Astro Journals"
+    },
+    {
+      "id": "openPost",
+      "lane": "perks",
+      "col": 2,
+      "type": "frontend",
+      "label": "Post opens in Perks",
+      "sublabel": "/perks/contents?post=<id>"
+    }
+  ],
+  "edges": [
+    {
+      "id": "hub-list",
+      "from": "hub",
+      "to": "list",
+      "label": "open",
+      "variant": "emphasis"
+    },
+    {
+      "id": "list-open",
+      "from": "list",
+      "to": "openPost",
+      "label": "tap row",
+      "variant": "emphasis"
+    },
+    {
+      "id": "list-removed",
+      "from": "list",
+      "to": "removed",
+      "label": "tap bookmark",
+      "role": "branch"
+    },
+    {
+      "id": "list-empty",
+      "from": "list",
+      "to": "empty",
+      "label": "nothing saved",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "id": "empty-browse",
+      "from": "empty",
+      "to": "post",
+      "label": "Browse journals",
+      "role": "return",
+      "variant": "dashed"
+    },
+    {
+      "id": "post-check",
+      "from": "post",
+      "to": "isSaved",
+      "label": "tap"
+    },
+    {
+      "id": "check-save",
+      "from": "isSaved",
+      "to": "saved",
+      "label": "not saved"
+    },
+    {
+      "id": "check-remove",
+      "from": "isSaved",
+      "to": "removed",
+      "label": "already saved",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Rules",
+      "items": [
+        "One saved list of post ids; tapping the bookmark adds or removes",
+        "Saving never follows or subscribes to the astrologer",
+        "Saved ids whose post no longer exists in POSTS are skipped",
+        "Kept apart from \"Saved Posts\": that Profile row just opens /perks/contents"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Key messages",
+      "items": [
+        "Helper: Journals you saved. Saving does not follow or subscribe to the astrologer.",
+        "Empty: No saved journals yet — Tap the bookmark on any journal in Contents to save it here.",
+        "Browse journals opens /perks/contents"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Demo / not connected yet",
+      "items": [
+        "Saved ids live only in the browser (localStorage ac-journals-v1); the list starts empty",
+        "Journals are the sample posts in perksData.js",
+        "No save option on the Home page; saving is only in Perks"
+      ]
+    }
+  ]
+}

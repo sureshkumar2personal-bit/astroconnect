@@ -8,7 +8,7 @@ import { generateProfile } from './mock/profileMock.js';
 import { presentationClock, presentationNotes } from './mock/presentationDemo.js';
 import { getUserDisputes } from './disputesStore.js';
 import { liveAstrologerRef } from './astrologerStatus.js';
-import { getAssistant } from './assistantsStore.js';
+import { getAssistant, typeLabel } from './assistantsStore.js';
 import { applyRemedyModeration } from './moderationStore.js';
 import { KAVYA_ID } from './mock/assistantsMock.js';
 
@@ -42,7 +42,7 @@ function write(key, list) {
 const newId = (prefix) => `${prefix}-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 90 + 10)}`;
 // The person who acted: an Assistant account is shown as that Assistant with
 // their own role (never as Super Admin); anyone else is the signed-in Admin.
-const assistantRole = (a) => (a.id === KAVYA_ID ? 'Wallet Management Assistant' : a.type);
+const assistantRole = (a) => (a.id === KAVYA_ID ? 'Wallet Management Assistant' : typeLabel(a.type));
 function personFor(id, fallback) {
   if (id && String(id).startsWith('AST-AS-')) {
     const a = getAssistant(id);

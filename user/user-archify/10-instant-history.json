@@ -1,0 +1,241 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Call and chat history flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/10-instant-history.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "main",
+   "label": "Browse history"
+  },
+  {
+   "id": "rec",
+   "label": "Record actions"
+  },
+  {
+   "id": "side",
+   "label": "Other outcomes",
+   "variant": "exception"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "open",
+   "lane": "main",
+   "col": 0,
+   "type": "external",
+   "label": "History tab",
+   "sublabel": "or notification ?h=call|chat"
+  },
+  {
+   "id": "seg",
+   "lane": "main",
+   "col": 1,
+   "type": "frontend",
+   "label": "Call / Chat History",
+   "sublabel": "newest first · 5 per page"
+  },
+  {
+   "id": "filter",
+   "lane": "main",
+   "col": 2,
+   "type": "backend",
+   "label": "Filters",
+   "sublabel": "status · date · search",
+   "explanation": "Status: All, Completed, Cancelled, Missed, Not Connected. Date: All time, Today, Yesterday, Last 7/30 Days, Custom Range (From not after To). Search by name or consultation ID. Any change goes to page 1 and closes the open record."
+  },
+  {
+   "id": "record",
+   "lane": "main",
+   "col": 3,
+   "type": "frontend",
+   "label": "Record details",
+   "sublabel": "one open at a time"
+  },
+  {
+   "id": "status",
+   "lane": "main",
+   "col": 4,
+   "type": "security",
+   "label": "Status?",
+   "sublabel": "Completed or not"
+  },
+  {
+   "id": "other",
+   "lane": "main",
+   "col": 5,
+   "type": "messagebus",
+   "label": "Details + note only",
+   "sublabel": "Cancelled · Missed · Not Connected",
+   "explanation": "Cancelled: before start, no charge. Missed: not accepted in 30 s, no charge. Not Connected: paid but could not start; refund shown."
+  },
+  {
+   "id": "focus",
+   "lane": "rec",
+   "col": 3,
+   "type": "external",
+   "label": "?focus=h-<id>",
+   "sublabel": "jump to page + open"
+  },
+  {
+   "id": "review",
+   "lane": "rec",
+   "col": 4,
+   "type": "frontend",
+   "label": "Submit / View Review",
+   "sublabel": "1–5 stars · no edit"
+  },
+  {
+   "id": "chat24",
+   "lane": "rec",
+   "col": 5,
+   "type": "security",
+   "label": "Chat ended < 24 h?"
+  },
+  {
+   "id": "empty",
+   "lane": "side",
+   "col": 2,
+   "type": "messagebus",
+   "label": "No records",
+   "sublabel": "No records match your filters."
+  },
+  {
+   "id": "trans",
+   "lane": "side",
+   "col": 4,
+   "type": "backend",
+   "label": "View / Download",
+   "sublabel": "<id>-transcript.txt"
+  },
+  {
+   "id": "expired",
+   "lane": "side",
+   "col": 5,
+   "type": "messagebus",
+   "label": "Transcript expired",
+   "sublabel": "buttons hidden"
+  }
+ ],
+ "edges": [
+  {
+   "from": "open",
+   "to": "seg",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "seg",
+   "to": "filter",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "filter",
+   "to": "record",
+   "label": "tap row",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "record",
+   "to": "status",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "status",
+   "to": "other",
+   "label": "not completed",
+   "role": "main"
+  },
+  {
+   "from": "focus",
+   "to": "record",
+   "label": "open"
+  },
+  {
+   "from": "filter",
+   "to": "empty",
+   "label": "none",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "status",
+   "to": "review",
+   "label": "Completed"
+  },
+  {
+   "from": "status",
+   "to": "chat24",
+   "label": "Completed chat"
+  },
+  {
+   "from": "chat24",
+   "to": "trans",
+   "label": "yes"
+  },
+  {
+   "from": "chat24",
+   "to": "expired",
+   "label": "no",
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Charged: rate × prepaid package for Completed; ₹0 otherwise",
+    "Payment taken for Completed and Not Connected",
+    "Review only for Completed; toast 'Review submitted'",
+    "Remaining time refreshes every 30 s"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "24 sample records, times relative to page load",
+    "Calls and chats finished in the app are NOT added here",
+    "Transcripts are two fixed sample conversations",
+    "Reviews saved in ac-instant-reviews-v1",
+    "24-hour rule only hides buttons"
+   ]
+  }
+ ],
+ "mainPath": [
+  "open",
+  "seg",
+  "filter",
+  "record",
+  "status",
+  "other"
+ ]
+}

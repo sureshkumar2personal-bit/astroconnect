@@ -58,6 +58,7 @@
 .kd-pills { display:flex; gap:8px; flex-wrap:wrap; }
 .kd-pill { min-height:40px; padding:0 16px; border-radius:999px; border:1px solid rgba(var(--ln), .4); background:var(--kd-glass); color:var(--ink); font-weight:600; font-size:14px; }
 .kd-pill.on { background:#5a3cc0; border-color:var(--acc2); color:#fff; }
+.kd-tabs { margin:4px 0 14px; }
 .kd-chartwrap { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
 .kd-chart { display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(4, 1fr); width:min(100%, 360px); aspect-ratio:1; border:1.5px solid rgba(var(--ln), .5); border-radius:6px; flex:none; }
 .kd-cell { border:1px solid rgba(var(--ln), .35); padding:4px 6px; overflow:hidden; display:flex; flex-direction:column; gap:2px; min-width:0; }
@@ -99,3 +100,4 @@
 @media (max-width:560px) { .kd-rowi { gap:10px; padding:10px 12px; } .kd-sm { padding:0 12px; } .kd-rowi .kd-name { font-size:16px; } }
 .kd-row .kd-t { overflow-wrap:anywhere; min-width:0; }
 .kd-row .kd-rt { flex:1 1 120px; }
+

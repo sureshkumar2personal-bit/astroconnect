@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import "./Services.css";
+import BackButton from "../../components/BackButton/BackButton";
 
 // Card look per service: tint class, description and the two icon paths.
 const META = {
@@ -26,6 +27,7 @@ function Services() {
   ].filter(Boolean);
   return (
     <div className="services-page page">
+      <BackButton fallback="/" />
       <section aria-labelledby="sv-choose">
         <h2 className="sv-sec" id="sv-choose">Choose Your Service</h2>
         <div className="sv-grid">

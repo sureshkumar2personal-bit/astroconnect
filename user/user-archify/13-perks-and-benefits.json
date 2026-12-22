@@ -1,0 +1,327 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Perks and benefits flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/13-perks-and-benefits.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "database": {
+     "label": "Saved data"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "offers",
+   "label": "Offers tab"
+  },
+  {
+   "id": "member",
+   "label": "Offers · memberships"
+  },
+  {
+   "id": "benefits",
+   "label": "My Benefits tab"
+  },
+  {
+   "id": "contents",
+   "label": "Contents tab"
+  },
+  {
+   "id": "plans",
+   "label": "My Plans tab"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "o_tab",
+   "lane": "offers",
+   "col": 0,
+   "type": "external",
+   "label": "/perks · Offers",
+   "sublabel": "offer cards"
+  },
+  {
+   "id": "o_det",
+   "lane": "offers",
+   "col": 1,
+   "type": "frontend",
+   "label": "Offer details",
+   "sublabel": "includes · valid N days"
+  },
+  {
+   "id": "o_conf",
+   "lane": "offers",
+   "col": 2,
+   "type": "frontend",
+   "label": "Confirm purchase",
+   "sublabel": "Pay with UPI ••42"
+  },
+  {
+   "id": "o_done",
+   "lane": "offers",
+   "col": 3,
+   "type": "database",
+   "label": "Purchase successful",
+   "sublabel": "→ View My Benefits"
+  },
+  {
+   "id": "m_tier",
+   "lane": "member",
+   "col": 1,
+   "type": "frontend",
+   "label": "Membership tier",
+   "sublabel": "Subscribe · Upgrade · Switch"
+  },
+  {
+   "id": "m_sheet",
+   "lane": "member",
+   "col": 2,
+   "type": "frontend",
+   "label": "Plan sheet",
+   "sublabel": "₹X / 30 days"
+  },
+  {
+   "id": "m_done",
+   "lane": "member",
+   "col": 3,
+   "type": "database",
+   "label": "Subscription active",
+   "sublabel": "replaces live plan · follows",
+   "explanation": "New 30-day subscription; a live plan with the same astrologer is cancelled and replaced; the user now follows the astrologer on this page."
+  },
+  {
+   "id": "b_tab",
+   "lane": "benefits",
+   "col": 0,
+   "type": "external",
+   "label": "My Benefits",
+   "sublabel": "Active · Used · Expired",
+   "explanation": "Built from live subscriptions (Subscriber predictions, Benefit questions), AstroConnect Plus (Ad-free reading, Free horoscope report → /kundli) and purchased offers (questions, or a consultation → Book now /appt/book)."
+  },
+  {
+   "id": "b_ask",
+   "lane": "benefits",
+   "col": 1,
+   "type": "security",
+   "label": "Ask a question",
+   "sublabel": "only Active with questions left"
+  },
+  {
+   "id": "b_send",
+   "lane": "benefits",
+   "col": 2,
+   "type": "backend",
+   "label": "Send question",
+   "sublabel": "max 1,000 chars · uses 1"
+  },
+  {
+   "id": "b_text",
+   "lane": "benefits",
+   "col": 3,
+   "type": "external",
+   "label": "/text?open=BQ-…",
+   "sublabel": "My Questions"
+  },
+  {
+   "id": "c_tab",
+   "lane": "contents",
+   "col": 0,
+   "type": "external",
+   "label": "Contents",
+   "sublabel": "feed + category"
+  },
+  {
+   "id": "c_post",
+   "lane": "contents",
+   "col": 1,
+   "type": "frontend",
+   "label": "Open post"
+  },
+  {
+   "id": "c_lock",
+   "lane": "contents",
+   "col": 2,
+   "type": "security",
+   "label": "Locked?"
+  },
+  {
+   "id": "c_full",
+   "lane": "contents",
+   "col": 3,
+   "type": "frontend",
+   "label": "Full post",
+   "sublabel": "comments · like · bookmark"
+  },
+  {
+   "id": "c_box",
+   "lane": "contents",
+   "col": 4,
+   "type": "messagebus",
+   "label": "Lock box",
+   "sublabel": "Follow · View subscription plans"
+  },
+  {
+   "id": "p_tab",
+   "lane": "plans",
+   "col": 0,
+   "type": "external",
+   "label": "My Plans",
+   "sublabel": "live plans + Plus"
+  },
+  {
+   "id": "p_man",
+   "lane": "plans",
+   "col": 1,
+   "type": "frontend",
+   "label": "Manage plan"
+  },
+  {
+   "id": "p_act",
+   "lane": "plans",
+   "col": 2,
+   "type": "backend",
+   "label": "Plan action",
+   "sublabel": "renew · up/downgrade · cancel",
+   "explanation": "Renew while live adds 30 days; when expired starts 30 fresh days. Cancel: status Cancelled, end date now, auto-renew off; the user keeps following."
+  },
+  {
+   "id": "p_conf",
+   "lane": "plans",
+   "col": 3,
+   "type": "database",
+   "label": "Confirm → success sheet"
+  }
+ ],
+ "edges": [
+  {
+   "from": "o_tab",
+   "to": "o_det",
+   "label": "Details",
+   "role": "main"
+  },
+  {
+   "from": "o_det",
+   "to": "o_conf",
+   "label": "Buy",
+   "role": "main"
+  },
+  {
+   "from": "o_conf",
+   "to": "o_done",
+   "label": "Confirm purchase",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "o_tab",
+   "to": "m_tier",
+   "label": "membership"
+  },
+  {
+   "from": "m_tier",
+   "to": "m_sheet"
+  },
+  {
+   "from": "m_sheet",
+   "to": "m_done",
+   "label": "Subscribe for ₹X",
+   "variant": "emphasis"
+  },
+  {
+   "from": "b_tab",
+   "to": "b_ask"
+  },
+  {
+   "from": "b_ask",
+   "to": "b_send"
+  },
+  {
+   "from": "b_send",
+   "to": "b_text",
+   "label": "toast + open",
+   "variant": "emphasis"
+  },
+  {
+   "from": "c_tab",
+   "to": "c_post"
+  },
+  {
+   "from": "c_post",
+   "to": "c_lock"
+  },
+  {
+   "from": "c_lock",
+   "to": "c_full",
+   "label": "no"
+  },
+  {
+   "from": "c_lock",
+   "to": "c_box",
+   "label": "yes",
+   "variant": "dashed"
+  },
+  {
+   "from": "p_tab",
+   "to": "p_man",
+   "label": "Manage Plan"
+  },
+  {
+   "from": "p_man",
+   "to": "p_act"
+  },
+  {
+   "from": "p_act",
+   "to": "p_conf"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Benefit questions valid 7 days from receipt",
+    "Renewing an expired plan resets used questions to 0",
+    "AstroConnect Plus ₹149 / month · AutoPay on/off with confirm",
+    "Feeds: Recommended · Following · My Subscriptions"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Purchases always succeed via 'UPI ••42'; Wallet not charged",
+    "Perks subscriptions are separate from AppContext subscriptions",
+    "Only 3 astrologers; data seeded in ac-perks-v2",
+    "Auto-renew and AutoPay are flags only",
+    "Follows, likes, comments here are page-only"
+   ]
+  }
+ ],
+ "mainPath": [
+  "o_tab",
+  "o_det",
+  "o_conf",
+  "o_done"
+ ]
+}

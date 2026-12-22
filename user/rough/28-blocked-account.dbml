@@ -1,0 +1,28 @@
+// AstroConnect — User App schema 28: Blocked Account
+// Astrologers the user has blocked
+// Grey tables are links to schemas defined in other files.
+
+Project user_blocked_account {
+  database_type: 'PostgreSQL'
+  Note: '28. Blocked Account: Astrologers the user has blocked'
+}
+
+Table users [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 01-user.dbml'
+}
+
+Table astrologers [headercolor: #8a8a8a] {
+  id varchar [pk]
+  Note: 'Defined in 06-astrologer.dbml'
+}
+
+Table blocked_accounts {
+  user_id varchar [ref: > users.id]
+  astrologer_id varchar [ref: > astrologers.id]
+  blocked_at timestamp
+
+  indexes {
+    (user_id, astrologer_id) [pk]
+  }
+}

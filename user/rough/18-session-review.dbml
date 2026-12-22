@@ -27,14 +27,21 @@ Table instant_sessions [headercolor: #8a8a8a] {
   Note: 'Defined in 17-instant-session.dbml'
 }
 
+Enum review_status {
+  published
+  hidden
+}
+
 Table session_reviews {
   id varchar [pk]
   user_id varchar [ref: > users.id]
   astrologer_id varchar [ref: > astrologers.id]
   source varchar [note: 'Appointment | Instant Call | Instant Chat']
-  appointment_id varchar [null, ref: > appointments.id]
-  instant_session_id varchar [null, ref: > instant_sessions.id]
+  appointment_id varchar [null, unique, ref: - appointments.id, note: 'One review per appointment']
+  instant_session_id varchar [null, unique, ref: - instant_sessions.id, note: 'One review per session']
   stars int [note: '1 to 5']
   text text [null]
+  status review_status [default: 'published', note: 'Only published reviews count']
+  hidden_at timestamp [null]
   created_at timestamp
 }

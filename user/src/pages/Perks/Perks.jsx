@@ -8,7 +8,10 @@ import {
 } from "./perksData";
 import { usePerkStore, addPurchase, sendQuestion, subscribeTo, renewSub, cancelSub, toggleAuto, togglePlatAuto, isLive, subStatus } from "../../data/perkStore";
 import { useSavedJournals, toggleJournal } from "../../data/journalStore";
+import { useProfiles, placeText } from "../../data/savedProfiles";
+import { fmtD as kFmtD, fmtT as kFmtT } from "../Kundli/kundliData";
 import "./Perks.css";
+import BackButton, { useStep, useGoBack } from "../../components/BackButton/BackButton";
 
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
 const TAB_OF = { offers: "Offers", benefits: "My Benefits", contents: "Contents", plans: "My Plans" };
@@ -25,16 +28,23 @@ function Perks() {
   const app = useApp();
   const navigate = useNavigate();
   const perk = usePerkStore();
-  const [askText, setAskText] = useState("");
+  // Ask-a-question form (benefit questions): Write -> Preview -> Sent
+  const ASK_EMPTY = { step: "write", text: "", cat: "", lang: "English", pid: "", file: null, qid: null };
+  const [ask, setAsk] = useState(ASK_EMPTY);
+  const [profiles] = useProfiles();
+  const askFile = useRef(null);
   const rel = app.homeRel;
   const { tab: tabParam } = useParams();
   const [query] = useSearchParams();
   const postParam = query.get("post");
+  // A post opened by a link (for example from Home) goes back to the page it came from; opened directly, to the Contents list.
+  const goBackFromLink = useGoBack("/perks/contents");
   const now = useRef(Date.now()).current;
-  const [tab, setTab] = useState(TAB_OF[tabParam] || "Offers");
+  // Tabs and an opened post are steps in the browser history, so Back returns to them one at a time.
+  const [tab, setTab] = useStep("pkTab", TAB_OF[tabParam] || "Offers");
   const [feed, setFeed] = useState("Recommended");
   const [cat, setCat] = useState("All");
-  const [open, setOpen] = useState(POSTS.some((p) => p.id === postParam) ? postParam : null);
+  const [open, setOpen, postIsStep] = useStep("pkPost", POSTS.some((p) => p.id === postParam) ? postParam : null);
   const [reply, setReply] = useState(null);
   const [draft, setDraft] = useState("");
   const [liked, setLiked] = useState({});
@@ -53,11 +63,6 @@ function Perks() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [modal]);
-
-  useEffect(() => {
-    if (TAB_OF[tabParam]) setTab(TAB_OF[tabParam]);
-    setOpen(POSTS.some((p) => p.id === postParam) ? postParam : null);
-  }, [tabParam, postParam]);
 
   const say = (m) => { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 2600); };
   const liveSub = (a) => subs.find((x) => x.a === Number(a) && isLive(x, now));
@@ -101,7 +106,7 @@ function Perks() {
       {(() => {
         const on = savedJ.includes(p.id);
         return (
-          <button className={"pk-bm" + (on ? " on" : "")} aria-pressed={on} aria-label={on ? "Remove from Saved Astro Journals" : "Save to Saved Astro Journals"} onClick={() => say(toggleJournal(p.id) ? "Saved to Saved Astro Journals" : "Removed from Saved Astro Journals")}>
+          <button className={"pk-bm" + (on ? " on" : "")} aria-pressed={on} aria-label={on ? "Remove from Saved Posts" : "Save to Saved Posts"} onClick={() => say(toggleJournal(p.id) ? "Saved to Saved Posts" : "Removed from Saved Posts")}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" /></svg>
           </button>
         );
@@ -286,7 +291,7 @@ function Perks() {
     if (act.type === "auto") return <span className="pk-mut">Applied automatically</span>;
     if (act.type === "ask") {
       const ok = live && rem > 0;
-      return (<><button className="btn-p pk-sm" disabled={!ok} onClick={() => { setAskText(""); setModal({ k: "ask", ref: act.ref, name: b.n }); }}>Ask a question</button>
+      return (<><button className="btn-p pk-sm" disabled={!ok} onClick={() => { setAsk({ ...ASK_EMPTY, pid: (profiles[0] || {}).id || "" }); setModal({ k: "ask", ref: act.ref, name: b.n }); }}>Ask a question</button>
         {ok ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "All questions have been used."}</span>}</>);
     }
     if (act.type === "book") return (<><button className="btn-p pk-sm" disabled={!live} onClick={() => navigate("/appt/book")}>Book now</button>{live ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "Already used."}</span>}</>);
@@ -444,17 +449,116 @@ function Perks() {
       const subTier = ref.kind === "sub" ? (subs.find((x) => x.id === ref.key) || {}).tier : null;
       const total = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).tot : TIER_QUESTIONS[subTier];
       const used = ref.kind === "pack" ? (perk.bought.find((b) => b.id === ref.id) || {}).used : (perk.subUsed[ref.key] || {}).used || 0;
-      const left = (total || 0) - (used || 0), t = askText.trim();
+      const left = (total || 0) - (used || 0), t = ask.text.trim();
+      const person = profiles.find((x) => x.id === ask.pid) || profiles[0] || null;
+      const personLine = person ? person.name + " (" + (person.type === "Self" ? "Myself" : person.rel) + ")" : "Myself";
+      const ready = t.length >= 10 && ask.cat && left > 0;
+      const set = (patch) => setAsk((f) => ({ ...f, ...patch }));
+      const steps = (
+        <ol className="pk-steps" aria-label="Steps">
+          {[["write", "1. Write"], ["preview", "2. Preview"], ["done", "3. Sent"]].map(([k, l]) => <li key={k} className={ask.step === k ? "on" : ""}>{l}</li>)}
+        </ol>
+      );
+      const head = (
+        <div className="pk-askhead">
+          <AstroAvatar id={ref.astro} size={40} name={who} />
+          <div><b>{who}</b><small>{m.name}</small></div>
+          <span className="pk-left">{left > 0 ? left + " left" : "None left"}</span>
+        </div>
+      );
+      if (ask.step === "done") {
+        return (
+          <>
+            {steps}
+            <div className="pk-sent">
+              <span className="pk-sent__ok" aria-hidden="true">✓</span>
+              <h2 className="pk-h2">Question sent to {who}</h2>
+              <p className="pk-mut">It is free with your {m.name.toLowerCase()} · {left} {left === 1 ? "question" : "questions"} left. You will be notified when {who} answers.</p>
+            </div>
+            <div className="pk-acts">
+              <button className="btn-p pk-sm" onClick={() => { setModal(null); navigate("/text?open=" + ask.qid); }}>View in My Questions</button>
+              <button className="btn-g pk-sm" onClick={() => setModal(null)}>Done</button>
+            </div>
+          </>
+        );
+      }
+      if (ask.step === "preview") {
+        return (
+          <>
+            {steps}
+            <h2 className="pk-h2">Check your question</h2>
+            {head}
+            <dl className="pk-prev">
+              <div><dt>Topic</dt><dd>{ask.cat}</dd></div>
+              <div><dt>Language</dt><dd>{ask.lang}</dd></div>
+              <div><dt>For</dt><dd>{personLine}</dd></div>
+              {person ? <div><dt>Birth details</dt><dd>{kFmtD(person.dob) + ", " + kFmtT(person)}{placeText(person) ? ", " + placeText(person) : ""}</dd></div> : null}
+              <div><dt>Attachment</dt><dd>{ask.file ? ask.file.name : "None"}</dd></div>
+            </dl>
+            <p className="pk-qtext">{t}</p>
+            <div className="pk-acts">
+              <button className="btn-p pk-sm" disabled={!ready} onClick={() => {
+                const snap = person ? { name: person.name, rel: person.type === "Self" ? "Myself" : person.rel, dob: person.dob, time: person.unk ? "" : person.time, place: placeText(person), gender: person.gender } : null;
+                const qid = sendQuestion(ref, t, m.name, { cat: ask.cat, lang: ask.lang, who: snap, files: ask.file ? [ask.file] : [] });
+                set({ step: "done", qid });
+              }}>Send question</button>
+              <button className="btn-g pk-sm" onClick={() => set({ step: "write" })}>Edit</button>
+            </div>
+          </>
+        );
+      }
       return (
         <>
+          {steps}
           <h2 className="pk-h2">Ask a question</h2>
-          <div className="pk-mut">{m.name + " · " + who + " · " + left + " remaining"}</div>
-          <textarea className="pk-ta" rows="5" maxLength={1000} autoFocus value={askText} onChange={(e) => setAskText(e.target.value)} placeholder="Write your question for the astrologer." aria-label="Your question" />
-          <div className="pk-mut pk-counter">{askText.length.toLocaleString("en-IN") + " / 1,000"}</div>
+          {head}
+          <div className="pk-field">
+            <span className="pk-flabel">Topic</span>
+            <div className="pk-chips" role="group" aria-label="Topic">
+              {["Marriage", "Career", "Health", "Wealth", "Family", "Education", "Other"].map((c) => (
+                <button key={c} type="button" className={"pk-chip" + (ask.cat === c ? " on" : "")} aria-pressed={ask.cat === c} onClick={() => set({ cat: c })}>{c}</button>
+              ))}
+            </div>
+          </div>
+          <div className="pk-row2">
+            <label className="pk-field">
+              <span className="pk-flabel">Language</span>
+              <select className="pk-sel" value={ask.lang} onChange={(e) => set({ lang: e.target.value })}>
+                {["English", "Tamil", "Tanglish"].map((l) => <option key={l}>{l}</option>)}
+              </select>
+            </label>
+            <label className="pk-field">
+              <span className="pk-flabel">Who is this for?</span>
+              <select className="pk-sel" value={ask.pid} onChange={(e) => set({ pid: e.target.value })}>
+                {profiles.map((x) => <option key={x.id} value={x.id}>{x.name + " (" + (x.type === "Self" ? "Myself" : x.rel) + ")"}</option>)}
+              </select>
+            </label>
+          </div>
+          <label className="pk-field">
+            <span className="pk-flabel">Your question</span>
+            <textarea className="pk-ta" rows="5" maxLength={1000} autoFocus value={ask.text} onChange={(e) => set({ text: e.target.value })} placeholder="Example: Is mid-2027 a good time to change jobs? I have an offer in Bengaluru." aria-label="Your question" />
+          </label>
+          <div className="pk-hintrow">
+            <span className="pk-mut">Tip: include dates or the decision you are facing. At least 10 characters.</span>
+            <span className="pk-mut">{ask.text.length.toLocaleString("en-IN") + " / 1,000"}</span>
+          </div>
+          <div className="pk-field">
+            <span className="pk-flabel">Attachment <small>(optional)</small></span>
+            {ask.file ? (
+              <div className="pk-file"><span>{ask.file.name}</span><button type="button" className="pk-link" onClick={() => set({ file: null })}>Remove</button></div>
+            ) : (
+              <div className="pk-filerow">
+                <button type="button" className="btn-g pk-sm" onClick={() => askFile.current && askFile.current.click()}>Add horoscope or photo</button>
+                <button type="button" className="pk-link" onClick={() => set({ file: { name: "sample-birth-chart.png" } })}>Use a sample chart</button>
+                <input ref={askFile} type="file" accept=".pdf,image/*" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) set({ file: { name: f.name } }); e.target.value = ""; }} />
+              </div>
+            )}
+          </div>
           <div className="pk-acts">
-            <button className="btn-p pk-sm" disabled={!t || left < 1} onClick={() => { const qid = sendQuestion(ref, t, m.name); setModal(null); app.homeToast("Question sent to " + who + ". " + (left - 1) + " remaining. Track it in My Questions."); navigate("/text?open=" + qid); }}>Send question</button>
+            <button className="btn-p pk-sm" disabled={!ready} onClick={() => set({ step: "preview" })}>Preview</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
+          {!ask.cat || t.length < 10 ? <div className="pk-mut pk-need">{!ask.cat ? "Choose a topic" : ""}{!ask.cat && t.length < 10 ? " and " : ""}{t.length < 10 ? "write at least 10 characters" : ""} to continue.</div> : null}
         </>
       );
     }
@@ -490,7 +594,8 @@ function Perks() {
     if (m.k === "manage") {
       const s = subs.find((x) => x.id === m.id);
       if (!s) return <>{close}</>;
-      const up = TN[TIER_RANK[s.tier]], down = TIER_RANK[s.tier] > 1 ? TN[TIER_RANK[s.tier] - 2] : null;
+      // Every higher tier is an upgrade (lowest first); every lower tier is a downgrade (highest first).
+      const ups = TN.slice(TIER_RANK[s.tier]), downs = TN.slice(0, TIER_RANK[s.tier] - 1).reverse();
       const planOf = (t) => PLANS.find((p) => p.astro === s.a && p.tier === t);
       return (
         <>
@@ -499,8 +604,8 @@ function Perks() {
           <div className="pk-kv"><span>Auto-renew</span><button className={"pk-sw" + (s.auto ? " on" : "")} role="switch" aria-checked={s.auto} aria-label="Auto-renew" onClick={() => toggleAuto(s.id)} /></div>
           <div className="pk-acts pk-col">
             <button className="btn-p pk-sm" onClick={() => doRenew(s.id)}>{"Renew +30 days · " + inr(TIER_PRICE[s.tier])}</button>
-            {up ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(up) })}>{"Upgrade to " + up}</button> : null}
-            {down ? <button className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(down) })}>{"Downgrade to " + down}</button> : null}
+            {ups.map((t) => <button key={"up-" + t} className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(t) })}>{"Upgrade to " + t}</button>)}
+            {downs.map((t) => <button key={"dn-" + t} className="btn-g pk-sm" onClick={() => setModal({ k: "plan", plan: planOf(t) })}>{"Downgrade to " + t}</button>)}
             <button className="btn-g pk-sm" onClick={() => setModal({ k: "det", id: s.id })}>View details</button>
             <button className="btn-g pk-sm pk-danger" onClick={() => setModal({ k: "cx", id: s.id })}>Cancel plan</button>
           </div>
@@ -523,12 +628,31 @@ function Perks() {
     }
     if (m.k === "det") {
       const s = subs.find((x) => x.id === m.id);
-      const rows = [["ID", s.id], ["Astrologer", nm(s.a)], ["Plan", s.tier], ["Price", inr(s.p) + " / 30 days"], ["Start", fmtDate(s.s)], ["End", fmtDate(s.e)], ["Auto-renew", s.auto ? "On" : "Off"], ["Status", subStatus(s, now)]];
+      const st = subStatus(s, now);
+      const q = TIER_QUESTIONS[s.tier], used = (perk.subUsed[s.id] || { used: 0 }).used;
+      const daysLeft = Math.max(0, Math.ceil((s.e - now) / DAY));
+      // Posts of this astrologer that the tier opens: Subscribers Only posts and posts of that tier or below.
+      const unlocked = POSTS.filter((p) => p.by === s.a && (p.vis === "Subscribers Only" || (TIER_RANK[p.vis] && TIER_RANK[p.vis] <= TIER_RANK[s.tier]))).length;
+      const rows = [
+        ["Plan", VIS_ICON[s.tier] + " " + s.tier + " · " + inr(s.p) + " / 30 days"],
+        ["Valid", fmtDate(s.s) + " – " + fmtDate(s.e)],
+        ["Status", st === "Active" ? "Active · " + plural(daysLeft, "day") + " left" : st],
+        ["Auto-renew", s.auto ? "On" : "Off"],
+      ];
+      const pays = perk.pay.filter((x) => x.r === s.id);
+      const offers = OFFERS.filter((o) => o.by === s.a);
       return (
         <>
           <h2 className="pk-h2">Subscription details</h2>
+          <div className="pk-mut">{nm(s.a) + " · " + s.id}</div>
           {rows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
-          {perk.pay.filter((x) => x.r === s.id).map((x, i) => <div key={i} className="pk-kv"><span>{"Payment · " + fmtDate(x.d)}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
+          <h3 className="pk-dh">What’s included</h3>
+          <div className="pk-kv"><span>Benefit questions</span><span>{Math.max(0, q - used) + " of " + q + " left"}</span></div>
+          <div className="pk-kv"><span>Posts unlocked</span><span>{TN.slice(0, TIER_RANK[s.tier]).join(", ") + " & Subscribers Only · " + plural(unlocked, "post")}</span></div>
+          {pays.length ? <h3 className="pk-dh">Payments</h3> : null}
+          {pays.map((x, i) => <div key={i} className="pk-kv"><span>{"Payment · " + fmtDate(x.d)}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
+          {offers.length ? <h3 className="pk-dh">Offers from this astrologer</h3> : null}
+          {offers.map((o) => <div key={o.id} className="pk-kv pk-ofr"><span>{o.t}<small>{"Sold separately · " + o.inc}</small></span><span><b>{inr(o.p)}</b>{o.orig > o.p ? <s>{inr(o.orig)}</s> : null}<button className="btn-g pk-sm" aria-label={"View offer: " + o.t} onClick={() => setModal({ k: "offer", id: o.id })}>View offer</button></span></div>)}
           <div className="pk-acts">{close}</div>
         </>
       );
@@ -548,12 +672,40 @@ function Perks() {
         </>
       );
     }
+    if (m.k === "payd") {
+      const x = m.x;
+      const isPlat = !!x.pl, isSub = /^SUB-/.test(x.r);
+      const sub = isSub ? subs.find((y) => y.id === x.r) : null;
+      const offer = !isPlat && !isSub ? OFFERS.find((o) => o.t === x.t) : null;
+      const got = offer ? perk.bought.filter((b) => b.n === x.t).sort((a, b) => Math.abs(a.at - x.d) - Math.abs(b.at - x.d))[0] : null;
+      const rows = [
+        ["Item", x.t],
+        ["Type", isPlat ? "AstroConnect Plus" : isSub ? "Astrologer subscription" : "Offer purchase"],
+        ["Amount", inr(x.amt) + " · Paid ✓"],
+        ["Date", fmtDate(x.d)],
+        ["Reference", x.r],
+      ];
+      if (sub) rows.push(["Astrologer", nm(sub.a)], ["Plan", VIS_ICON[sub.tier] + " " + sub.tier], ["Valid", fmtDate(sub.s) + " – " + fmtDate(sub.e)], ["Status", subStatus(sub, now)], ["Auto-renew", sub.auto ? "On" : "Off"], ["Benefit questions", String(TIER_QUESTIONS[sub.tier])]);
+      if (offer) {
+        rows.push(["Offer type", offer.ty], ["Astrologer", nm(offer.by)], ["Includes", offer.inc], ["Valid for", plural(offer.days, "day")]);
+        if (got) rows.push(["Used", got.used + " of " + got.tot], [got.exp < now ? "Expired on" : "Valid until", fmtDate(got.exp)]);
+      }
+      if (isPlat) rows.push(["Price", inr(PLATFORM_PRICE) + " / month"], ["Includes", PLATFORM_PERKS.map((k) => k.n).join(", ")], ["AutoPay", plat.auto ? "On · UPI ••42" : "Off"], ["Next debit", plat.on ? fmtDate(plat.next) : "—"]);
+      return (
+        <>
+          <h2 className="pk-h2">Payment details</h2>
+          {rows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
+          <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => setModal({ k: "pay", f: m.f })}>Back to payments</button>{close}</div>
+        </>
+      );
+    }
     // payment history
     const rows = perk.pay.filter((x) => (m.f === "plat" ? x.pl : true)).slice().sort((x, y) => y.d - x.d);
     return (
       <>
         <h2 className="pk-h2">{m.f === "plat" ? "AstroConnect Plus payments" : "Payment history"}</h2>
-        {rows.map((x, i) => <div key={i} className="pk-kv"><span>{fmtDate(x.d) + " · " + x.t}</span><span>{inr(x.amt) + " ✓"}</span></div>)}
+        <p className="pk-p pk-mut">Tap a payment to see its full details.</p>
+        {rows.map((x, i) => <button key={i} type="button" className="pk-kv pk-pr" aria-label={"Payment details: " + x.t + ", " + inr(x.amt)} onClick={() => setModal({ k: "payd", x, f: m.f })}><span>{fmtDate(x.d) + " · " + x.t}</span><span>{inr(x.amt) + " ✓"}<i aria-hidden="true">›</i></span></button>)}
         <div className="pk-acts">{close}</div>
       </>
     );
@@ -562,8 +714,9 @@ function Perks() {
   const openPost = open ? POSTS.find((p) => p.id === open) : null;
   return (
     <div className="perks-page page">
+      {openPost ? null : <BackButton fallback="/profile" />}
       <div className="pk-top">
-        {openPost ? <button className="btn-g u-16" onClick={() => setOpen(null)}>← Perks &amp; Benefits</button> : null}
+        {openPost ? <button className="btn-g u-16" onClick={() => (postIsStep ? navigate(-1) : postParam ? goBackFromLink() : setOpen(null))}>← Perks &amp; Benefits</button> : null}
         <h1 className="pk-h1">{openPost ? "Content" : "Perks & Benefits"}</h1>
       </div>
       {openPost ? postDetail(openPost) : (

@@ -17,12 +17,19 @@ Table users [headercolor: #8a8a8a] {
   Note: 'Defined in 01-user.dbml'
 }
 
+Enum review_status {
+  published
+  hidden
+}
+
 Table question_reviews {
   id varchar [pk]
   question_id varchar [unique, ref: - text_questions.id]
   user_id varchar [ref: > users.id]
   stars int [note: '1 to 5']
   text text [null]
+  status review_status [default: 'published', note: 'Only published reviews count']
+  hidden_at timestamp [null]
   created_at timestamp
   Note: 'Allowed only while answered and within 7 days'
 }

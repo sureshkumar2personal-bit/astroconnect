@@ -35,10 +35,6 @@ export default function AstroHeader({ astrologer: a, rating, reviewCount }) {
         <nav aria-label="Breadcrumb" className="u-crumbs">
           <ol>
             <li>
-              <a href={href('/dashboard')}>Dashboard</a>
-            </li>
-            <li>People Management</li>
-            <li>
               <a href={href('/people/astrologers')}>Astrologers</a>
             </li>
             <li aria-current="page">Astrologer Profile</li>

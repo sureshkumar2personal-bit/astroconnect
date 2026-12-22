@@ -1,17 +1,22 @@
 import React, { Component, Fragment } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import AppointmentSession from "./AppointmentSession";
 import { apptHelpers } from "./appointmentData";
 import { focusKeys } from "../../components/FocusRow/focusRow";
-import { getProfiles, subscribeProfiles, placeText, placeIndexOf, addProfileFromDetails, PLACES } from "../../data/savedProfiles";
+import { getProfiles, subscribeProfiles, placeText, addProfileFromDetails, CITIES } from "../../data/savedProfiles";
+import { DOC_MAX_MB, docFileErr } from "../Kundli/kundliData";
 import "./Appointment.css";
+import { useGoBack } from "../../components/BackButton/BackButton";
 
 const blankMember = () => ({ name: '', dob: '', tob: '', tobUnknown: false, pob: '', horo: '', profileId: '', save: false, purpose: '', notes: '' });
 const PURPOSES = ['Career', 'Marriage & relationships', 'Finance', 'Health', 'Education', 'Family', 'Other'];
-// A booking can save the typed birth details only when they are complete and the place is one of the listed places.
-const canSaveDetails = (f) => !f.profileId && !!(f.name.trim() && f.dob && (f.tob || f.tobUnknown) && placeIndexOf(f.pob) >= 0);
+// A booking can save the typed birth details only when they are complete (any place text is accepted).
+const canSaveDetails = (f) => !f.profileId && !!(f.name.trim() && f.dob && (f.tob || f.tobUnknown) && f.pob.trim());
+
+// Booking steps: Back from a finished booking skips these.
+const FLOW = ['sub', 'b1', 'b2', 'bd', 'b3'];
 
 class Appointment extends Component {
   constructor(props) {
@@ -27,6 +32,33 @@ class Appointment extends Component {
   }
 
   componentDidMount() { this._unsubProfiles = subscribeProfiles(() => this.forceUpdate()); }
+
+  // Every screen change is a step in the browser history, so Back (app or browser) retraces the screens.
+  // After a paid booking (success), Back skips the finished booking steps and returns to where booking began.
+  componentDidUpdate(prevProps, prevState) {
+    const p = this.props;
+    if (p.histKey !== prevProps.histKey) {
+      const target = p.step || p.initialScreen || 'history';
+      if (prevState.screen === 'success' && FLOW.includes(target) && typeof p.base === 'number') {
+        const idx = (window.history.state || {}).idx;
+        if (typeof idx === 'number' && p.base < idx) { window.history.go(p.base - idx); return; }
+      }
+      if (target !== this.state.screen) {
+        this._fromHist = true;
+        this.setState(target === 'history' ? { screen: target, rsId: null, rsMode: null, error: '' } : { screen: target, error: '' });
+      }
+      return;
+    }
+    if (prevState.screen !== this.state.screen) {
+      if (this._fromHist) { this._fromHist = false; return; }
+      const s = this.state.screen;
+      const idx = (window.history.state || {}).idx || 0;
+      let base = p.base;
+      if (!FLOW.includes(prevState.screen)) base = idx;
+      else if (typeof base !== 'number') base = idx - 1;
+      if (p.onStep) p.onStep(s, { replace: s === 'success', base: FLOW.includes(s) || s === 'success' ? base : undefined });
+    }
+  }
   componentWillUnmount() { if (this._unsubProfiles) this._unsubProfiles(); }
 
   /* Layout preview only (off by default, toggled in Tweaks): fills the completed-details areas so the layout can be reviewed. */
@@ -426,13 +458,13 @@ class Appointment extends Component {
         onPick: (e) => {
           const p = savedProfiles.find((x) => x.id === e.target.value);
           if (!p) { setM(i, { profileId: '', horo: '' }); return; }
-          setM(i, { profileId: p.id, name: p.name, dob: p.dob, tob: p.unk ? '' : (p.time || ''), tobUnknown: !!p.unk, pob: placeText(p), horo: 'Saved horoscope · ' + p.name });
+          setM(i, { profileId: p.id, name: p.name, dob: p.dob, tob: p.unk ? '' : (p.time || ''), tobUnknown: !!p.unk, pob: placeText(p), horo: 'Saved horoscope · ' + p.name, horoErr: '' });
         },
         name: f.name, dob: f.dob, tob: f.tob, pob: f.pob, tobUnknown: f.tobUnknown, notes: f.notes, hasHoro: !!f.horo, horoName: f.horo,
         onName: (e) => editM(i, { name: e.target.value }), onDob: (e) => editM(i, { dob: e.target.value }), onTob: (e) => editM(i, { tob: e.target.value }),
         onPob: (e) => editM(i, { pob: e.target.value }), onNotes: (e) => setM(i, { notes: e.target.value }),
         onTobUnknown: (e) => editM(i, { tobUnknown: e.target.checked, tob: e.target.checked ? '' : f.tob }),
-        onHoro: (e) => { const fl = e.target.files && e.target.files[0]; setM(i, { horo: fl ? fl.name : '', profileId: '' }); }, clearHoro: () => setM(i, { horo: '', profileId: '' }),
+        onHoro: (e) => { const fl = e.target.files && e.target.files[0]; const err = fl ? docFileErr(fl) : ''; if (err) { e.target.value = ''; setM(i, { horoErr: err }); return; } setM(i, { horo: fl ? fl.name : '', profileId: '', horoErr: '' }); }, horoErr: f.horoErr, clearHoro: () => setM(i, { horo: '', profileId: '', horoErr: '' }),
         showMore: more, toggleMore: () => set({ moreP: Object.assign({}, st.moreP, { [i]: !more }) }), moreLabel: more ? 'Hide birth time, place and horoscope' : '+ Add birth time, place or horoscope (optional)',
         purposes: PURPOSES.map((l) => ({ label: l, on: f.purpose === l, pick: () => setM(i, { purpose: l }) })),
         errName: bad && !f.name.trim(), errDob: bad && !f.dob, errPurpose: bad && !f.purpose,
@@ -459,7 +491,7 @@ class Appointment extends Component {
     return {
       isHistory: sc === 'history', wrapCls: (sc === 'b1' || sc === 'b2' || sc === 'bd' || sc === 'b3') ? 'wrap wide' : 'wrap', twoCls: '', expCls: st.rsId ? '' : 'apcard exp', chooseAnother: () => set({ pickAstro: true, error: '' }), noAstro: !(!!st.astroId && (!!st.rsId || !!st.subs[st.astroId])) || st.pickAstro, isBook: sc === 'b1' || sc === 'b2', isDet: sc === 'bd', isReview: sc === 'b3', isFlow: sc === 'bd' || sc === 'b3',
       bookSteps: bookSteps, astroGroups: astroGroups, q: st.q, onQ: (e) => set({ q: e.target.value }), sortBy: st.sortBy, onSort: (e) => set({ sortBy: e.target.value }),
-      backFlow: () => set(sc === 'b3' ? { screen: 'bd', error: '' } : { screen: 'b1' }), backFlowLabel: sc === 'b3' ? 'Back to your details' : 'Back to astrologer, date and time', isResched: !!st.rsId, hasAstro: !!st.astroId && (!!st.rsId || !!st.subs[st.astroId]) && !st.pickAstro, isSuccess: sc === 'success', isSub: sc === 'sub',
+      backFlow: () => this.props.onBack(), backFlowLabel: sc === 'b3' ? 'Back to your details' : 'Back to astrologer, date and time', isResched: !!st.rsId, hasAstro: !!st.astroId && (!!st.rsId || !!st.subs[st.astroId]) && !st.pickAstro, isSuccess: sc === 'success', isSub: sc === 'sub',
       filters: filters, filters2: filters2, statusVal: fl2.some((f) => f[0] === st.filter) ? 'all' : st.filter, extraVal: fl2.some((f) => f[0] === st.filter) ? st.filter : '', onStatus: (e) => set({ filter: e.target.value, pastShown: 5 }), onExtra: (e) => set({ filter: e.target.value || 'all', pastShown: 5 }), modes: modes,
       calOn: st.view === 'cal', listOn: st.view === 'list', showCal: st.view === 'cal', showList: st.view === 'list',
       setCal: () => set({ view: 'cal', calDate: st.mode === 'day' ? anchor : st.calDate }),
@@ -499,17 +531,18 @@ class Appointment extends Component {
       viewAppointments: () => set({ forms: [blankMember()], moreP: {}, openP: {}, tried: false, screen: 'history', view: 'list', filter: 'all', calDate: null, expanded: Object.assign({}, st.expanded, { [st.newId]: true }) }),
       completeSub: () => { set({ subs: Object.assign({}, st.subs, { [st.astroId]: true }) }); this.enterB2(st.astroId); },
 
-      todayIso: T, members: members, places: PLACES.map((pl) => pl.join(', ')), hasProfiles: savedProfiles.length > 0, profileOpts: savedProfiles.map((p) => ({ id: p.id, label: p.name + ' · ' + (p.type === 'Self' ? 'Self' : p.rel || p.type) })),
+      todayIso: T, members: members, places: CITIES.map((c) => c + ', India'), hasProfiles: savedProfiles.length > 0, profileOpts: savedProfiles.map((p) => ({ id: p.id, label: p.name + ' · ' + (p.type === 'Self' ? 'Self' : p.rel || p.type) })),
       detMsg: st.tried && !allOk ? 'Please complete: ' + forms.map((f, i) => (memberOk(f) ? '' : 'Person ' + (i + 1))).filter(Boolean).join(', ') + '. Each person needs a name, date of birth and one consultation purpose.' : '',
       rvPeople: rvPeople, rvAstroName: selA.name, rvAstroSpec: selA.spec, rvDate: st.bDate ? this.fLong(st.bDate) : '', rvTimes: selTimes.map((t) => this.fTime(t)).join(', '), rvDur: curDur.min + ' min', rvCount: selTimes.length + (selTimes.length === 1 ? ' slot' : ' slots'), rvUnit: this.money(unit), rvPrice: this.money(price),
       editAstro: stepGo[0], editTime: stepGo[1], editPeople: stepGo[2],
-      showBack: sc === 'history' || (sc === 'b1' && !st.rsId),
+      showBack: sc !== 'b2' && sc !== 'sub', // b2 and sub have their own back arrow; from success, Back skips the paid booking steps
       showTabs: sc === 'history' || ((sc === 'b1' || sc === 'bd' || sc === 'b3' || sc === 'success' || sc === 'sub') && !st.rsId),
       tabHist: sc === 'history', tabBook: sc !== 'history',
       tabToBook: () => { if (st.screen === 'history') set({ forms: [blankMember()], moreP: {}, openP: {}, tried: false, pickAstro: false, screen: 'b1', rsId: null, astroId: null, dur: null, winIdx: 0, bDate: null, bTime: null, bTimes: [], error: '' }); },
       hasToast: !!st.toast, toast: st.toast, clearToast: () => set({ toast: '' }),
       notResched: !st.rsId, b2Title: st.rsId ? 'Reschedule appointment' : 'Book an Appointment',
-      backB2: () => { if (st.rsId) { set({ screen: 'history', rsId: null, rsMode: null }); } else { set({ screen: 'b1' }); } },
+      backB2: () => this.props.onBack(),
+      stepBack: () => this.props.onBack(),
       footLabel: st.rsId ? (rsAstro ? 'Review new time' : 'Review reschedule') : 'Continue',
       footDisabled: !hasSel,
       footAction: () => { if (st.rsId) { set({ dlg: { type: 'resched' }, reason: '' }); } else { set({ screen: 'bd', error: '' }); } },
@@ -551,7 +584,7 @@ Appointment.prototype.render = function render() {
 <div className="apx">
 
 <main className={v.wrapCls}>
-{v.showBack ? (<div className="apback"><button className="btn-g u-16" onClick={this.props.onBack}>← Services</button></div>) : null}
+{v.showBack ? (<div className="apback"><button className="btn-g u-16" onClick={this.props.onBack}>← Back</button></div>) : null}
 
 {v.showTabs ? (<>
   <div className="tabs" role="tablist" aria-label="Appointment sections">
@@ -934,7 +967,9 @@ Appointment.prototype.render = function render() {
             <div className="f"><label htmlFor={"pob" + m.i}>Place of birth</label><input id={"pob" + m.i} className="ta" type="text" placeholder="City, state, country" list="f-places" value={m.pob} onChange={m.onPob} /></div>
           </div>
           <div className="f"><span className="lbl">Horoscope</span>
-            <input className="ta" type="file" accept="image/*,.pdf" aria-label="Upload horoscope" onChange={m.onHoro} />
+            <input className="ta" type="file" accept=".jpg,.jpeg,.png,.pdf" aria-label="Upload horoscope" onChange={m.onHoro} />
+            {m.horoErr ? (<div className="ferr" role="alert">{m.horoErr}</div>) : null}
+            <div className="fhint">{"JPG, PNG or PDF, up to " + DOC_MAX_MB + " MB."}</div>
             {m.hasHoro ? (<div className="fhint">Attached: {m.horoName} <button type="button" className="link" style={{ minHeight: "44px" }} onClick={m.clearHoro}>Remove</button></div>) : null}</div>
         </>) : null}
         <div className="f"><span className="lbl">Consultation purpose <span className="req">*</span></span>
@@ -1016,7 +1051,7 @@ Appointment.prototype.render = function render() {
 {v.isSub ? (<>
 <section aria-label="Subscription" className="narrow">
   <div className="pagehead">
-    <button className="iconbtn" aria-label="Back to astrologers" onClick={v.toB1}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+    <button className="iconbtn" aria-label="Back" onClick={v.stepBack}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
     <h1>Subscribe to {v.selName}</h1>
   </div>
   <div className="ribbon">Existing subscription page · reused as is</div>
@@ -1069,5 +1104,10 @@ Appointment.prototype.render = function render() {
 export default function AppointmentPage() {
   const { tab } = useParams();
   const app = useApp();
-  return <Appointment key={tab || "my"} initialScreen={tab === "book" ? "b1" : "history"} onBack={app.goServices} astroInfo={app.apptAstroInfo} acts={app.apptActs} ratings={app.apptRatings} onRate={app.apptRate} />;
+  const goBack = useGoBack("/services");
+  const navigate = useNavigate();
+  const loc = useLocation();
+  const hs = loc.state || {};
+  const onStep = (screen, o) => navigate(loc.pathname + loc.search, { state: { apScreen: screen, apBase: o.base }, replace: !!o.replace });
+  return <Appointment key={tab || "my"} initialScreen={tab === "book" ? "b1" : "history"} onBack={goBack} histKey={loc.key} step={hs.apScreen} base={hs.apBase} onStep={onStep} astroInfo={app.apptAstroInfo} acts={app.apptActs} ratings={app.apptRatings} onRate={app.apptRate} />;
 }

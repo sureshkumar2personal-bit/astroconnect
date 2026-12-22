@@ -1,0 +1,450 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Text question flow",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "parentHref": "00-index.html",
+    "output": "user/user-archify/06-text-questions.html",
+    "legend": {
+      "entries": {
+        "frontend": {
+          "label": "User step / screen"
+        },
+        "backend": {
+          "label": "App processing"
+        },
+        "security": {
+          "label": "Gate or confirmation"
+        },
+        "database": {
+          "label": "Saved record"
+        },
+        "messagebus": {
+          "label": "Status change"
+        },
+        "external": {
+          "label": "Astrologer / time-based"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "buy",
+      "label": "Ask New: buy question slots"
+    },
+    {
+      "id": "buyx",
+      "label": "Subscription gate, failure and expiry",
+      "variant": "exception"
+    },
+    {
+      "id": "ask",
+      "label": "Ask form and answer (My Questions)"
+    },
+    {
+      "id": "after",
+      "label": "Disputes and refunds",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-choose",
+      "label": "Choose",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "ph-pay",
+      "label": "Pay",
+      "fromCol": 2,
+      "toCol": 4,
+      "variant": "emphasis"
+    },
+    {
+      "id": "ph-track",
+      "label": "Slots and outcome",
+      "fromCol": 5,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "astro",
+      "lane": "buy",
+      "col": 0,
+      "type": "frontend",
+      "label": "Choose an astrologer",
+      "sublabel": "Step 1 · Ask New tab",
+      "explanation": "Ask New tab (/text/new). Hero: Answer within 30 days · Slots valid for 7 days · Full refund if unanswered. Each card shows Subscribed (until date) or Not subscribed (price/month), rating, slots left and General / Personal prices."
+    },
+    {
+      "id": "choose",
+      "lane": "buy",
+      "col": 1,
+      "type": "frontend",
+      "label": "Pick question slots",
+      "sublabel": "Ask Anything / campaign",
+      "explanation": "Ask Anything: a − / + stepper per question type (General, Personal), 0 to 5 each. Or pick one campaign (first 3 shown, View all N campaigns); a campaign's slots left are shared by both types. Browse campaigns by category is another entry. The buy button is disabled with \"Choose at least one question\" when nothing is chosen."
+    },
+    {
+      "id": "review",
+      "lane": "buy",
+      "col": 2,
+      "type": "security",
+      "label": "Review and pay",
+      "sublabel": "Purchase summary sheet",
+      "explanation": "Sheet \"Purchase summary\" with astrologer, campaign or Ask Anything, count per type and price summary. Callout: Slots must be used within 7 days of payment. Unused slots expire and aren’t refunded. Button \"Pay ₹<amount>\"."
+    },
+    {
+      "id": "process",
+      "lane": "buy",
+      "col": 3,
+      "type": "backend",
+      "label": "Processing payment…",
+      "sublabel": "1.3 s simulated",
+      "explanation": "Payment is simulated: a 1.3 second timeout and a random transaction ID. Close is disabled while processing."
+    },
+    {
+      "id": "paid",
+      "lane": "buy",
+      "col": 4,
+      "type": "database",
+      "label": "Payment successful",
+      "sublabel": "one purchase per type",
+      "explanation": "One purchase record per question type, all with the same transaction ID. Campaign slots left go down. Callout: Use your slot(s) by <date time>. Unused slots expire after 7 days and aren’t refunded."
+    },
+    {
+      "id": "slots",
+      "lane": "buy",
+      "col": 5,
+      "type": "database",
+      "label": "Purchased Slots",
+      "sublabel": "Active · Expiring · Used",
+      "explanation": "Purchased Slots tab: each row shows Available X of N, expiry with time left and a status pill. Expiring soon = under 2 days left; Used = all used. Expand a row for details and \"Ask now\" (only when slots are available). Toast after Ask later: Saved to Purchased Slots. Use it/them by <date>."
+    },
+    {
+      "id": "subgate",
+      "lane": "buyx",
+      "col": 0,
+      "type": "security",
+      "label": "Subscribe first",
+      "sublabel": "buy boxes locked",
+      "explanation": "Shown when the astrologer is not subscribed: monthly price (per month, renews monthly), three benefits and \"Subscribe for ₹<price>\". Buy boxes show \"Unlocks after subscribing\". Payment review: This payment covers only the subscription. Question slots are paid separately, with their own transaction ID."
+    },
+    {
+      "id": "subok",
+      "lane": "buyx",
+      "col": 1,
+      "type": "messagebus",
+      "label": "Subscription active",
+      "sublabel": "30 days from payment",
+      "explanation": "Success screen \"Subscription active\" · You can now buy question slots from this astrologer. Button \"Continue to question slots\"."
+    },
+    {
+      "id": "payfail",
+      "lane": "buyx",
+      "col": 3,
+      "type": "security",
+      "label": "Payment failed",
+      "sublabel": "not reachable in UI",
+      "explanation": "Payment failed. You weren’t charged and no slots were added. Check your payment method and try again. Button \"Try again, pay ₹<amount>\". Demo: the failure path reads a pay-fail checkbox that is never rendered, so it cannot be reached."
+    },
+    {
+      "id": "expired",
+      "lane": "buyx",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Slot expired",
+      "sublabel": "after 7 days · no refund",
+      "explanation": "<n> unused slot(s) expired on <date time>. Expired slots can’t be used or refunded. Reminders 3, 2 and 1 day before expiry (AppContext)."
+    },
+    {
+      "id": "write",
+      "lane": "ask",
+      "col": 0,
+      "type": "frontend",
+      "label": "1 Write",
+      "sublabel": "1,000 chars · language · who",
+      "explanation": "Prefilled slot box. Question up to 1,000 characters (optional mic). Preferred answer language: English, Tamil, Tanglish. Who is this question for: Myself, Family, Others (pick or add a horoscope). Attachments for Personal questions only: linked horoscope plus up to 2 images (JPG, PNG, WebP, max 5 MB) or saved horoscopes. Closing with text typed: Question not submitted. Your slot is still available in Purchased Slots."
+    },
+    {
+      "id": "preview",
+      "lane": "ask",
+      "col": 1,
+      "type": "frontend",
+      "label": "2 Preview",
+      "sublabel": "Important Notice",
+      "explanation": "Shows all details and the Important Notice: Once submitted, your question cannot be edited or modified. Buttons \"Edit question\" or \"Final submit\". Preview stays disabled until text, language, who and person are set."
+    },
+    {
+      "id": "confirm",
+      "lane": "ask",
+      "col": 2,
+      "type": "security",
+      "label": "Submit this question?",
+      "sublabel": "Cancel / Yes, submit",
+      "explanation": "Are you sure you want to submit? You won’t be able to edit this question after submission. If the slot is gone: This slot is no longer available."
+    },
+    {
+      "id": "waiting",
+      "lane": "ask",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Waiting for answer",
+      "sublabel": "1 slot used · due +30 days",
+      "explanation": "3 Submitted: Question submitted successfully · Your astrologer will answer within 30 days. If there’s no answer by <date>, the question is cancelled and ₹<amount> is refunded automatically. \"View My Questions\" opens the row expanded."
+    },
+    {
+      "id": "answered",
+      "lane": "ask",
+      "col": 4,
+      "type": "external",
+      "label": "Answered",
+      "sublabel": "7 days to rate or dispute",
+      "explanation": "Banner: Your answer has arrived · You have <n> day(s) left to rate it or raise a dispute. With no action, the question completes automatically after 7 days."
+    },
+    {
+      "id": "completed",
+      "lane": "ask",
+      "col": 5,
+      "type": "messagebus",
+      "label": "Completed",
+      "sublabel": "rated or auto after 7 days",
+      "explanation": "Rate: 1–5 stars (required) and optional feedback (300 chars). Toast: Thank you. Your rating was saved and the question is completed. With no action in 7 days the tag reads \"Auto-completed, 7 days passed\"."
+    },
+    {
+      "id": "refund",
+      "lane": "after",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Cancelled, refund",
+      "sublabel": "processing → refunded",
+      "explanation": "30-day deadline missed — the question was cancelled automatically. Refund in progress — Usually credited within 5–7 working days to your original payment method (/text). On /answer the amount goes to the Wallet. Benefit questions are returned instead of refunded."
+    },
+    {
+      "id": "disputed",
+      "lane": "after",
+      "col": 4,
+      "type": "security",
+      "label": "Disputed",
+      "sublabel": "reason ≤500 chars",
+      "explanation": "Raise a dispute within 7 days of the answer. Banner: Your astrologer answers once, within 3 days (by <date>). Note: the /text dispute sheet says AstroConnect support will review it, while the timeline says the astrologer answers."
+    },
+    {
+      "id": "dispans",
+      "lane": "after",
+      "col": 5,
+      "type": "external",
+      "label": "Dispute answered",
+      "sublabel": "once · no further dispute",
+      "yOffset": -34,
+      "explanation": "Your astrologer answered your dispute. A dispute is answered once, so no further dispute can be raised. On /answer, a Platform Complaint can follow within 7 days of the dispute answer."
+    },
+    {
+      "id": "admin",
+      "lane": "after",
+      "col": 5,
+      "type": "external",
+      "label": "Admin review",
+      "sublabel": "no answer in 3 days",
+      "yOffset": 34,
+      "explanation": "With Admin Review · Your astrologer did not answer the dispute within 3 days, so AstroConnect Admin is reviewing it."
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-sub",
+      "from": "astro",
+      "to": "choose",
+      "label": "subscribed",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-notsub",
+      "from": "astro",
+      "to": "subgate",
+      "label": "not subscribed",
+      "role": "branch",
+      "variant": "security"
+    },
+    {
+      "id": "e-subpay",
+      "from": "subgate",
+      "to": "subok",
+      "label": "Pay",
+      "role": "branch"
+    },
+    {
+      "id": "e-subcont",
+      "from": "subok",
+      "to": "choose",
+      "label": "Continue",
+      "role": "branch"
+    },
+    {
+      "id": "e-review",
+      "from": "choose",
+      "to": "review",
+      "label": "Review",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-pay",
+      "from": "review",
+      "to": "process",
+      "label": "Pay",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-ok",
+      "from": "process",
+      "to": "paid",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-fail",
+      "from": "process",
+      "to": "payfail",
+      "label": "failed",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "e-later",
+      "from": "paid",
+      "to": "slots",
+      "label": "Ask later",
+      "role": "branch"
+    },
+    {
+      "id": "e-asknow",
+      "from": "paid",
+      "to": "write",
+      "label": "Ask now",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-expire",
+      "from": "slots",
+      "to": "expired",
+      "label": "7 days",
+      "role": "error",
+      "variant": "dashed"
+    },
+    {
+      "id": "e-prev",
+      "from": "write",
+      "to": "preview",
+      "label": "Preview",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-final",
+      "from": "preview",
+      "to": "confirm",
+      "label": "Final submit",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-submit",
+      "from": "confirm",
+      "to": "waiting",
+      "label": "Yes, submit",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-answer",
+      "from": "waiting",
+      "to": "answered",
+      "label": "answer",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-rate",
+      "from": "answered",
+      "to": "completed",
+      "label": "rate / 7 days",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-30",
+      "from": "waiting",
+      "to": "refund",
+      "label": "30 days, no answer",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "id": "e-dispute",
+      "from": "answered",
+      "to": "disputed",
+      "label": "Raise dispute",
+      "role": "branch",
+      "variant": "security"
+    },
+    {
+      "id": "e-dans",
+      "from": "disputed",
+      "to": "dispans",
+      "label": "≤3 days",
+      "role": "branch"
+    },
+    {
+      "id": "e-admin",
+      "from": "disputed",
+      "to": "admin",
+      "label": "3 days pass",
+      "role": "error",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Rules and limits",
+      "items": [
+        "General or Personal question; max 5 per type per purchase",
+        "Slots valid 7 days from payment; unused slots not refunded",
+        "Answer within 30 days, else cancelled and refunded",
+        "7 days after the answer to rate or dispute, then auto-complete",
+        "Dispute answered once within 3 days, else Admin review",
+        "Subscription monthly, 30 days from payment"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Answer page (/answer, AppContext)",
+      "items": [
+        "Rating dialog opens automatically and is required (1–5 stars)",
+        "Correction requested: replace with a General Question, same slot, original deadline continues",
+        "Platform Complaint within 7 days of the dispute answer",
+        "Refunds go to the Wallet; Remedy card links to Remedy Tracker"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Demo / not connected yet",
+      "items": [
+        "/text uses its own sample data (askEngine.js), reset on reload",
+        "Payment simulated; failure path cannot be reached in the UI",
+        "On /text only auto-complete runs; dispute, admin review and refund are sample data",
+        "/answer answers, disputes and refunds simulated by advance()"
+      ]
+    }
+  ]
+}

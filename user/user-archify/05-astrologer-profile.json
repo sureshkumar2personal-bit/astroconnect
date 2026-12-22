@@ -1,0 +1,257 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Astrologer profile flow",
+  "locale": "en",
+  "quality_profile": "showcase",
+  "parentHref": "00-index.html",
+  "output": "user/user-archify/05-astrologer-profile.html",
+  "legend": {
+   "entries": {
+    "external": {
+     "label": "Entry / exit"
+    },
+    "frontend": {
+     "label": "Screen"
+    },
+    "backend": {
+     "label": "Step / action"
+    },
+    "security": {
+     "label": "Check / rule"
+    },
+    "database": {
+     "label": "Saved data"
+    },
+    "messagebus": {
+     "label": "Message shown"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "enter",
+   "label": "Profile"
+  },
+  {
+   "id": "go",
+   "label": "Opens"
+  },
+  {
+   "id": "dnd",
+   "label": "Unavailable",
+   "variant": "exception"
+  },
+  {
+   "id": "rel",
+   "label": "Follow, save, subscribe"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "open",
+   "lane": "enter",
+   "col": 0,
+   "type": "external",
+   "label": "Open /astro",
+   "sublabel": "Explore · Home · Live notice"
+  },
+  {
+   "id": "dndq",
+   "lane": "enter",
+   "col": 1,
+   "type": "security",
+   "label": "Astrologer in DND?"
+  },
+  {
+   "id": "hero",
+   "lane": "enter",
+   "col": 2,
+   "type": "frontend",
+   "label": "Profile page",
+   "sublabel": "hero · services · posts · reviews"
+  },
+  {
+   "id": "start",
+   "lane": "enter",
+   "col": 3,
+   "type": "backend",
+   "label": "Start",
+   "sublabel": "service card · package · live",
+   "explanation": "Services cards (Text Question, Appointment, Instant Call, Instant Chat), a package row (presets minutes) or Live Join."
+  },
+  {
+   "id": "instant",
+   "lane": "enter",
+   "col": 4,
+   "type": "external",
+   "label": "Instant details form",
+   "sublabel": "/services/instant/details"
+  },
+  {
+   "id": "textappt",
+   "lane": "go",
+   "col": 3,
+   "type": "external",
+   "label": "Text Question / Appt",
+   "sublabel": "buy step · Appointment screen"
+  },
+  {
+   "id": "live",
+   "lane": "go",
+   "col": 4,
+   "type": "external",
+   "label": "Live watch",
+   "sublabel": "/services/live/watch?id=…"
+  },
+  {
+   "id": "unavail",
+   "lane": "dnd",
+   "col": 0,
+   "type": "messagebus",
+   "label": "This astrologer is unavailable",
+   "sublabel": "nothing can be bought or started"
+  },
+  {
+   "id": "follow",
+   "lane": "rel",
+   "col": 1,
+   "type": "backend",
+   "label": "Follow · Save",
+   "sublabel": "toast · never subscribes",
+   "explanation": "Follow toggles with a toast (Following {name} (free)). Save bookmark adds/removes from My Astrologers, independent of follow and subscribe."
+  },
+  {
+   "id": "subdlg",
+   "lane": "rel",
+   "col": 2,
+   "type": "frontend",
+   "label": "Subscribe dialog",
+   "sublabel": "tier chips (Gold) · auto-renew off"
+  },
+  {
+   "id": "subdone",
+   "lane": "rel",
+   "col": 3,
+   "type": "database",
+   "label": "Subscribed",
+   "sublabel": "+ follows · benefit Qs 7 days"
+  },
+  {
+   "id": "already",
+   "lane": "rel",
+   "col": 4,
+   "type": "messagebus",
+   "label": "Already subscribed",
+   "sublabel": "toast only"
+  }
+ ],
+ "edges": [
+  {
+   "from": "open",
+   "to": "dndq",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "dndq",
+   "to": "hero",
+   "label": "no",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "dndq",
+   "to": "unavail",
+   "label": "yes",
+   "variant": "dashed",
+   "role": "error"
+  },
+  {
+   "from": "hero",
+   "to": "start",
+   "label": "Start",
+   "role": "main"
+  },
+  {
+   "from": "start",
+   "to": "instant",
+   "label": "call / chat",
+   "variant": "emphasis",
+   "role": "main"
+  },
+  {
+   "from": "start",
+   "to": "textappt",
+   "label": "text / appt"
+  },
+  {
+   "from": "start",
+   "to": "live",
+   "label": "Join"
+  },
+  {
+   "from": "hero",
+   "to": "follow",
+   "label": "follow / save"
+  },
+  {
+   "from": "hero",
+   "to": "subdlg",
+   "label": "Subscribe"
+  },
+  {
+   "from": "subdlg",
+   "to": "subdone",
+   "label": "pay",
+   "variant": "emphasis"
+  },
+  {
+   "from": "subdone",
+   "to": "already",
+   "label": "again",
+   "variant": "dashed",
+   "role": "branch"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Rules",
+   "items": [
+    "Status: Subscribed · {tier} · until {date} (IST) / Subscription ended / Not subscribed",
+    "Rating counts Published reviews only",
+    "Subscriber posts readable only if your tier is allowed",
+    "No lives → two sample sessions shown"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Also on the page",
+   "items": [
+    "Posts: Like (count = 3 + yours), Comment if not empty",
+    "Subscription terms dialog: labels only",
+    "Share or report dialog: button disabled",
+    "Back arrow → /explore"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Demo / not connected",
+   "items": [
+    "Profile, posts, reviews, prices, lives are sample data",
+    "Share or report is not decided",
+    "'418 watching' is fixed text"
+   ]
+  }
+ ],
+ "mainPath": [
+  "open",
+  "dndq",
+  "hero",
+  "start",
+  "instant"
+ ]
+}
