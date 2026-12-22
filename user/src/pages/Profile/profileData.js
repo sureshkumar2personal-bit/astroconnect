@@ -2,7 +2,6 @@
 export const ini = (n) => (n || "?").split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase();
 // Profile photo: allowed types and size.
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-export const PHOTO_MAX_MB = 5;
 // Starting step of the change/add contact sheet. Changing an existing mobile number or email first confirms the current one with a code
 // (steps 0 and 1); adding one when none exists starts at the new value (step 2). Step 3 verifies the new value.
 export const verifyStart = (s, type) => ({ modal: "verify", vType: type, vStep: (type === "mobile" ? s.mobile : s.email) ? 0 : 2, vVal: "", vCode: "", vErr: "" });

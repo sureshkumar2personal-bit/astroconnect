@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useProfiles, useDocs, sameName, samePerson } from "../../data/savedProfiles";
-import { placeStr, RELS, CHARTS, TYPES, ini, fmtD, fmtT, fsize, DOC_MAX_MB, docFileErr, describe, chartCells } from "./kundliData";
+import { placeStr, RELS, CHARTS, TYPES, ini, fmtD, fmtT, fsize, docFileErr, describe, chartCells } from "./kundliData";
 import "./Kundli.css";
+import { sumBytes, usedText, limitText } from "../../data/uploadLimits";
 import PlaceField from "../../components/PlaceField/PlaceField";
 import { useGoBack, useStep } from "../../components/BackButton/BackButton";
 
@@ -102,8 +103,8 @@ function Kundli() {
   };
   const upload = (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    const err = docFileErr(f); setDocErr(err); if (err) return;
-    setDocs((d) => ({ ...d, [pid]: (d[pid] || []).concat([{ name: f.name, size: fsize(f) }]) })); flash("Document added");
+    const err = docFileErr(f, sumBytes(docs[pid])); setDocErr(err); if (err) return;
+    setDocs((d) => ({ ...d, [pid]: (d[pid] || []).concat([{ name: f.name, size: fsize(f), bytes: f.size }]) })); flash("Document added");
   };
   const confirmDelete = () => { setProfiles((l) => l.filter((p) => p.id !== delId)); setDelId(""); flash("Birth profile deleted"); if (mode === "view") leave("/kundli"); };
 
@@ -206,7 +207,7 @@ function Kundli() {
                       </div>
                     ))}
                     {myDocs.length === 0 ? <div className="kd-pad kd-mut">No documents uploaded.</div> : null}
-                    <div className="kd-pad"><label className="kd-btn2 kd-file"><Ic d={P.up} size={16} />Upload JPG, PNG or PDF<input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={upload} /></label>{docErr ? <div className="kd-err" role="alert">{docErr}</div> : null}<div className="kd-mut">{"Up to " + DOC_MAX_MB + " MB per file. Documents are separate from the generated Kundli."}</div></div>
+                    <div className="kd-pad"><label className="kd-btn2 kd-file"><Ic d={P.up} size={16} />Upload JPG, PNG or PDF<input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={upload} /></label>{docErr ? <div className="kd-err" role="alert">{docErr}</div> : null}<div className="kd-mut">{limitText + " " + usedText(sumBytes(myDocs)) + ". Documents are separate from the generated Kundli."}</div></div>
                   </section>
                 </>
               )}

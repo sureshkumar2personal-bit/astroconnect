@@ -58,6 +58,9 @@
 :root .il-page .ir-ctas { display:flex; flex-direction:column; gap:6px; flex:none; }
 :root .il-page .ir-cta-o { background:transparent; color:var(--acc); border:1px solid var(--acc); box-shadow:none; }
 :root .il-page .ir-dot { color:var(--muted); }
+:root .il-page .ir-cta { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; }
+:root .il-page .ir-cta small { font-size:11px; font-weight:600; opacity:.9; }
+:root .il-page .ir-cta.ir-off, :root .il-page .ir-cta.ir-off:hover { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
 :root .il-page .ir-sw { display:inline-flex; align-self:flex-start; width:fit-content; gap:4px; padding:3px; margin-bottom:8px; border-radius:10px; background:color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base)); }
 :root .il-page .ir-sw button { min-height:34px; padding:0 18px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-weight:600; font-size:14px; }
 :root .il-page .ir-sw button.on { background:#5a3cc0; color:#fff; }
@@ -75,8 +78,3 @@
 @media (max-width:480px) { :root .il-page .il-tab { padding:0 6px; font-size:14px; white-space:nowrap; } }
 
 /* What each astrologer is available for */
-:root .il-page .ir-avs { display:flex; flex-wrap:wrap; gap:2px 12px; font-size:12px; font-weight:600; }
-:root .il-page .ir-av { display:inline-flex; align-items:center; gap:5px; color:var(--subtle); }
-:root .il-page .ir-av::before { content:""; width:8px; height:8px; border-radius:50%; box-sizing:border-box; border:1.5px solid currentColor; }
-:root .il-page .ir-av.ok { color:var(--green); } :root .il-page .ir-av.ok::before { background:currentColor; }
-:root .il-page .ir-av.busy { color:var(--gold); } :root .il-page .ir-av.busy::before { background:currentColor; }

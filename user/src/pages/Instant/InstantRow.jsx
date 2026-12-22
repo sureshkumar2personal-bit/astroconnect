@@ -8,7 +8,7 @@ import { inr } from "./instantUtils";
 const Star = () => (<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" /></svg>);
 const Bell = () => (<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" /></svg>);
 
-// One astrologer on the Instant list. The section heading says Available or Busy, so the row does not repeat it.
+// One astrologer on the Instant list. Every row shows Call Now and Chat Now; a button is greyed out (Busy / Not available) when it cannot be used.
 // Price is the astrologer's own rate for this service. Busy rows offer a free alert (Notify me) and the waiting list (Join Waiting List).
 export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
   // Available rows have a button for each service the astrologer takes now (Call Now, Chat Now). A busy row has a Call | Chat switch: Notify me and the waiting list apply to the chosen service.
@@ -28,15 +28,15 @@ export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
             <span className="ir-badges">{a.fol && !a.sub ? <i className="ir-b">Following</i> : null}{tier ? <i className="ir-b plan">{tier}</i> : null}{a.isNew ? <i className="ir-b new">New</i> : null}</span></div>
           <div className="ir-spec">{a.specLabel}</div>
           <div className="ir-meta"><span><b><Star />{a.ratingAvg}</b> ({a.ratingN})</span><span>{a.langList.join(", ")}</span>{consultedBefore(a.id) ? <span className="ir-cb">Consulted before</span> : null}</div>
-          <div className="ir-avs">{["call", "chat"].map((k) => { const st = !kinds.includes(k) ? "off" : busy ? "busy" : "ok"; return <span key={k} className={"ir-av " + st}>{(k === "call" ? "Call " : "Chat ") + (st === "ok" ? "available" : st === "busy" ? "busy" : "not available")}</span>; })}</div>
-          <div className="ir-price">{kinds.map((k, i) => (<React.Fragment key={k}>{i ? <span className="ir-dot"> · </span> : null}<b>{(k === "call" ? "Call " : "Chat ") + inr(rateOf(a.id, k)) + "/min"}</b></React.Fragment>))}<small>{" · min " + MIN_PREPAID + " min"}</small></div>
+          <div className="ir-price">{["call", "chat"].map((k, i) => (<React.Fragment key={k}>{i ? <span className="ir-dot"> · </span> : null}<b>{(k === "call" ? "Call " : "Chat ") + (kinds.includes(k) ? inr(rateOf(a.id, k)) + "/min" : "–")}</b></React.Fragment>))}<small>{" · min " + MIN_PREPAID + " min"}</small></div>
         </div>
-        {busy ? null : (
-          <div className="ir-ctas">
-            {kinds.includes("call") ? <button className="btn-p ir-cta" onClick={() => onBegin(a, "book", "call")}>Call Now</button> : null}
-            {kinds.includes("chat") ? <button className="btn-p ir-cta ir-cta-o" onClick={() => onBegin(a, "book", "chat")}>Chat Now</button> : null}
-          </div>
-        )}
+        <div className="ir-ctas">
+          {["call", "chat"].map((k) => {
+            const takes = kinds.includes(k), off = !takes || busy; // greyed out when busy or when this astrologer does not take the service
+            return (<button key={k} className={"btn-p ir-cta" + (k === "chat" ? " ir-cta-o" : "") + (off ? " ir-off" : "")} disabled={off} onClick={() => onBegin(a, "book", k)}>
+              {k === "call" ? "Call Now" : "Chat Now"}{off ? <small>{takes ? "Busy" : "Not available"}</small> : null}</button>);
+          })}
+        </div>
       </div>
       {busy ? (
         <div className="ir-wait">

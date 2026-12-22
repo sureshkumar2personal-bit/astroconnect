@@ -6,11 +6,12 @@ import AppointmentSession from "./AppointmentSession";
 import { apptHelpers } from "./appointmentData";
 import { focusKeys } from "../../components/FocusRow/focusRow";
 import { getProfiles, subscribeProfiles, placeText, addProfileFromDetails, CITIES } from "../../data/savedProfiles";
-import { DOC_MAX_MB, docFileErr } from "../Kundli/kundliData";
+import { docFileErr } from "../Kundli/kundliData";
+import { limitText, usedText } from "../../data/uploadLimits";
 import "./Appointment.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
 
-const blankMember = () => ({ name: '', dob: '', tob: '', tobUnknown: false, pob: '', horo: '', profileId: '', save: false, purpose: '', notes: '' });
+const blankMember = () => ({ name: '', dob: '', tob: '', tobUnknown: false, pob: '', horo: '', horoBytes: 0, profileId: '', save: false, purpose: '', notes: '' });
 const PURPOSES = ['Career', 'Marriage & relationships', 'Finance', 'Health', 'Education', 'Family', 'Other'];
 // A booking can save the typed birth details only when they are complete (any place text is accepted).
 const canSaveDetails = (f) => !f.profileId && !!(f.name.trim() && f.dob && (f.tob || f.tobUnknown) && f.pob.trim());
@@ -464,7 +465,7 @@ class Appointment extends Component {
         onName: (e) => editM(i, { name: e.target.value }), onDob: (e) => editM(i, { dob: e.target.value }), onTob: (e) => editM(i, { tob: e.target.value }),
         onPob: (e) => editM(i, { pob: e.target.value }), onNotes: (e) => setM(i, { notes: e.target.value }),
         onTobUnknown: (e) => editM(i, { tobUnknown: e.target.checked, tob: e.target.checked ? '' : f.tob }),
-        onHoro: (e) => { const fl = e.target.files && e.target.files[0]; const err = fl ? docFileErr(fl) : ''; if (err) { e.target.value = ''; setM(i, { horoErr: err }); return; } setM(i, { horo: fl ? fl.name : '', profileId: '', horoErr: '' }); }, horoErr: f.horoErr, clearHoro: () => setM(i, { horo: '', profileId: '', horoErr: '' }),
+        onHoro: (e) => { const fl = e.target.files && e.target.files[0]; const used = forms.reduce((n, g, k) => n + (k === i ? 0 : g.horoBytes || 0), 0); const err = fl ? docFileErr(fl, used) : ''; if (err) { e.target.value = ''; setM(i, { horoErr: err }); return; } setM(i, { horo: fl ? fl.name : '', horoBytes: fl ? fl.size : 0, profileId: '', horoErr: '' }); }, horoErr: f.horoErr, horoUsed: usedText(forms.reduce((n, g) => n + (g.horoBytes || 0), 0)), clearHoro: () => setM(i, { horo: '', horoBytes: 0, profileId: '', horoErr: '' }),
         showMore: more, toggleMore: () => set({ moreP: Object.assign({}, st.moreP, { [i]: !more }) }), moreLabel: more ? 'Hide birth time, place and horoscope' : '+ Add birth time, place or horoscope (optional)',
         purposes: PURPOSES.map((l) => ({ label: l, on: f.purpose === l, pick: () => setM(i, { purpose: l }) })),
         errName: bad && !f.name.trim(), errDob: bad && !f.dob, errPurpose: bad && !f.purpose,
@@ -969,7 +970,7 @@ Appointment.prototype.render = function render() {
           <div className="f"><span className="lbl">Horoscope</span>
             <input className="ta" type="file" accept=".jpg,.jpeg,.png,.pdf" aria-label="Upload horoscope" onChange={m.onHoro} />
             {m.horoErr ? (<div className="ferr" role="alert">{m.horoErr}</div>) : null}
-            <div className="fhint">{"JPG, PNG or PDF, up to " + DOC_MAX_MB + " MB."}</div>
+            <div className="fhint">{"JPG, PNG or PDF. " + limitText + " " + m.horoUsed + " across this booking."}</div>
             {m.hasHoro ? (<div className="fhint">Attached: {m.horoName} <button type="button" className="link" style={{ minHeight: "44px" }} onClick={m.clearHoro}>Remove</button></div>) : null}</div>
         </>) : null}
         <div className="f"><span className="lbl">Consultation purpose <span className="req">*</span></span>

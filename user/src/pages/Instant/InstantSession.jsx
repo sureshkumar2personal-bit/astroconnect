@@ -30,6 +30,7 @@ const Ic = ({ n, s = 18 }) => (<svg width={s} height={s} viewBox="0 0 24 24" fil
 const mmss = (t) => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 
 const hhmm = (t) => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+import { totalErr, sumBytes } from "../../data/uploadLimits";
 const sizeTxt = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 
 // Live Instant Call or Chat: a floating panel (compact, minimised or expanded). Calls have mute, speaker, extend and end; chats have messages, attachments, extend and end.
@@ -93,7 +94,7 @@ function InstantSession({ apt }) {
     if (!file) return;
     const okType = kind === "pdf" ? file.type === "application/pdf" : /^image\/(png|jpeg|webp)$/.test(file.type);
     if (!okType) { setAttErr(kind === "pdf" ? "Choose a PDF file." : "Choose a PNG, JPG or WEBP image."); return; }
-    if (file.size > 5 * 1048576) { setAttErr("That file is larger than 5 MB."); return; }
+    const tErr = totalErr(sumBytes(si.msgs.map((m) => m.att)), file); if (tErr) { setAttErr(tErr); return; }
     setAttErr(""); setMenu(false);
     app.instantChatSend("", { name: file.name, kind, size: sizeTxt(file.size) });
   };

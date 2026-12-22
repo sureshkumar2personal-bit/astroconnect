@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useApp } from "../../context/AppContext";
 import "./EditProfile.css";
+import { totalErr } from "../../data/uploadLimits";
 import { useProfiles, setProfiles, placeText } from "../../data/savedProfiles";
 import PlaceField from "../../components/PlaceField/PlaceField";
 
@@ -89,6 +90,7 @@ function EditProfile() {
     e.target.value = "";
     if (!f) return;
     if (!f.type.startsWith("image/")) { setPhotoErr("Choose an image file"); return; }
+    { const te = totalErr(0, f); if (te) { setPhotoErr(te); return; } }
     setPhotoErr("");
     shrink(f, (url) => setP((q) => ({ ...q, photo: url })));
   };

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { totalErr, UPLOAD_TOTAL_BYTES } from "../data/uploadLimits";
 import { useLocation, useNavigate } from "react-router-dom";
 import { signOutToGateway } from "../auth/session.js";
 import { rateOf, minTotal, PACKAGE_MINS, pkgPrice } from "../data/instantRates";
@@ -300,7 +301,7 @@ export function AppProvider({ children }) {
     const t = setInterval(runAdvance, 3000);
     return () => clearInterval(t);
   }, []);
-  // Re-evaluate time-based Home items (runner, attention list) twice a minute even when nothing else changes.
+  // Re-evaluate time-based Home items (attention list) twice a minute even when nothing else changes.
   const [, setBeat] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setBeat((b) => b + 1), 30000);
@@ -725,7 +726,7 @@ terms:[['Price','P-14-02'],['Duration','P-14-03'],['Renewal','P-14-04'],['Cancel
 noTxns:s.txns.length===0,noRem:s.remedies.length===0,
 bps:s.bps.map((b,i)=>({name:b.name,cls:'chip'+(s.bp===i?' on':''),go:()=>setState({bp:i})})),bp,addBp:()=>setState({bps:s.bps.concat([{name:'New profile',dob:'',tob:'',pob:''}]),bp:s.bps.length}),
 setName:setBp('name'),setDob:setBp('dob'),setTob:setBp('tob'),setPob:setBp('pob'),saveBp:()=>showToast('Saved — Kundli updated automatically. Uploaded files unchanged.'),
-files:s.files.map(n=>({name:n})),onFile:e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/\.(jpe?g|png|pdf)$/i.test(f.name)){showToast('Only JPG, PNG or PDF files');return;}setState({files:s.files.concat([f.name])});showToast('Uploaded '+f.name);},
+files:s.files.map(n=>({name:n})),onFile:e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/\.(jpe?g|png|pdf)$/i.test(f.name)){showToast('Only JPG, PNG or PDF files');return;}if(totalErr(0,f)){showToast(totalErr(0,f));return;}setState({files:s.files.concat([f.name])});showToast('Uploaded '+f.name);},
 noSubs:s.subs.length===0,
 notifs:NL,bellList:NL.slice(0,5),actsAll:s.acts,navScreen:navTo,nfList:NL,nfUnread:NF.filter(n=>!n.read).length,nfSetRead:setNfRead,nfMarkAll:()=>setNfRead(NF.map(n=>n.id),true),goNotifCenter:()=>{setState({notifOpen:false,profMenu:false,dlg:null});navigate('/activity?tab=notifications');},
 focusId:s.focusId,rmSrc:s.rmSrc,rmStat:s.rmStat,setRm:(k,v)=>setState({[k]:v}),
@@ -735,7 +736,7 @@ atoneOf:id=>{const r=s.remedies.find(x=>x.id===id);if(!r||!isAtone(r))return nul
 return{id,astro:r.astro,who:astroName(r.astro),title:r.title,source:r.source,sourceLabel:SRC_LABEL[r.source]||r.source,daysN:r.days,v:remedyView(r,nowT),god:r.god,instruction:r.instruction,things:r.things||[],place:r.place,time:r.time,openConsult:consultOpen(r),complete:(i,proof)=>completeDay(id,i,proof),toast:showToast};},
 
 rdTitle:(()=>{const r=s.dlg&&s.dlg.k==='rdone'?s.remedies.find(x=>x.id===s.dlg.id):null;return r?r.title:'';})(),rdFile:s.rdFile,
-onRdFile:e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/\.(jpe?g|png|pdf|docx?|txt)$/i.test(f.name)){showToast('Attach a photo or document (JPG, PNG, PDF, DOC or TXT)');return;}if(f.size>10*1024*1024){showToast('Files can be up to 10 MB');return;}setState({rdFile:f.name});},
+onRdFile:e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/\.(jpe?g|png|pdf|docx?|txt)$/i.test(f.name)){showToast('Attach a photo or document (JPG, PNG, PDF, DOC or TXT)');return;}if(f.size>UPLOAD_TOTAL_BYTES){showToast(totalErr(0,f));return;}setState({rdFile:f.name});},
 confirmDone:()=>{const id=s.dlg&&s.dlg.id;setState({remedies:s.remedies.map(r=>r.id===id?{...r,done:true,doneAt:nowT,proof:s.rdFile||null}:r),dlg:null,rdFile:''});showToast('Marked Completed. Only you can do this');},
 dRdone:dk==='rdone',dCorrect:dk==='correct',
 corrQ:(()=>{const q=dk==='correct'?s.acts.find(x=>x.id===s.dlg.id):null;return q?{title:q.title,due:fmtIST((q.submittedAt||nowT)+30*DAY),n:(s.note||'').length}:{title:'',due:'',n:0};})(),

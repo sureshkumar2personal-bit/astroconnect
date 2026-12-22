@@ -1,37 +1,32 @@
-# Updates runner: showcase only (User App)
+# Updates runner: removed from Home (User App)
 
-- **Status:** Done (2026-12-22). Checked in the Orca browser at `http://localhost:5170/user/`.
+- **Status:** Done (2026-12-23). Checked in the Orca browser at `http://localhost:5170/user/`.
 - **Branch:** `user-side`
 - **Correction list item:** 21
-- **Decision (user, 2026-12-22):** keep the runner, as a showcase with general messages only.
+- **Decision (user, 2026-12-23):** remove the runner from Home. It was first kept as a showcase on 2026-12-22, then reversed because the user does not know its purpose.
 
 ## 1. The problem
 
-The moving "Updates" bar on Home had 11 messages. Seven were personal and mostly repeated the bell and Needs Your Attention. Every message could be clicked, but the question messages only opened the general My Activity page. A full round took about two minutes.
+The moving "Updates" bar on Home showed four general messages (two offers, a live session and the Rahu Kalam tip). It could not be clicked and had no clear purpose. Personal updates already have their own places (the bell and Needs Your Attention).
 
 ## 2. The change
 
-1. Nothing in the runner can be clicked.
-2. It shows general messages only: offers, live now, live today and the astrology tip. Offers and live sessions disappear when they end.
-3. A full round takes 11 seconds per message, about 44 seconds now.
-4. It still pauses on hover, touch or keyboard focus.
-
-**Reason:** moving text is hard to tap, and personal updates already have their own places.
+1. The bar is removed from Home, with the code and styles only it used (message list, pause on touch, `acMarquee` movement).
+2. The unused `extraTicker` helper in `homeData.js` is removed, and the imports it needed.
+3. Home keeps: greeting, Today's Astrology, Needs Your Attention, Astrology Updates, Get Guidance Your Way, Astrologers Available Now. The spacing around the old bar closed up.
 
 ## 3. Files changed (`user/src/`)
 
 - `pages/Home/Home.jsx`, `Home.css`, `homeData.js`
-- `context/AppContext.jsx` (the unused personal messages removed)
+- `context/AppContext.jsx` (one comment only; the twice-a-minute refresh stays for Needs Your Attention)
 
 ## 4. Test results
 
 | Test | Result |
 | --- | --- |
 | `npm run build` in `user/` | Passed |
-| Messages, desktop and 390 px | 4: two offers, one live session, one tip |
-| Click every message | Stays on Home; nothing is marked as read |
-| Movement and pause on focus | Works; 44 seconds |
-| Needs Your Attention | Still shown |
-| 390 px | No sideways scroll |
+| Bar on Home | Gone |
+| Home sections | Today's Astrology, Needs Your Attention, Astrology Updates, Get Guidance Your Way, Astrologers Available Now all show |
+| Sideways scroll | None |
 
-Not tested: pause by touch on a real phone, the "Live today" message, the moment an offer ends.
+Not tested: Home on a real phone and in light mode.

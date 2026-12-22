@@ -20,7 +20,18 @@ The switch from point 1 is removed. The list always shows everyone, the same as 
 
 **Reason:** the user asked to remove it. People can no longer list only call or only chat astrologers.
 
-## 3. Files changed (under `user/src/`)
+## 2c. Later change: Call Now and Chat Now shown on every row (2026-12-23)
+
+1. The "Call available · Chat available" text line is removed from every row.
+2. Every row, available or busy, shows both **Call Now** and **Chat Now**. A button is greyed out and cannot be clicked when the astrologer is **busy** (small label "Busy") or does not take that service (small label "Not available").
+3. The price line shows both services; a service the astrologer does not take shows a dash, for example "Call ₹45/min · Chat –".
+4. Busy rows still have the Call | Chat switch, Notify me and Join Waiting List. The Available and Busy Astrologers sections stay.
+
+**Reason:** the user wants the same two buttons on everyone, with the unavailable ones greyed out instead of hidden, and no availability text.
+
+Test results (Orca browser, desktop): 15 rows, 30 buttons, 14 greyed (12 on the 6 busy rows, 2 on call-only and chat-only astrologers). A greyed button does nothing when clicked; an active Chat Now opens the consultation details page; no sideways scroll. Not tested: phone width, light mode.
+
+## 3. Files changed (under `user/src/`; 2c: `pages/Instant/InstantRow.jsx`, `pages/InstantList/InstantList.css` only)
 
 - `data/instantRates.js`
 - `pages/Instant/InstantRow.jsx`

@@ -1,5 +1,6 @@
 import React, { Fragment } from "react";
 import { useApp, cssToStyle } from "../../context/AppContext";
+import { limitText } from "../../data/uploadLimits";
 import "./Dialog.css";
 
 function Dialog() {
@@ -50,6 +51,7 @@ function Dialog() {
             <p className="u-30">{app.rdTitle}</p>
             <p className="u-15">Only you can mark a remedy Completed. You may attach a photo or document as proof; the astrologer who prescribed it can view it.</p>
             <label className="btn-g rd-file" htmlFor="rdf">Attach photo / document (optional)</label>
+            <div className="u-13">{"JPG, PNG, PDF, DOC or TXT. " + limitText}</div>
             <input id="rdf" className="tq-hidden" type="file" accept="image/*,.pdf,.doc,.docx,.txt" onChange={app.onRdFile} />
             {app.rdFile ? <div className="u-13">{"Attached: "}{app.rdFile}</div> : null}
             <div className="u-1">

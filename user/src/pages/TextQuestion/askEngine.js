@@ -1,4 +1,5 @@
 import { getPerkQuestions } from "../../data/perkStore";
+import { totalErr, sumBytes, limitText } from "../../data/uploadLimits";
 import drRani from "../../assets/astrologers/dr-rani.png";
 import arjunSharma from "../../assets/astrologers/arjun-sharma.png";
 import acharyaMeena from "../../assets/astrologers/acharya-meena.png";
@@ -916,7 +917,7 @@ function formBody(){
     <div class="field"><span class="fl">Preferred answer language</span>${seg(LANGS.map(l=>[l,l]),f.lang,'set-lang','Preferred answer language')}</div>
     <div class="field"><span class="fl">Who is this question for?</span>${seg([['self','Myself'],['family','Family'],['others','Others']],f.who,'set-who','Who is this question for')}
       <div id="qf-people">${personArea(f)}</div></div>
-    ${personal?`<div class="field"><span class="fl">Attachments <small>Optional, up to 2 images or saved horoscopes</small></span><div id="qf-att" style="display:grid;gap:8px">${attSection(f)}</div>
+    ${personal?`<div class="field"><span class="fl">Attachments <small>Optional, up to 2 images or saved horoscopes. ${limitText}</small></span><div id="qf-att" style="display:grid;gap:8px">${attSection(f)}</div>
       <input type="file" id="qf-file" accept="image/jpeg,image/png,image/webp" hidden></div>`:''}
     <div class="callout co-teal">${ic.clock}<span>Your astrologer will answer within 30 days.</span></div>`,
     foot:`<p class="lockline">${ic.lock} Once submitted, this question cannot be edited.</p>
@@ -1187,7 +1188,7 @@ on('change',e=>{
     const f=S.form, file=e.target.files[0]; e.target.value='';
     if(!file) return;
     if(!/^image\/(jpeg|png|webp)$/.test(file.type)){ toast('Please choose a JPG, PNG or WebP image.'); return; }
-    if(file.size>5*1048576){ toast('Images must be 5 MB or smaller.'); return; }
+    const usedB=sumBytes(f.files.filter((x,k)=>k!==f.replaceIdx)), tErr=totalErr(usedB,file); if(tErr){ toast(tErr); return; }
     const r=new FileReader();
     r.onload=()=>{
       const item={name:file.name,size:file.size>1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB',src:r.result};

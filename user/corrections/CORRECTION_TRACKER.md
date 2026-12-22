@@ -1,14 +1,14 @@
 # User Side Correction Tracker
 
-## Progress: 23 of 28 completed (82%)
+## Progress: 24 of 28 completed (86%)
 
-🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜
+🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜
 
 | | Status | Count |
 | :-: | --- | --: |
-| ✅ | Completed | 23 |
+| ✅ | Completed | 24 |
 | 🟡 | In progress | 0 |
-| ❓ | Pending: needs a decision | 2 |
+| ❓ | Pending: needs a decision | 1 |
 | ⬜ | Pending: not started | 3 |
 | | **Total** | **28** |
 
@@ -35,7 +35,7 @@
 | ✅ | US-17 | Subscriptions | Correct Astrologer Subscription Benefits and redesign the Perks & Benefits page. | ⬜ |
 | ✅ | US-18 | Login Methods | Simplify Login Methods and clearly differentiate Google and Mobile Number login options. | ⬜ |
 | ✅ | US-19 | Login Methods | Remove Default Language and Reminder Reference from Login Methods. | ⬜ |
-| ❓ | US-20 | Home Page | Finalize Home Page Quotes and decide whether to fetch them from the backend or API. | ⬜ |
+| ✅ | US-20 | Home Page | Finalize Home Page Quotes and decide whether to fetch them from the backend or API. | ⬜ |
 | ✅ | US-21 | Runner | Review Runner functions and decide whether to retain or remove them. | ⬜ |
 | ✅ | US-22 | Need Your Attention | Improve the Need Your Attention page. | ⬜ |
 | ❓ | US-23 | Services / Questions / Appointments | Review and finalize the design requirements for all service-related sections, including Services, Questions, and Appointments, with Deepak Sir. | ⬜ |
@@ -45,7 +45,7 @@
 | ⬜ | US-27 | Services | Redesign the entire Services section. | ⬜ |
 | ✅ | US-28 | More | Remove the duplicate My Activity option from the More section. | ⬜ |
 
-## ✅ Completed (23)
+## ✅ Completed (24)
 
 | ID | Correction | Updated | Remarks | Note |
 | --- | --- | --- | --- | --- |
@@ -54,14 +54,14 @@
 | US-03 | Require OTP verification before changing the existing mobile number. | 2026-12-21 | OTP codes are simulated | [Note](profile/profile-photo-and-contact-otp-correction.md) |
 | US-04 | Differentiate My Self, Family Members, and Others in Saved Birth Profiles. | 2026-12-21 | Three tabs | [Note](birth-profiles/kundli-profile-tabs-correction.md) |
 | US-05 | Allow users to search and enter any Place of Birth. | 2026-12-21 | Appointment and Perks place fields not tested | [Note](birth-profiles/place-of-birth-search-correction.md) |
-| US-06 | Add file type and size restrictions for Birth Certificate and Kundali Chart uploads. | 2026-12-22 | JPG, PNG or PDF up to 5 MB; Perks Ask form not covered | [Note](birth-profiles/upload-limits-correction.md) |
+| US-06 | Add file type and size restrictions for Birth Certificate and Kundali Chart uploads. | 2026-12-22 | JPG, PNG or PDF; changed 2026-12-23 to 2 MB in total per place (one profile, booking, question, chat session, ticket) on every upload screen | [Note](birth-profiles/upload-limits-correction.md) |
 | US-07 | Prevent users from editing or changing the My Self profile type. | 2026-12-22 |  | [Note](birth-profiles/myself-profile-lock-correction.md) |
 | US-08 | Prevent the same profile from being added under both My Self and Family Members. | 2026-12-22 | Names now match without spaces, dots or capitals; same name with another date of birth asks first; appointment booking no longer saves a copy. **Reason:** "priyaraman" could still be saved under Family. Edit Profile does not check yet | [Note](birth-profiles/myself-profile-lock-correction.md) |
 | US-09 | Replace Other Family Members with Others and add a text field for relationship details. | 2026-12-22 | Relationship text is optional | [Note](birth-profiles/others-relationship-correction.md) |
 | US-11 | Remove Profile Visibility from Privacy & Accessibility. | 2026-12-22 |  | [Note](privacy/profile-visibility-section-correction.md) |
-| US-15 | Display subscription benefits and offers along with payment details in Astrologer Subscription View Details. | 2026-12-22 |  | [Note](subscriptions/my-plans-offers-correction.md) |
+| US-15 | Display subscription benefits and offers along with payment details in Astrologer Subscription View Details. | 2026-12-23 | "What's included" is now "Package" (questions, daily/weekly, monthly and special occasion predictions, live access); the Status row has no days left and the Payments section is removed from the dialog (payment history stays on My Plans); an offer already bought shows its benefits (what you get, questions left, valid until, Ask a question) instead of View offer; question offers are valid 7 days from purchase (D-07). Later: the dialog's offers section was removed and the Package shows details only, no usage or counts (2g). **Reason:** the user asked to add and remove content in View Details | [Note](subscriptions/my-plans-offers-correction.md), [Package note](subscriptions/my-plans-subscription-details-correction.md) |
 | US-19 | Remove Default Language and Reminder Reference from Login Methods. | 2026-12-21 | Rows removed from the Profile page | [Note](profile/profile-settings-rows-correction.md) |
-| US-24 | Combine Instant Call and Chat into one tab with clear availability indicators and Both selection. | 2026-12-22 | Availability is sample data; astrologer profile page not covered. The Both / Call / Chat switch was removed later; the list shows everyone. **Reason:** the user asked to remove it | [Note](instant-call-chat/instant-availability-correction.md) |
+| US-24 | Combine Instant Call and Chat into one tab with clear availability indicators and Both selection. | 2026-12-23 | Availability is sample data; astrologer profile page not covered. The Both / Call / Chat switch was removed (2026-12-22). Now every row shows Call Now and Chat Now, greyed out when busy or not offered, and the availability text is gone. **Reason:** the user asked for the same two buttons on everyone | [Note](instant-call-chat/instant-availability-correction.md) |
 | US-28 | Remove the duplicate My Activity option from the More section. | 2026-12-22 | Removed from More on desktop and phone | [Note](navigation/more-activity-correction.md) |
 | US-26 | Add Skip and Close options to Ratings & Reviews instead of making them compulsory. | 2026-12-22 | **Reason:** ratings are no longer compulsory, so D-10 and D-17 were changed from mandatory to optional. The Astrologer App decisions (AD-40, AD-129) still say mandatory | [Note](ratings/skip-and-close-correction.md) |
 | US-10 | Review and correct the Sharing Consent functionality. | 2026-12-22 | Sharing history removed; consent shown once, as a switch on Privacy & Visibility. **Reason:** the user asked to remove the history, and the consent was shown twice. D-37 updated | [Note](birth-profiles/sharing-history-removed-correction.md) |
@@ -70,8 +70,9 @@
 | US-17 | Correct Astrologer Subscription Benefits and redesign the Perks & Benefits page. | 2026-12-22 | **Reason:** the user confirmed it is done, because View Details in My Plans already shows the full benefits, payments and offers. No separate page redesign was made | [Note](subscriptions/my-plans-subscription-details-correction.md) |
 | US-25 | Finalize the Wallet Balance and details display in the Profile. | 2026-12-22 | **Reason:** the user marked it done because the Wallet amount is now in the navbar on every page and opens the Wallet page. The Delete Account page in Profile now shows the same balance | [Note](navigation/wallet-amount-correction.md) |
 | US-14 | Remove duplicate entries from the My Activity page. | 2026-12-22 | One row per service: 47 rows instead of 71. **Reason:** every step and rating had its own row, so the same service appeared up to three times. Ratings are inside the row | [Note](activity/duplicate-entries-correction.md) |
-| US-21 | Review Runner functions and decide whether to retain or remove them. | 2026-12-22 | Kept as a showcase: no clicks, general messages only. **Reason:** moving text is hard to tap, and personal updates are already in the bell and Needs Your Attention | [Note](home/updates-runner-correction.md) |
+| US-21 | Review Runner functions and decide whether to retain or remove them. | 2026-12-23 | Removed from Home. **Reason:** the user does not know its purpose; offers and live sessions have their own pages, and personal updates are in the bell and Needs Your Attention. It was first kept as a showcase on 2026-12-22 | [Note](home/updates-runner-correction.md) |
 | US-22 | Improve the Need Your Attention page. | 2026-12-22 | Three rows, the most urgent first, with a total and View all; an opened row fills the section. Only the remedy the user has followed the most, and two new cases: cancelled by the astrologer and correction asked. **Reason:** only 3 of 10 items showed, and not the most urgent ones | [Note](home/needs-your-attention-correction.md) |
+| US-20 | Finalize Home Page Quotes and decide whether to fetch them from the backend or API. | 2026-12-23 | The old quote was removed and one fixed positive note is shown: "A calm mind is a quiet strength." **Reason:** the old text had no known author, was the same for everyone and named a zodiac sign. A real source can be added later | [Note](home/hero-insight-removed-correction.md) |
 
 ## ➕ Extra changes (not in the 28 items)
 
@@ -79,12 +80,12 @@
 | --- | --- | --- | --- |
 | Show the Wallet amount in the navbar instead of the Wallet tab, and remove the Wallet line from Instant Call & Chat. | 2026-12-22 | **Reason:** the user wants the amount visible on every page. The Wallet page now uses the same balance. This also completes US-25 | [Note](navigation/wallet-amount-correction.md) |
 | Choose Wallet, UPI or saved card when buying an offer, subscribing or renewing. | 2026-12-22 | **Reason:** the payment method was fixed to UPI, but D-33 allows Wallet or direct payment. AstroConnect Plus AutoPay stays on UPI | [Note](subscriptions/offer-payment-method-correction.md) |
+| Keep the top bar (including More) on screen on wider screens, and stop the scrolling tab row from cutting off the More dropdown up to 1100 px; the bar still hides on scroll on phones. | 2026-12-23 | **Reason:** the user could not see the More button or its menu at 1096 px wide | [Note](navigation/navbar-always-visible-correction.md) |
 
-## ❓ Pending: needs a decision (2)
+## ❓ Pending: needs a decision (1)
 
 | ID | Section | Correction | Waiting for |
 | --- | --- | --- | --- |
-| US-20 | Home Page | Finalize Home Page Quotes and decide whether to fetch them from the backend or API. | Decision needed: backend or API |
 | US-23 | Services / Questions / Appointments | Review and finalize the design requirements for all service-related sections, including Services, Questions, and Appointments, with Deepak Sir. | Waiting for Deepak Sir |
 
 ## ⬜ Pending: not started (3)

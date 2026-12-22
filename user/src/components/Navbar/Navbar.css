@@ -151,6 +151,16 @@
     max-width: calc(100vw - 24px);
     min-width: min(260px, calc(100vw - 24px));
   }
+  /* The tab row scrolls, which would clip the More dropdown (it is taller than the row). Open it as a fixed panel
+     right under the More button instead (offsets stay auto, so it keeps the button's place). */
+  :root .navbar .navbar-more-menu {
+    position: fixed;
+    top: auto;
+    left: auto;
+    right: auto;
+    margin-top: 8px;
+    z-index: 60;
+  }
 }
 
 /* Phones: the tab row scrolls sideways, which would cut off the More dropdown.
