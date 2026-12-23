@@ -1,24 +1,38 @@
-import React, { useEffect, useRef, useState } from "react";
-import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine } from "./walletData";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine, fromLog, SETTLE_MS } from "./walletData";
+import { useLocation, useNavigate } from "react-router-dom";
 import { focusKeys, focusIndex } from "../../components/FocusRow/focusRow";
 import { useApp } from "../../context/AppContext";
+import { useCards, removeCard, cardLabel, rechargeMethods } from "../../data/cardStore";
+import { PayFrom, ApproveStep, addedFrom } from "../../components/TopUpModal/TopUpModal";
 import "./Wallet.css";
 import BackButton from "../../components/BackButton/BackButton";
 
 const Svg = ({ d, size = 18, w = 1.8 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
+const MIN_ROWS = 3; // rows per page on phones, and the least on wider screens
 const TITLES = { add: "Add Money", withdraw: "Withdraw", txn: "Transaction details" };
 
 // Wallet: balance, add money, withdraw, payout methods, transaction history and statement download. Prototype data only: nothing is charged or sent.
 function Wallet() {
-  const { walletNow: balance, walletChange } = useApp(); // the same balance the navbar and payments use
-  const [txns, setTxns] = useState(SEED_TXNS);
+  const { walletNow: balance, walletTxn, walletLog, openCard, modal } = useApp(); // the same balance the navbar and payments use
+  // Opened by "Recharge now" on a payment screen: Add Money opens with the missing amount, and Back to payment returns there.
+  const navigate = useNavigate();
+  const { search, state: cameWith } = useLocation();
+  const due = Math.floor(Number(new URLSearchParams(search).get("add"))) || 0;
+  const toPay = !!(cameWith && cameWith.toPay);
+  const [, tick] = useState(0);
+  const txns = fromLog(walletLog, Date.now()).concat(SEED_TXNS); // real transactions, then the samples
   const [banks, setBanks] = useState([{ id: "b1", ...SEED_BANK }]); // a user can save many bank accounts
   const [editId, setEditId] = useState(null);
   const [upis, setUpis] = useState([]); // a user can also save many UPI IDs
   const [def, setDef] = useState("b1");
   const [pmMenu, setPmMenu] = useState(null);
+  const cards = useCards();
+  const [from, setFrom] = useState("upi"); // what the user adds money with
+  const fromList = rechargeMethods(cards, banks);
+  const payFrom = fromList.find((m) => m.k === from) || fromList[0];
   useEffect(() => {
     if (!pmMenu) return undefined;
     const close = () => setPmMenu(null);
@@ -26,10 +40,10 @@ function Wallet() {
     return () => document.removeEventListener("click", close);
   }, [pmMenu]);
   const [removing, setRemoving] = useState(null);
-  const [view, setView] = useState(null); // add | withdraw | bank | upi | txn
+  const [view, setView] = useState(due > 0 ? "add" : null); // add | withdraw | bank | upi | txn
   const [selRef, setSelRef] = useState(null);
   const [step, setStep] = useState("form");
-  const [amt, setAmt] = useState("");
+  const [amt, setAmt] = useState(due > 0 ? String(due) : "");
   const [err, setErr] = useState("");
   const [payout, setPayout] = useState("b1");
   const [done, setDone] = useState({ ref: "", amt: 0 });
@@ -43,37 +57,61 @@ function Wallet() {
   const [fFrom, setFFrom] = useState("");
   const [fTo, setFTo] = useState("");
   const [q, setQ] = useState("");
-  const [page, setPage] = useState(0);
+  // Rows per page follow the height of the left side (balance, payment methods, cards), so the two sides end level.
+  const [perPage, setPerPage] = useState(MIN_ROWS);
+  const [first, setFirst] = useState(0); // first row shown; kept when the number of rows changes
+  const setPage = (p) => setFirst(p * perPage);
+  const leftRef = useRef(null), rightRef = useRef(null), listRef = useRef(null), pmRef = useRef(null);
+  const fitRows = () => {
+    const L = leftRef.current, R = rightRef.current, ul = listRef.current;
+    if (!L || !R || !ul) return;
+    if (L.offsetTop !== R.offsetTop) { setPerPage(MIN_ROWS); return; } // one column: nothing to line up with
+    if (!ul.children.length) return;
+    const head = L.firstElementChild;
+    L.style.alignSelf = R.style.alignSelf = "start"; head.style.flex = "none"; // natural heights, read before the next paint
+    const room = L.offsetHeight - (R.offsetHeight - ul.offsetHeight);
+    const rowH = Math.max(...Array.from(ul.children, (li) => li.getBoundingClientRect().height));
+    L.style.alignSelf = R.style.alignSelf = head.style.flex = "";
+    setPerPage(Math.max(MIN_ROWS, Math.floor(room / rowH + 0.25))); // a row that nearly fits is shown; the left side stretches by those few pixels
+  };
+  useLayoutEffect(fitRows); // after every change on the page; the same number again does not re-render
+  useEffect(() => {
+    const ro = new ResizeObserver(fitRows); // also when the fonts arrive or the window is resized
+    ro.observe(pmRef.current);
+    window.addEventListener("resize", fitRows);
+    return () => { ro.disconnect(); window.removeEventListener("resize", fitRows); };
+  }, []);
   const [pdfOpen, setPdfOpen] = useState(false);
   const [pdfPeriod, setPdfPeriod] = useState("this");
   const [pdfFrom, setPdfFrom] = useState("");
   const [pdfTo, setPdfTo] = useState("");
   const [pdfState, setPdfState] = useState("idle");
   const [toast, setToast] = useState("");
-  const seq = useRef(0);
+  const busyRef = useRef(false);
   const timers = useRef([]);
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.current.push(t); return t; };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const flash = (msg) => { setToast(msg); later(() => setToast((t) => (t === msg ? "" : t)), 2600); };
   useEffect(() => {
     if (!view) return undefined;
-    const onKey = (e) => { if (e.key === "Escape") setView(null); };
+    const onKey = (e) => { if (e.key === "Escape" && !modal) setView(null); }; // Add a card opens on top and closes first
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [view]);
+  }, [view, modal]);
+
+  // A withdrawal turns Successful after a few seconds, also when the page was reloaded in between.
+  const waiting = txns.find((t) => t.kind === "withdraw" && t.status === "Pending");
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const t = setTimeout(() => { tick((n) => n + 1); flash("Withdrawal of " + inr(-waiting.amt) + " completed"); }, waiting.ts + SETTLE_MS - Date.now() + 20);
+    return () => clearTimeout(t);
+  }, [waiting && waiting.ref]);
 
   const hold = txns.filter((t) => t.kind === "appointment" && t.status === "Pending").reduce((a, t) => a + Math.abs(t.amt), 0);
   const wdable = Math.max(0, balance - hold - MIN_BALANCE); // D-32: keep at least ₹500 in the Wallet
   const num = parseFloat(amt) || 0;
   const isAdd = view === "add", isWd = view === "withdraw";
   const amtSheet = isAdd || isWd;
-
-  const addTxn = (kind, title, a, status, extra) => {
-    seq.current += 1;
-    const t = { ref: "AC" + (48210 + seq.current * 7) + "X", kind, title, amt: a, status, ts: Date.now(), ...extra };
-    setTxns((l) => [t].concat(l)); setPage(0);
-    return t;
-  };
 
   // payment methods: any number of bank accounts, plus one optional UPI ID
   const last4 = (b) => b.acct.slice(-4);
@@ -102,7 +140,6 @@ function Wallet() {
   const list = txns.slice().sort((a, b) => b.ts - a.ts).filter((t) =>
     (fType === "all" || (fType === "credit" ? t.amt > 0 : t.amt < 0)) && (fStatus === "all" || t.status === fStatus) && inRange(t.ts, r) &&
     (!ql || [t.title, t.ref, t.party, t.purpose].some((x) => (x || "").toLowerCase().includes(ql))));
-  const PER_PAGE = 3;
   // Rows answer to ?focus= keys from notifications: the reference, the kind, or kind + amount (e.g. w-refund-349).
   const txKeys = (t) => [t.ref, "w-" + t.kind, "w-" + t.kind + "-" + Math.abs(t.amt)];
   const [focusDone, setFocusDone] = useState(false);
@@ -110,11 +147,11 @@ function Wallet() {
     if (focusDone) return;
     setFocusDone(true);
     const i = focusIndex(list, txKeys, focusKeys());
-    if (i >= 0) setPage(Math.floor(i / PER_PAGE));
+    if (i >= 0) setFirst(i);
   }); // runs once, after the first render, so the matching row is on the visible page
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
-  const pg = Math.min(page, pages - 1);
-  const rows = list.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE);
+  const pages = Math.max(1, Math.ceil(list.length / perPage));
+  const pg = Math.min(Math.floor(first / perPage), pages - 1);
+  const rows = list.slice(pg * perPage, pg * perPage + perPage);
   const resetPage = () => setPage(0);
   const clearFilters = () => { setFType("all"); setFStatus("all"); setFRange("all"); setFFrom(""); setFTo(""); setQ(""); setPage(0); };
 
@@ -150,16 +187,17 @@ function Wallet() {
     setStep("confirm"); setErr("");
   };
   const doConfirm = () => {
+    if (busyRef.current) return; // a double tap must not add or withdraw twice
+    busyRef.current = true;
     setStep("busy");
     later(() => {
+      busyRef.current = false;
       if (isAdd) {
-        const t = addTxn("recharge", "Wallet Recharge", num, "Successful", { party: "Payment gateway", purpose: "Wallet recharge", method: "Payment gateway" });
-        walletChange(num); setDone({ ref: t.ref, amt: num }); setStep("done");
+        setDone({ ref: walletTxn(num, { label: "Money added", ...addedFrom(payFrom) }), amt: num });
       } else {
-        const t = addTxn("withdraw", "Withdrawal", -num, "Pending", { party: payLabel, purpose: "Withdrawal to your account", method: "Bank / UPI transfer" });
-        walletChange(-num); setDone({ ref: t.ref, amt: num }); setStep("done");
-        later(() => { setTxns((l) => l.map((x) => (x.ref === t.ref ? { ...x, status: "Successful" } : x))); flash("Withdrawal of " + inr(num) + " completed"); }, 5000);
+        setDone({ ref: walletTxn(-num, { label: "Withdrawal", party: payLabel, method: "Bank / UPI transfer" }), amt: num });
       }
+      setStep("done"); setPage(0);
     }, 900);
   };
   const doneTxn = txns.find((t) => t.ref === done.ref);
@@ -202,7 +240,7 @@ function Wallet() {
           <BackButton fallback="/" />
           <h1 className="wx-title">Wallet</h1>
           <div className="wx-cols">
-          <div className="wx-colL">
+          <div className="wx-colL" ref={leftRef}>
           <header className="wx-head">
             <div className="wx-top">
             <section aria-label="Available balance" className="wx-bal">
@@ -218,7 +256,7 @@ function Wallet() {
           </header>
 
 
-          <section aria-labelledby="wx-pm-h" className="wx-card wx-pad">
+          <section aria-labelledby="wx-pm-h" className="wx-card wx-pad" ref={pmRef}>
             <div className="wx-sechead"><h2 id="wx-pm-h">Payment Methods</h2></div>
             <ul className="wx-gp" aria-label="Linked payment methods">
               {methods.filter((m) => m.saved).map((m) => (
@@ -249,12 +287,26 @@ function Wallet() {
               <li><button className="wx-gpadd" aria-label="Add a bank account" onClick={() => openForm("bank", false)}><span className="wx-gpplus"><Svg size={18} w={2.2} d="M12 5v14M5 12h14" /></span>Add bank account</button></li>
               <li><button className="wx-gpadd" aria-label="Add a UPI ID" onClick={() => openForm("upi", false)}><span className="wx-gpplus"><Svg size={18} w={2.2} d="M12 5v14M5 12h14" /></span>Add UPI ID</button></li>
             </ul>
+            <div className="wx-sechead wx-cardsh"><h2>Saved Cards</h2></div>
+            <ul className="wx-gp" aria-label="Saved cards">
+              {cards.map((c) => (
+                <li key={c.id} className="wx-gprow">
+                  <span className="wx-gpico"><Svg size={22} d="M3 6h18v12H3zM3 10h18M7 15h4" /></span>
+                  <div className="wx-gptxt"><div className="wx-mt"><span className="wx-mtitle">{cardLabel(c)}</span></div><p className="wx-mut wx-s12">{"Expires " + c.exp + " · " + c.name}</p></div>
+                  <button className="wx-link wx-danger" aria-label={"Remove " + cardLabel(c)} onClick={() => setRemoving("card:" + c.id)}>Remove</button>
+                  {removing === "card:" + c.id ? (
+                    <div className="wx-remove" role="alert"><span>Remove this card?</span><button className="wx-link wx-danger" onClick={() => { removeCard(c.id); setRemoving(null); flash("Card removed"); }}>Yes, remove</button><button className="wx-link" onClick={() => setRemoving(null)}>Keep</button></div>
+                  ) : null}
+                </li>
+              ))}
+              <li><button className="wx-gpadd" onClick={openCard}><span className="wx-gpplus"><Svg size={18} w={2.2} d="M12 5v14M5 12h14" /></span>Add a card</button></li>
+            </ul>
             <p className="wx-mut wx-hl wx-s11 wx-note">Never share your UPI PIN, banking password or OTP. We never ask for them.</p>
           </section>
 
 
           </div>
-          <div className="wx-colR">
+          <div className="wx-colR" ref={rightRef}>
           <section aria-labelledby="wx-th-h" className="wx-card wx-pad">
             <div className="wx-thhead">
               <h2 id="wx-th-h">Transaction History</h2>
@@ -308,7 +360,7 @@ function Wallet() {
               ) : null}
             </div>
 
-            <ul>
+            <ul ref={listRef} className={rows.length === perPage ? "wx-full" : ""}>
               {rows.map((t) => {
                 const cr = t.amt > 0, fail = t.status === "Failed";
                 return (
@@ -328,7 +380,7 @@ function Wallet() {
             {rows.length === 0 ? (
               <div className="wx-hl wx-none"><p className="wx-b6">No transactions found</p><p className="wx-mut wx-s12">Try changing the filters or search.</p><button className="wx-link" onClick={clearFilters}>Clear filters</button></div>
             ) : null}
-            <div className="wx-hl wx-more"><span className="wx-mut wx-s12">{list.length ? "Showing " + (pg * PER_PAGE + 1) + "–" + (pg * PER_PAGE + rows.length) + " of " + list.length : "Showing 0 of 0"}</span>{pages > 1 ? <nav className="wx-pager" aria-label="Transaction pages"><button className="wx-btn wx-sec wx-small" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button><span className="wx-mut wx-s12">{"Page " + (pg + 1) + " of " + pages}</span><button className="wx-btn wx-sec wx-small" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>Next</button></nav> : null}</div>
+            <div className="wx-hl wx-more"><span className="wx-mut wx-s12">{list.length ? "Showing " + (pg * perPage + 1) + "–" + (pg * perPage + rows.length) + " of " + list.length : "Showing 0 of 0"}</span>{pages > 1 ? <nav className="wx-pager" aria-label="Transaction pages"><button className="wx-btn wx-sec wx-small" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button><span className="wx-mut wx-s12">{"Page " + (pg + 1) + " of " + pages}</span><button className="wx-btn wx-sec wx-small" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>Next</button></nav> : null}</div>
           </section>
           </div>
           </div>
@@ -353,7 +405,8 @@ function Wallet() {
                     <div className="wx-pills">
                       {[500, 1000, 2000, 5000].map((n) => (<button key={n} className="wx-pill" aria-pressed={num === n} onClick={() => { setAmt(String(n)); setErr(""); }}>{"₹" + n.toLocaleString("en-IN")}</button>))}
                     </div>
-                  ) : (
+                  ) : null}
+                  {isAdd ? <PayFrom list={fromList} value={payFrom.k} onPick={setFrom} onAddCard={openCard} /> : (
                     <div className="wx-col wx-g8">
                       <div className="wx-spread"><span className="wx-lbl">Payout method</span><button className="wx-link" onClick={() => { setAmt(wdable > 0 ? String(wdable) : ""); setErr(""); }}>Withdraw all</button></div>
                       {savedMethods.length === 0 ? (
@@ -377,12 +430,14 @@ function Wallet() {
                   <p className="wx-mut wx-s13">Please review before you confirm.</p>
                   <dl className="wx-num wx-dl">
                     <div><dt className="wx-mut">Amount</dt><dd className="wx-b7">{inr(num)}</dd></div>
-                    <div className="wx-hl"><dt className="wx-mut">{isAdd ? "Pay with" : "Send to"}</dt><dd className="wx-b6 wx-right">{isAdd ? "Payment gateway" : payLabel}</dd></div>
+                    <div className="wx-hl"><dt className="wx-mut">{isAdd ? "Pay with" : "Send to"}</dt><dd className="wx-b6 wx-right">{isAdd ? payFrom.name : payLabel}</dd></div>
                     <div className="wx-hl"><dt className="wx-mut">Balance after</dt><dd className="wx-b6">{inr(isAdd ? balance + num : balance - num)}</dd></div>
                   </dl>
-                  <div className="wx-two"><button className="wx-btn wx-sec" onClick={() => setStep("form")}>Back</button><button className="wx-btn wx-pri" onClick={doConfirm}>{isAdd ? "Confirm & Add" : "Confirm Withdrawal"}</button></div>
+                  <div className="wx-two"><button className="wx-btn wx-sec" onClick={() => setStep("form")}>Back</button><button className="wx-btn wx-pri" onClick={isAdd ? () => setStep("approve") : doConfirm}>{isAdd ? "Pay " + inr(num) : "Confirm Withdrawal"}</button></div>
                 </div>
               ) : null}
+
+              {isAdd && step === "approve" ? <ApproveStep from={payFrom} amount={num} onApprove={doConfirm} onCancel={() => { setErr("Payment cancelled. No money was added."); setStep("form"); }} /> : null}
 
               {amtSheet && step === "busy" ? (
                 <div role="status" className="wx-busy"><div className="wx-spin" /><p className="wx-b6">Processing…</p><p className="wx-mut wx-s12">Please wait a moment.</p></div>
@@ -396,7 +451,8 @@ function Wallet() {
                     <p className="wx-mut wx-num wx-s13">{isAdd ? "New balance " + inr(balance) : inr(done.amt) + " to " + payLabel}</p>
                     <div className="wx-doneref"><span className="wx-mut wx-s12">{"Ref " + done.ref}</span><span className={"wx-badge wx-" + ST[doneStatus]}>{doneStatus}</span></div>
                   </div>
-                  <button className="wx-btn wx-pri" onClick={() => setView(null)}>Done</button>
+                  {isAdd && toPay ? <button className="wx-btn wx-pri" onClick={() => navigate(-1)}>Back to payment</button> : null}
+                  <button className={"wx-btn " + (isAdd && toPay ? "wx-sec" : "wx-pri")} onClick={() => setView(null)}>Done</button>
                 </>
               ) : null}
 

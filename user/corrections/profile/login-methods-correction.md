@@ -35,3 +35,7 @@ Not tested: an account with no mobile number or email, dark mode.
 ## 5. Not changed
 
 The main login page (Google, Facebook, Instagram, Phone OTP) is in `gateway/`, shared by all three apps, and needs the other teams' agreement.
+
+## Later change (2026-12-23)
+
+Both rows can now be clicked, and unlinking Google asks for a code. See [login activity](login-activity-correction.md).

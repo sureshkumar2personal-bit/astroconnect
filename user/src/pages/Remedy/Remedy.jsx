@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { remedyGroup, progressText } from "../../data/remedyModel";
@@ -18,8 +18,11 @@ const SRC_OF = { "All Sources": () => true, Text: (c) => c.source === "Text", "C
 const SOURCES = Object.keys(SRC_OF);
 const STATUSES = ["All", "Pending", "In Progress", "Successfully Completed"];
 
-function Card({ c }) {
+const isDue = (c) => c.v.status !== "Successfully Completed" && c.v.dueI >= 0; // the same rule as Needs Your Attention on Home
+
+function Card({ c, onDone }) {
   const v = c.v;
+  const needProof = v.proofReq && v.dueI === v.last && !v.proofOk; // the final day is completed on the details page, with a photo
   return (
     <article className="card rm-card">
       <div className="rm-ctop">
@@ -31,7 +34,10 @@ function Card({ c }) {
       <div className="rm-pbar" role="progressbar" aria-valuenow={v.doneN} aria-valuemin="0" aria-valuemax={v.n} aria-label={"Progress: " + v.doneN + " of " + v.n + " days completed"}><div className="rm-bar-fill" style={{ width: v.pct + "%" }} /></div>
       <div className="rm-cfoot">
         <span className="rm-ptext">{progressText(v, fShort)}{v.status !== "Successfully Completed" && v.dueI >= 0 ? <span className="pill rm-due">Due Today</span> : null}{v.skippedN ? <span className="pill rm-skip">{v.skippedN + " skipped"}</span> : null}</span>
-        <button className="btn-g rm-btn" onClick={c.open}>View Details</button>
+        <span className="rm-cacts">
+          <button className="btn-g rm-btn" onClick={c.open}>View Details</button>
+          {isDue(c) ? <button className="btn-p rm-btn" onClick={needProof ? c.open : () => onDone(c)}>{needProof ? "Add photo proof" : "Mark as Completed"}</button> : null}
+        </span>
       </div>
     </article>
   );
@@ -40,6 +46,9 @@ function Card({ c }) {
 function List() {
   const app = useApp();
   const goBack = useGoBack("/profile");
+  const navigate = useNavigate();
+  const [query] = useSearchParams();
+  const onDone = (c) => app.atoneOf(c.id).complete(c.v.dueI);
   const [doneOpen, setDoneOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const all = app.atoneAll;
@@ -51,7 +60,21 @@ function List() {
   const showDone = doneOpen || app.rmStat === "Successfully Completed";
   const srcCount = (k) => all.filter((c) => SRC_OF[k](c) && stOk(c)).length;
   const stCount = (k) => all.filter((c) => srcOk(c) && (k === "All" || c.v.status === k)).length;
-  const dueN = active.filter((c) => c.v.dueI >= 0 && c.v.status === "In Progress").length;
+  const dueN = active.filter(isDue).length;
+  // Opened from Home (?due=today): only the remedies due today, the most followed first.
+  if (query.get("due") === "today") {
+    const due = all.filter(isDue).sort((a, b) => b.v.doneN - a.v.doneN);
+    return (
+      <div className="remedy-page page">
+        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
+        <div className="rm-duehead">
+          <h1 className="u-22">{due.length ? due.length + (due.length === 1 ? " remedy" : " remedies") + " due today" : "All done for today"}</h1>
+          <button className="btn-g rm-btn" onClick={() => navigate("/remedy", { replace: true })}>Show all remedies</button>
+        </div>
+        {due.length ? <div className="rm-list">{due.map((c) => (<Card key={c.id} c={c} onDone={onDone} />))}</div> : <div className="card u-39"><div className="u-40">You have completed every remedy due today.</div></div>}
+      </div>
+    );
+  }
   return (
     <div className="remedy-page page">
       <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
@@ -71,7 +94,7 @@ function List() {
         </div>
       </section>
       <h2 className="rm-h2">{"Your atonements" + (dueN ? " · " + dueN + " due today" : "")}</h2>
-      <div className="rm-list">{active.map((c) => (<Card key={c.id} c={c} />))}</div>
+      <div className="rm-list">{active.map((c) => (<Card key={c.id} c={c} onDone={onDone} />))}</div>
       {active.length === 0 && done.length === 0 ? (
         <div className="card u-39"><div className="u-40">No atonements found</div><div className="remedy-1">Remedies prescribed in any service appear here. Try another filter.</div></div>
       ) : null}

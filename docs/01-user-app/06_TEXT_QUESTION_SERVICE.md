@@ -82,7 +82,7 @@ and raising a Platform Complaint.
 | D-30 | Astrologer DND / Planned Unavailability | [07](07_APPOINTMENT_SERVICE.md) |
 | D-31 | Subscription benefit questions | [14](14_FOLLOWING_AND_SUBSCRIPTIONS.md) |
 | D-32 | Refunds go to the Wallet | [10](10_WALLET_AND_PAYMENTS.md) |
-| D-33 | Wallet or direct payment | [10](10_WALLET_AND_PAYMENTS.md) |
+| D-33 | Payment from the Wallet only | [10](10_WALLET_AND_PAYMENTS.md) |
 | D-37 | Consent for sharing birth data | [13](13_BIRTH_PROFILES_AND_KUNDLI.md) |
 | D-38 | Astrologer DND: profile hidden | [05](05_ASTROLOGER_PROFILE.md) |
 
@@ -142,7 +142,7 @@ During the astrologer's DND / Planned Unavailability, the astrologer is unavaila
 Users cannot buy new question slots from that astrologer. Previously purchased valid slots remain usable under D-07, and submitted questions continue under their normal deadline and resolution rules; other services of the astrologer remain available (D-39).
 
 ### 5.10 Payment
-Users pay with their Wallet balance or by direct UPI/bank payment (D-33). Refunds go to the Wallet (D-32).
+Users pay from their Wallet (D-33). Refunds go to the Wallet (D-32).
 
 ### 5.11 Correction requested by the astrologer
 If a Personal Question is submitted using a General slot, the astrologer can Request Correction (AD-35 → Astrologer App [`02_TEXT_BASED_QUESTIONS.md`](../02-astrologer-app/02_TEXT_BASED_QUESTIONS.md); X-05).
@@ -334,3 +334,4 @@ Retired: P-06-01 (→ D-31); P-06-02 (→ D-06, D-07); P-06-04 (→ D-21); P-06-
 | 2026-11-19 | X-05 resolved: §5.11 (correction requested by the astrologer, user side), R-06-34, an edge case, and an acceptance criterion added, referencing Astrologer AD-35 (amended: no General-to-Personal upgrade). |
 | 2026-11-20 | Aligned with the Astrologer App (X-16, X-18, X-25): D-17, D-20, D-21 re-quoted (amended — mandatory rating; mandatory Special Campaign label; refund on campaign cancellation). §5.1, §5.4, §5.7, R-06-14, R-06-18, R-06-19, R-06-29, edge cases, and acceptance criteria updated. |
 | 2026-12-22 | D-17 re-quoted (amended — rating optional, with Skip and Close; correction US-26). §5, R-06-14 and acceptance criteria updated. |
+| 2026-12-23 | D-33 amended — services are paid only from the Wallet; UPI, cards and bank only recharge it. |

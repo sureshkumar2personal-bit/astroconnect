@@ -148,20 +148,8 @@ function AstrologerProfile() {
               {/* Metadata & Rating Footer Strip */}
               <div className="ap-hero-footer">
                 <div className="ap-rating-strip">
-                  <span className="ap-star-icon" aria-hidden="true">★</span>
-                  <span className="ap-rating-val">{app.pf.rating}</span>
-                  <span className="ap-rating-note">· rating counts Published reviews only</span>
-                </div>
-                <div className="ap-footer-links">
-                  {app.fp.subStatus ? (
-                    <span className="ap-footer-status">{app.fp.subStatus}</span>
-                  ) : null}
-                  <button type="button" className="ap-link-btn" onClick={app.openTerms}>
-                    Subscription terms
-                  </button>
-                  <button type="button" className="ap-link-btn ap-link-muted" onClick={app.openReport}>
-                    Share or report
-                  </button>
+                  {app.pf.noReviews ? null : <span className="ap-star-icon" aria-hidden="true">★</span>}
+                  <span className="ap-rating-val">{app.pf.rating.replace("★ ", "")}</span>
                 </div>
               </div>
             </article>
@@ -172,11 +160,7 @@ function AstrologerProfile() {
             <h2 id="services-heading" className="ap-section-title">Services</h2>
             <div className="ap-services-grid">
               {app.astroSvc.map((v, i1) => {
-                const lower = (v.name || "").toLowerCase();
-                const isInstant = lower === "instant call" || lower === "instant chat";
-                const handleStart = isInstant
-                  ? () => instant.begin(app.cur, lower === "instant call" ? "call" : "chat", "book")
-                  : v.go;
+                const handleStart = v.kind ? () => instant.begin(app.cur, v.kind, "book") : v.go;
                 return (
                   <article key={i1} className="card ap-service-card">
                     <div className="ap-service-top">
@@ -185,15 +169,18 @@ function AstrologerProfile() {
                       </div>
                       <div className="ap-service-text">
                         <h3 className="ap-service-name">{v.name}</h3>
+                        {v.price ? <p className="ap-service-price">{v.price}</p> : null}
                         <p className="ap-service-note">{v.note}</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       className="btn-g ap-service-btn"
+                      disabled={v.off}
+                      aria-label={v.label + ": " + v.name + " with " + app.cur.name}
                       onClick={handleStart}
                     >
-                      Start
+                      {v.label}
                     </button>
                   </article>
                 );
@@ -201,60 +188,9 @@ function AstrologerProfile() {
             </div>
           </section>
 
-          {/* Packages + Live Sessions Band */}
-          <section aria-labelledby="packages-heading" className="ap-band-grid">
-            <div className="ap-band-main ap-section">
-              <h2 id="packages-heading" className="ap-section-title">
-                Instant Call and Instant Chat packages
-              </h2>
-              <div className="ap-pkgs-grid">
-                {app.pf.pkgs.map((k, i1) => {
-                  const instantKind = String(k.kind || "").toLowerCase().includes("chat") ? "chat" : "call";
-                  const rows = Array.isArray(k.rows)
-                    ? k.rows
-                    : String(k.items || "")
-                        .split(/\s{2,}·\s{2,}|\s*,\s*/)
-                        .filter(Boolean)
-                        .map((item) => {
-                          const parts = item.split(/\s*[·:]\s*/);
-                          const m = parseInt(parts[0], 10) || 5;
-                          return { mins: m, label: parts[0], price: parts[1] };
-                        });
-                  return (
-                    <div key={i1} className="card ap-pkg-card">
-                      <button
-                        type="button"
-                        className="ap-pkg-head ap-pkg-head-btn"
-                        onClick={() => instant.begin(app.cur, instantKind, "book")}
-                      >
-                        <ServiceIcon name={k.kind} />
-                        <span>{k.kind}</span>
-                      </button>
-                      <div className="ap-pkg-list">
-                        {rows.map((row, rIdx) => (
-                          <button
-                            key={rIdx}
-                            type="button"
-                            className="ap-pkg-row"
-                            onClick={() => instant.begin(app.cur, instantKind, "book", row.mins)}
-                          >
-                            <span>{row.mins ? `${row.mins} min` : row.label}</span>
-                            {row.price != null ? (
-                              <span className="ap-pkg-price">
-                                {typeof row.price === "number" ? `₹${row.price}` : row.price}
-                              </span>
-                            ) : null}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="ap-band-side ap-section">
-              <h2 className="ap-section-title">Live sessions</h2>
+          {/* Live sessions */}
+          <section aria-labelledby="live-heading" className="ap-section">
+              <h2 id="live-heading" className="ap-section-title">Live sessions</h2>
               {app.fp.hasLive ? (
                 <LiveCoverflow items={app.fp.lives} onJoin={handleJoinLive} />
               ) : (
@@ -273,7 +209,6 @@ function AstrologerProfile() {
                   </p>
                 </div>
               )}
-            </div>
           </section>
 
           {/* Posts Band */}
@@ -336,7 +271,7 @@ function AstrologerProfile() {
               <h2 id="reviews-heading" className="ap-section-title">Reviews</h2>
               {!app.pf.noReviews ? (
                 <span className="ap-reviews-count">
-                  {app.pf.reviews.length} published reviews
+                  {app.pf.reviews.length} {app.pf.reviews.length === 1 ? "review" : "reviews"}
                 </span>
               ) : null}
             </div>

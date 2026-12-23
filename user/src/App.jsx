@@ -36,7 +36,6 @@ import InstantDetails from "./pages/Instant/InstantDetails";
 import InstantPay from "./pages/Instant/InstantPay";
 import InstantWaiting from "./pages/Instant/InstantWaiting";
 import InstantRequest from "./pages/Instant/InstantRequest";
-import InstantRefund from "./pages/Instant/InstantRefund";
 import { useFocusRow } from "./components/FocusRow/focusRow";
 
 function Shell() {
@@ -66,7 +65,6 @@ function Shell() {
             <Route path="/services/instant/request" element={<InstantRequest />} />
             <Route path="/services/instant/pay" element={<InstantPay />} />
             <Route path="/services/instant/waiting" element={<InstantWaiting />} />
-            <Route path="/services/instant/refund" element={<InstantRefund />} />
             <Route path="/services/live" element={<Live />} />
             <Route path="/services/live/watch" element={<LiveWatch />} />
             <Route path="/services/:kind" element={<InstantList />} />

@@ -38,7 +38,7 @@ refunds.
 | ID | Decision |
 |----|----------|
 | D-32 | **Refunds and withdrawals:** all user refunds go to the user's in-app **Wallet**. Users may withdraw wallet funds to their bank account, but the wallet must keep a minimum balance of **₹500** after withdrawal: only the amount above ₹500 can be withdrawn, and a withdrawal that would leave less than ₹500 is not allowed. |
-| D-33 | **Payment methods:** users can pay with their existing **Wallet** balance or by **direct payment** using UPI or bank/payment methods. Using the Wallet is not mandatory for every payment. |
+| D-33 | **Payment methods:** every service is paid only from the user's **Wallet**. UPI, saved cards and bank payment are used only on the Wallet page, to recharge the Wallet. If the balance is not enough, the payment screen shows how much is missing and a **"Recharge now"** link to the Wallet page. *(Amended 2026-12-23; before, users could also pay a service directly by UPI or bank.)* |
 
 **Referenced decisions**
 
@@ -57,7 +57,8 @@ refunds.
 
 ## 5. User flows
 
-- Pay for a service with the Wallet balance or by direct UPI/bank payment (D-33).
+- Pay for a service from the Wallet (D-33).
+- Balance not enough: "Recharge now" opens the Wallet page; the user recharges by UPI, saved card or bank and returns to the payment (D-33).
 - Receive a refund: all refunds go to the Wallet (D-32).
 - Withdraw to a bank account: only the amount above a ₹500 minimum balance (D-32).
 
@@ -81,7 +82,7 @@ Referenced rules that affect payments:
 - Price display (original price, discount percentage, final payable price): D-20 → [06](06_TEXT_QUESTION_SERVICE.md).
 - Where refunds go: the user's Wallet (D-32).
 - Withdrawals: allowed only for the amount above ₹500; a withdrawal that would leave less than ₹500 is not allowed (D-32).
-- Payment: Wallet balance or direct UPI/bank payment; the Wallet is not mandatory (D-33).
+- Payment: services are paid only from the Wallet; UPI, cards and bank only recharge it, on the Wallet page (D-33).
 - Question slot purchase: D-05 → [06](06_TEXT_QUESTION_SERVICE.md).
 - No refund for expired unused question slots: D-07 → [06](06_TEXT_QUESTION_SERVICE.md).
 
@@ -95,6 +96,7 @@ refunds depend on P-10-02, P-08-02, P-09-02.
 | Withdrawal would leave less than ₹500 | Not allowed (D-32) |
 | Wallet balance is ₹500 or less | Nothing can be withdrawn (D-32) |
 | Refund issued | Credited to the Wallet (D-32) |
+| Wallet balance is less than the price | The service cannot be paid; the missing amount and "Recharge now" are shown (D-33) |
 
 ## 9. Notifications triggered
 
@@ -145,7 +147,8 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 - [ ] Payment and wallet alerts are handled as critical notifications under D-15 (→ [15](15_NOTIFICATIONS.md)).
 
 - [ ] All refunds are credited to the Wallet; withdrawals leave at least ₹500 in the Wallet (D-32).
-- [ ] Users can pay with the Wallet or by direct UPI/bank payment (D-33).
+- [ ] Every service payment uses only the Wallet; UPI, cards and bank appear only on the Wallet page (D-33).
+- [ ] When the balance is not enough, "Recharge now" opens the Wallet page (D-33).
 
 ## 13. Change log
 
@@ -155,3 +158,4 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | 2026-11-19 | Referenced D-18, D-20, D-28, D-30 (refund cases and price display). |
 | 2026-11-19 | D-32 (refunds to Wallet; withdrawal above ₹500) and D-33 (Wallet or direct payment) added. P-10-04, P-10-05, P-10-06 Resolved. |
 | 2026-11-20 | Referenced D-21 (amended), D-30 (amended), D-41, D-45 (Astrologer App alignment). |
+| 2026-12-23 | D-33 amended — services are paid only from the Wallet; UPI, cards and bank only recharge it. |

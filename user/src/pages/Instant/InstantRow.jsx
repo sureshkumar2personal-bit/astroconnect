@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
-import { rateOf, offersService, MIN_PREPAID } from "../../data/instantRates";
+import AstroRibbons from "../../components/AstroRibbons/AstroRibbons";
+import { rateOf, offersService } from "../../data/instantRates";
 import { consultedBefore } from "./instantHistoryData";
 import { WAIT_LIMIT } from "./InstantContext";
 import { inr } from "./instantUtils";
@@ -14,27 +15,27 @@ export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
   // Available rows have a button for each service the astrologer takes now (Call Now, Chat Now). A busy row has a Call | Chat switch: Notify me and the waiting list apply to the chosen service.
   const [kind, setKind] = useState(() => (inst.wait && inst.wait.astroId === a.id ? inst.wait.kind : offersService(a.id, "call") ? "call" : "chat"));
   const kinds = ["call", "chat"].filter((k) => offersService(a.id, k));
-  const tier = a.sub ? ((/^(\w+) plan/.exec(a.planText || "") || [])[1] || "Plan") : "";
+  const tier = a.sub ? ((/^(\w+) plan/.exec(a.planText || "") || [])[1] || "") : "";
   const n = inst.waitingCount(a.id), kc = inst.kindCount(a.id, kind);
   const mine = inst.wait && inst.wait.astroId === a.id;
   const full = n >= WAIT_LIMIT && !mine;
   const on = !!inst.notify[a.id + ":" + kind];
   return (
     <article className="ir" aria-label={a.name}>
+      <AstroRibbons tier={tier} following={a.fol} />
       <div className="ir-top">
         <button className="ir-ph" onClick={a.open} aria-label={"View profile of " + a.name}><AstroAvatar id={a.id} size={52} name={a.name} /></button>
         <div className="ir-main">
           <div className="ir-l1"><b className="ir-name">{a.name}</b>
-            <span className="ir-badges">{a.fol && !a.sub ? <i className="ir-b">Following</i> : null}{tier ? <i className="ir-b plan">{tier}</i> : null}{a.isNew ? <i className="ir-b new">New</i> : null}</span></div>
+            {a.isNew ? <i className="ir-b">New</i> : null}</div>
           <div className="ir-spec">{a.specLabel}</div>
           <div className="ir-meta"><span><b><Star />{a.ratingAvg}</b> ({a.ratingN})</span><span>{a.langList.join(", ")}</span>{consultedBefore(a.id) ? <span className="ir-cb">Consulted before</span> : null}</div>
-          <div className="ir-price">{["call", "chat"].map((k, i) => (<React.Fragment key={k}>{i ? <span className="ir-dot"> · </span> : null}<b>{(k === "call" ? "Call " : "Chat ") + (kinds.includes(k) ? inr(rateOf(a.id, k)) + "/min" : "–")}</b></React.Fragment>))}<small>{" · min " + MIN_PREPAID + " min"}</small></div>
         </div>
         <div className="ir-ctas">
           {["call", "chat"].map((k) => {
-            const takes = kinds.includes(k), off = !takes || busy; // greyed out when busy or when this astrologer does not take the service
+            const takes = kinds.includes(k), off = !takes || busy; // the price is on the button; greyed out when busy or when this astrologer does not take the service
             return (<button key={k} className={"btn-p ir-cta" + (k === "chat" ? " ir-cta-o" : "") + (off ? " ir-off" : "")} disabled={off} onClick={() => onBegin(a, "book", k)}>
-              {k === "call" ? "Call Now" : "Chat Now"}{off ? <small>{takes ? "Busy" : "Not available"}</small> : null}</button>);
+              {(k === "call" ? "Call" : "Chat") + (takes ? " " + inr(rateOf(a.id, k)) + "/min" : "")}{off ? <small>{takes ? "Busy" : "Not available"}</small> : null}</button>);
           })}
         </div>
       </div>

@@ -6,7 +6,5 @@ export const showDate = (v) => { if (!v) return "Not provided"; const [y, m, d] 
 export const showTime = (v) => { if (!v) return "Not provided"; const [h, m] = v.split(":").map(Number); return ((h % 12) || 12) + ":" + String(m).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM"); };
 export const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
 export const rid = (p) => p + "-" + Math.floor(100000 + Math.random() * 900000);
-export const clock = () => new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 export const ordinal = (n) => n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
 export const KIND = { call: { name: "Call", label: "Instant Call", cta: "Call Now", verb: "talk to" }, chat: { name: "Chat", label: "Instant Chat", cta: "Chat Now", verb: "chat with" } };
-export const METHODS = { wallet: { name: "AstroConnect Wallet" }, upi: { name: "UPI", sub: "Pay with any UPI app" }, card: { name: "Saved card", sub: "Visa ending 2290" } };

@@ -7,19 +7,21 @@ import {
   RASI, RASI_GLYPH, TIER_ORDER, TIER_PRICE, TIER_QUESTIONS, TIER_RANK, PLAN_DAYS, fmtDate, rasiLines,
 } from "./perksData";
 import { usePerkStore, addPurchase, sendQuestion, subscribeTo, renewSub, cancelSub, toggleAuto, togglePlatAuto, isLive, subStatus } from "../../data/perkStore";
+import { ASTRO } from "../../data/mockData";
 import { totalErr, limitText } from "../../data/uploadLimits";
 import { useSavedJournals, toggleJournal } from "../../data/journalStore";
 import { useProfiles, placeText } from "../../data/savedProfiles";
 import { fmtD as kFmtD, fmtT as kFmtT } from "../Kundli/kundliData";
-import { METHODS } from "../Instant/instantUtils"; // the same payment methods as Instant Call and Chat
+import WalletPay, { holdChoices, takeChoices } from "../../components/WalletPay/WalletPay";
 import "./Perks.css";
+import SubDetails from "./SubDetails";
 import BackButton, { useStep, useGoBack } from "../../components/BackButton/BackButton";
 
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
 const TAB_OF = { offers: "Offers", benefits: "My Benefits", contents: "Contents", plans: "My Plans" };
 const FEEDS = ["Recommended", "Following", "My Subscriptions"];
 const VIS_ICON = { Public: "🌐", "Followers Only": "👥", "Subscribers Only": "⭐", Silver: "🥈", Gold: "🥇", Platinum: "💎" };
-const nm = (a) => PERK_ASTROS[a].name;
+const nm = (a) => (ASTRO[a] || { name: "Astrologer" }).name; // My Plans can hold a plan with any astrologer
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
 const inr = (n) => "₹" + n.toLocaleString("en-IN");
@@ -112,25 +114,24 @@ function Perks() {
   const [liked, setLiked] = useState({});
   const savedJ = useSavedJournals();
   const [cms, setCms] = useState({});
-  const [follows, setFollows] = useState(() => Object.fromEntries((rel.follows || []).filter((a) => PERK_ASTROS[a]).map((a) => [a, true])));
   const [hf, setHf] = useState("All");
   const subs = perk.subs, plat = perk.plat;
-  const [modal, setModal] = useState(null);
+  const [modal, setModal] = useState(() => takeChoices("perks")); // the payment window left open while recharging
   const [toast, setToast] = useState("");
   const toastTimer = useRef(null);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
   useEffect(() => {
     if (!modal) return undefined;
-    const onKey = (e) => { if (e.key === "Escape" && !app.modal) setModal(null); }; // Add money opens on top and closes first
+    const onKey = (e) => { if (e.key === "Escape") setModal(null); };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [modal, app.modal]);
+  }, [modal]);
 
   const say = (m) => { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 2600); };
   const liveSub = (a) => subs.find((x) => x.a === Number(a) && isLive(x, now));
   const active = (a) => !!liveSub(a);
   const wasExpired = (a) => !liveSub(a) && subs.some((x) => x.a === Number(a) && subStatus(x, now) === "Expired");
-  const following = (a) => !!follows[a] || active(a);
+  const following = (a) => (rel.follows || []).includes(Number(a)) || active(a);
 
   // Who can read a post (Public, Followers Only, Subscribers Only, or a tier and above).
   const access = (p) => {
@@ -146,7 +147,7 @@ function Perks() {
   const commentCount = (p) => p.cb + (cms[p.id] || []).reduce((n, c) => n + (c.me ? 1 : 0) + c.r.filter((r) => r.me).length, 0);
   const toggle = (set, cur, id, on, off) => { const v = !cur[id]; set({ ...cur, [id]: v }); say(v ? on : off); };
 
-  const doFollow = (a) => { setFollows((f) => ({ ...f, [a]: true })); say("You’re now following " + nm(a)); };
+  const doFollow = (a) => app.homeFollow(Number(a));
   const goPlans = (a) => { setOpen(null); setTab("Offers"); window.scrollTo(0, 0); say("Choose a subscription plan"); setTimeout(() => { const el = document.getElementById("pk-m-" + a) || document.getElementById("pk-mems"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60); };
 
   // ---------- Contents ----------
@@ -386,7 +387,7 @@ function Perks() {
   const benefitCard = (b, i) => {
     const rem = b.tot ? b.tot - b.used : 0;
     return (
-      <div key={b.n + b.link + i} data-focus={"pb-" + String(b.n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")} className={"card pk-card" + (b.st === "Expired" ? " pk-dim" : "")}>
+      <div key={b.n + b.link + i} data-focus={(b.id ? b.id + " " : "") + "pb-" + String(b.n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")} className={"card pk-card" + (b.st === "Expired" ? " pk-dim" : "")}>
         <div className="pk-row"><b>{b.n}</b><span className="pk-sp" /><span className={"pk-tag " + (b.st === "Active" ? "pk-ok" : b.st === "Used" ? "pk-warn" : "pk-bad")}>{b.st}</span></div>
         <div className="pk-mut">{b.link}</div>
         <p className="pk-p">{b.d}</p>
@@ -454,7 +455,7 @@ function Perks() {
           <div className="card pk-card pk-plat" data-focus="plus">
             <div className="pk-row"><span className="pk-pk" aria-hidden="true">✦</span><div className="pk-who"><b className="pk-mname">AstroConnect Plus</b><small>Platform membership</small></div><span className="pk-sp" /><span className="pk-tag pk-ok">Active</span></div>
             <div className="pk-kv"><span>Price</span><span>{inr(PLATFORM_PRICE) + " / month"}</span></div>
-            <div className="pk-kv"><span>AutoPay</span><span>{plat.auto ? "On · UPI ••42" : "Off"}</span></div>
+            <div className="pk-kv"><span>AutoPay</span><span>{plat.auto ? "On · Wallet" : "Off"}</span></div>
             <div className="pk-kv"><span>{plat.auto ? "Next debit" : "Benefits end"}</span><span>{fmtDate(plat.next)}</span></div>
             <div className="pk-kv"><span>Includes</span><span>Ad-free reading · Free horoscope report</span></div>
             <div className="pk-acts">
@@ -481,34 +482,23 @@ function Perks() {
       </>
     );
   };
-  // ---------- Paying: Wallet (when the balance is enough), UPI or saved card ----------
-  const methodFor = (price) => (modal.pay && (modal.pay !== "wallet" || app.walletNow >= price) ? modal.pay : app.walletNow >= price ? "wallet" : "upi");
-  // Takes the money (only the Wallet has a balance here) and returns the name saved with the payment.
-  const charge = (price) => {
-    const k = methodFor(price);
-    if (k === "wallet") app.walletChange(-price);
-    return k === "card" ? METHODS.card.name + " · " + METHODS.card.sub : METHODS[k].name;
+  // ---------- Paying: always from the Wallet ----------
+  const paid = useRef(null); // the payment window already paid: a double tap must not pay twice
+  const low = (price) => app.walletNow < price;
+  // Takes the money and returns the name saved with the payment, or null when nothing was paid.
+  const charge = (price, label) => {
+    if (paid.current === modal || low(price)) return null;
+    paid.current = modal;
+    app.walletTxn(-price, { label });
+    return "AstroConnect Wallet";
   };
-  const payPick = (price) => {
-    const cur = methodFor(price), low = app.walletNow < price;
-    return (
-      <>
-        <h3 className="pk-dh">Pay with</h3>
-        <div className="pk-pms" role="radiogroup" aria-label="Payment method">
-          {Object.entries(METHODS).map(([key, x]) => {
-            const off = key === "wallet" && low;
-            return (
-              <button key={key} type="button" role="radio" aria-checked={cur === key} disabled={off} className={"pk-pm" + (cur === key ? " on" : "")} onClick={() => setModal((o) => ({ ...o, pay: key }))}>
-                <i aria-hidden="true" /><span><b>{x.name}</b><small>{key === "wallet" ? "Balance " + inr(app.walletNow) + (off ? " · Not enough balance" : "") : x.sub}</small></span>
-              </button>
-            );
-          })}
-        </div>
-        {low ? <button type="button" className="pk-ib pk-addm" onClick={app.openTop}>+ Add money to Wallet</button> : null}
-      </>
-    );
-  };
-  const doRenew = (id, via) => { const n = renewSub(id, via); if (n) setModal({ k: "msg", t: "Plan renewed", b: n.tier + " with " + nm(n.a) + " now runs until " + fmtDate(n.e) + ". Paid with " + via + ".", btn: "View My Plans", go: "My Plans" }); };
+  const payPick = (price) => (
+    <>
+      <h3 className="pk-dh">Pay with</h3>
+      <WalletPay price={price} onLeave={() => holdChoices("perks", modal)} />
+    </>
+  );
+  const doRenew = (id, via) => { if (!via) return; const n = renewSub(id, via); if (n) setModal({ k: "msg", t: "Plan renewed", b: n.tier + " with " + nm(n.a) + " now runs until " + fmtDate(n.e) + ". Paid with " + via + ".", btn: "View My Plans", go: "My Plans" }); };
 
   // ---------- Modals ----------
   const goTab = (t) => { setModal(null); setOpen(null); setTab(t); window.scrollTo(0, 0); };
@@ -539,7 +529,7 @@ function Perks() {
           <div className="pk-kv"><b>Total</b><b>{inr(o.p)}</b></div>
           {payPick(o.p)}
           <div className="pk-acts">
-            <button className="btn-p pk-sm" onClick={() => { const via = charge(o.p); addPurchase(o, via); setModal({ k: "msg", t: "Purchase successful", b: o.t + " is now in My Benefits. Valid until " + fmtDate(Date.now() + o.days * DAY) + ". Paid with " + via + ".", btn: "View My Benefits", go: "My Benefits" }); }}>{"Pay " + inr(o.p)}</button>
+            <button className="btn-p pk-sm" disabled={low(o.p)} onClick={() => { const via = charge(o.p, "Offer · " + o.t + " · " + nm(o.by)); if (!via) return; addPurchase(o, via); setModal({ k: "msg", t: "Purchase successful", b: o.t + " is now in My Benefits. Valid until " + fmtDate(Date.now() + o.days * DAY) + ". Paid with " + via + ".", btn: "View My Benefits", go: "My Benefits" }); }}>{"Pay " + inr(o.p)}</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
         </>
@@ -699,7 +689,7 @@ function Perks() {
           <p className="pk-mut pk-note">{cur ? "This replaces your current " + cur.tier + " plan." : "Subscribing also follows this astrologer. Auto-renew is off by default."}</p>
           {payPick(p.price)}
           <div className="pk-acts">
-            <button className="btn-p pk-sm" onClick={() => { const via = charge(p.price); const n = subscribeTo(p.astro, p.tier, via); setFollows((f) => ({ ...f, [p.astro]: true })); setModal({ k: "msg", t: "Subscription active", b: p.tier + " with " + nm(p.astro) + " runs until " + fmtDate(n.e) + ". You’re now following them. Paid with " + via + ".", btn: "View My Plans", go: "My Plans" }); }}>{"Pay " + inr(p.price)}</button>
+            <button className="btn-p pk-sm" disabled={low(p.price)} onClick={() => { const via = charge(p.price, p.tier + " subscription · " + nm(p.astro)); if (!via) return; const n = subscribeTo(p.astro, p.tier, via); setModal({ k: "msg", t: "Subscription active", b: p.tier + " with " + nm(p.astro) + " runs until " + fmtDate(n.e) + ". You’re now following them. Paid with " + via + ".", btn: "View My Plans", go: "My Plans" }); }}>{"Pay " + inr(p.price)}</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
         </>
@@ -717,7 +707,7 @@ function Perks() {
           <div className="pk-kv"><b>Total</b><b>{inr(price)}</b></div>
           {payPick(price)}
           <div className="pk-acts">
-            <button className="btn-p pk-sm" onClick={() => doRenew(s.id, charge(price))}>{"Pay " + inr(price)}</button>
+            <button className="btn-p pk-sm" disabled={low(price)} onClick={() => doRenew(s.id, charge(price, s.tier + " subscription renewal · " + nm(s.a)))}>{"Pay " + inr(price)}</button>
             <button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button>
           </div>
         </>
@@ -760,32 +750,8 @@ function Perks() {
     }
     if (m.k === "det") {
       const s = subs.find((x) => x.id === m.id);
-      const st = subStatus(s, now);
-      const q = TIER_QUESTIONS[s.tier];
-      const rows = [
-        ["Plan", VIS_ICON[s.tier] + " " + s.tier + " · " + inr(s.p) + " / 30 days"],
-        ["Valid", fmtDate(s.s) + " – " + fmtDate(s.e)],
-        ["Status", st],
-        ["Auto-renew", s.auto ? "On" : "Off"],
-      ];
-      // Package: details of what this plan includes (no usage or counts). Questions follow the tier (D-31); live access follows D-50.
-      const pkgRows = [
-        ["Benefit questions", plural(q, "question") + " to this astrologer, valid " + BENEFIT_DAYS + " days from receipt"],
-        ["Daily & weekly predictions", "Daily and weekly predictions shared for subscribers"],
-        ["Monthly predictions", "Monthly predictions shared for subscribers"],
-        ["Special occasion predictions", "Predictions for festivals and special events, shared for subscribers"],
-        ["Live access", "Subscriber live sessions, free to join. The astrologer chooses who can join."],
-      ];
-      return (
-        <>
-          <h2 className="pk-h2">Subscription details</h2>
-          <div className="pk-mut">{nm(s.a) + " · " + s.id}</div>
-          {rows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
-          <h3 className="pk-dh">Package</h3>
-          {pkgRows.map((r) => <div key={r[0]} className="pk-kv"><span>{r[0]}</span><span>{r[1]}</span></div>)}
-          <div className="pk-acts">{close}</div>
-        </>
-      );
+      const card = app.exCards.find((x) => x.id === s.a);
+      return <SubDetails sub={s} status={subStatus(s, now)} name={nm(s.a)} spec={card ? card.specLabel : ""} onClose={() => setModal(null)} />;
     }
     if (m.k === "ap") {
       return plat.auto ? (
@@ -797,7 +763,7 @@ function Perks() {
       ) : (
         <>
           <h2 className="pk-h2">Turn on AutoPay?</h2>
-          <p className="pk-p">{inr(PLATFORM_PRICE) + " will be debited by UPI on " + fmtDate(plat.next) + " and each month after."}</p>
+          <p className="pk-p">{inr(PLATFORM_PRICE) + " will be taken from your Wallet on " + fmtDate(plat.next) + " and each month after."}</p>
           <div className="pk-acts"><button className="btn-p pk-sm" onClick={() => { togglePlatAuto(); setModal({ k: "msg", t: "AutoPay is on", b: "Next debit on " + fmtDate(plat.next) + ".", btn: "Back to My Plans", go: "My Plans" }); }}>Turn on AutoPay</button><button className="btn-g pk-sm" onClick={() => setModal(null)}>Cancel</button></div>
         </>
       );
@@ -821,7 +787,7 @@ function Perks() {
         rows.push(["Offer type", offer.ty], ["Astrologer", nm(offer.by)], ["Includes", offer.inc], ["Valid for", plural(offer.days, "day")]);
         if (got) rows.push(["Used", got.used + " of " + got.tot], [got.exp < now ? "Expired on" : "Valid until", fmtDate(got.exp)]);
       }
-      if (isPlat) rows.push(["Price", inr(PLATFORM_PRICE) + " / month"], ["Includes", PLATFORM_PERKS.map((k) => k.n).join(", ")], ["AutoPay", plat.auto ? "On · UPI ••42" : "Off"], ["Next debit", plat.on ? fmtDate(plat.next) : "—"]);
+      if (isPlat) rows.push(["Price", inr(PLATFORM_PRICE) + " / month"], ["Includes", PLATFORM_PERKS.map((k) => k.n).join(", ")], ["AutoPay", plat.auto ? "On · Wallet" : "Off"], ["Next debit", plat.on ? fmtDate(plat.next) : "—"]);
       return (
         <>
           <h2 className="pk-h2">Payment details</h2>

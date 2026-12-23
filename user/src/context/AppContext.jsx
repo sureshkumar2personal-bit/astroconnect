@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { holdChoices, takeChoices } from "../components/WalletPay/WalletPay";
+import { usePerkStore, planByAstro, isLive, subscribeTo } from "../data/perkStore";
 import { totalErr, UPLOAD_TOTAL_BYTES } from "../data/uploadLimits";
 import { useLocation, useNavigate } from "react-router-dom";
 import { signOutToGateway } from "../auth/session.js";
-import { rateOf, minTotal, PACKAGE_MINS, pkgPrice } from "../data/instantRates";
+import { rateOf, minTotal, offersService } from "../data/instantRates";
 import { dayStart, remedyView, remedyGroup } from "../data/remedyModel";
 import { buildNotifications, makeSeeds } from "../data/notifications";
-import { GR, ASTRO, CATS, CAMPS, ACTS0, ICON, APPT_PRICE, PKGS, REQ_BEHAVIOR, REVIEWS, TIERS, TIER_DAYS, POSTS, ASTRO_META } from "../data/mockData";
+import { GR, ASTRO, CATS, CAMPS, ACTS0, SAMPLE_ACT, ICON, APPT_PRICE, PKGS, REQ_BEHAVIOR, REVIEWS, TIERS, POSTS, ASTRO_META } from "../data/mockData";
 
 // Converts an inline-style string ("a:b;c:d") into a React style object.
 export function cssToStyle(str) {
@@ -28,6 +30,7 @@ const T0=(function(){try{return localStorage.getItem('ac-theme')==='light'?'ligh
 const STORE_KEY = "ac-state-v1";
 const TRANSIENT = ["toast","dlg","modal","notifOpen","profMenu","chatDraft","upi","rdFile","consentChk","rate","note","preview"];
 const DAY = 86400000;
+const APPT_IDS = [0, 1, 2, 3, 5]; // astrologers with booking times (the same list as pages/Appointment/appointmentData.js)
 function loadState(base) {
   try {
     const sv = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
@@ -39,6 +42,7 @@ function migrate(o) {
   if (o.pname === "Priya Sharma") o.pname = "Priya Raman"; // one account name across the app
   if (o.rmStat === "Completed") o.rmStat = "Successfully Completed";
   if (!o.ntSeed) { o.ntBase = o.ntBase || Date.now(); o.ntSeed = makeSeeds(o.ntBase); } // sample notifications are created once, so their times never drift
+  if (o.acts && !o.acts.some((a) => a.id === SAMPLE_ACT.id)) o.acts = o.acts.concat({ ...SAMPLE_ACT });
   if (o.remedies && !o.remedies.some((r) => r.id === "ATN-6")) o.remedies = o.remedies.concat(extraRemedies(Date.now()));
   if (o.remedies) {
     o.remedies = o.remedies.map((r, i) => {
@@ -59,6 +63,13 @@ function migrate(o) {
     }
   }
   return o;
+}
+// Every new Wallet record gets its real time and reference here, whichever screen made it. Shown in Transaction History.
+function stampTxns(list, old) {
+  let last = old.reduce((m, x) => Math.max(m, x.at || 0), 0);
+  const fresh = list.filter((x) => !old.includes(x)).reverse(); // oldest first
+  const done = new Map(fresh.map((x) => { last = Math.max(Date.now(), last + 1); return [x, { ...x, at: last, ref: "AC" + last.toString(36).toUpperCase() }]; }));
+  return list.map((x) => done.get(x) || x);
 }
 function saveState(st) {
   try {
@@ -266,11 +277,11 @@ export function AppProvider({ children }) {
   const [state, setRaw] = useState(() => loadState({slotLog:[],slotFilter:'Total',txStep:'pick',rmSrc:'All Sources',rmStat:'All',rdFile:'',consentChk:false,focusId:null,follows:[0,6,7,8,9,10,11,12,13],subInfo:{0:{tier:'Silver',startedAt:Date.now()-10*86400000,expiresAt:Date.now()+20*86400000,autoRenew:false}},lives:[],liveIn:{},liveCm:{},liveDraft:'',postLike:{},postCm:{},cmDraft:{},subTier:'Gold',autoRen:false,revSt:{},pendBio:{},apprBio:{},tqSusp:{},campOv:{},payMode:'wallet',upi:'',payM:'UPI',wdAmt:'',req:null,sess:null,pkgMins:5,skew:0,dnd:{},hold:null,apptDur:30,apptDay:1,apptSlot:null,apptWeek:0,reschedId:null,reschedFree:false,notifLog:[],astro:0,campBase:Date.now(),askType:'General',qFiles:[],useSaved:false,preview:false,q:'',cat:'All',online:false,ntRead:{},subs:[0],slots:[{id:'seed-slot-1',astro:0,type:'General',label:'Quick Answer',boughtAt:Date.now()-1*DAY,expiresAt:Date.now()+5*DAY+3*3600000,price:99}],qty:1,wallet:500,txns:[{label:'Money added',when:'Last week',amt:500,sign:1}],actTab:'All',acts:ACTS0,disputed:{},reviewed:{},toggles:{push:true,inapp:true},modal:false,amt:500,toast:'',notifOpen:false,theme:T0,draft:'',day:0,time:0,kind:'Call',phase:'idle',msgs:[],chatDraft:'',lastId:0,bps:[{name:'Self',dob:'01 Jan 1990',tob:'06:30 AM',pob:'Chennai'},{name:'Family member',dob:'12 Aug 1962',tob:'09:10 PM',pob:'Madurai'}],bp:0,files:[],remedies:seedRemedies(Date.now()),faq:-1,loginStep:1,dlg:null,rate:0,note:'',ansId:1,prof:{email:'',gender:'',dob:'',city:'',lang:'English',hideName:false,kundliOnly:true},pname:'Priya Raman',empty:false}));
   const ref = useRef(state);
   const timer = useRef(null);
-  const payRef = useRef(null);
 
   // Same merge semantics as the original DCLogic.setState.
   const setState = (s) => {
-    const patch = typeof s === "function" ? s(ref.current) : s;
+    let patch = typeof s === "function" ? s(ref.current) : s;
+    if (patch.txns && patch.txns !== ref.current.txns) patch = { ...patch, txns: stampTxns(patch.txns, ref.current.txns) };
     ref.current = { ...ref.current, ...patch };
     saveState(ref.current);
     setRaw(ref.current);
@@ -296,6 +307,21 @@ export function AppProvider({ children }) {
     setState(r.patch);
     if (r.msg) showToast(r.msg);
   };
+  // My Plans (perkStore) is the only record of subscriptions. It is copied here, so every page shows the same plans.
+  const { subs: planList } = usePerkStore();
+  useLayoutEffect(() => {
+    const c = ref.current, now = Date.now(), by = planByAstro(planList, now), ids = Object.keys(by).map(Number);
+    // A plan that just ran out stays until runAdvance ends it and tells the user.
+    const subs = ids.filter((a) => isLive(by[a], now) || (by[a].st === "Active" && c.subs.includes(a)));
+    const subInfo = Object.fromEntries(ids.map((a) => [a, { tier: by[a].tier, startedAt: by[a].s, expiresAt: by[a].e, autoRenew: by[a].auto }]));
+    if (JSON.stringify([subs, subInfo]) === JSON.stringify([c.subs, c.subInfo])) return;
+    const added = subs.filter((a) => !c.subs.includes(a) && !c.follows.includes(a)); // subscribing also follows (D-36)
+    setState({ subs, subInfo, follows: added.length ? c.follows.concat(added) : c.follows });
+  }, [planList]);
+  // Back from recharging the Wallet: the Subscribe window the user left opens again.
+  const { key: stepNow } = useLocation();
+  useEffect(() => { const kept = takeChoices("dialog"); if (kept) setState(kept); }, [stepNow]);
+  const holdDlg = () => { const c = ref.current; holdChoices("dialog", { dlg: c.dlg, astro: c.astro, subTier: c.subTier, autoRen: c.autoRen }); setState({ dlg: null }); };
   useEffect(() => {
     runAdvance();
     const t = setInterval(runAdvance, 3000);
@@ -322,9 +348,8 @@ const revsOf=id=>REVIEWS.filter(r=>r.astro===id).map(r=>({key:'r'+r.id,n:r.stars
 const ratingOf=id=>{const p=revsOf(id).filter(r=>r.status==='Published');return p.length?{avg:(p.reduce((a,r)=>a+r.n,0)/p.length).toFixed(1),n:p.length}:null;};
 const ratingText=id=>{const r=ratingOf(id);return r?'★ '+r.avg+' ('+r.n+' review'+(r.n>1?'s':'')+')':'No reviews yet';};
 // One payment path for every purchase: Wallet balance or direct UPI/bank payment (D-33).
-const charge=(amt,label,apply,done,low)=>{
-if(s.payMode==='direct'){payRef.current={amt,label,apply,done};setState({dlg:{k:'pay',amt,label},note:'',upi:'',payM:'UPI'});return false;}
-if(s.wallet<amt){setState({modal:true,amt:Math.max(100,Math.ceil((amt-s.wallet)/100)*100)});showToast(low||'Add money to continue');return false;}
+const charge=(amt,label,apply,done)=>{
+if(ref.current.wallet<amt){showToast('Not enough balance. Recharge your Wallet to continue');return false;}
 const c=ref.current,patch=apply(c);if(!patch){showToast('This purchase is no longer available');return false;}
 setState({...patch,wallet:c.wallet-amt,txns:[{label,when:'Just now',amt,sign:-1}].concat(c.txns)});if(done)showToast(done);return true;};
 const dndBlock=()=>{if(s.dnd[cur.id]){showToast(cur.name+' is unavailable (Do Not Disturb)');return true;}return false;};
@@ -377,10 +402,6 @@ const ansLeft=dayLeft(ansItem),dpo=ansItem.dispute||null,cmpt=ansItem.complaint|
 const ansStatus=ansDsp?dispLabel(dpo):qStatus(ansItem);
 const complaintLeft=dpo&&dpo.answeredAt?Math.max(0,7-Math.floor((nowT-dpo.answeredAt)/DAY)):0;
 const dk=s.dlg?s.dlg.k:'';
-const confirmDirect=()=>{const pr=payRef.current;if(!pr){setState({dlg:null});return;}
-if(s.payM==='UPI'&&!/^[\w.\-]{2,}@[A-Za-z]{2,}$/.test((s.upi||'').trim())){showToast('Enter a valid UPI ID, for example name@bank');return;}
-const c=ref.current,patch=pr.apply(c);if(!patch){payRef.current=null;setState({dlg:null});showToast('This purchase is no longer available - you were not charged');return;}
-payRef.current=null;setState({...patch,dlg:null,txns:[{label:pr.label+' · paid directly ('+(s.payM==='UPI'?'UPI':'bank/card')+')',when:'Just now',amt:pr.amt,sign:0}].concat(c.txns)});if(pr.done)showToast(pr.done);};
 const rtItem=dk==='qrate'?s.acts.find(x=>x.id===s.dlg.id):null;
 const rateIsQ=!rtItem||rtItem.type==='Question';
 const clItem=dk==='chatlog'?s.acts.find(x=>x.id===s.dlg.id):null;
@@ -401,7 +422,6 @@ if(ce!=null&&ce<=nowT){showToast('This campaign has expired');return;}
 const type=k==='general'?'General':'Personal',exp=Math.min(nowT+7*DAY,ce==null?Infinity:ce),qn=s.qty,ast=s.astro;
 const mk=c0=>{const add=[];for(let n=0;n<qn;n++)add.push({id:nowT+'-'+n,astro:ast,type,campId:c.id,label:c.name,boughtAt:nowT,expiresAt:exp,price:fin});return{slots:c0.slots.concat(add),askType:type};};
 charge(tot,qn+' '+type+' question slot(s) · '+cur.name,mk,qn+' slot(s) added · expire '+fmtIST(exp)+' (IST)');};
-const amts=[100,250,500,1000].map(v=>({v,cls:'chip'+(s.amt===v?' on':''),go:()=>setState({amt:v})}));
 const tgl=(k,label,note)=>({label,note,on:s.toggles[k]?'true':'false',just:s.toggles[k]?'justify-content:flex-end':'justify-content:flex-start',go:()=>setState({toggles:{...s.toggles,[k]:!s.toggles[k]}})});
 
 const ss=(()=>{
@@ -420,7 +440,7 @@ const reqName=rq?ASTRO[rq.astro].name:'';
 return{
 sesTitle:'Instant '+kk,isCall:isC,isChat:!isC,
 sesIdle:!sx&&!rq,sesWait:!sx&&!!rq&&rq.status==='Waiting',sesAccepted:!sx&&!!rq&&rq.status==='Accepted',sesFailed:!sx&&!!rq&&['Declined','Busy','Expired'].includes(rq.status),sesLive:live,sesEnd:ended,
-reqName,reqLeft:Math.max(0,30-reqEl),reqStatus:rq?rq.status:'',reqPkg:rq?rq.mins+' min · ₹'+rq.price:'',
+reqName,reqLeft:Math.max(0,30-reqEl),reqStatus:rq?rq.status:'',reqPrice:rq?rq.price:0,reqPkg:rq?rq.mins+' min · ₹'+rq.price:'',
 reqMsg:rq?({Declined:reqName+' declined your request.',Busy:reqName+' is busy: another request or consultation is active.',Expired:reqName+' did not respond within 30 seconds, so the request expired.'}[rq.status]||''):'',
 availList:ASTRO.filter(a=>a.online&&vis(a)).map(a=>({name:a.name,cls:'chip'+(s.astro===a.id?' on':''),go:()=>setState({astro:a.id})})),curAvail:availOk,
 pkgList:PK.map(p=>({label:p.mins+' min · ₹'+p.price,cls:'chip'+(pkg.mins===p.mins?' on':''),go:()=>setState({pkgMins:p.mins})})),pkgLabel:pkg.mins+' min · ₹'+pkg.price,
@@ -462,11 +482,13 @@ const mySlots=s.slots.filter(x=>x.expiresAt>nowT).slice().sort((a,b)=>a.expiresA
 const tierOf=id=>(isSub(id)&&s.subInfo[id])?s.subInfo[id].tier:null;
 const isFol=i=>s.follows.includes(i);
 const expiredSub=id=>!isSub(id)&&!!s.subInfo[id];
-const openSub=(id)=>()=>{if(isSub(id)){showToast('Already subscribed. Renewal and upgrade rules are on hold (P-14-04)');return;}setState({astro:id,dlg:{k:'subscribe'},note:'',subTier:'Gold',autoRen:false});};
-const subscribeTier=()=>{const t=TIERS.find(x=>x.name===s.subTier)||TIERS[1],id=s.astro,nm=ASTRO[id].name;
+const openSub=(id)=>()=>{if(isSub(id)){showToast('Already subscribed. Manage your plan in My Plans');return;}setState({astro:id,dlg:{k:'subscribe'},note:'',subTier:'Gold',autoRen:false});};
+const subscribeTier=()=>{if(!ref.current.dlg)return; // already paid: a double tap must not pay twice
+const t=TIERS.find(x=>x.name===s.subTier)||TIERS[1],id=s.astro,nm=ASTRO[id].name;
 if(isSub(id)){showToast('Already subscribed');return;}
 charge(t.price,t.name+' subscription · '+nm,c=>{const bens=[];for(let n=0;n<t.benefit;n++)bens.push({id:nowT+'-b'+n,astro:id,type:'Benefit',benefit:true,label:'Subscription benefit ('+t.name+')',boughtAt:nowT,expiresAt:nowT+7*DAY,price:0});
-return{dlg:null,subs:c.subs.includes(id)?c.subs:c.subs.concat(id),follows:c.follows.includes(id)?c.follows:c.follows.concat(id),subInfo:{...c.subInfo,[id]:{tier:t.name,startedAt:nowT,expiresAt:nowT+TIER_DAYS*DAY,autoRenew:s.autoRen}},slots:c.slots.concat(bens),
+subscribeTo(id,t.name,'AstroConnect Wallet',s.autoRen);
+return{dlg:null,slots:c.slots.concat(bens),
 notifLog:(c.notifLog||[]).concat([{id:nowT+'-sub',cat:'Subscription',go:'follow',cta:'Manage subscriptions',at:nowT,text:'You subscribed to '+nm+' ('+t.name+'). You now follow them too, and you received '+t.benefit+' benefit question(s) valid for 7 days.'}])};},
 'Subscribed to '+nm+' - you now follow them too and got '+t.benefit+' benefit question(s)');};
 const eligAud=aud=>aud==='Public'||(aud==='Followers'&&isFol(cur.id))||(aud==='Subscribers'&&isSub(cur.id))||(aud==='Gold & Platinum'&&['Gold','Platinum'].indexOf(tierOf(cur.id))>=0);
@@ -497,7 +519,6 @@ goLiveBtns:['Public','Followers','Subscribers','Gold & Platinum'].map(a=>({label
 const subVals={subTiers:TIERS.map(t=>({label:t.name+' · ₹'+t.price+' · '+t.benefit+' benefit question'+(t.benefit>1?'s':''),cls:'chip'+(s.subTier===t.name?' on':''),go:()=>setState({subTier:t.name})})),
 subPrice:(TIERS.find(x=>x.name===s.subTier)||TIERS[1]).price,subTierName:s.subTier,autoRen:s.autoRen,toggleAutoRen:()=>setState({autoRen:!s.autoRen}),confirmSubscribe:subscribeTier,dSubscribe:dk==='subscribe',subDlgName:cur.name,
 followList:ASTRO.filter(a=>isFol(a.id)&&vis(a)).map(a=>({...card(a),tierText:tierOf(a.id)||'',unfollow:()=>{setState({follows:s.follows.filter(x=>x!==a.id)});showToast('Unfollowed');}})),noFollows:s.follows.length===0,
-subList:ASTRO.filter(a=>isSub(a.id)&&vis(a)).map(a=>{const inf=s.subInfo[a.id];return{...card(a),tierText:inf.tier,until:fmtIST(inf.expiresAt)+' (IST)',autoRenew:!!inf.autoRenew,toggleAuto:()=>setState({subInfo:{...s.subInfo,[a.id]:{...inf,autoRenew:!inf.autoRenew}}})};}),
 otherList:ASTRO.filter(a=>!isFol(a.id)&&!isSub(a.id)&&vis(a)).slice(0,4).map(a=>({...card(a),follow:()=>{setState({follows:s.follows.concat(a.id)});showToast('Following '+a.name+' (free)');},subscribe:openSub(a.id)}))};
 // Explore cards (sample facts; per-minute prices are not used: Instant Call and Chat are prepaid packages, D-45).
 const xcard=a=>{const mt=ASTRO_META[a.id]||{},busy=(REQ_BEHAVIOR[a.id]||'')==='busy',av2=!a.online?'Offline':busy?'Busy':'Online';
@@ -522,7 +543,6 @@ return{pf:{
 bio:s.apprBio[cur.id]||cur.bio,rating:ratingText(cur.id),
 reviews:pub.map(r=>({stars:stars(r.n),text:r.text,src:r.src+(r.mine?' · your review':''),})),noReviews:pub.length===0,
 allReviews:all.map(r=>({stars:stars(r.n),text:r.text.slice(0,48),status:r.status,hidden:r.status!=='Published',toggle:toggle(r)})),
-pkgs:['Call','Chat'].map(k=>{const kind=k.toLowerCase();return{kind:'Instant '+k,items:PACKAGE_MINS.map(m=>m+' min · ₹'+pkgPrice(cur.id,kind,m)).join('   ·   '),go:go('session',{kind:k,phase:'idle'}),rows:PACKAGE_MINS.map(m=>({mins:m,price:pkgPrice(cur.id,kind,m),go:go('session',{kind:k,phase:'idle',pkgMins:m})}))};}),
 dnd:!!s.dnd[cur.id],tqSusp:!!s.tqSusp[cur.id],pend:s.pendBio[cur.id]||'',hasPend:!!s.pendBio[cur.id],
 toggleDnd:()=>{setState({dnd:{...s.dnd,[cur.id]:!s.dnd[cur.id]}});showToast(s.dnd[cur.id]?'Do Not Disturb cleared':cur.name+' is in Do Not Disturb: the profile is hidden from users');},
 toggleSusp:()=>{setState({tqSusp:{...s.tqSusp,[cur.id]:!s.tqSusp[cur.id]}});showToast(s.tqSusp[cur.id]?'Text Questions available again':'Text Questions suspended: no new slots can be bought');},
@@ -605,10 +625,22 @@ notes:rel.filter(r=>(r.type||'Remedy')!=='Remedy').map(r=>({kind:r.type,title:r.
 manage:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})};});
 const homeUpcoming=s.acts.filter(x=>x.type==='Appointment'&&x.start&&(x.status==='Upcoming'||x.status==='In progress')&&x.start+x.dur*60000>nowT).slice().sort((a,b)=>a.start-b.start).map(x=>({id:x.id,start:x.start,who:x.who,spec:ASTRO[x.astro]?ASTRO[x.astro].spec:'',dayText:fmtD(x.start),timeText:fmtT(x.start)+' – '+fmtT(x.start+x.dur*60000),durText:x.dur+' min',status:x.status==='Upcoming'?'Booked':x.status,open:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})}));
 // Needs Your Attention on Home: facts and actions only; Home.jsx decides the order and the wording.
+// Answered questions are listed in My Questions (pages/TextQuestion); a rating or a dispute given there is saved on the same record.
+const qidOf=x=>'QTN-'+new Date(x.submittedAt||nowT).getFullYear()+'-'+String(x.id%1000000).padStart(6,'0');
+const textAnswers=s.acts.filter(x=>x.type==='Question'&&x.answeredAt&&!x.cancelled).map(x=>({...x,qid:qidOf(x)}));
+const textSave=(id,patch)=>setState({acts:ref.current.acts.map(x=>x.id===id?{...x,...patch}:x)});
+// Paid slots, listed in Purchased Slots (pages/TextQuestion). The purchase ID is worked out from the slot, so it never changes.
+const pidOf=x=>'P-'+(80000+[...String(x.id)].reduce((h,c)=>(h*31+c.charCodeAt(0))%1000,7));
+const textSlots=s.slots.map(x=>({...x,used:false})).concat((s.slotLog||[]).filter(x=>x.status==='Used'||x.status==='Expired').map(x=>({...x,used:x.status==='Used'}))).map(x=>({...x,pid:pidOf(x),who:ASTRO[x.astro]?ASTRO[x.astro].name:'Astrologer'}));
+const textUseSlot=id=>{const c=ref.current,x=c.slots.find(o=>o.id===id);if(x)setState({slots:c.slots.filter(o=>o.id!==id),slotLog:(c.slotLog||[]).concat([{...x,status:'Used',at:Date.now()}])});};
+// Text Questions: every astrologer's name for past purchases, and the subscribed astrologer opened from a profile (?astro=).
+const textPeople=ASTRO.map(a=>({id:a.id,name:a.name,spec:a.spec}));
+const textAstroOf=id=>{const a=ASTRO.find(x=>x.id===id);if(!a||!isSub(id)||!vis(a)||s.tqSusp[id])return null;const o=CAMPS.find(c=>c.id==='open'),r=ratingOf(id)||{};
+return{id,name:a.name,spec:a.spec,rating:r.avg||'–',reviews:r.n||0,exp:(ASTRO_META[id]||{}).years||0,until:s.subInfo[id]?s.subInfo[id].expiresAt:nowT+30*DAY,prices:{general:o.general.price,personal:o.personal.price}};};
 const homeActions={
-slots:s.slots.filter(x=>x.expiresAt>nowT).map(x=>({id:x.id,who:(ASTRO[x.astro]?ASTRO[x.astro].name:'Astrologer'),expiresAt:x.expiresAt,go:()=>{setState({astro:x.astro});navigate('/text/purchased');}})),
-// Answers with no rating yet. A skipped rating is a choice, so it is not asked for again here.
-answers:s.acts.filter(x=>x.type==='Question'&&x.answeredAt&&!x.cancelled&&!x.rating&&!x.rateSkipped&&!s.reviewed[x.id]&&!x.dispute).sort((p,q)=>q.answeredAt-p.answeredAt).map(x=>({id:x.id,who:x.who,title:x.title,when:fmtDT(x.answeredAt),go:()=>navTo('answer',{ansId:x.id})})),
+slots:s.slots.filter(x=>x.expiresAt>nowT).map(x=>({id:x.id,who:(ASTRO[x.astro]?ASTRO[x.astro].name:'Astrologer'),expiresAt:x.expiresAt,go:()=>navigate('/text/purchased?open='+pidOf(x)+'&focus='+pidOf(x))})),
+// Answers with no rating yet, while they can still be rated (7 days). A skipped rating is a choice, so it is not asked for again here.
+answers:s.acts.filter(x=>x.type==='Question'&&x.answeredAt&&!x.cancelled&&!x.rating&&!x.rateSkipped&&!s.reviewed[x.id]&&!x.dispute&&dayLeft(x)>0).sort((p,q)=>q.answeredAt-p.answeredAt).map(x=>({id:x.id,who:x.who,title:x.title,go:()=>navigate('/text?open='+qidOf(x)+'&focus='+qidOf(x))})),
 corrections:s.acts.filter(x=>x.type==='Question'&&!x.answeredAt&&!x.cancelled&&x.corr&&x.corr.active).map(x=>({id:x.id,who:x.who,title:x.title,due:(x.submittedAt||nowT)+30*DAY,paid:x.paid||0,go:openDlg('correct',{id:x.id}),view:()=>navTo('answer',{ansId:x.id})})),
 // Cancelled by the astrologer: the user chooses a new time (free, within 7 days) or a full refund (D-41).
 cancelled:s.acts.filter(x=>x.type==='Appointment'&&x.status==='Astrologer cancelled').map(x=>{
@@ -643,15 +675,16 @@ const homeRemedies=s.remedies.filter(isAtone).map(atoneCard).filter(c=>c.v.statu
 const homeLog=s.acts.map((x,i)=>({x,i})).sort((p,q)=>((q.x.submittedAt||q.x.bookedAt||0)-(p.x.submittedAt||p.x.bookedAt||0))||p.i-q.i).map(o=>o.x).map(x=>{const isQ=x.type==='Question';const status=isQ?(x.dispute?dispLabel(x.dispute):qStatus(x)):x.status;const ts=x.submittedAt||x.bookedAt;return{id:x.id,type:x.type,status,st:chipSt(status)+';',title:x.title,who:x.who||'',dateText:ts?fmtD(ts):(x.when||''),open:()=>navTo('activity',{focusId:x.id,actTab:'All'})};});
 const instantSend=(id,kind,mins,info)=>{const a=ASTRO[id],pk=PKGS[kind].find(p=>p.mins===mins)||PKGS[kind][0];if(!a||s.dnd[id]){showToast('This astrologer is unavailable right now');return false;}if(!a.online){showToast('Choose an available astrologer');return false;}
 const busy=(REQ_BEHAVIOR[id]||'')==='busy';setState({astro:id,kind,pkgMins:pk.mins,req:{astro:id,kind,mins:pk.mins,price:pk.price,sentAt:Date.now(),status:busy?'Busy':'Waiting',info:info||null}});showToast(busy?a.name+' is busy right now':'Request sent - waiting for '+a.name+' to accept');navigate('/session');return true;};
-const instantPay=(amt,label,method)=>{const c=ref.current;if(method==='wallet'){if(c.wallet<amt){setState({modal:true,amt:Math.max(100,Math.ceil((amt-c.wallet)/100)*100)});showToast('Add money to continue');return false;}setState({wallet:c.wallet-amt,txns:[{label,when:'Just now',amt,sign:-1}].concat(c.txns)});}return true;};
-const walletChange=d=>setState({wallet:ref.current.wallet+d});
+const instantPay=(amt,label,method)=>{const c=ref.current;if(method==='wallet'){if(c.wallet<amt){showToast('Not enough balance. Recharge your Wallet to continue');return false;}setState({wallet:c.wallet-amt,txns:[{label,when:'Just now',amt,sign:-1}].concat(c.txns)});}return true;};
+// Money in (+) or out (-) of the Wallet, with its record. x: label, party, method. Returns the reference.
+const walletTxn=(d,x)=>{const c=ref.current;setState({wallet:c.wallet+d,txns:[{when:'Just now',...x,amt:Math.abs(d),sign:d<0?-1:1}].concat(c.txns)});return ref.current.txns[0].ref;};
 const instantRefund=(amt,label,method)=>{const c=ref.current;if(method==='wallet')setState({wallet:c.wallet+amt,txns:[{label,when:'Just now',amt,sign:1}].concat(c.txns)});};
 const instantStartSess=(o,to)=>{const t=Date.now()+(ref.current.skew||0);setState({req:null,astro:o.astro,kind:o.kind,pkgMins:o.mins,sess:{kind:o.kind,astro:o.astro,mins:o.mins,paid:o.price,startedAt:t,endsAt:t+o.mins*60000,status:'live',msgs:o.kind==='Chat'?[{sys:true,t:'Chat started. '+o.mins+' min prepaid.',at:t},{sys:true,t:'Your birth details'+((o.info&&o.info.file)?' and horoscope':'')+' were shared with '+(ASTRO[o.astro]?ASTRO[o.astro].name:'the astrologer')+'.',at:t},{me:false,t:'Vanakkam! I have your birth details. What would you like to ask today?',at:t}]:[],info:o.info||null}});navigate(to||'/session');};
 const instantExtend=mins=>{const sx0=s.sess;if(!sx0||sx0.status!=='live')return;const k0=sx0.kind,pk=PKGS[k0].find(p=>p.mins===mins)||PKGS[k0][0];charge(pk.price,'Extension · Instant '+k0+' · '+pk.mins+' min',c=>(c.sess&&c.sess.status==='live')?{sess:{...c.sess,endsAt:c.sess.endsAt+pk.mins*60000,mins:c.sess.mins+pk.mins,paid:c.sess.paid+pk.price}}:null,'Session extended by '+pk.mins+' minutes','Add money to extend');};
 const CHAT_REPLIES=['Thank you for the details. I have your chart open now.','I see a supportive period ahead. Let me look at the timing more closely.','That is a good question. Give me a moment while I check your chart.','Based on your chart, steady effort will pay off. Would you like specific dates?','Understood. I will explain the reason behind this in simple terms.'];
 const instantChatSend=(text,att)=>{const c0=ref.current.sess;if(!c0||c0.status!=='live'||!(text||att))return;const t=Date.now()+(ref.current.skew||0);setState({sess:{...c0,msgs:c0.msgs.concat([{me:true,t:text||'',at:t,att:att||null}])}});
 setTimeout(()=>{const c2=ref.current.sess;if(c2&&c2.status==='live'){const n=c2.msgs.filter(m=>!m.me&&!m.sys).length;setState({sess:{...c2,msgs:c2.msgs.concat([{me:false,t:CHAT_REPLIES[n%CHAT_REPLIES.length],at:Date.now()+(ref.current.skew||0)}])}});}},1600);};
-const txVals={walletChange,instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeRemedies,homeToast:showToast,goKundli:go('kundli'),homeActions,homeUpcoming,apptAstroInfo:Object.fromEntries(ASTRO.filter(a=>[0,1,2,3,5].includes(a.id)).map(a=>{const x=xcard(a);return[a.id,{avg:x.ratingAvg,n:x.ratingN,yrs:x.yearsN}];})),apptActs:s.acts.filter(x=>x.type==='Appointment'),apptRatings:Object.fromEntries(s.acts.filter(x=>x.type==='Appointment').map(x=>[x.id,x.rating||0])),apptRate:id=>openDlg('qrate',{id})(),homeRel:{follows:s.follows,subs:Object.fromEntries(ASTRO.filter(a=>isSub(a.id)&&s.subInfo[a.id]).map(a=>[a.id,s.subInfo[a.id]]))},homeAvail:ASTRO.filter(a=>a.online&&vis(a)&&(REQ_BEHAVIOR[a.id]||'')!=='busy').slice(0,3).map(xcard),homeFollow:id=>{const c=ref.current.follows||[];if(c.indexOf(id)<0){setState({follows:c.concat(id)});showToast('Following '+(ASTRO[id]?ASTRO[id].name:'astrologer'));}},homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
+const txVals={textPeople,textAstroOf,textAnswers,textSave,textSlots,textUseSlot,walletTxn,holdDlg,subscribeAstro:id=>openSub(id)(),planInfo:s.subInfo,subIds:s.subs,walletLog:s.txns,instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeRemedies,homeToast:showToast,goKundli:go('kundli'),homeActions,homeUpcoming,apptAstroInfo:Object.fromEntries(ASTRO.filter(a=>APPT_IDS.includes(a.id)).map(a=>{const x=xcard(a);return[a.id,{avg:x.ratingAvg,n:x.ratingN,yrs:x.yearsN}];})),apptActs:s.acts.filter(x=>x.type==='Appointment'),apptRatings:Object.fromEntries(s.acts.filter(x=>x.type==='Appointment').map(x=>[x.id,x.rating||0])),apptRate:id=>openDlg('qrate',{id})(),homeRel:{follows:s.follows,subs:Object.fromEntries(ASTRO.filter(a=>isSub(a.id)&&s.subInfo[a.id]).map(a=>[a.id,s.subInfo[a.id]]))},homeAvail:ASTRO.filter(a=>a.online&&vis(a)&&(REQ_BEHAVIOR[a.id]||'')!=='busy').slice(0,3).map(xcard),homeFollow:id=>{const c=ref.current.follows||[];if(c.indexOf(id)<0){setState({follows:c.concat(id)});showToast('Following '+(ASTRO[id]?ASTRO[id].name:'astrologer'));}},homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
 txSub:ASTRO.filter(a=>isSub(a.id)&&vis(a)).map(a=>{const inf=s.subInfo[a.id];return{...xcard(a),days:inf?Math.max(0,Math.ceil((inf.expiresAt-nowT)/DAY)):0,tier:inf?inf.tier:'',susp:!!s.tqSusp[a.id],pick:()=>setState({astro:a.id,txStep:'buy',preview:false})};}),
 txRec:ASTRO.filter(a=>!isSub(a.id)&&vis(a)).map(a=>({...xcard(a),susp:!!s.tqSusp[a.id],subscribe:openSub(a.id)})),
 txCounts:{q:s.acts.filter(x=>x.type==='Question').length,slots:liveSlots.length}};
@@ -665,7 +698,13 @@ q:s.q,onQ:e=>setState({q:e.target.value}),onlineCls:'chip'+(s.online?' on':''),t
 cats:CATS.map(c=>({label:c,cls:'chip'+(s.cat===c?' on':''),go:()=>setState({cat:c})})),exploreList:list,noResults:list.length===0,
 cur:{...cur,ini:ini(cur),avL:av(cur.id,96)},subCls:isSub(cur.id)?'btn-g':'btn-p',subLabel:isSub(cur.id)?'Subscribed ✓':'Subscribe',
 toggleSub:openSub(cur.id),
-astroSvc:[{name:'Text Question',go:go('text',{txStep:'buy'}),note:s.tqSusp[cur.id]?'Suspended: new slots cannot be bought. Your valid slots stay usable':isSub(cur.id)?'Subscribed — ready to ask':'Subscribe first'},{name:'Appointment',note:'Scheduled consultation',go:go('appt')},{name:'Instant Call',note:'Talk now',go:go('session',{kind:'Call',phase:'idle'})},{name:'Instant Chat',note:'Chat now',go:go('session',{kind:'Chat',phase:'idle'})}],
+astroSvc:(()=>{const id=cur.id,sub=isSub(id),st=xcard(cur).avail,OPEN=CAMPS.find(c=>c.id==='open'),lock={label:'Subscribe to access',go:openSub(id)};
+// Text Questions and Appointments need a subscription; Instant Call and Instant Chat do not.
+const inst=(name,kind,label)=>{const takes=offersService(id,kind);return{name,kind,price:'₹'+rateOf(id,kind)+'/min',note:'Minimum 5 min',label:!takes?'Not available':st==='Online'?label:st,off:!takes||st!=='Online'};};
+const appt=APPT_IDS.includes(id);
+return[{name:'Text Question',price:'From ₹'+Math.min(OPEN.general.price,OPEN.personal.price),note:s.tqSusp[id]?'Suspended: new slots cannot be bought. Your valid slots stay usable':'Written answer within 30 days',...(sub?{label:'Ask Now',go:()=>navigate('/text/new?astro='+id)}:lock)},
+{name:'Appointment',price:appt?'From ₹'+Math.min(...Object.values(APPT_PRICE)):'',note:appt?'Scheduled voice call':'No booking times from this astrologer',...(!appt?{label:'Not available',off:true}:sub?{label:'Book Now',go:()=>navigate('/appt/book?astro='+id)}:lock)},
+inst('Instant Call','call','Call Now'),inst('Instant Chat','chat','Chat Now')];})(),
 pickList:ASTRO.filter(vis).map(a=>({name:a.name,cls:'chip'+(s.astro===a.id?' on':''),go:()=>setState({astro:a.id})})),
 notSub:!isSub(cur.id),isSub:isSub(cur.id),subscribeNow:openSub(cur.id),
 camps:campsAll.filter(campActive).map(c=>{const ce=campExp(c),left=ce==null?null:Math.ceil((ce-nowT)/DAY);
@@ -690,13 +729,13 @@ setState({slots:s.slots.filter(x=>x.id!==cand.id),slotLog:(s.slotLog||[]).concat
 actTabs:['All','Questions','Appointments','Calls','Chats'].map(t=>({label:t,cls:'chip'+(s.actTab===t?' on':''),go:()=>setState({actTab:t})})),actList,noActs:actList.length===0,
 hasHeld:heldKeys.length>0,heldText:heldKeys.map(k=>heldMap[k]+' slot(s) with '+ASTRO[k].name+' (next expiry '+fmtIST(Math.min(...liveSlots.filter(x=>x.astro==k).map(x=>x.expiresAt)))+' IST)').join(' · '),
 txns:s.txns.map(t=>({label:t.label,when:t.when,amt:(t.sign>0?'+ ₹':t.sign<0?'− ₹':'₹')+t.amt,isRefund:/^Refund/.test(t.label),st:'font-size:19px;font-weight:600;color:'+(t.sign>0?'var(--green)':'var(--ink)')})),
-openTop:()=>setState({modal:true}),closeTop:()=>setState({modal:false}),modal:s.modal,amts,amt:s.amt,
-payChips:[['wallet','Wallet (₹'+s.wallet+')'],['direct','UPI / bank (direct)']].map(m=>({label:m[1],cls:'chip'+(s.payMode===m[0]?' on':''),go:()=>setState({payMode:m[0]})})),payModeText:s.payMode==='direct'?'Direct payment: UPI or bank, your Wallet is not used':'Paying from your Wallet',
+openCard:()=>setState({modal:'card'}),closeTop:()=>setState({modal:false}),modal:s.modal,
+
 wdMax:Math.max(0,s.wallet-500),wdAmt:s.wdAmt,onWd:e=>setState({wdAmt:e.target.value.replace(/[^0-9]/g,'')}),wdAll:()=>setState({wdAmt:String(Math.max(0,s.wallet-500))}),
 withdraw:()=>{const a=parseInt(s.wdAmt||'0',10);const mx=Math.max(0,s.wallet-500);if(!a||a<=0){showToast('Enter an amount to withdraw');return;}
 if(a>mx){showToast('A withdrawal must leave at least ₹500 in your Wallet. You can withdraw up to ₹'+mx);return;}
 setState({wallet:s.wallet-a,wdAmt:'',txns:[{label:'Withdrawal to bank account',when:'Just now',amt:a,sign:-1}].concat(s.txns)});showToast('₹'+a+' withdrawn to your bank account');},
-payNow:()=>{setState({wallet:s.wallet+s.amt,modal:false,txns:[{label:'Money added',when:'Just now',amt:s.amt,sign:1}].concat(s.txns)});showToast('₹'+s.amt+' added to wallet');},
+
 menu:[{label:'Wallet',go:go('wallet')},{label:'Birth profiles & Kundli',go:go('kundli')},{label:'My Astrologers',go:go('follow')},{label:'Remedy Tracker',go:go('remedy')},{label:'Notifications',go:go('notifs')},{label:'Help & support',go:go('help')},{label:'Log out',go:signOutToGateway}],
 toggles:[tgl('push','Push notifications','Channel confirmed'),tgl('inapp','In-app notifications','Channel confirmed'),{label:'Critical alerts',note:'Always on',on:'true',just:'justify-content:flex-end;opacity:.6',go:()=>showToast('Critical alerts cannot be turned off')}],
 soon,
@@ -715,14 +754,13 @@ skipRate:()=>{setState({acts:s.acts.map(x=>x.id===s.dlg.id?{...x,rateSkipped:tru
 submitRate:()=>{if(!s.rate){showToast('Choose a star rating, or tap Skip for now');return;}setState({acts:s.acts.map(x=>x.id===s.dlg.id?{...x,rating:s.rate,review:(s.note||'').trim(),ratedAt:nowT}:x),dlg:null});showToast('Thank you. Your review cannot be edited or deleted; ask Platform Support for changes.');},
 submitComplaint:()=>{const t=(s.note||'').trim();if(!t){showToast('Describe the problem first');return;}setState({acts:s.acts.map(x=>x.id===s.dlg.id?{...x,complaint:{at:nowT,text:t}}:x),dlg:null});showToast('Platform Complaint submitted');},
 profile:s.prof||{},saveProfile:(name,p)=>{setState({pname:(name||'').trim()||s.pname,prof:p});showToast('Profile saved');},pname:s.pname,pini:(s.pname||'G')[0].toUpperCase(),onName:e=>setState({pname:e.target.value}),saveName:()=>showToast('Profile saved'),
-dlgOn:!!s.dlg,dlgTitle:{correct:'Replace your question',rdone:'Mark remedy Completed',subscribe:'Subscribe',pay:'Pay directly',qrate:(rateIsQ?'Rate this answer':'Rate this consultation'),scomplaint:'Platform complaint',chatlog:'Chat messages',complaint:'Platform Complaint',review:'Write a review',dispute:'Raise a dispute',notif:'Notification',resched:'Reschedule or cancel',report:'Share or report',terms:'Subscription terms'}[dk]||'',
-rs,rateNote:rateIsQ?'Rating is optional. It does not stop you from raising a dispute.':'Rating is optional. You can skip it and rate later.',dScomplaint:dk==='scomplaint',dChatlog:dk==='chatlog',cl,dPay:dk==='pay',payAmt:s.dlg&&s.dlg.k==='pay'?s.dlg.amt:0,payLabel:s.dlg&&s.dlg.k==='pay'?s.dlg.label:'',upi:s.upi,onUpi:e=>setState({upi:e.target.value}),payMs:['UPI','Bank / card'].map(m=>({label:m,cls:'chip'+(s.payM===m?' on':''),go:()=>setState({payM:m})})),payIsUpi:s.payM==='UPI',confirmDirect,dReview:dk==='review',dQrate:dk==='qrate',dComplaint:dk==='complaint',dDispute:dk==='dispute',dNotif:dk==='notif',dResched:dk==='resched',dReport:dk==='report',dTerms:dk==='terms',closeDlg:()=>setState({dlg:null}),
+dlgOn:!!s.dlg,dlgTitle:{correct:'Replace your question',rdone:'Mark remedy Completed',subscribe:'Subscribe',pay:'Pay directly',qrate:(rateIsQ?'Rate this answer':'Rate this consultation'),scomplaint:'Platform complaint',chatlog:'Chat messages',complaint:'Platform Complaint',review:'Write a review',dispute:'Raise a dispute',notif:'Notification',resched:'Reschedule or cancel',report:'Share or report'}[dk]||'',
+rs,rateNote:rateIsQ?'Rating is optional. It does not stop you from raising a dispute.':'Rating is optional. You can skip it and rate later.',dScomplaint:dk==='scomplaint',dChatlog:dk==='chatlog',cl,dReview:dk==='review',dQrate:dk==='qrate',dComplaint:dk==='complaint',dDispute:dk==='dispute',dNotif:dk==='notif',dResched:dk==='resched',dReport:dk==='report',closeDlg:()=>setState({dlg:null}),
 stars:[1,2,3,4,5].map(n=>({label:n+' star'+(n>1?'s':''),cls:'chip'+(s.rate>=n?' on':''),go:()=>setState({rate:n})})),note:s.note,onNote:e=>setState({note:e.target.value}),
 submitReview:()=>{if(!s.rate){showToast('Select a rating first');return;}setState({reviewed:{...s.reviewed,[s.dlg.id]:1},dlg:null});showToast('Review submitted. Thank you!');},
 submitDispute:()=>{const q=s.acts.find(x=>x.id===s.dlg.id);if(!q||q.dispute||!q.answeredAt||dayLeft(q)<=0){showToast('A dispute is no longer available for this question');setState({dlg:null});return;}
 setState({acts:s.acts.map(x=>x.id===q.id?{...x,dispute:{raisedAt:nowT,simStart:Date.now(),reason:(s.note||'').trim()}}:x),dlg:null});showToast('Dispute raised - the astrologer answers once within 3 days');},
-dn:{crit:dn0.pri==='Critical',cat:dn0.cat,text:dn0.text,time:dn0.when,cta:'Open',go:openNf(dn0)},openTerms:openDlg('terms'),openReport:openDlg('report'),
-terms:[['Price','P-14-02'],['Duration','P-14-03'],['Renewal','P-14-04'],['Cancellation & refund','P-14-05']].map(x=>({l:x[0],p:x[1]})),
+dn:{crit:dn0.pri==='Critical',cat:dn0.cat,text:dn0.text,time:dn0.when,cta:'Open',go:openNf(dn0)},openReport:openDlg('report'),
 noTxns:s.txns.length===0,noRem:s.remedies.length===0,
 bps:s.bps.map((b,i)=>({name:b.name,cls:'chip'+(s.bp===i?' on':''),go:()=>setState({bp:i})})),bp,addBp:()=>setState({bps:s.bps.concat([{name:'New profile',dob:'',tob:'',pob:''}]),bp:s.bps.length}),
 setName:setBp('name'),setDob:setBp('dob'),setTob:setBp('tob'),setPob:setBp('pob'),saveBp:()=>showToast('Saved — Kundli updated automatically. Uploaded files unchanged.'),

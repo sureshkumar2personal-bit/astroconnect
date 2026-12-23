@@ -23,12 +23,13 @@ export const ICON = {
   question: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 16.8v.01",
   refund: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
   withdraw: "M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18",
+  plan: "M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z",
   upi: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",
 };
 export const ST = { Successful: "ok", Pending: "pend", Failed: "fail", Refunded: "ref" };
 
-// Seed transactions are written for 28 Nov 2026 and shifted by the number of days between then and today.
-const DELTA = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(2026, 10, 28)) / 86400000);
+// Seed transactions are written for 28 Nov 2026 and shifted so the newest one is yesterday, never later than a real transaction made now.
+const DELTA = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(2026, 10, 29)) / 86400000);
 // Each record says who the money went to or came from (party), what it was for (purpose) and how it was paid (method).
 const T = (ref, kind, title, amt, status, mo, d, h, mi, x) => ({ ref, kind, title, amt, status, ts: new Date(2026, mo, d + DELTA, h, mi).getTime(), ...x });
 const UPI = { party: "Your UPI ID", method: "UPI" };
@@ -51,6 +52,24 @@ export const SEED_TXNS = [
   T("AC46777C", "question", "Text Question Payment", -99, "Successful", 9, 21, 13, 40, { party: "Meenakshi Iyer", purpose: "Text Question · General", method: W }),
   T("AC46701G", "recharge", "Wallet Recharge", 2000, "Successful", 9, 14, 10, 5, { ...NETB, purpose: "Wallet recharge" }),
 ];
+// Real Wallet records saved by the app (label "What · details · who"), as history rows. Records without a time (old samples) and direct payments (sign 0) are left out.
+export const SETTLE_MS = 5000; // a withdrawal stays Pending this long
+const KINDS = [
+  [/^Refund/, "refund", "Refund"], [/^Money added/, "recharge", "Wallet Recharge"], [/^Withdrawal/, "withdraw", "Withdrawal"],
+  [/^Appointment/, "appointment", "Appointment Payment"], [/Instant Call/, "call", "Instant Call Payment"], [/Instant Chat/, "chat", "Instant Chat Payment"],
+  [/subscription/i, "plan", "Subscription Payment"], [/^Offer/, "plan", "Offer Payment"], [/question/i, "question", "Text Question Payment"],
+];
+const PURPOSE = { recharge: "Wallet recharge", withdraw: "Withdrawal to your account" };
+export const fromLog = (log, now) => log.filter((x) => x.at && x.sign && x.amt > 0).map((x) => {
+  const [, kind, title] = KINDS.find((k) => k[0].test(x.label)) || [null, "plan", "Wallet Payment"];
+  const parts = x.label.split(" · ");
+  const who = x.party || (parts.length > 1 && !/^\d+ min$/.test(parts[parts.length - 1]) ? parts.pop() : "");
+  return {
+    ref: x.ref, kind, title, amt: x.amt * x.sign, ts: x.at, party: who, purpose: PURPOSE[kind] || parts.join(" · "),
+    method: x.method || (kind === "refund" ? "Back to wallet balance" : W),
+    status: kind === "refund" ? "Refunded" : kind === "withdraw" && now - x.at < SETTLE_MS ? "Pending" : "Successful",
+  };
+});
 // "To Arvind Nair · Instant Chat session" / "From Your UPI ID · Wallet recharge"
 export const txWho = (t) => (t.party ? (t.amt > 0 ? "From " : "To ") + t.party : "");
 export const txLine = (t) => [txWho(t), t.purpose].filter(Boolean).join(" · ");

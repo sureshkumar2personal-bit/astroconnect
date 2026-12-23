@@ -2,10 +2,13 @@ import React, { Component, Fragment } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import AstroRibbons from "../../components/AstroRibbons/AstroRibbons";
 import AppointmentSession from "./AppointmentSession";
 import { apptHelpers } from "./appointmentData";
 import { focusKeys } from "../../components/FocusRow/focusRow";
 import { getProfiles, subscribeProfiles, placeText, addProfileFromDetails, CITIES } from "../../data/savedProfiles";
+import { loadAppts, saveAppts } from "../../data/apptStore";
+import WalletPay, { holdChoices, takeChoices } from "../../components/WalletPay/WalletPay";
 import { docFileErr } from "../Kundli/kundliData";
 import { limitText, usedText } from "../../data/uploadLimits";
 import "./Appointment.css";
@@ -23,21 +26,30 @@ class Appointment extends Component {
   constructor(props) {
     super(props);
     const T = this.todayIso();
+    this._refunded = {};
     this._seedMin = this.nowMin(); // the sample "ready to join" call is set relative to when the screen opened
     this.state = {
       screen: props.initialScreen || 'history', view: 'list', mode: 'month', anchor: T, calDate: null, filter: 'all', expanded: {},
-      astroId: null, dur: null, winIdx: 0, bDate: null, bTime: null, bTimes: [], lastBatch: [], wallet: 700,
-      subs: { a0: true, a1: true, a2: false, a3: true, a5: false }, join: null, rate: null, rsMode: null, pastShown: focusKeys().length ? 999 : 5,
-      newAppts: [], newId: null, error: '', dlg: null, reason: '', overrides: {}, rsId: null, preview: null, toast: '', forms: [blankMember()], moreP: {}, openP: {}, tried: false, pickAstro: false, q: '', sortBy: 'rec'
+      astroId: null, dur: null, winIdx: 0, bDate: null, bTime: null, bTimes: [], lastBatch: [],
+      join: null, rate: null, rsMode: null, pastShown: focusKeys().length ? 999 : 5,
+      newId: null, error: '', dlg: null, reason: '', rsId: null, preview: null, toast: '', forms: [blankMember()], moreP: {}, openP: {}, tried: false, pickAstro: false, q: '', sortBy: 'rec',
+      ...(takeChoices('appt') || {}), // the booking left open while recharging the Wallet
+      ...loadAppts() // newAppts and overrides
     };
   }
 
-  componentDidMount() { this._unsubProfiles = subscribeProfiles(() => this.forceUpdate()); }
+  componentDidMount() {
+    const from = this.props.astroId; // from an astrologer's profile: open on this astrologer's date and time
+    if (this.state.screen === 'sub' && this.isSub(this.state.astroId)) this.enterB2(this.state.astroId);
+    else if (from && this.state.screen === 'b1' && !this.state.astroId && this.isSub(from) && this.astroBase().some((x) => x.id === from)) this.enterB2(from);
+    this._unsubProfiles = subscribeProfiles(() => this.forceUpdate()); }
 
   // Every screen change is a step in the browser history, so Back (app or browser) retraces the screens.
   // After a paid booking (success), Back skips the finished booking steps and returns to where booking began.
   componentDidUpdate(prevProps, prevState) {
+    if (prevState.newAppts !== this.state.newAppts || prevState.overrides !== this.state.overrides) saveAppts(this.state.newAppts, this.state.overrides);
     const p = this.props;
+    if (p.subs !== prevProps.subs && this.state.screen === 'sub' && this.isSub(this.state.astroId)) { this.enterB2(this.state.astroId); return; }
     if (p.histKey !== prevProps.histKey) {
       const target = p.step || p.initialScreen || 'history';
       if (prevState.screen === 'success' && FLOW.includes(target) && typeof p.base === 'number') {
@@ -115,11 +127,13 @@ class Appointment extends Component {
   }
   // An appointment the astrologer cancelled, where the user has not yet chosen a refund or a new time.
   awaiting(a) { return a.status === 'cancelled' && !!a.cancel && a.cancel.by === 'Astrologer' && !a.choice; }
-  isUpcoming(a) { return a.status === 'booked' || this.awaiting(a); }
+  // Saved bookings stay after their day has passed, so an earlier date counts as past.
+  isAhead(a) { return a.status === 'booked' && this.diff(a.dateIso, this.todayIso()) >= 0; }
+  isUpcoming(a) { return this.isAhead(a) || this.awaiting(a); }
   // Primary statuses only. Rescheduled and Refund are secondary attributes shown as notes and extra filters.
   matches(a, f) {
     if (f === 'all') return true;
-    if (f === 'upcoming') return a.status === 'booked';
+    if (f === 'upcoming') return this.isAhead(a);
     if (f === 'review') return a.status === 'booked' && !!a.underReview;
     if (f === 'completed') return a.status === 'completed';
     if (f === 'cancelled') return a.status === 'cancelled';
@@ -171,6 +185,7 @@ class Appointment extends Component {
     const s = this.slotsFor(astro, iso, dur, this.bookedKeys()).find((x) => !x.taken);
     return s ? s.t : null;
   }
+  isSub(id) { return this.props.subs.includes(Number(String(id).slice(1))); } // the same plans as My Plans
   enterB2(id) {
     const astro = this.astroBase().find((x) => x.id === id);
     this.setState({ pickAstro: false, screen: 'b1', rsId: null, astroId: id, dur: astro.durations[0].min, winIdx: 0, bDate: this.firstAvail(astro), bTime: null, bTimes: [], error: '' });
@@ -252,7 +267,7 @@ class Appointment extends Component {
       for (let i = 0; i < 7 && !d0; i++) { const iso = this.add(T, i); if (this.slotsFor(as, iso, a.dur, k).some((x) => !x.taken)) d0 = iso; }
       set({ screen: 'b2', rsId: a.id, rsMode: 'astro', astroId: a.astro, dur: a.dur, winIdx: 0, bDate: d0, bTime: this.firstSlotT(as, d0, a.dur), error: '' });
     };
-    const startBook = (id) => { if (st.subs[id]) { this.enterB2(id); } else { set({ screen: 'sub', astroId: id }); } };
+    const startBook = (id) => { if (this.isSub(id)) { this.enterB2(id); } else { set({ screen: 'sub', astroId: id }); } };
     const cardFor = (a) => {
       const as = astroOf(a.astro); const off = this.diff(a.dateIso, T); const exp = !!st.expanded[a.id];
       const booked = a.status === 'booked'; const upcoming = booked && off >= 0; const awaiting = this.awaiting(a);
@@ -379,15 +394,13 @@ class Appointment extends Component {
 
     const info = this.props.astroInfo || {};
     const mkCard = (a) => {
-      const sub = !!st.subs[a.id]; const inf = info[a.appId] || {}; const n = this.totalSlots(a, keys);
-      const exp = !!a.subExpired; const following = sub || a.following; // an active subscription includes following
+      const sub = this.isSub(a.id); const inf = info[a.appId] || {}; const n = this.totalSlots(a, keys);
       const rate = inf.avg && inf.avg !== '–' ? inf.avg : a.rating;
       return {
         id: a.id, appId: a.appId, name: a.name, init: a.init, spec: a.spec,
         ratingText: rate + ' ★' + (inf.n ? ' · ' + inf.n + ' Review' + (inf.n === 1 ? '' : 's') : ''), expText: inf.yrs ? inf.yrs + ' yrs experience' : '',
         cardCls: 'apcard acc' + (sub && st.astroId === a.id ? ' selpick' : ''),
-        subLabel: sub ? 'Subscribed' : exp ? 'Subscription Expired' : 'Not Subscribed', subCls: sub ? 'badge b-sub' : 'badge b-nosub',
-        folLabel: following ? 'Following' : 'Not Following', folCls: following ? 'badge b-follow' : 'badge b-nosub',
+        tier: sub ? (this.props.planInfo[a.appId] || {}).tier : '', following: this.props.follows.includes(a.appId),
         durs: a.durations.map((d) => ({ label: d.min + ' min · ' + this.money(d.price) })), availText: n > 0 ? n + ' Slots Available' : 'Currently Unavailable', noAvail: n === 0,
         btnLabel: sub ? (st.astroId === a.id && !st.pickAstro ? 'Selected' : st.astroId === a.id ? 'Keep this astrologer' : 'Select astrologer') : 'Subscribe to book', btnCls: sub ? 'btn btn-primary' : 'btn btn-gold',
         pick: () => { if (!sub) { set({ screen: 'sub', astroId: a.id, pickAstro: false }); } else if (st.astroId === a.id) { set({ pickAstro: false }); } else { this.enterB2(a.id); set({ pickAstro: false }); } },
@@ -397,10 +410,9 @@ class Appointment extends Component {
     const needle = st.q.trim().toLowerCase();
     const sorters = { rec: null, rating: (x, y) => y._rate - x._rate, exp: (x, y) => y._yrs - x._yrs, low: (x, y) => x._price - y._price, high: (x, y) => y._price - x._price };
     const cardsAll = astros.filter((a) => !needle || a.name.toLowerCase().includes(needle)).map(mkCard);
-    const grp = (title, list) => ({ title: title, cards: sorters[st.sortBy] ? list.slice().sort(sorters[st.sortBy]) : list });
-    const astroGroups = [grp('Available to Book', cardsAll.filter((c) => c._sub)), grp('Subscribe to Book', cardsAll.filter((c) => !c._sub))].filter((g) => g.cards.length);
+    const astroCards = cardsAll.sort(sorters[st.sortBy] || ((x, y) => y._sub - x._sub)); // Recommended: subscribed astrologers first
 
-    const unit = curDur.price; const price = unit * Math.max(1, selTimes.length); const short = Math.max(0, price - st.wallet);
+    const unit = curDur.price; const price = unit * Math.max(1, selTimes.length); const wallet = this.props.wallet;
     const confirm = () => {
       if (this._paying) return;
       const keysNow = this.bookedKeys(); const fm = this.formsFor(st, selTimes.length);
@@ -408,11 +420,12 @@ class Appointment extends Component {
       const ok = st.bDate && selTimes.length > 0 && selTimes.every((t) => this.slotsFor(selA, st.bDate, curDur.min, keysNow).some((x) => x.t === t && !x.taken));
       if (!ok) { set({ error: 'A selected slot is no longer available.' }); return; }
       if (exN + selTimes.length > MAXD) { set({ error: 'You can book a maximum of 4 slots per day.' }); return; }
+      if (!this.props.onPay(price, 'Appointment · ' + selA.name, 'wallet')) return;
       this._paying = true;
       const made = selTimes.map((t, i) => ({ id: 'AC-APT-' + (2100 + st.newAppts.length + i + 1), astro: selA.id, dateIso: st.bDate, time: t, dur: curDur.min, status: 'booked', resched: [], cancel: null, refund: null, amount: unit, bookedOn: T, bookedAt: this.nowMin(), payMode: 'Wallet', payRef: null, notes: null, remedies: null, attach: [], slotNo: i + 1, form: Object.assign({}, fm[i]) }));
       let saved = 0, already = 0; // a person who is already in the birth profiles is not saved again
       fm.forEach((f) => { if (f.save && canSaveDetails(f)) { if (addProfileFromDetails({ name: f.name, dob: f.dob, time: f.tob, unk: f.tobUnknown, pob: f.pob })) saved++; else already++; } });
-      set(Object.assign({ screen: 'success', newAppts: st.newAppts.concat(made), wallet: st.wallet - price, newId: made[0].id, lastBatch: made.map((m) => m.id), error: '', tried: false }, saved ? { toast: 'Birth details saved to your birth profiles' } : already ? { toast: 'Already in your birth profiles, so not saved again' } : {}));
+      set(Object.assign({ screen: 'success', newAppts: st.newAppts.concat(made), newId: made[0].id, lastBatch: made.map((m) => m.id), error: '', tried: false }, saved ? { toast: 'Birth details saved to your birth profiles' } : already ? { toast: 'Already in your birth profiles, so not saved again' } : {}));
     };
     const dlgType = st.dlg ? st.dlg.type : '';
     const dlgA = st.dlg ? (dlgType === 'cancel' || dlgType === 'refund' ? all.find((x) => x.id === st.dlg.id) : all.find((x) => x.id === st.rsId)) : null;
@@ -430,7 +443,10 @@ class Appointment extends Component {
         // The refund amount for a user cancellation follows a policy that is not final, so it is recorded as "to be confirmed".
         set({ overrides: patch(dlgA.id, { status: 'cancelled', cancel: { by: 'You', atIso: T, atTime: this.nowMin(), reason: reason }, refund: { status: 'Pending', amount: dlgA.amount, ref: null } }), dlg: null, reason: '', toast: 'Appointment cancelled.', expanded: open });
       } else if (dlgType === 'refund') {
-        set({ overrides: patch(dlgA.id, { choice: 'refund', refund: { status: 'Refunded', amount: dlgA.amount, ref: 'WLT-' + dlgA.id.slice(-4) } }), wallet: st.wallet + dlgA.amount, dlg: null, toast: this.money(dlgA.amount) + ' refunded to your Wallet.', expanded: open });
+        if (!this.awaiting(dlgA) || this._refunded[dlgA.id]) return; // a double tap must not refund twice
+        this._refunded[dlgA.id] = true;
+        this.props.onRefund(dlgA.amount, 'Refund · astrologer cancelled · ' + astroOf(dlgA.astro).name);
+        set({ overrides: patch(dlgA.id, { choice: 'refund', refund: { status: 'Refunded', amount: dlgA.amount, ref: 'WLT-' + dlgA.id.slice(-4) } }), dlg: null, toast: this.money(dlgA.amount) + ' refunded to your Wallet.', expanded: open });
       } else if (rsAstro) {
         // Replacement booked by the user, linked to the original; the original stays in history; no new payment is taken.
         const newId = 'AC-APT-' + (2100 + st.newAppts.length + 1);
@@ -474,7 +490,7 @@ class Appointment extends Component {
     });
     const rvPeople = forms.map((f, i) => ({ slot: 'Slot ' + (i + 1), time: selTimes[i] != null ? this.fTime(selTimes[i]) : '', person: 'Person ' + (i + 1), name: f.name.trim(), purpose: f.purpose, dob: f.dob ? this.fLong(f.dob) : '', tob: f.tobUnknown ? 'Time not known' : (f.tob || ''), pob: f.pob.trim(), birth: [f.dob ? this.fLong(f.dob) : '', f.tobUnknown ? 'time not known' : f.tob, f.pob.trim()].filter(Boolean).join(' · '), saved: f.profileId ? 'Saved horoscope' : f.horo ? f.horo : '' }));
     // Four-step progress: completed steps can be reopened; later steps unlock only when the earlier ones are complete.
-    const s1ok = !!st.astroId && (!!st.rsId || !!st.subs[st.astroId]); const s2ok = s1ok && !!st.bDate && selTimes.length > 0; const s3ok = s2ok && allOk;
+    const s1ok = !!st.astroId && (!!st.rsId || this.isSub(st.astroId)); const s2ok = s1ok && !!st.bDate && selTimes.length > 0; const s3ok = s2ok && allOk;
     const stepDone = [s1ok, s2ok, s3ok, false];
     const stepCur = sc === 'b3' ? 4 : sc === 'bd' ? 3 : (s1ok && !st.pickAstro ? 2 : 1);
     const stepGo = [
@@ -490,9 +506,9 @@ class Appointment extends Component {
     const lastAs = lastNew ? astroOf(lastNew.astro) : selA;
 
     return {
-      isHistory: sc === 'history', wrapCls: (sc === 'b1' || sc === 'b2' || sc === 'bd' || sc === 'b3') ? 'wrap wide' : 'wrap', twoCls: '', expCls: st.rsId ? '' : 'apcard exp', chooseAnother: () => set({ pickAstro: true, error: '' }), noAstro: !(!!st.astroId && (!!st.rsId || !!st.subs[st.astroId])) || st.pickAstro, isBook: sc === 'b1' || sc === 'b2', isDet: sc === 'bd', isReview: sc === 'b3', isFlow: sc === 'bd' || sc === 'b3',
-      bookSteps: bookSteps, astroGroups: astroGroups, q: st.q, onQ: (e) => set({ q: e.target.value }), sortBy: st.sortBy, onSort: (e) => set({ sortBy: e.target.value }),
-      backFlow: () => this.props.onBack(), backFlowLabel: sc === 'b3' ? 'Back to your details' : 'Back to astrologer, date and time', isResched: !!st.rsId, hasAstro: !!st.astroId && (!!st.rsId || !!st.subs[st.astroId]) && !st.pickAstro, isSuccess: sc === 'success', isSub: sc === 'sub',
+      isHistory: sc === 'history', wrapCls: (sc === 'b1' || sc === 'b2' || sc === 'bd' || sc === 'b3') ? 'wrap wide' : 'wrap', twoCls: '', expCls: st.rsId ? '' : 'apcard exp', chooseAnother: () => set({ pickAstro: true, error: '' }), noAstro: !(!!st.astroId && (!!st.rsId || this.isSub(st.astroId))) || st.pickAstro, isBook: sc === 'b1' || sc === 'b2', isDet: sc === 'bd', isReview: sc === 'b3', isFlow: sc === 'bd' || sc === 'b3',
+      bookSteps: bookSteps, astroCards: astroCards, q: st.q, onQ: (e) => set({ q: e.target.value }), sortBy: st.sortBy, onSort: (e) => set({ sortBy: e.target.value }),
+      backFlow: () => this.props.onBack(), backFlowLabel: sc === 'b3' ? 'Back to your details' : 'Back to astrologer, date and time', isResched: !!st.rsId, hasAstro: !!st.astroId && (!!st.rsId || this.isSub(st.astroId)) && !st.pickAstro, isSuccess: sc === 'success', isSub: sc === 'sub',
       filters: filters, filters2: filters2, statusVal: fl2.some((f) => f[0] === st.filter) ? 'all' : st.filter, extraVal: fl2.some((f) => f[0] === st.filter) ? st.filter : '', onStatus: (e) => set({ filter: e.target.value, pastShown: 5 }), onExtra: (e) => set({ filter: e.target.value || 'all', pastShown: 5 }), modes: modes,
       calOn: st.view === 'cal', listOn: st.view === 'list', showCal: st.view === 'cal', showList: st.view === 'list',
       setCal: () => set({ view: 'cal', calDate: st.mode === 'day' ? anchor : st.calDate }),
@@ -524,13 +540,14 @@ class Appointment extends Component {
       contDisabled: !hasSel,
 
       rvDate: st.bDate ? this.fLong(st.bDate) : '', rvTime: selTimes.map((t) => this.fTime(t)).join(', '), rvDur: curDur.min + ' min', rvPrice: this.money(price),
-      walletText: this.money(st.wallet), insufficient: st.wallet < price, shortText: this.money(short),
-      topup: () => set({ wallet: st.wallet + short }),
+      rvTotal: price, keep: () => holdChoices('appt', { ...st, preview: null, toast: '' }),
+      okPayMode: lastNew ? lastNew.payMode : '',
       hasError: !!st.error, errorText: st.error, confirm: confirm,
 
       okPeople: batch.map((a) => 'Slot ' + (a.slotNo || 1) + ' – ' + this.fTime(a.time) + ' – ' + (a.form ? a.form.name.trim() + (a.form.purpose ? ' (' + a.form.purpose + ')' : '') : '')).join('; '), okName: lastAs.name, okWhen: lastNew ? this.fDate(lastNew.dateIso) + ' · ' + batch.map((a) => this.fTime(a.time)).join(', ') : '', okDur: lastNew ? lastNew.dur + ' min' + (batch.length > 1 ? ' × ' + batch.length : '') : '', okAmount: lastNew ? this.money(batch.reduce((n, a) => n + a.amount, 0)) : '', okId: lastNew ? batch.map((a) => a.id).join(', ') : '',
       viewAppointments: () => set({ forms: [blankMember()], moreP: {}, openP: {}, tried: false, screen: 'history', view: 'list', filter: 'all', calDate: null, expanded: Object.assign({}, st.expanded, { [st.newId]: true }) }),
-      completeSub: () => { set({ subs: Object.assign({}, st.subs, { [st.astroId]: true }) }); this.enterB2(st.astroId); },
+      // The app's Subscribe window takes the payment; booking continues when the plan is active (componentDidUpdate).
+      completeSub: () => { holdChoices('appt', { ...st, preview: null, toast: '' }); this.props.onSubscribe(selA.appId); },
 
       todayIso: T, members: members, places: CITIES.map((c) => c + ', India'), hasProfiles: savedProfiles.length > 0, profileOpts: savedProfiles.map((p) => ({ id: p.id, label: p.name + ' · ' + (p.type === 'Self' ? 'Self' : p.rel || p.type) })),
       detMsg: st.tried && !allOk ? 'Please complete: ' + forms.map((f, i) => (memberOk(f) ? '' : 'Person ' + (i + 1))).filter(Boolean).join(', ') + '. Each person needs a name, date of birth and one consultation purpose.' : '',
@@ -548,8 +565,8 @@ class Appointment extends Component {
       footDisabled: !hasSel,
       footAction: () => { if (st.rsId) { set({ dlg: { type: 'resched' }, reason: '' }); } else { set({ screen: 'bd', error: '' }); } },
       footHint: hasSel ? this.fDate(st.bDate) + ' · ' + selTimes.map((t) => this.fTime(t)).join(', ') + ' · ' + curDur.min + ' min' + (st.rsId ? '' : ' · ' + this.money(price)) : 'Select a date and time slot',
-      payLabel: 'Confirm & Pay ' + this.money(price), payDisabled: !allOk || st.wallet < price,
-      payHint: st.error ? st.error : st.wallet < price ? 'Add money to your wallet to pay.' : 'Slot availability is re-checked when you confirm.',
+      payLabel: 'Confirm & Pay ' + this.money(price), payDisabled: !allOk || wallet < price,
+      payHint: st.error ? st.error : 'Slot availability is re-checked when you confirm.',
       quotaBoxes: quotaBoxes, quotaText: quotaText,
       contLabel: st.rsId ? (rsAstro ? 'Review new time' : 'Review reschedule') : 'Continue to Your Details',
       contAction: () => { if (st.rsId) { set({ dlg: { type: 'resched' }, reason: '' }); } else { set({ screen: 'bd', error: '' }); } },
@@ -838,17 +855,15 @@ Appointment.prototype.render = function render() {
       <option value="rec">Recommended</option><option value="rating">Highest Rated</option><option value="exp">Most Experienced</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option>
     </select>
   </div>
-  {v.astroGroups.length === 0 ? (<p className="muted sm">No astrologers match your search.</p>) : null}
-  {v.astroGroups.map((g, g_i) => (<Fragment key={g_i}>
-  <h3 className="h3 grouph">{g.title}</h3>
+  {v.astroCards.length === 0 ? (<p className="muted sm">No astrologers match your search.</p>) : null}
   <div className="agrid">
-    {g.cards.map((a, a_i) => (<Fragment key={a_i}>
+    {v.astroCards.map((a, a_i) => (<Fragment key={a_i}>
       <article className={a.cardCls}>
+        <AstroRibbons tier={a.tier} following={a.following} />
         <div className="c-top">
           <AstroAvatar id={a.appId} size={48} name={a.name} />
           <div className="c-id"><div className="c-name">{a.name}</div><div className="muted sm">{a.spec}</div></div>
         </div>
-        <div className="rowflex"><span className={a.subCls}>{a.subLabel}</span><span className={a.folCls}>{a.folLabel}</span></div>
         <div className="sm"><b>{a.ratingText}</b>{a.expText ? " · " + a.expText : ""}</div>
         <div className="rowflex" aria-label="Appointment durations and prices">
           {a.durs.map((d, d_i) => (<Fragment key={d_i}><span className="dur-chip">{d.label}</span></Fragment>))}
@@ -858,7 +873,6 @@ Appointment.prototype.render = function render() {
       </article>
     </Fragment>))}
   </div>
-  </Fragment>))}
   <div className="legend"><span>Following and subscription are separate. Prices and durations shown are each astrologer's own.</span></div>
   </div>
   </>) : null}
@@ -1014,10 +1028,10 @@ Appointment.prototype.render = function render() {
     <div className="rvsec">
       <dl className="rows">
         <div><dt>Price per slot</dt><dd>{v.rvUnit}</dd></div>
-        <div><dt>Pay with</dt><dd>Wallet · balance {v.walletText}</dd></div>
         <div className="tot"><dt>Final payable amount</dt><dd>{v.rvPrice}</dd></div>
       </dl>
-      {v.insufficient ? (<div className="warn" role="alert"><span>Your wallet balance is short by {v.shortText}.</span><button className="btn btn-gold sm" onClick={v.topup}>Add {v.shortText} to wallet</button></div>) : null}
+      <b>Pay with</b>
+      <WalletPay price={v.rvTotal} onLeave={v.keep} />
       {v.hasError ? (<div className="warn" role="alert"><span>{v.errorText}</span></div>) : null}
       <div className="controw"><button className="btn btn-gold" disabled={v.payDisabled} onClick={v.confirm}>{v.payLabel}</button></div>
     </div>
@@ -1040,6 +1054,7 @@ Appointment.prototype.render = function render() {
       <div><dt>People</dt><dd>{v.okPeople}</dd></div>
       <div><dt>Consultation mode</dt><dd>Audio / Voice Call</dd></div>
       <div><dt>Paid amount</dt><dd>{v.okAmount}</dd></div>
+      <div><dt>Paid with</dt><dd>{v.okPayMode}</dd></div>
       <div><dt>Booking ID</dt><dd>{v.okId}</dd></div>
       <div><dt>Status</dt><dd><span className="badge b-booked">Booked</span></dd></div>
     </dl>
@@ -1055,15 +1070,14 @@ Appointment.prototype.render = function render() {
     <button className="iconbtn" aria-label="Back" onClick={v.stepBack}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
     <h1>Subscribe to {v.selName}</h1>
   </div>
-  <div className="ribbon">Existing subscription page · reused as is</div>
   <div className="apcard stack">
     <div className="c-top">
       <AstroAvatar id={v.selAppId} size={44} name={v.selName} />
       <div className="c-id"><div className="c-name">{v.selName}</div><div className="muted sm">{v.selSpec}</div></div>
     </div>
-    <div className="placeholder">The existing subscription plans, pricing and payment appear here.</div>
+    <p className="muted" style={{ margin: "0" }}>Choose a Silver, Gold or Platinum plan for 30 days. It is paid from your Wallet.</p>
     <p className="muted sm" style={{ margin: "0" }}>After subscribing you return to your booking with {v.selName} still selected.</p>
-    <button className="btn btn-gold" onClick={v.completeSub}>Complete subscription</button>
+    <button className="btn btn-gold" onClick={v.completeSub}>Choose a plan</button>
     <button className="btn btn-ghost" onClick={v.toB1}>Not now</button>
   </div>
 </section>
@@ -1109,6 +1123,8 @@ export default function AppointmentPage() {
   const navigate = useNavigate();
   const loc = useLocation();
   const hs = loc.state || {};
+  const from = new URLSearchParams(loc.search).get("astro");
   const onStep = (screen, o) => navigate(loc.pathname + loc.search, { state: { apScreen: screen, apBase: o.base }, replace: !!o.replace });
-  return <Appointment key={tab || "my"} initialScreen={tab === "book" ? "b1" : "history"} onBack={goBack} histKey={loc.key} step={hs.apScreen} base={hs.apBase} onStep={onStep} astroInfo={app.apptAstroInfo} acts={app.apptActs} ratings={app.apptRatings} onRate={app.apptRate} />;
+  return <Appointment key={tab || "my"} astroId={from ? "a" + from : null} initialScreen={tab === "book" ? "b1" : "history"} onBack={goBack} histKey={loc.key} step={hs.apScreen} base={hs.apBase} onStep={onStep} astroInfo={app.apptAstroInfo} acts={app.apptActs} ratings={app.apptRatings} onRate={app.apptRate} subs={app.subIds} planInfo={app.planInfo} follows={app.homeRel.follows} onSubscribe={app.subscribeAstro}
+    wallet={app.walletNow} onPay={app.instantPay} onRefund={(amt, label) => app.instantRefund(amt, label, 'wallet')} />;
 }

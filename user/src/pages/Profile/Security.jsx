@@ -1,10 +1,10 @@
 import React from "react";
-import { mobM, emM, pwScore, pwOK, verifyStart } from "./profileData";
+import { activeSessions, mobM, emM, openPassword, pwScore, pwOK, verifyStart } from "./profileData";
 import { Group, Row, H, Badge, Field } from "./ui";
 
 // Login & Security: contacts, password, login methods and activity. Everything is simulated.
 export default function Security({ s, set, toast }) {
-  const others = s.sessions.filter((x) => !x.cur).length;
+  const active = activeSessions(s), others = active.filter((x) => !x.cur).length;
   const startVerify = (type) => set(verifyStart(s, type));
   const savePw = () => {
     const e = !s.pwCur ? "Enter your current password." : pwOK(s.pwNew, s.pwConf);
@@ -35,16 +35,17 @@ export default function Security({ s, set, toast }) {
       </Group>
       <H>Login methods</H>
       <Group>
-        <Row icon="device" label="Mobile number" sub={s.mobile ? <>{mobM(s.mobile)}<br />Sign in with this number and your password.</> : "Not added"} right={s.mobile ? <Badge tone="ok">On</Badge> : null} />
-        <Row icon="google" label="Google" sub={s.googleLinked ? <>priya.raman@gmail.com<br />Sign in with one tap, no password.</> : "Link your Google account to sign in with one tap, no password."} right={<><Badge tone={s.googleLinked ? "ok" : "nt"}>{s.googleLinked ? "Linked" : "Not linked"}</Badge><button className="pf-btn2" aria-label={s.googleLinked ? "Unlink Google" : "Link Google"} onClick={() => set({ modal: "google" })}>{s.googleLinked ? "Unlink" : "Link"}</button></>} />
+        <Row icon="device" label="Mobile number" sub={s.mobile ? mobM(s.mobile) + " · with your password" : "Not added"} right={<Badge tone={s.mobile ? "ok" : "nt"}>{s.mobile ? "On" : "Off"}</Badge>} onClick={() => (s.mobile ? set({ modal: "mobileLogin" }) : startVerify("mobile"))} chev />
+        <Row icon="google" label="Google" sub={s.google.length ? (s.google.length > 1 ? s.google.length + " accounts" : s.google[0]) + " · one tap" : "Sign in with one tap, no password"} right={<Badge tone={s.google.length ? "ok" : "nt"}>{s.google.length ? "Linked" : "Not linked"}</Badge>} onClick={() => set({ modal: "google", gView: "list", gPick: "", vVal: "", vCode: "", vErr: "" })} chev />
         {s.email ? <div className="pf-pad pf-mut">You can also use your email with the same password.</div> : null}
       </Group>
       <H>Login activity</H>
       <Group>
-        {s.sessions.map((x) => (
-          <Row key={x.id} icon="device" tone={x.cur ? "" : ""} label={<>{x.device}{x.cur ? <Badge tone="ok">This device</Badge> : null}</>} sub={x.loc + " · " + x.last} />
+        {active.map((x) => (
+          <Row key={x.id} icon={x.kind} label={x.device} sub={x.loc + " · " + x.last} right={x.cur ? <Badge tone="ok">This device</Badge> : <button className="pf-btn2" aria-label={"Log out " + x.device} onClick={() => set({ modal: "sessionOut", outId: x.id })}>Log out</button>} />
         ))}
-        {others > 0 ? <div className="pf-pad"><button className="pf-btn2" onClick={() => { set({ sessions: s.sessions.filter((x) => x.cur) }); toast("Logged out from other sessions"); }}>Log out from other sessions</button></div> : <div className="pf-pad pf-mut">No other active sessions.</div>}
+        {s.outTip ? <div className="pf-pad pf-act pf-mut" role="status"><span>Was it not you?</span><button className="pf-link" onClick={() => openPassword(set)}>Change your password</button></div> : null}
+        {others > 0 ? <div className="pf-pad"><button className="pf-btn2" onClick={() => set({ modal: "sessionOut", outId: 0 })}>Log out from other sessions</button></div> : <div className="pf-pad pf-mut">No other active sessions.</div>}
       </Group>
     </>
   );

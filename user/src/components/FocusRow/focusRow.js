@@ -34,7 +34,7 @@ export function useFocusRow() {
     const tick = () => {
       const el = find();
       if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.scrollIntoView({ behavior: "smooth", block: el.offsetHeight > window.innerHeight * 0.6 ? "start" : "center" }); // a tall open row starts at its top
         el.classList.remove("focus-flash"); void el.offsetWidth; el.classList.add("focus-flash");
         clear = setTimeout(() => el.classList.remove("focus-flash"), 3200);
         return;

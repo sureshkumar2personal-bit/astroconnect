@@ -1,12 +1,14 @@
-import React, { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import React, { Fragment, useEffect, useMemo, useState } from "react";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import AstroRibbons from "../../components/AstroRibbons/AstroRibbons";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { IC } from "./exploreIcons";
+import ExploreSearch from "./ExploreSearch";
 import { useInstant } from "../Instant/InstantContext";
+import { rateOf, offersService } from "../../data/instantRates";
 import "./Explore.css";
-import BackButton, { useGoBack, useStep } from "../../components/BackButton/BackButton";
+import BackButton from "../../components/BackButton/BackButton";
 
 function Icon({ d, size = 16, fill }) {
   return (
@@ -20,7 +22,6 @@ const CATS = [
   ["Family", "topic", "users"], ["Relationships", "topic", "heart"], ["Horoscope", "topic", "moon"], ["Education", "topic", "cap"], ["Kundli Matching", "topic", "kundli"],
 ];
 const EXTRA = [["KP Astrology", "spec", "target"], ["Tarot Reading", "spec", "cards"], ["Nadi Astrology", "spec", "leaf"], ["Gemstones", "topic", "gem"], ["Muhurtham", "topic", "calendar"]];
-const SUGGEST = ["Meenakshi Iyer", "Vedic Astrology", "Numerology", "Marriage", "Career", "Tamil", "Health and Wellbeing"];
 const KW = {
   Health: "health wellbeing wellness", Marriage: "marriage wedding matchmaking", Career: "career job work promotion business", Finance: "finance money wealth investment",
   Family: "family children parents", Education: "education studies exams", Relationships: "relationships love partner", "Home & Office": "home office property",
@@ -36,7 +37,6 @@ export const GROUPS = [
   { key: "rel", title: "Relationship", opts: ["Following", "Subscribed", "Not following"] },
 ];
 export const EMPTY_F = () => ({ avail: [], spec: [], topic: [], lang: [], exp: [], rating: [], rel: [] });
-const SORTS = [["recommended", "Recommended"], ["rating", "Highest rated"], ["exp", "Most experienced"], ["followers", "Most followed"], ["newest", "Newest first"]];
 const STOP = ["and", "&", "the", "of", "for", "in", "astrologer", "astrologers"];
 
 const expOk = (y, o) => (o === "0–5 years" ? y < 5 : o === "5–10 years" ? y >= 5 && y < 10 : o === "10–15 years" ? y >= 10 && y < 15 : y >= 15);
@@ -52,14 +52,24 @@ export function matchF(a, f) {
 }
 export const nSel = (f) => Object.keys(f).reduce((n, k) => n + f[k].length, 0);
 
-export function ExCard({ a, onFollow, mode }) {
+// The chosen category and filters come first on the card (hits), then the astrologer's own tags without repeating them ("Vedic" after "Vedic Astrology"). At most 3.
+const wordsOf = (t) => t.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+function cardTags(a, hits) {
+  const own = a.expertise.filter((t) => !hits.some((h) => wordsOf(t).every((w) => wordsOf(h).includes(w))));
+  return hits.map((t) => [t, true]).concat(own.map((t) => [t, false])).slice(0, 3);
+}
+
+export function ExCard({ a, mode, hits = [] }) {
   // Call and Chat use the same flow as Home: consultation details -> request -> Booking & Payment.
   const inst = useInstant();
-  const tags = a.expertise.slice(0, 3);
+  const tags = cardTags(a, hits);
   const busy = a.avail === "Busy", off = !a.online;
   const state = off ? "off" : busy ? "busy" : "";
+  // Each button shows its own price per minute; it is greyed out when this astrologer does not take the service. Offline: no buttons, so the prices are text.
+  const kinds = ["call", "chat"].filter((k) => !mode || k === mode).map((k) => ({ k, takes: offersService(a.id, k), name: k === "call" ? "Call" : "Chat", price: "₹" + rateOf(a.id, k) + "/min" }));
   return (
     <article className="card ic-card" aria-label={a.name}>
+      <AstroRibbons tier={a.sub ? a.planText.split(" ")[0] : ""} following={a.fol} />
       <div className="ic-top">
         <button className="ic-who" onClick={a.open} aria-label={"Open " + a.name + " profile"}>
           <span className="ic-ph"><AstroAvatar id={a.id} size={56} name={a.name} /><i className={"ic-dot" + (state ? " " + state : "")} /></span>
@@ -71,33 +81,20 @@ export function ExCard({ a, onFollow, mode }) {
         </button>
         <SaveAstroButton id={a.id} name={a.name} />
       </div>
-      <div className="ic-badges">
-        {a.sub ? <span className="ic-badge plan">{a.planText ? a.planText.replace(" plan · until", ", till").replace(" (IST)", "") : "Subscribed"}</span> : null}
-        {a.isNew ? <span className="ic-badge new">New</span> : null}
-        {!a.sub && !mode ? (
-          <button className={"ic-follow" + (a.fol ? " on" : "")} aria-pressed={a.fol} aria-label={(a.fol ? "Unfollow " : "Follow ") + a.name} onClick={() => onFollow(a)}>
-            <Icon d={a.fol ? IC.check : IC.plus} size={13} />{a.fol ? "Following" : "Follow"}
-          </button>
-        ) : null}
-      </div>
-      <div className="ic-tags">{tags.map((t, i) => (<span key={i}>{t}</span>))}</div>
-      <div className="ic-lang">{a.langList.join(", ")}</div>
-      <div className="ic-note">Prepaid minimum 5 min</div>
-      <div className="ic-price">
-        <span><b>{"₹" + (mode === "chat" ? a.chatFrom : a.callFrom)}</b><small>{mode === "chat" ? " / 5 min chat" : mode === "call" ? " / 5 min call" : " / 5 min call · ₹" + a.chatFrom + " chat"}</small></span>
-        <button className="ic-link" onClick={a.open}>View Profile</button>
-      </div>
+      <div className="ic-tags">{tags.map(([t, hit]) => (<span key={t} className={hit ? "hit" : undefined}>{t}</span>))}{a.isNew ? <i className="ic-new">New</i> : null}</div>
+      <div className="ic-lang"><span>{a.langList.join(", ")}</span><button className="ic-link" onClick={a.open}>View Profile</button></div>
       {a.canContact ? (
         <div className="ic-ctas">
-          {mode !== "chat" ? <button className="btn-p ic-cta" onClick={() => inst.begin(a, "call")} aria-label={"Call " + a.name}>Call Now</button> : null}
-          {mode !== "call" ? <button className="btn-p ic-cta" onClick={() => inst.begin(a, "chat")} aria-label={"Chat with " + a.name}>Chat Now</button> : null}
+          {kinds.map((s) => (<button key={s.k} className={"btn-p ic-cta" + (s.takes ? "" : " ic-off")} disabled={!s.takes} onClick={() => inst.begin(a, s.k)} aria-label={(s.k === "call" ? "Call " : "Chat with ") + a.name + ", " + (s.takes ? s.price : "not available")}>{s.name}{s.takes ? " " + s.price : <small>Not available</small>}</button>))}
         </div>
-      ) : null}
+      ) : (
+        <div className="ic-price">{kinds.map((s) => s.name + " " + (s.takes ? s.price : "–")).join(" · ")}</div>
+      )}
     </article>
   );
 }
 
-function Block({ id, title, desc, count, onMore, moreLabel, tools, children, empty, loadMore, shown }) {
+function Block({ id, title, desc, count, tools, children, empty, loadMore, shown }) {
   return (
     <section className="xp-block" id={id} aria-label={title}>
       <div className="xp-bhead">
@@ -105,7 +102,6 @@ function Block({ id, title, desc, count, onMore, moreLabel, tools, children, emp
           <div className="xp-btitle"><h2>{title}</h2>{count ? <span className="xp-count">{count}</span> : null}</div>
           {desc ? <p className="xp-bdesc">{desc}</p> : null}
         </div>
-        {onMore ? <button className="xp-more-btn" onClick={onMore} aria-label={moreLabel}>View more<Icon d={IC.right} size={14} /></button> : null}
         {tools}
       </div>
       {empty ? <div className="card xp-empty"><p className="xp-et">{empty[0]}</p><p>{empty[1]}</p>{empty[2]}</div> : children}
@@ -159,38 +155,21 @@ export function FiltersDrawer({ cards, draft, setDraft, onClose, onApply, groups
   );
 }
 
-function ExploreMain() {
+function Explore() {
   const app = useApp();
   const q = app.q || "";
   const cards = app.exCards;
   const [cat, setCat] = useState(null);
-  const [catsOpen, setCatsOpen] = useState(false);
-  // A "View more" list is a step in the browser history, so Back returns to the full Explore page.
-  const [view, setView, viewIsStep] = useStep("xpView", null);
-  const goBack = useGoBack("/");
   const [filters, setFilters] = useState(EMPTY_F());
   const [draft, setDraft] = useState(EMPTY_F());
   const [drawer, setDrawer] = useState(false);
-  const [sort, setSort] = useState("recommended");
   const [more, setMore] = useState(0);
-  const [toast, setToast] = useState(null);
-  const tRef = useRef(null);
-  const appRef = useRef(app);
-  appRef.current = app;
-  useEffect(() => () => clearTimeout(tRef.current), []);
   useEffect(() => {
     if (!drawer) return undefined;
     const k = (e) => { if (e.key === "Escape") setDrawer(false); };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [drawer]);
-
-  const say = (msg, undo) => { clearTimeout(tRef.current); setToast({ msg, undo }); tRef.current = setTimeout(() => setToast(null), 3600); };
-  const onFollow = (a) => {
-    const was = a.fol;
-    a.toggleFollow();
-    say(was ? "Unfollowed " + a.name : "You’re now following " + a.name, () => { appRef.current.exSetFollow(a.id, was); setToast(null); });
-  };
 
   const catObj = cat ? CATS.concat(EXTRA).find((c) => c[0] === cat) : null;
   const words = q.toLowerCase().split(/\s+/).filter((x) => x && STOP.indexOf(x) < 0);
@@ -199,45 +178,46 @@ function ExploreMain() {
   const matchCat = (a) => !catObj || (catObj[1] === "spec" ? a.specLabel === catObj[0] : a.topics.indexOf(catObj[0]) > -1);
   const fCount = nSel(filters);
   const active = !!(q.trim() || catObj || fCount);
+  // Always the same order: subscribed, then followed, then the rest; the highest rating first in each group.
   const sorted = (list) => {
     const l = list.slice();
     const rank = (a) => (a.sub ? 2 : a.fol ? 1 : 0);
-    if (sort === "rating") l.sort((x, y) => Number(y.ratingAvg) - Number(x.ratingAvg) || y.ratingN - x.ratingN);
-    else if (sort === "exp") l.sort((x, y) => y.yearsN - x.yearsN);
-    else if (sort === "followers") l.sort((x, y) => y.followersN - x.followersN);
-    else if (sort === "newest") l.sort((x, y) => x.joinedDays - y.joinedDays);
-    else l.sort((x, y) => rank(y) - rank(x) || Number(y.ratingAvg) - Number(x.ratingAvg));
+    l.sort((x, y) => rank(y) - rank(x) || Number(y.ratingAvg) - Number(x.ratingAvg));
     return l;
   };
-  const results = useMemo(() => sorted(cards.filter((a) => matchQ(a) && matchCat(a) && matchF(a, filters))), [cards, q, cat, filters, sort]); // eslint-disable-line
+  const results = useMemo(() => sorted(cards.filter((a) => matchQ(a) && matchCat(a) && matchF(a, filters))), [cards, q, cat, filters]); // eslint-disable-line
   const base = 6, lim = base * (1 + more);
 
-  const subs = cards.filter((a) => a.sub);
-  const followed = cards.filter((a) => a.fol && !a.sub);
-  const SECS = {
-    subscribed: { title: "Subscribed astrologers", list: subs, empty: ["No subscriptions yet", "Subscribe to an astrologer to ask questions and book appointments."] },
-    followed: { title: "Astrologers you follow", list: followed, empty: ["You are not following anyone yet", "Follow astrologers you like and they’ll appear here."] },
-    popular: { title: "Popular astrologers", list: cards.slice().sort((x, y) => y.followersN * Number(y.ratingAvg) - x.followersN * Number(x.ratingAvg)) },
-  };
-  const grid = (list) => (<div className="xp-grid">{list.map((a) => (<ExCard key={a.id} a={a} onFollow={onFollow} />))}</div>);
+  // What this astrologer matched: the category, then the specialization and topics chosen in Filters.
+  const hitsOf = (a) => [...new Set([].concat(catObj ? catObj[0] : [], filters.spec.filter((x) => x === a.specLabel), filters.topic.filter((x) => a.topics.indexOf(x) > -1)))];
+  const grid = (list) => (<div className="xp-grid">{list.map((a) => (<ExCard key={a.id} a={a} hits={hitsOf(a)} />))}</div>);
 
   const chips = [];
   if (q.trim()) chips.push(["q", "Search: " + q.trim(), () => app.onQ({ target: { value: "" } })]);
   if (catObj) chips.push(["cat", catObj[0], () => setCat(null)]);
   GROUPS.forEach((g) => filters[g.key].forEach((o) => chips.push([g.key + o, o, () => setFilters({ ...filters, [g.key]: filters[g.key].filter((x) => x !== o) })])));
   const clearAll = () => { app.onQ({ target: { value: "" } }); setCat(null); setFilters(EMPTY_F()); setMore(0); };
-  const sortTools = (
+  const tools = (
     <div className="xp-tools">
-      <label className="xp-sort">Sort by
-        <select className="inp" value={sort} onChange={(e) => setSort(e.target.value)}>{SORTS.map((s) => (<option key={s[0]} value={s[0]}>{s[1]}</option>))}</select>
-      </label>
       <button className="xp-filterbtn" onClick={() => { setDraft(filters); setDrawer(true); }}><Icon d={IC.sliders} />{fCount ? "Filters · " + fCount : "Filters"}</button>
     </div>
   );
   const loadMore = (list) => (list.length > lim ? (
     <div className="xp-loadmore"><p>{"Showing " + lim + " of " + list.length + " astrologers"}</p><button className="btn-g" onClick={() => setMore(more + 1)}>Load more astrologers</button></div>
   ) : null);
-  const cats = (catsOpen ? CATS.concat(EXTRA) : CATS);
+  // Suggestions in the search bar. Languages nobody speaks are left out.
+  const langs = GROUPS.find((g) => g.key === "lang").opts.filter((l) => cards.some((a) => a.langList.indexOf(l) > -1));
+  const items = CATS.concat(EXTRA).map((c) => ({ kind: "Category", label: c[0], icon: c[2], words: KW[c[0]] }))
+    .concat(langs.map((l) => ({ kind: "Language", label: l, icon: "globe" })), cards.map((a) => ({ kind: "Astrologer", label: a.name, icon: "user", open: a.open })));
+  const setText = (v) => { app.onQ({ target: { value: v } }); setCat(null); setMore(0); };
+  const only = (key) => (v) => { setFilters({ ...filters, [key]: v }); setMore(0); };
+  const choose = (x) => {
+    setText("");
+    if (x.kind === "Category") setCat(x.label);
+    else if (x.kind === "Language") only("lang")([x.label]);
+    else x.open();
+  };
+  const showResults = () => { const el = document.getElementById(active ? "results" : "all"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   return (
     <div className="explore-page page xp-page">
@@ -245,36 +225,13 @@ function ExploreMain() {
       <section className="xp-intro">
         <h1>Explore</h1>
         <div className="xp-searchrow">
-          <label className="xp-search">
-            <Icon d={IC.search} size={18} />
-            <span className="sr-only">Search astrologers</span>
-            <input type="text" value={q} onChange={app.onQ} placeholder="Search by astrologer name, expertise, topic, language..." />
-            {q ? <button type="button" onClick={() => app.onQ({ target: { value: "" } })} aria-label="Clear search"><Icon d={IC.close} size={15} /></button> : null}
-          </label>
-          <button className="xp-filterbtn" onClick={() => { setDraft(filters); setDrawer(true); }} aria-label={fCount ? "Filters, " + fCount + " selected" : "Filters"}>
-            <Icon d={IC.sliders} />Filters{fCount ? <span className="xp-badge">{fCount}</span> : null}
-          </button>
-        </div>
-        <div className="xp-try"><span>Try</span>{SUGGEST.map((s) => (<button key={s} onClick={() => { app.onQ({ target: { value: s } }); setMore(0); }}>{s}</button>))}</div>
-      </section>
-
-      <section className="xp-cats" aria-labelledby="cat-h">
-        <div className="xp-bhead">
-          <div><h2 id="cat-h">Explore by category</h2></div>
-          {cat ? <button className="xp-more-btn" onClick={() => setCat(null)}>Clear category</button> : null}
-        </div>
-        <div className="xp-tiles">
-          {cats.map((c, i) => (
-            <button key={c[0]} className={"xp-tile t" + (i % 7) + (cat === c[0] ? " on" : "")} aria-pressed={cat === c[0]} onClick={() => { setCat(cat === c[0] ? null : c[0]); setView(null); setMore(0); }}>
-              <span><Icon d={IC[c[2]]} size={20} /></span>{c[0]}
-            </button>
-          ))}
-          <button className="xp-tile t6" onClick={() => setCatsOpen(!catsOpen)}><span><Icon d={catsOpen ? IC.minus : IC.dots} size={20} /></span>{catsOpen ? "Show less" : "More"}</button>
+          <ExploreSearch value={q || cat || ""} onText={setText} onClear={() => setText("")} items={items} onChoose={choose} onSearch={showResults}
+            lang={{ options: langs, value: filters.lang, onPick: only("lang") }} />
         </div>
       </section>
 
       {active ? (
-        <Block id="results" title={catObj ? catObj[0] : "Search results"} desc="Astrologers matching your search, category and filters." count={results.length + " astrologer" + (results.length === 1 ? "" : "s")} tools={sortTools}
+        <Block id="results" title={catObj ? catObj[0] : "Search results"} desc="Astrologers matching your search, category and filters." count={results.length + " astrologer" + (results.length === 1 ? "" : "s")} tools={tools}
           empty={results.length === 0 ? ["No astrologers match", "Try different words, or clear some filters.", <button key="c" className="btn-g" onClick={clearAll}>Clear all</button>] : null}
           loadMore={loadMore(results)} shown={results.length && results.length <= lim ? "You’ve seen all " + results.length + " astrologers" : null}>
           {chips.length ? (
@@ -285,66 +242,16 @@ function ExploreMain() {
           ) : null}
           {results.length ? grid(results.slice(0, lim)) : null}
         </Block>
-      ) : view && SECS[view] ? (
-        <div>
-          <button className="xp-back" onClick={() => (viewIsStep ? goBack() : setView(null))}><Icon d={IC.left} size={15} />Back to Explore</button>
-          <Block id="view" title={SECS[view].title} desc={SECS[view].desc} count={SECS[view].list.length + " astrologers"} empty={SECS[view].list.length ? null : SECS[view].empty}>
-            {grid(SECS[view].list)}
-          </Block>
-        </div>
       ) : (
-        <>
-          {Object.keys(SECS).map((k) => (
-            <Block key={k} id={"sec-" + k} title={SECS[k].title} desc={SECS[k].desc} onMore={SECS[k].list.length ? () => { setView(k); window.scrollTo({ top: 0 }); } : null} moreLabel={"View more: " + SECS[k].title}
-              empty={SECS[k].list.length ? null : SECS[k].empty}>
-              {grid(SECS[k].list.slice(0, 3))}
-            </Block>
-          ))}
-          <Block id="all" title="Explore all astrologers" count={cards.length + " astrologers"} tools={sortTools} loadMore={loadMore(sorted(cards))}
-            shown={cards.length <= lim ? "You’ve seen all " + cards.length + " astrologers" : null}>
-            {grid(sorted(cards).slice(0, lim))}
-          </Block>
-        </>
+        <Block id="all" title="Explore all astrologers" count={cards.length + " astrologers"} tools={tools} loadMore={loadMore(sorted(cards))}
+          shown={cards.length <= lim ? "You’ve seen all " + cards.length + " astrologers" : null}>
+          {grid(sorted(cards).slice(0, lim))}
+        </Block>
       )}
 
-      {drawer ? <FiltersDrawer cards={cards} draft={draft} setDraft={setDraft} onClose={() => setDrawer(false)} onApply={() => { setFilters(draft); setDrawer(false); setMore(0); setView(null); }} /> : null}
-      {toast ? (
-        <div className="xp-toast" role="status"><span>{toast.msg}</span>{toast.undo ? <button onClick={toast.undo}>Undo</button> : null}</div>
-      ) : null}
+      {drawer ? <FiltersDrawer cards={cards} draft={draft} setDraft={setDraft} onClose={() => setDrawer(false)} onApply={() => { setFilters(draft); setDrawer(false); setMore(0); }} /> : null}
     </div>
   );
-}
-
-function Full({ section }) {
-  const app = useApp();
-  const g = app.exAll(section);
-  const goBack = useGoBack("/explore");
-  const [shown, setShown] = useState(6);
-  if (!g) {
-    return (
-      <div className="explore-page page">
-        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
-        <div className="card u-39"><div className="u-40">This list was not found</div></div>
-      </div>
-    );
-  }
-  return (
-    <div className="explore-page page xp-page">
-      <div className="xp-bhead">
-        <h1 className="xp-h1">{g.title}</h1>
-        <button className="btn-g u-16" onClick={goBack}>← Back</button>
-      </div>
-      {g.items.length ? (
-        <div className="xp-grid">{g.items.slice(0, shown).map((a) => (<ExCard key={a.id} a={a} onFollow={(x) => x.toggleFollow()} />))}</div>
-      ) : <p className="u-15">{g.empty}</p>}
-      {g.items.length > shown ? <div><button className="btn-g" onClick={() => setShown(shown + 6)}>See More</button></div> : null}
-    </div>
-  );
-}
-
-function Explore() {
-  const { section } = useParams();
-  return section ? <Full key={section} section={section} /> : <ExploreMain />;
 }
 
 export default Explore;

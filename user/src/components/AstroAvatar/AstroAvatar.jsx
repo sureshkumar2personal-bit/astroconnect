@@ -13,9 +13,11 @@ const PHOTOS = { 0: drRani, 1: arjunSharma, 2: nandiniKapoor, 3: acharyaMeena, 4
 const ALL = [drRani, arjunSharma, nandiniKapoor, acharyaMeena, priyaSharma, devMalhotra, ishitaSen];
 import "./AstroAvatar.css";
 
+export const photoOf = (id) => PHOTOS[id] || ALL[Math.abs(Number(id) || 0) % ALL.length];
+
 // Portrait for an astrologer.
 function AstroAvatar({ id, size = 52, name = "" }) {
-  const photo = PHOTOS[id] || ALL[Math.abs(Number(id) || 0) % ALL.length];
+  const photo = photoOf(id);
   return (
     <span className="astro-avatar astro-photo" style={{ width: size, height: size }}>
       <img src={photo} width={size} height={size} alt={name ? name + " portrait" : "Astrologer portrait"} />
