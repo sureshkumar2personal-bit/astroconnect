@@ -3,19 +3,16 @@
 // Section structure: AD-79 – AD-85 (docs/02-astrologer-app/04_PROFILE_AND_VERIFICATION.md).
 export const PROFILE_TABS = [
   { key: 'personal', label: 'Personal Information', desc: '' },
-  { key: 'professional', label: 'Professional Information', desc: 'Your background and qualifications, shown to visitors.' },
-  { key: 'expertise', label: 'Astrology Expertise', desc: 'What you practise, the topics you advise on and the languages you consult in.' },
-  { key: 'media', label: 'Profile Media', desc: 'Your profile photo, optional introduction video and documents.' },
+  { key: 'professional', label: 'Professional Information', desc: 'Specialization, experience, education, certification and your documents.' },
   { key: 'verification', label: 'Verification Documents', desc: 'Your verification status and the documents you have submitted.' },
   { key: 'services', label: 'Service Overview', desc: 'Shortcuts to your services. Pricing and availability are managed in each service.' },
 ];
 
 // The six sections are grouped into three tabs so the page needs fewer clicks.
 // Each section keeps its own card and its own Edit screen (AD-79).
+// The Services tab (Service Overview) is not shown on the Profile page; services are managed in Service Management.
 export const PROFILE_GROUPS = [
-  { key: 'about', label: 'About', sections: ['personal', 'professional', 'expertise'] },
-  { key: 'documents', label: 'Media & Documents', sections: ['media', 'verification'] },
-  { key: 'services', label: 'Services', sections: ['services'] },
+  { key: 'about', label: 'About', sections: ['personal', 'professional'] },
 ];
 
 export const tabOf = (key) => PROFILE_TABS.find((t) => t.key === key) || null;
@@ -28,6 +25,7 @@ export const lastTab = { key: 'about' };
 /** current: a group key or section key. flags: { [groupKey]: title } — a small dot on that tab. */
 export default function ProfileTabs({ current, onPick, flags = {} }) {
   const active = groupOf(current).key;
+  if (PROFILE_GROUPS.length < 2) return null; // a single tab needs no tab bar
   return (
     <div className="pf-tabs" role="tablist" aria-label="Profile sections">
       {PROFILE_GROUPS.map((t) => {

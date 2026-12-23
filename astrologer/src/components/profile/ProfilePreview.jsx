@@ -1,16 +1,13 @@
 import Icon from '@/components/ui/Icon.jsx';
-import { inr } from '@/lib/format.js';
-import { CALL_CHAT_PACKAGES, TQ_FROM_PRICE } from '@/data/mockProfile.js';
-import { fieldOf, isVisible, publicValue } from '@/hooks/useProfile.js';
+import { usePublicProfile } from '@/lib/publicProfile.js';
 import { availabilityChip, initials } from './ProfileOverview.jsx';
 
-// Profile Preview (AD-86): the profile as users see it in the User App (reference "Profile Preview ·
+// Profile Preview (AD-86): the public profile record (lib/publicProfile.js) — the same data the User App gets (reference "Profile Preview ·
 // User App view"). Changes waiting for Platform Admin approval are not shown — users keep seeing the
 // verified values (AD-87, PRF-06). During DND the profile is hidden from all users (AD-74, PRF-07).
-// The Chat / Book buttons are shown as in the User App but do nothing here.
+// The Follow / Subscribe / service buttons are shown as in the User App but are disabled here.
 const EMPTY = '—';
-const list = (v) => (!v || v === EMPTY ? [] : v.split(',').map((x) => x.trim()).filter(Boolean));
-const pk = (packages) => packages.map((p) => `${p.m}m ${inr(p.p)}`).join(' · ');
+const PREVIEW_ONLY = 'Preview only — available to users in the User App';
 
 function ChipRow({ label, items, last }) {
   return (
@@ -22,39 +19,20 @@ function ChipRow({ label, items, last }) {
 }
 
 export default function ProfilePreview({ s, ctx }) {
-  const v = (key, label) => publicValue(s, fieldOf(s, key, label));
+  // Everything shown comes from the public profile record — the same data the User App receives.
+  const P = usePublicProfile(ctx);
   const a = ctx?.availability;
-  const name = v('personal', 'Full Name');
-  const first = name.split(/\s+/)[0];
-  // Details the astrologer hid in Edit Profile are not shown here (the stored values are kept).
-  const show = (key, label) => isVisible(s, key, label);
-  const hid = (key, label) => (show(key, label) ? v(key, label) : '');
-  const years = hid('professional', 'Years of Experience');
-  const langs = hid('expertise', 'Consultation languages');
-  const types = list(hid('expertise', 'Astrology types'));
-  const bio = hid('personal', 'About Me / Bio');
-  const intro = hid('professional', 'Professional Introduction');
-  const spoken = hid('professional', 'Languages');
+  const name = P.name;
   const chip = availabilityChip(a, 'Online now');
-  const p15 = ctx?.apt?.settings?.p15 ?? 300;
-  const live = (sw) => !!a?.[sw] && a?.mode === 'online' && !a?.dnd;
-  const services = [
-    { name: 'Written Guidance', price: `from ${inr(TQ_FROM_PRICE)}` },
-    { name: 'Appointment (voice)', price: `${inr(p15)} / 15 min` },
-    { name: 'Instant Call', price: pk(CALL_CHAT_PACKAGES.call), on: live('call') },
-    { name: 'Instant Chat', price: pk(CALL_CHAT_PACKAGES.chat), on: live('chat') },
-  ];
-  const quals = [
-    show('professional', 'Education') && ['Education', v('professional', 'Education')],
-    show('professional', 'Certifications') && ['Certification', v('professional', 'Certifications')],
-    intro && intro !== EMPTY && ['Introduction', intro],
-    spoken && spoken !== EMPTY && ['Languages', spoken],
-  ].filter(Boolean);
-  const chips = [
-    ['Astrology types', types],
-    ['Specializations', list(hid('expertise', 'Specializations'))],
-    ['Expertise areas', list(hid('expertise', 'Expertise areas'))],
-  ].filter(([l]) => show('expertise', l));
+  const types = P.specialization;
+  const years = P.experienceYears;
+  const langs = P.languages.join(', ');
+  const bio = P.bio;
+  const avg = P.rating.average;
+  const pub = { length: P.rating.count };
+  const services = P.services.map((x) => ({ name: x.name, price: x.price, on: x.available }));
+  const quals = [['Education', P.education], ['Certification', P.certification], ['Experience', P.experience]].filter(([, val]) => val);
+  const chips = types.length ? [['Specialization', types]] : [];
 
   return (
     <div className="pfx pv">
@@ -70,18 +48,22 @@ export default function ProfilePreview({ s, ctx }) {
         <div className="pv-top__id">
           <div className="pv-top__name">
             <h2 className="pf-name pf-name--lg">{name}</h2>
-            {s.verified && <span className="pf-pill pf-pill--gold"><Icon name="checkCircle" size={14} stroke={2} />Verified</span>}
             {chip && <span className={`pf-pill pf-pill--${chip.kind}`}><span className="pf-pill__dot" aria-hidden="true" />{chip.text}</span>}
           </div>
-          {types.length > 0 && <div className="pv-types">{types.join(' · ')}</div>}
           <div className="pv-facts">
+            {types.length > 0 && <span><b>{types.slice(0, 2).join(' · ')}</b></span>}
             {years && years !== EMPTY && <span><b>{/^\d+$/.test(years.trim()) ? `${years.trim()} years` : years}</b> experience</span>}
             {langs && langs !== EMPTY && <span>Speaks <b>{langs}</b></span>}
           </div>
+          <div className="pv-rating">
+            {avg ? <><span className="pv-star" aria-hidden="true">★</span><b>{avg}</b> ({pub.length} review{pub.length > 1 ? 's' : ''})</> : <b>No reviews yet</b>}
+            <span className="muted"> · rating counts Published reviews only</span>
+          </div>
         </div>
         <div className="pv-cta">
-          <button type="button" className="btn pf-btn-p" aria-disabled="true" title="Shown as in the User App">Chat now</button>
-          <button type="button" className="btn btn-o" aria-disabled="true" title="Shown as in the User App">Book an appointment</button>
+          <button type="button" className="btn pf-btn-p" disabled title={PREVIEW_ONLY}>Follow</button>
+          <button type="button" className="btn btn-o" disabled title={PREVIEW_ONLY}>Subscribe</button>
+          <button type="button" className="pv-link" disabled title={PREVIEW_ONLY}>Subscription terms</button>
         </div>
       </section>
 
@@ -103,21 +85,24 @@ export default function ProfilePreview({ s, ctx }) {
             <>
               <h2 className={`pv-h${chips.length ? ' pv-h--gap' : ''}`}>Qualifications</h2>
               {quals.map(([l, val], i) => (
-                <div key={l} className={`pv-q${i === quals.length - 1 ? ' pv-q--last' : ''}`}><span className="muted">{l}</span><b>{val && val !== EMPTY ? val : '—'}</b></div>
+                <div key={l} className={`pv-q${i === quals.length - 1 ? ' pv-q--last' : ''}`}><span className="muted">{l}</span><b>{val}</b></div>
               ))}
             </>
           )}
         </section>
 
-        {show('services', 'Consultation Services') && <section className="pf-card pv-side" aria-labelledby="pv-svc">
-          <h2 id="pv-svc" className="pv-h">Consult with {first}</h2>
+        {services.length > 0 && <section className="pf-card pv-side" aria-labelledby="pv-svc">
+          <h2 id="pv-svc" className="pv-h">Services</h2>
           {services.map((x) => (
-            <div key={x.name} className="pv-svc">
-              <div className="pv-svc__t">
-                <b className={x.on === false ? 'muted' : ''}>{x.name}</b>
-                {x.on !== undefined && <span className={`pv-avail${x.on ? ' on' : ''}`}>{x.on ? 'Available' : 'Unavailable'}</span>}
+            <div key={x.name} className="pv-svc pv-svc--btn">
+              <div className="pv-svc__info">
+                <div className="pv-svc__t">
+                  <b className={x.on === false ? 'muted' : ''}>{x.name}</b>
+                  {x.on !== undefined && <span className={`pv-avail${x.on ? ' on' : ''}`}>{x.on ? 'Available' : 'Unavailable'}</span>}
+                </div>
+                <span className="muted sm">{x.price}</span>
               </div>
-              <span className="muted sm">{x.price}</span>
+              <button type="button" className="btn btn-o sm" disabled title={PREVIEW_ONLY} aria-label={`Start ${x.name} (preview only)`}>Start</button>
             </div>
           ))}
         </section>}

@@ -1,3 +1,4 @@
+import usePresence from '@/lib/presence.js';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import RowChevron from './RowChevron.jsx';
@@ -6,6 +7,7 @@ import RowChevron from './RowChevron.jsx';
 // View Profile → Profile page, Logout → onLogout. Closes on outside click, Esc, or a choice.
 // Keyboard: Enter/Space/↓ opens and focuses the first item; ↑/↓ move; Tab/Esc close.
 export default function ProfileMenu({ initial, onLogout }) {
+  const online = usePresence(); // automatic presence (lib/presence.js)
   const [open, setOpen] = useState(false);
   const [shift, setShift] = useState(0);
   const wrap = useRef(null);
@@ -44,11 +46,13 @@ export default function ProfileMenu({ initial, onLogout }) {
 
   return (
     <div className="ac-profile" ref={wrap}>
-      <button type="button" ref={btn} className="ac-profile__btn" aria-label="Profile menu" title="Profile"
+      <button type="button" ref={btn} className="ac-profile__btn" aria-label={`Profile menu · ${online ? 'Online' : 'Offline'}`} title={online ? 'Profile · Online' : 'Profile · Offline'}
         aria-haspopup="menu" aria-expanded={open} aria-controls="ac-profile-menu"
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true); } }}>
-        <span className="ac-profile__avatar" aria-hidden="true">{initial}</span>
+        <span className="ac-profile__avatar" aria-hidden="true">{initial}
+          <span className={`ac-presence${online ? ' is-on' : ''}`} />
+        </span>
         <RowChevron open={open} className="ac-profile__chev" />
       </button>
       {open && (

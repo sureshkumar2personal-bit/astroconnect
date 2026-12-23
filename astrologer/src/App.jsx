@@ -25,6 +25,8 @@ import { SECTION_KEYS, parseRoute, useHashPath } from '@/lib/router.js';
 import { getGatewaySession } from '@/lib/gatewaySession.js';
 import WorkPage from '@/pages/WorkPage.jsx';
 import SectionPage from '@/pages/SectionPage.jsx';
+import TopBar from '@/layout/TopBar.jsx';
+import { usePublishPublicProfile } from '@/lib/publicProfile.js';
 import { astrologer, earnings, peakDemand, quickActions } from '@/data/mockHome.js';
 import InviteAccept from '@/components/assistant/InviteAccept.jsx';
 import AssistantPortal from '@/components/assistant/AssistantPortal.jsx';
@@ -71,24 +73,31 @@ function AstrologerApp() {
   const unread = unreadCount(useStore(notificationsStore)); // bell badge on every page
   // Bottom-nav tab for each page (reference tabOf): Notifications and Recent Activity belong to Home.
   const tab = ['notifications', 'activity'].includes(route.page) ? 'home' : route.page;
+  usePublishPublicProfile({ availability, apt: appointments }); // public profile record for the User App
   const home = useHomeUi(mobile); // Home's dialog (Planned Unavailability) and toasts
+
+  // One app top bar (TopBar) at the top of every page; its dialog and toasts render once below.
+  const top = <TopBar theme={theme} onToggleTheme={toggle} initial={astrologer.initial} unread={unread} dateLabel={dateLabel}
+    availability={availability} ui={home.ui} earnToday={earnings.today} />;
 
   return (
     <div className={`ac-app${route.page !== 'home' ? ' ac-app--work' : ''}`}>
       <Sidebar theme={theme} active={route.page} workView={route.page === 'work' && route.view !== 'hub' ? route.view : undefined} />
       {route.page === 'work' ? (
         <main className="ac-main tq">
+          {top}
           <WorkPage route={route} path={path} mobile={mobile} tq={textQuestions} apt={appointments} theme={theme} onToggleTheme={toggle} unread={unread} availability={availability} />
         </main>
       ) : SECTION_KEYS.includes(route.page) ? (
         <main className="ac-main tq">
+          {top}
           <SectionPage route={route} path={path} mobile={mobile} theme={theme} onToggleTheme={toggle} unread={unread} availability={availability}
             ctx={{ theme, onToggleTheme: toggle, availability, tq: textQuestions, apt: appointments, unread }} />
         </main>
       ) : (
         <main className="ac-main">
-          <HomeHeader theme={theme} onToggleTheme={toggle} name={astrologer.firstName} initial={astrologer.initial} unread={unread} dateLabel={dateLabel}
-            availability={availability} ui={home.ui} earnToday={earnings.today} actions={quickActions} peak={peakDemand} />
+          {top}
+          <HomeHeader name={astrologer.firstName} initial={astrologer.initial} actions={quickActions} peak={peakDemand} />
           <DndBanner a={availability} ui={home.ui} />
           <RequestRail a={availability} home />
           <ActivityTicker apt={appointments} paused={availability.dnd} />
@@ -99,9 +108,9 @@ function AstrologerApp() {
             <RecentReviewsCard />
             <AstrologyFeedCard />
           </div>
-          {home.node}
         </main>
       )}
+      {home.node}
       {/* The accepted Instant Call / Chat session window (compact, workspace or pill) on every page. */}
       <SessionWindow availability={availability} />
       <BottomNav active={tab} />

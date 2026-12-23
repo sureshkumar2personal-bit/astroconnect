@@ -21,39 +21,23 @@ export const profileSeed = {
         f('Mobile', '+91 98400 12345'),
         f('Email', 'ananya@astroconverse.in'),
         f('City / State / Country', 'Chennai, Tamil Nadu, India'),
+        f('Languages', 'Tamil, English'),
         f('About Me / Bio', 'Vedic astrologer helping families with career and marriage guidance for 12 years.', 'long'),
       ],
     },
-    // AD-81
+    // AD-81 (amended 2026-12-23): Specialization · Experience · Education · Certification · Document Upload.
+    // Astrology Expertise (AD-82) and Profile Media (AD-83) are folded in here; Languages moved to Personal Information.
     professional: {
       title: 'Professional Information',
       fields: [
-        f('Astrologer ID', 'AST-1042', 'locked'),
-        f('Years of Experience', '12'),
+        f('Specialization', 'Vedic, KP, Numerology, Marriage, Career, Finance, Muhurtham, Horoscope matching'),
+        f('Experience', '12 years · Specialised in marriage matching and career timing.', 'long'),
         f('Education', 'M.A. Jyotish Shastra'),
-        f('Certifications', 'Jyotish Visharad'),
-        f('Professional Introduction', 'Specialised in marriage matching and career timing.', 'long'),
-        f('Languages', 'Tamil, English'),
-      ],
-    },
-    // AD-82
-    expertise: {
-      title: 'Astrology Expertise',
-      fields: [
-        f('Astrology types', 'Vedic, KP, Numerology'),
-        f('Specializations', 'Marriage, Career, Finance'),
-        f('Expertise areas', 'Muhurtham, Horoscope matching'),
-        f('Consultation languages', 'Tamil, English'),
-      ],
-    },
-    // AD-83 (Introduction Video is optional — PRF-05)
-    media: {
-      title: 'Profile Media',
-      fields: [
-        f('Profile Photo', 'ananya.jpg', 'file'),
-        f('Introduction Video (optional)', '—', 'file'),
+        f('Certification', 'Jyotish Visharad'),
+        // Document Upload
         f('Certificates / Qualification Documents', 'jyotish-visharad.pdf', 'file'),
         f('Supporting Documents', '—', 'file'),
+        f('Introduction Video (optional)', '—', 'file'),
       ],
     },
   },
@@ -69,22 +53,18 @@ export const profileSeed = {
 
 // Sample of "selected important changes" taken from the reference. Which changes really need
 // approval is PENDING DISCUSSION (AP-04-02); the UI shows that tag wherever this is used.
-export const APPROVAL_FIELDS = ['Full Name', 'Years of Experience', 'Certifications', 'Astrology types'];
+export const APPROVAL_FIELDS = ['Full Name', 'Experience', 'Certification', 'Specialization'];
 
 // Which profile details users can see (the astrologer decides in Edit Profile). Key = `${section}:${label}`.
 // Defaults keep today's public profile exactly as it is: details already shown start Visible, the others start Hidden.
-// Name, Astrologer ID, private contact details, files and documents are never part of this (Name is always shown).
+// Name, the internal astrologer id, private contact details, files and documents are never part of this (Name is always shown).
 export const VISIBILITY_DEFAULTS = {
   'personal:About Me / Bio': true,
-  'professional:Professional Introduction': false,
-  'professional:Years of Experience': true,
+  'personal:Languages': true,
+  'professional:Specialization': true,
+  'professional:Experience': true,
   'professional:Education': true,
-  'professional:Certifications': true,
-  'professional:Languages': false,
-  'expertise:Astrology types': true,
-  'expertise:Specializations': true,
-  'expertise:Expertise areas': true,
-  'expertise:Consultation languages': true,
+  'professional:Certification': true,
   'services:Consultation Services': true,
 };
 

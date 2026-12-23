@@ -62,33 +62,42 @@ export function Disc({ label, children }) {
   );
 }
 
-/** Status breakdown: split bar and one tappable row per status (count, share, change). */
+const w = (v, t) => (t ? Math.min(100, v / t * 100) : 0).toFixed(2) + '%';
+
+/** Compact colour legend (dot + name) for two-colour bars. items: [[label, colour]]. */
+export const BarLegend = ({ items }) => (
+  <div className="blg">{items.map(([l, c]) => <span key={l}><i style={{ background: c }} />{l}</span>)}</div>
+);
+
+/**
+ * One bar row (reference "Views by content type"): label above, value on the right, a rounded bar on a soft track.
+ * segs: [{ v, c }] drawn side by side, each as a share of `max`. With onPick it is a toggle button.
+ */
+export function BarRow({ label, value, sub, segs, max, on, onPick, aria }) {
+  const body = (
+    <>
+      <span className="brow-l">{label}</span>
+      <span className="brow-v"><b className="num">{value}</b>{sub}</span>
+      <span className="brow-t" role="img" aria-label={aria || `${label}: ${value}`}>
+        {segs.map((x, k) => <span key={k} style={{ width: w(x.v, max), background: x.c }} />)}
+      </span>
+    </>
+  );
+  return onPick
+    ? <button type="button" className={'brow' + (on ? ' on' : '')} aria-pressed={!!on} onClick={onPick}>{body}</button>
+    : <div className="brow">{body}</div>;
+}
+
+/** Status breakdown: one bar row per status (count, share, change); rows are tappable when onPick is given. */
 export function Breakdown({ segs, total, sel, onPick }) {
   return (
-    <>
-      <div className="sbar" aria-hidden="true">{segs.map((x) => <span key={x.id} style={{ width: (total ? x.n / total * 100 : 0).toFixed(2) + '%', background: x.c }} />)}</div>
-      <div className="legs">
-        {segs.map((x) => (
-          onPick ? (
-          <button key={x.id} type="button" className={'leg' + (sel === x.id ? ' on' : '')} aria-pressed={sel === x.id} onClick={() => onPick(x.id)}>
-            <i style={{ background: x.c }} />
-            <span>{x.label}</span>
-            <span className="n num">{x.n.toLocaleString('en-IN')}</span>
-            <span className="p num">{total ? (x.n / total * 100).toFixed(1) + '%' : '—'}</span>
-            <span className="c"><Chg c={x.chg} /></span>
-          </button>
-          ) : (
-          <div key={x.id} className="leg leg--static">
-            <i style={{ background: x.c }} />
-            <span>{x.label}</span>
-            <span className="n num">{x.n.toLocaleString('en-IN')}</span>
-            <span className="p num">{total ? (x.n / total * 100).toFixed(1) + '%' : '—'}</span>
-            <span className="c"><Chg c={x.chg} /></span>
-          </div>
-          )
-        ))}
-      </div>
-    </>
+    <div className="brows brows--x">
+      {segs.map((x) => (
+        <BarRow key={x.id} label={x.label} value={x.n.toLocaleString('en-IN')} max={total} segs={[{ v: x.n, c: x.c }]}
+          sub={<><span className="brow-p num">{total ? (x.n / total * 100).toFixed(1) + '%' : '—'}</span><span className="brow-c"><Chg c={x.chg} /></span></>}
+          on={sel === x.id} onPick={onPick ? () => onPick(x.id) : null} />
+      ))}
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { navigate } from '@/lib/router.js';
 import { hasVisibility, isVisible, profileActions, visKey } from '@/hooks/useProfile.js';
 import { lastTab, stepOf, tabOf } from './ProfileTabs.jsx';
@@ -77,11 +77,12 @@ function SectionForm({ sectionKey, section, ui, vis0 }) {
     <>
       <div className="pf-form">
         {section.fields.map((f, i) => (
-          <div key={f.label} className={`pf-field${f.kind === 'long' ? ' pf-field--wide' : ''}${f.label in vis ? ` pf-vcard${vis[f.label] ? '' : ' is-hidden'}` : ''}`}>
+          <Fragment key={f.label}>{sectionKey === 'professional' && f.kind === 'file' && section.fields.findIndex((x) => x.kind === 'file') === i && <h3 className="pf-field--wide pf-subh">Document Upload</h3>}
+          <div className={`pf-field${f.kind === 'long' ? ' pf-field--wide' : ''}${f.label in vis ? ` pf-vcard${vis[f.label] ? '' : ' is-hidden'}` : ''}`}>
             <label htmlFor={idOf(i)}>{f.label}{f.kind === 'locked' && <span className="muted"> · cannot be changed</span>}</label>
             <FieldInput f={f} i={i} value={values[f.label]} onChange={(v) => set(f.label, v)} />
             {f.label in vis && <VisToggle name={f.label} on={vis[f.label]} onChange={(v) => setV(f.label, v)} />}
-          </div>
+          </div></Fragment>
         ))}
       </div>
       <p className="muted sm pf-formnote">Some important changes need Platform Admin approval; until then users see the previously verified details.</p>

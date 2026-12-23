@@ -5,18 +5,6 @@ import { serviceMessage } from '@/hooks/useAvailability.js';
 import PlannedUnavailability from './PlannedUnavailability.jsx';
 import { DND_MESSAGE } from './DndBanner.jsx';
 
-// Online/Offline: a pill holding a large slider (ON = green).
-function StatusSwitch({ label, on, onClick, disabled, title }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} title={title}
-      onClick={onClick} aria-disabled={disabled || undefined}
-      className={`ac-tpill ac-tpill--status${on ? ' is-on' : ''}${disabled ? ' is-disabled' : ''}`}>
-      <span className="ac-tpill__track ac-tpill__track--lg" aria-hidden="true"><span className="ac-tpill__knob" /></span>
-      <span>{label}</span>
-    </button>
-  );
-}
-
 // Instant Call / Instant Chat / DND: icon + label above a small slider (ON = gold; DND ON = violet).
 function PillSwitch({ label, text, short, icon, on, onClick, disabled, title, dnd }) {
   return (
@@ -33,15 +21,10 @@ function PillSwitch({ label, text, short, icon, on, onClick, disabled, title, dn
 }
 
 // Availability controls in the Home sticky header (AD-04 – AD-09, AD-74):
-// Online/Offline, Instant Call, Instant Chat, DND, and Planned Unavailability.
+// Instant Call, Instant Chat, DND and Planned Unavailability. Online/Offline is automatic (lib/presence.js) and shown
+// as the dot on the header avatar, so it has no switch here.
 // Same state (useAvailability) and the same rules as the former Availability card.
 export default function AvailabilityControls({ a, ui }) {
-  const online = a.mode === 'online';
-  // Status is locked while DND is on (AD-07); after DND is turned off no status is chosen (AD-08).
-  const toggleStatus = () => {
-    if (a.dnd) return ui.toast('Turn DND off first.');
-    online ? a.setOffline() : a.setOnline();
-  };
   // Switch Instant Call or Chat and confirm the new state (each service on its own).
   const toggleService = (service) => () => {
     if (a.dnd) return ui.toast('Turn DND off first.');
@@ -53,7 +36,7 @@ export default function AvailabilityControls({ a, ui }) {
   const toggleDnd = () => {
     if (a.dnd) {
       a.toggleDnd();
-      ui.toast('DND off — choose Online or Offline to resume.');
+      ui.toast('DND off — new requests can arrive again.');
       return;
     }
     if (hasActiveSession()) return ui.toast('Finish your ongoing Instant Call or Chat before turning on DND.');
@@ -78,17 +61,13 @@ export default function AvailabilityControls({ a, ui }) {
         onCancelPeriod={() => { a.setPlanned(null); close(); ui.toast('Planned Unavailability cancelled'); }} />
     ),
   });
-  const statusLabel = online ? 'Online' : 'Offline';
   const plannedTitle = a.pu
-    ? `Planned Unavailability · ${fmtDate(new Date(`${a.pu.start}T00:00`))} – ${fmtDate(new Date(`${a.pu.end}T00:00`))}`
+    ? `Planned Unavailability · ${fmtDate(new Date(`${a.pu.start}T00:00`))}${a.pu.startTime ? ` ${a.pu.startTime}` : ''} – ${fmtDate(new Date(`${a.pu.end}T00:00`))}${a.pu.endTime ? ` ${a.pu.endTime}` : ''}${a.pu.startTime ? '' : ' (all day)'}`
     : 'Planned Unavailability';
   const tip = (base, sub) => (sub ? `${base} — ${sub}` : base);
 
   return (
     <div className="ac-topbar__controls" role="group" aria-label="Availability" title={a.note}>
-      <StatusSwitch label={statusLabel} on={online} onClick={toggleStatus} disabled={a.dnd}
-        title={a.mode === null ? 'Choose Online or Offline' : `${statusLabel} — click to go ${online ? 'Offline' : 'Online'}`} />
-      <span className="ac-topbar__rule" aria-hidden="true" />
       <PillSwitch label="Instant Call" short="Call" icon="phone" on={a.call} onClick={toggleService('call')} disabled={a.dnd} title={tip('Instant Call', a.callSub)} />
       <PillSwitch label="Instant Chat" short="Chat" icon="chat" on={a.chat} onClick={toggleService('chat')} disabled={a.dnd} title={tip('Instant Chat', a.chatSub)} />
       <PillSwitch label="DND" text="DND Mode" short="DND" icon="moon" on={a.dnd} onClick={toggleDnd} dnd title="DND (Do Not Disturb)" />

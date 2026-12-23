@@ -3,6 +3,7 @@ import { liveWindows } from '@/data/mockAnalytics.js';
 import { chg, dl, hm, inB, n, row, wd, dateOf } from '@/lib/analytics.js';
 import { C, LineChart } from './AnalyticsCharts.jsx';
 import Chg, { Stat, prevTxt } from './Metric.jsx';
+import { BarRow } from './AnalyticsTable.jsx';
 import RowChevron from '@/components/ui/RowChevron.jsx';
 
 // Live sessions (AD-145): sessions, participants, comments and peak viewers from the Live module's past
@@ -55,6 +56,16 @@ export default function AnalyticsLive({ D, P, cur = '' }) {
         <Stat name="Peak viewers" val={lL.length ? n(lPeak(lL)) : '—'} chg={lL.length ? chg(lPeak(lL), lLP.length ? lPeak(lLP) : null) : null} sub="Highest concurrent in one session" />
       </div>
       <div className="block">
+        {lL.length > 0 && (
+          <div className="bblk">
+            <h3 className="bt">Participants per session</h3>
+            <div className="brows">
+              {lL.slice().reverse().map((x) => (
+                <BarRow key={x.id} label={x.title} value={n(x.participants)} max={Math.max(...lL.map((y) => y.participants))} segs={[{ v: x.participants, c: C.pri }]} />
+              ))}
+            </div>
+          </div>
+        )}
         <h3 className="bt bt-gap">Sessions in this period</h3>
         {!lL.length ? <div className="empty">No live sessions {P.word} (previous period: {lLP.length}).</div> : (
           <div className="list">

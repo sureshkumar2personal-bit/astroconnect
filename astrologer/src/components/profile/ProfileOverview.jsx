@@ -70,54 +70,47 @@ function Chips({ items, alt }) {
   return <span className="pf-chips">{items.map((t) => <span key={t} className={`pf-chip${alt ? ' pf-chip--alt' : ''}`}>{t}</span>)}</span>;
 }
 
-const EXPERTISE = [
-  ['Astrology types', 'Systems you practise'],
-  ['Specializations', 'Life areas you advise on'],
-  ['Expertise areas', 'Specific services and methods'],
-  ['Consultation languages', 'Languages you consult in'],
-];
+function IntroVideo({ value }) {
+  if (!isEmpty(value)) return <FileValue value={value} />;
+  return (
+    <div className="pf-drop">
+      <span className="pf-drop__ic"><Icon name="live" size={22} stroke={1.7} /></span>
+      <div className="pf-drop__t"><b>Introduction video · optional</b><span className="muted sm">A short introduction helps visitors get to know you before a consultation.</span></div>
+      <button type="button" className="btn btn-o sm" onClick={() => navigate('/profile/professional')}><Icon name="paperclip" size={15} />Upload video</button>
+    </div>
+  );
+}
 
 function SectionView({ k, s, ui, ctx, pick }) {
   const pend = (label) => label in s.pending;
   const fields = s.sections[k]?.fields || [];
   if (k === 'personal' || k === 'professional') {
-    const certReview = s.verification.find((v) => v.label === 'Certificate verification');
-    return fields.map((f) => (
-      <Row key={f.label} label={f.label} pending={pend(f.label)}>
-        {f.kind === 'file' ? <FileValue value={f.value} /> : (
-          <span className={isEmpty(f.value) ? 'muted' : 'pf-val'}>
-            {isEmpty(f.value) ? 'Not added' : f.label === 'Years of Experience' && /^\d+$/.test(f.value.trim()) ? `${f.value.trim()} years` : f.value}
-          </span>
-        )}
-        {f.label === 'Certifications' && certReview && certReview.status !== 'Approved' && (
-          <button type="button" className="pf-linkbtn" onClick={() => pick('verification')}>Certificate {certReview.status.toLowerCase()} · see Verification Documents</button>
-        )}
-      </Row>
-    ));
-  }
-  if (k === 'expertise') {
-    return EXPERTISE.map(([label, hint], i) => {
-      const f = fields.find((x) => x.label === label);
-      return <Row key={label} label={label} hint={hint} pending={pend(label)}><Chips items={list(f?.value)} alt={i === 3} /></Row>;
-    });
-  }
-  if (k === 'media') {
-    return fields.map((f) => {
-      if (f.label === INTRO) {
-        return (
-          <Row key={f.label} label="Introduction Video" hint={<span className="pf-optional">Optional</span>}>
-            {isEmpty(f.value) ? (
-              <div className="pf-drop">
-                <span className="pf-drop__ic"><Icon name="live" size={22} stroke={1.7} /></span>
-                <div className="pf-drop__t"><b>Not uploaded</b><span className="muted sm">A short introduction helps visitors get to know you before a consultation.</span></div>
-                <button type="button" className="btn btn-o sm" onClick={() => navigate('/profile/media')}><Icon name="paperclip" size={15} />Upload video</button>
-              </div>
-            ) : <FileValue value={f.value} />}
+    const info = k === 'professional' ? fields.filter((f) => f.kind !== 'file') : fields;
+    const docs = k === 'professional' ? fields.filter((f) => f.kind === 'file') : [];
+    return (
+      <>
+        {info.map((f) => (
+          <Row key={f.label} label={f.label} pending={pend(f.label)}>
+            {f.kind === 'file' ? <FileValue value={f.value} /> : f.label === 'Specialization' ? <Chips items={list(f.value)} /> : (
+              <span className={isEmpty(f.value) ? 'muted' : 'pf-val'}>{isEmpty(f.value) ? 'Not added' : f.value}</span>
+            )}
           </Row>
-        );
-      }
-      return <Row key={f.label} label={f.label} pending={pend(f.label)}><FileValue value={f.value} ok={f.label === 'Profile Photo' ? 'Uploaded' : 'On file'} /></Row>;
-    });
+        ))}
+        {docs.length > 0 && (
+          <Row label="Document Upload">
+            <ul className="pf-docs">
+              {docs.map((f) => (
+                <li key={f.label} className="pf-docs__i">
+                  {f.label === INTRO ? <IntroVideo value={f.value} /> : (
+                    <><span className="pf-docs__l">{f.label}</span><FileValue value={f.value} ok="On file" />{pend(f.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}</>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Row>
+        )}
+      </>
+    );
   }
   if (k === 'verification') return <VerificationCard s={s} ui={ui} />;
   return <ServiceList ctx={ctx} />;
@@ -135,8 +128,6 @@ function ProfileHeader({ s, pick }) {
       <div className="pf-head__id">
         <h2 className="pf-name">{name}</h2>
         <div className="pf-meta">
-          <span className="muted">Astrologer ID <b className="pf-idv">{s.id}</b></span>
-          <span className="pf-sep" aria-hidden="true" />
           {!s.verified && <span className="pf-pill pf-pill--off">Not verified</span>}
         </div>
       </div>
@@ -144,7 +135,7 @@ function ProfileHeader({ s, pick }) {
         <div className="pf-comp__row"><span>Profile completion</span><b>{pct}%</b></div>
         <div className="pf-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion"><span style={{ width: `${pct}%` }} /></div>
         {introMissing && (
-          <button type="button" className="pf-linkbtn" onClick={() => pick('media')}>
+          <button type="button" className="pf-linkbtn" onClick={() => navigate('/profile/professional')}>
             {missing.length === 1 ? 'Add an introduction video to finish' : 'Add an introduction video'}
           </button>
         )}
@@ -187,8 +178,6 @@ export default function ProfileOverview({ s, ui, ctx, editKey }) {
     else setViewTab(key);
   };
   const pending = Object.keys(s.pending);
-  const review = s.verification.filter((v) => v.status !== 'Approved').length;
-  const flags = review ? { documents: `${review} item${review > 1 ? 's' : ''} under review` } : {};
   const group = groupOf(current);
 
   return (
@@ -201,7 +190,7 @@ export default function ProfileOverview({ s, ui, ctx, editKey }) {
             <PendingTag id="AP-04-02 which changes need approval" /></span>
         </div>
       )}
-      <ProfileTabs current={current} onPick={pick} flags={flags} />
+      <ProfileTabs current={current} onPick={pick} />
 
       {editKey ? (
         <ProfileEdit sectionKey={editKey} s={s} ui={ui} ctx={ctx} />

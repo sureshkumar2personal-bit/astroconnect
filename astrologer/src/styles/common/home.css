@@ -975,3 +975,19 @@
 .sw-mcall .sw-cc > span { width: 48px; height: 48px; }
 .sw-mcall .sw-cc.on > span { background: #f6e7c8; color: #2b1e0f; }
 .sw-mcall .sw-cc--end > span { background: #d0442f; color: #fff; }
+/* Planned Unavailability dialog: All day toggle and the date / time grid (two columns, one on phones). */
+.pu-allday { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; cursor: pointer; margin-bottom: 4px; }
+.pu-allday input { width: 16px; height: 16px; accent-color: var(--accent); }
+@media (max-width: 480px) { .tq-dialog .grid2 { grid-template-columns: 1fr; } }
+
+/* App top bar on every page: page title headers sit below it, not under it. */
+.tq .mtop { position: static; margin-top: 0; }
+
+/* Automatic presence dot on the header avatar (lib/presence.js): green + soft pulse = Online, grey = Offline. */
+.ac-profile__avatar { position: relative; }
+.ac-presence { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%;
+  background: #9a9a9a; box-shadow: 0 0 0 2px var(--card, #fff); }
+.ac-presence.is-on { background: #22a559; }
+.ac-presence.is-on::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22a559; animation: ac-presence-pulse 2.4s ease-out infinite; }
+@keyframes ac-presence-pulse { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(2.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ac-presence.is-on::after { animation: none; display: none; } }

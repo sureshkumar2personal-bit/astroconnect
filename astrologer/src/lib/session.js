@@ -1,4 +1,5 @@
 import { signOutToGateway } from './gatewaySession.js';
+import { goOfflineForLogout } from './presence.js';
 
 const SESSION_KEY = 'ac-session';
 const AVAIL_KEY = 'ac-availability';
@@ -15,6 +16,7 @@ export const loadAvailability = () => safe(() => JSON.parse(localStorage.getItem
 export const saveAvailability = (state) => safe(() => localStorage.setItem(AVAIL_KEY, JSON.stringify(state)));
 
 export function logout() {
+  goOfflineForLogout(); // presence goes Offline before leaving
   safe(() => sessionStorage.removeItem(SESSION_KEY));
   signOutToGateway();
 }

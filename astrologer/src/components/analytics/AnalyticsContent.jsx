@@ -4,6 +4,7 @@ import { postDetail } from '@/data/mockAnalytics.js';
 import { chg, dl, n, pct, row, wd, dateOf } from '@/lib/analytics.js';
 import { C, LineChart } from './AnalyticsCharts.jsx';
 import { Stat, prevTxt } from './Metric.jsx';
+import { BarRow } from './AnalyticsTable.jsx';
 import RowChevron from '@/components/ui/RowChevron.jsx';
 
 // Content performance (AD-145): posts published in the period with lifetime views, likes and comments,
@@ -98,6 +99,14 @@ export default function AnalyticsContent({ D, P, s, cur = '' }) {
             </select>
           </label>
         </div>
+        {fl.length > 0 && (
+          <div className="bblk">
+            <h3 className="bt">Views by post</h3>
+            <div className="brows">
+              {fl.map((p) => <BarRow key={p.id} label={p.title} value={n(p.views)} max={Math.max(...fl.map((y) => y.views))} segs={[{ v: p.views, c: C.pri }]} />)}
+            </div>
+          </div>
+        )}
         <div className="chead"><span /><span>Post</span><span>Audience</span><span className="r">Views</span><span className="r">Likes</span><span className="r">Comments</span><span className="r">Engagement</span><span /></div>
         {!fl.length && <div className="empty empty--top">{posts.length ? `No posts of this type ${P.word}.` : `No posts were published ${P.word}.`}</div>}
         {fl.map((p) => {

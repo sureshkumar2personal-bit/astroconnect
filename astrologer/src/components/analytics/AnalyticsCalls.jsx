@@ -3,7 +3,7 @@ import { analyticsActions } from '@/hooks/useAnalytics.js';
 import { HIDDEN_CHG, chg, dl, hm, inB, n, pct, r, row } from '@/lib/analytics.js';
 import { BarChart, C } from './AnalyticsCharts.jsx';
 import Chg, { Stat, prevTxt } from './Metric.jsx';
-import { DataTable, Pill, SLAB, TableFoot, usePager } from './AnalyticsTable.jsx';
+import { DataTable, Pill, SLAB, TableFoot, usePager, BarLegend, BarRow } from './AnalyticsTable.jsx';
 
 // Instant Call & Chat (AD-145): one record per request in the call history. Accepted requests start a
 // session; a completed session is an accepted one that ran. Hover a day for its numbers; click it to list
@@ -38,7 +38,7 @@ export default function AnalyticsCalls({ D, P, s, cur = '' }) {
     };
   };
 
-  const acc = (name, x, c) => ({ name, c, rate: pct(x.acc, x.req), w: (x.req ? x.acc / x.req * 100 : 0).toFixed(1) + '%', note: `${x.acc} of ${x.req} accepted · ${x.dec} declined · ${x.nr} not responded · ${x.done} completed (${pct(x.done, x.acc)} of accepted)` });
+  const acc = (name, x, c) => ({ name, c, x, rate: pct(x.acc, x.req), w: (x.req ? x.acc / x.req * 100 : 0).toFixed(1) + '%', note: `${x.acc} of ${x.req} accepted · ${x.dec} declined · ${x.nr} not responded · ${x.done} completed (${pct(x.done, x.acc)} of accepted)` });
   const accs = [...(f === 'all' ? [acc('All requests', IC, C.pri)] : []), ...show.map((v) => acc(v[1], stat(iL, v[0]), v[2]))];
   const sC = stat(iL, 'call'), sH = stat(iL, 'chat'), pC = stat(iLP, 'call'), pH = stat(iLP, 'chat');
   const avg = (x) => (x.done ? (x.mins / x.done).toFixed(1) + ' min' : '—');
@@ -81,11 +81,12 @@ export default function AnalyticsCalls({ D, P, s, cur = '' }) {
         </div>
         <div>
           <h3 className="bt">Acceptance rate</h3>
-          <div className="acc">
+          <BarLegend items={[['Completed', C.pri], ['Accepted, not completed', 'color-mix(in srgb, ' + C.pri + ' 42%, transparent)']]} />
+          <div className="brows">
             {accs.map((a) => (
-              <div key={a.name}>
-                <div className="al"><span className="al-n"><i className="sw" style={{ background: a.c }} />{a.name}</span><b className="num">{a.rate}</b></div>
-                <div className="pbar"><span style={{ width: a.w, background: a.c }} /></div>
+              <div key={a.name} className="acc-r">
+                <BarRow label={a.name} value={a.rate} max={a.x.req} aria={a.name + ' acceptance ' + a.rate}
+                  segs={[{ v: a.x.done, c: a.c }, { v: a.x.acc - a.x.done, c: 'color-mix(in srgb, ' + a.c + ' 42%, transparent)' }]} />
                 <div className="acc-n">{a.note}</div>
               </div>
             ))}

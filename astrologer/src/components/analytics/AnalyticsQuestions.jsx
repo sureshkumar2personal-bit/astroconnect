@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { chg, dl, hm, inB, n, pct } from '@/lib/analytics.js';
 import { C, Detail } from './AnalyticsCharts.jsx';
 import { Stat, prevTxt } from './Metric.jsx';
-import { Breakdown, DataTable, Pill, SLAB, TableFoot, usePager } from './AnalyticsTable.jsx';
+import { BarLegend, BarRow, Breakdown, DataTable, Pill, SLAB, TableFoot, usePager } from './AnalyticsTable.jsx';
 
 // Text Questions (AD-145): received, answered (Answered and Completed are one status, counted once),
 // pending, expired unanswered and the answer rate. Tap a status — or a day in the breakdown — to list
@@ -57,7 +57,11 @@ export default function AnalyticsQuestions({ D, P, cur = '' }) {
         <div>
           <h3 className="bt">Answer rate</h3>
           <div className="rate"><b className="num">{pct(QC.ans, QC.rec)}</b><span className="muted">{QC.ans} of {QC.rec} received questions answered · previous {pct(QP.ans, QP.rec)}</span></div>
-          <div className="pbar" role="img" aria-label={'Answer rate ' + pct(QC.ans, QC.rec)}><span style={{ width: (QC.rec ? QC.ans / QC.rec * 100 : 0).toFixed(1) + '%', background: C.pri }} /></div>
+          <BarLegend items={[['Answered', C.pri], ['Pending', C.sec]]} />
+          <div className="brows">
+            <BarRow label="Total questions received" value={n(QC.rec)} max={QC.rec} aria={'Answer rate ' + pct(QC.ans, QC.rec)}
+              segs={[{ v: QC.ans, c: C.pri }, { v: QC.pen, c: C.sec }]} />
+          </div>
         </div>
         <div>
           <h3 className="bt">Status breakdown</h3>
