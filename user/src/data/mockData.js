@@ -155,3 +155,5 @@ export const AVATARS={
 11:{skin:'#b57a48',shade:'#a16a3c',hair:'#181210',style:'short',beard:'short',tilak:true,outfit:'#c9632a',bg:['#9b7be0','#5a3da6']},
 12:{female:true,skin:'#d4a06a',shade:'#c18d58',hair:'#2b1d17',style:'bun',beard:'none',bindi:true,outfit:'#2f7f6f',bg:['#e48fa6','#a8456a']},
 13:{skin:'#a46a3c',shade:'#915a31',hair:'#1a1411',style:'wavy',beard:'mustache',glasses:true,outfit:'#2d4a7a',bg:['#6bbd8e','#2f7a58']}};
+// A recent answer that waits for a rating (Needs Your Attention on Home). Added once to saved demo data too, see migrate() in AppContext.
+export const SAMPLE_ACT={id:21,type:'Question',kind:'General',astro:1,who:'Arvind Nair',when:'Yesterday',title:'Which month is better to start my own consultancy work?',submittedAt:Date.now()-2*86400000,openedAt:Date.now()-2*86400000+10000,answeredAt:Date.now()-86400000,answer:'May looks steadier than March for a new start. Use the weeks before it to line up your first two clients, and keep your present income until then.',paid:99,camp:'Career & Education'};

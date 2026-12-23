@@ -462,9 +462,8 @@ body.no-scroll{overflow:hidden}
 .aa-root .av{overflow:hidden}
 .aa-root .av img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
 .aa-root .astro-card .ac-flag{position:absolute;top:10px;right:38px}
-.aa-root .astro-card .ac-flag .pill{padding:2px 9px;font-size:11.5px}
 .aa-root .astro-card .ac-head{padding-right:0}
-.aa-root .astro-card .ac-id{padding-right:150px}
+.aa-root .astro-card .ac-id{padding-right:90px}
 .aa-root .astro-card .ac-flag{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .aa-root .astro-card .ac-flag small{font-size:12px;white-space:nowrap}
 .aa-root .astro-card .ac-id b{white-space:normal;overflow:visible;line-height:1.25}
@@ -574,3 +573,16 @@ body.no-scroll{overflow:hidden}
   .aa-root .tab{flex:0 0 auto;padding:9px 12px}
 }
 @media (min-width:860px){.aa-root .detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* One payment for Ask Anything and the picked campaign */
+.aa-root .ap-total{margin-top:14px}
+.aa-root .ap-total .summary{border-top:0;padding-top:0}
+/* Small cards: a little more room under the Subscribed ribbon */
+.aa-root .astro-card:has(> .ar-plan){padding-top:36px !important}
+/* A question or slot opened from a link stops below the fixed top bar */
+.aa-root .row{scroll-margin-top:110px}
+/* Row opened from Home: the list clips an outer glow, so it is drawn inside the row */
+.aa-root .row.focus-flash{position:relative;animation:none;box-shadow:none}
+.aa-root .row.focus-flash::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:4px;box-shadow:inset 0 0 0 3px #f6c244,inset 0 0 24px rgba(246,194,68,.45);animation:aa-flash 3.2s ease-out 1}
+@keyframes aa-flash{0%,55%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.aa-root .row.focus-flash::after{animation:none}}

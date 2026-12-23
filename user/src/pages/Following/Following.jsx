@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import AstroRibbons from "../../components/AstroRibbons/AstroRibbons";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { useSavedAstros, toggleSavedAstro } from "../../data/savedAstroStore";
 import { rateOf } from "../../data/instantRates";
@@ -11,8 +12,6 @@ import { useGoBack } from "../../components/BackButton/BackButton";
 const Star = () => (<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" /></svg>);
 const REL_FILTERS = ["All", "Following", "Subscribed", "Saved", "Following & Subscribed"];
 const EMPTY_F = { status: "all", rating: "all", spec: "all", lang: "all", exp: "all", rel: "All" };
-// Follow, Subscribe and Save are independent: the label lists every relationship that is active.
-const relOf = (a) => [a.saved ? "Saved" : "", a.sub ? "Subscribed" : "", a.fol ? "Following" : ""].filter(Boolean).join(" · ");
 
 // My Astrologers: "Your Astrologers" (followed, subscribed and/or saved, each shown once) and "Recommended for You" (everyone else).
 // Following, subscribing and saving are separate states, so any of them moves a card between the two sections at once.
@@ -70,6 +69,7 @@ function Following() {
     const reason = rec ? reasonOf(a) : "";
     return (
       <article key={a.id} className={"fa-card" + (rec ? " rec" : "")} aria-label={a.name}>
+        <AstroRibbons tier={a.sub ? a.tierText : ""} following={a.fol} />
         <div className="fa-top">
           <button className="fa-ph" onClick={a.open} aria-label={"View profile of " + a.name}><AstroAvatar id={a.id} size={64} name={a.name} /><i className={"fa-dot" + (online ? (a.avail === "Busy" ? " busy" : " on") : "")} /></button>
           <div className="fa-id">
@@ -81,12 +81,11 @@ function Following() {
         </div>
         <div className="fa-line">
           <span className={"fa-st" + (online ? (a.avail === "Busy" ? " busy" : " on") : "")}>{a.avail}</span>
-          {rec ? (reason ? <span className="fa-reason">{reason}</span> : null) : <span className={"fa-rel " + (a.sub ? "sub" : a.fol ? "fol" : "sav")}>{relOf(a)}</span>}
+          {rec ? (reason ? <span className="fa-reason">{reason}</span> : null) : a.saved ? <span className="fa-rel">Saved</span> : null}
         </div>
         <div className="fa-lang">{a.langList.join(", ")}</div>
         <div className="fa-tags">{a.expertise.slice(0, 3).map((t) => (<span key={t}>{t}</span>))}{a.isNew ? <span className="new">New</span> : null}</div>
         <div className="fa-price">{"Call ₹" + rateOf(a.id, "call") + "/min · Chat ₹" + rateOf(a.id, "chat") + "/min"}<small>{" · min 5 min"}</small></div>
-        {!rec && a.sub ? <div className="fa-plan">{a.tierText + " plan · until " + a.until}</div> : null}
         <div className="fa-acts">
           {rec ? (
             <>
@@ -138,7 +137,6 @@ function Following() {
       ) : null}
 
       <section aria-label="Your Astrologers">
-        <h2 className="fa-h2">Your Astrologers<span className="fa-cnt">{yours.length}</span></h2>
         {yours.length ? <div className="fa-grid">{yours.map((a) => card(a, false))}</div> : (
           <div className="fa-empty">
             <span className="fa-eico" aria-hidden="true">✦</span>

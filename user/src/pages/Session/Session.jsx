@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect, useState } from "react";
 import { useApp, cssToStyle } from "../../context/AppContext";
+import WalletPay from "../../components/WalletPay/WalletPay";
 import "./Session.css";
 
 function Session() {
@@ -81,16 +82,9 @@ function Session() {
         <section className="card ss-box">
           <h2 className="u-28">{app.reqName}{" accepted your request"}</h2>
           <p className="u-30">{"Pay the full package ("}{app.reqPkg}{") to start the session. The Wallet balance is ₹"}{app.wallet}{"."}</p>
-          <span className="u-13">Pay with</span>
-          <div className="u-12">
-            {app.payChips.map((c, i1) => (
-              <Fragment key={i1}>
-                <button className={c.cls} onClick={c.go}>{c.label}</button>
-              </Fragment>
-            ))}
-          </div>
+          <WalletPay price={app.reqPrice} />
           <div className="ss-row">
-            <button className="btn-p" onClick={app.payStart}>Pay &amp; start</button>
+            <button className="btn-p wp-pay" disabled={app.walletNow < app.reqPrice} onClick={app.payStart}>Pay &amp; start</button>
             <button className="btn-g" onClick={app.cancelReq}>Cancel</button>
           </div>
         </section>
@@ -126,7 +120,7 @@ function Session() {
             <div className="ss-ext" role="alert">
               <span>{"Your package ends in under a minute. Pay for the next package ("}{app.pkgLabel}{") before it ends to continue the same session; otherwise it ends automatically."}</span>
               <button className="btn-p" onClick={app.extend}>Extend session</button>
-              <span className="u-13">{app.payModeText}</span>
+              <span className="u-13">Paid from your Wallet</span>
             </div>
           ) : null}
           <div className="ss-row">

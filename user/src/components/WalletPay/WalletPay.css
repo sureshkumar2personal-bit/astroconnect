@@ -1,0 +1,9 @@
+/* The Wallet row and "Recharge now" on every payment screen (also used by the Text Questions payment window) */
+:root .sky .wp { display:flex; flex-direction:column; gap:8px; margin:8px 0; }
+:root .sky .wp-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; min-height:52px; padding:10px 16px; border-radius:14px; border:1px solid var(--acc2); background:color-mix(in srgb, rgb(var(--gl)) 16%, var(--glass-base)); color:var(--ink); }
+:root .sky .wp-box.low { border-color:rgba(var(--ln),.25); }
+:root .sky .wp-box span { color:var(--muted); font-size:15px; }
+:root .sky .wp-low { margin:0; font-size:15px; color:var(--red); }
+:root .sky .wp-link { min-height:44px; padding:0 4px; border:0; background:none; color:var(--acc); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
+:root .sky .wp-link:focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:6px; }
+:root .sky .wp-pay:disabled { opacity:.5; cursor:not-allowed; } /* Pay buttons while the balance is low */

@@ -126,3 +126,15 @@ No new per-tier rules were invented: only the question counts and the existing p
 The post and live counting code and its imports were removed. Offers stay on the Offers tab and bought offers stay in My Benefits.
 
 **Tested (Orca):** build passes; Silver dialog shows the five rows above, only a Close button, no "left", "unlocked", offers text or sideways scroll. **Not tested:** Gold and Platinum text after this change (the browser tab stopped answering; the text is the same lookup of the plan's question count), phone width.
+
+## 2h. Later change: new open layout (2026-12-23)
+
+**Request (user, with a picture):** use the layout and spacing of the picture with our own content, less text, not crowded.
+
+**Change:** the dialog is 560 px wide with sections split by thin lines: title and status; astrologer photo, name and specialization; price and plan; Plan Benefits with ticks; Start Date, Valid Until, Auto-renew, Amount Paid in two columns; Subscription ID and Close. "Valid Until" reads "Next Renewal" when auto-renew is on, and "Ended On" for an ended plan. The benefits are the same five as in 2g with shorter text. The picture's Unlimited Chat, Priority Consultation and Special Discounts are not used, because no approved rule gives them.
+
+**Files:** `user/src/pages/Perks/SubDetails.jsx`, `SubDetails.css` (new), `Perks.jsx`.
+
+**Tested (Orca, on a copy of the demo data):** build passes; Silver, Gold and Platinum show 1, 3 and 4 questions; auto-renew on and off; Close; light and dark; 390 px. No sideways scroll. It fits a tall window; on a phone or a shorter window it scrolls inside. Expired and Cancelled were loaded by the test, because View Details is offered only for active plans. **Not tested:** tablet width, screen reader.
+
+**Renamed the same day:** "Special Occasion Predictions" is now "Special Event Predictions" ("Festivals, full moon and new moon"), to match the Special Events category in Contents. Seen in the dialog at 390 px, on one line.

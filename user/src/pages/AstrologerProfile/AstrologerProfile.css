@@ -351,106 +351,23 @@
 
 :root .astrologer-profile-page .ap-service-btn {
   width: 100%;
+  padding-left: 10px;
+  padding-right: 10px;
   text-align: center;
+  white-space: nowrap;
 }
 
-/* Packages + Live Sessions Band */
-:root .astrologer-profile-page .ap-band-grid {
-  display: grid;
-  grid-template-columns: 8fr 4fr;
-  gap: 24px;
-  align-items: stretch;
+:root .astrologer-profile-page .ap-service-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-:root .astrologer-profile-page .ap-band-main .ap-section-title,
-:root .astrologer-profile-page .ap-band-side .ap-section-header {
-  min-height: 32px;
-  display: flex;
-  align-items: center;
-}
-
-:root .astrologer-profile-page .ap-pkgs-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  flex: 1 1 auto;
-}
-
-@media (max-width: 900px) {
-  :root .astrologer-profile-page .ap-band-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  :root .astrologer-profile-page .ap-pkgs-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-:root .astrologer-profile-page .ap-pkg-card {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-:root .astrologer-profile-page .ap-pkg-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--em);
-}
-
-:root .astrologer-profile-page .ap-pkg-head-btn {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  width: fit-content;
-}
-
-:root .astrologer-profile-page .ap-pkg-head-btn:hover {
-  color: var(--acc);
-}
-
-:root .astrologer-profile-page .ap-pkg-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-:root .astrologer-profile-page .ap-pkg-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base));
-  border: 1px solid rgba(var(--ln), 0.2);
-  font-size: 14px;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s;
-}
-
-:root .astrologer-profile-page .ap-pkg-row:hover {
-  background: color-mix(in srgb, rgb(var(--gl)) 16%, var(--glass-base));
-  border-color: rgba(var(--ln2), 0.45);
-}
-
-:root .astrologer-profile-page .ap-pkg-price {
-  font-weight: 600;
-  color: var(--em);
-}
-
-:root .astrologer-profile-page .ap-pkgs-note {
+:root .astrologer-profile-page .ap-service-price {
   margin: 0;
-  font-size: 13px;
-  color: var(--subtle);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Live Sessions */

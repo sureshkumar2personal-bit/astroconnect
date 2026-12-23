@@ -53,3 +53,48 @@ Not tested: renewing a subscription (none ends within 7 days), a remedy that nee
 ## 5. Known limit
 
 The My Appointments page does not yet offer the new time or refund choice for these shared records; the choice is on Home.
+
+## 6. Update (2026-12-23): an answer opens in My Questions
+
+**Reason:** the user does not want the separate answer page from here. Home and My Questions used two different sample lists, so the answers on Home were not in My Questions.
+
+1. Tapping an "Answer from ..." row goes straight to My Questions, on the right page of the list, with that question open. The row does not expand on Home first; its arrow points right.
+2. The app's answered questions are now also listed in My Questions. Rating is optional ("Share your experience"). A rating or a dispute given there is saved and removes the row from Home.
+3. A row shows only while the answer can still be rated (7 days), as in My Questions.
+4. One sample answer was added (Arvind Nair, "Which month is better to start my own consultancy work?").
+
+Files (`user/src/`): `pages/Home/Home.jsx`, `Home.css`, `pages/TextQuestion/TextQuestion.jsx`, `askEngine.js`, `AskAstrologer.css`, `context/AppContext.jsx`, `data/mockData.js`.
+
+Tested in the browser (demo data restored): both rows open the right question (page 1 and page 2 of the list), Back returns to Home, Submit tapped twice saves one rating, a dispute, reload, dark mode, 390 px. `npm run build` passed.
+
+Not changed: the bell, My Activity and a remedy's "View consultation" still open the separate answer page.
+
+## 7. Update (2026-12-23): remedies row and highlighted rows
+
+**Reason:** the user does not want one remedy shown with "+3 more today"; and after a tap, the right row should be easy to find on the next page.
+
+1. One remedy due today: Home shows only that one, with **Mark as Completed** (or **Add photo proof**) and **View**.
+2. Two or more: one row, "3 remedies due today", with the astrologers' names. A tap opens the Remedies page with only those, the most followed first, and **Show all remedies**. This replaces point 3 in section 2.
+3. A due remedy card on the Remedies page has **Mark as Completed**, or **Add photo proof** on a final day that needs a photo.
+4. The "due today" number on the Remedies page now also counts remedies not started yet, as Home does.
+5. The row the user came for is scrolled into view and glows for about 3 seconds: the question in My Questions, the appointment in My Appointments, the plan in My Plans and the benefit in My Benefits. It uses the same highlight as notifications.
+
+Files (`user/src/`): `pages/Home/Home.jsx`, `Home.css`, `pages/Remedy/Remedy.jsx`, `Remedy.css`, `pages/TextQuestion/askEngine.js`, `AskAstrologer.css`, `pages/Perks/Perks.jsx`, `components/FocusRow/focusRow.js`, `context/AppContext.jsx`.
+
+Tested in the browser (demo data restored): 3, 2, 1 and 0 due, completed one at a time with a double tap; the photo day; two questions, two appointments and two benefits with the same name each highlight the right row; 390 px. `npm run build` passed.
+
+Not tested: smooth scrolling (the test tab draws no animation, so positions were checked with instant scrolling), and the plan row (no plan ends within 7 days).
+
+## 8. Update (2026-12-23): "Submit your question" opens the paid slot
+
+**Reason:** the button opened Purchased Slots, but the slot was not in that list, so the question could not be sent.
+
+1. One tap opens Purchased Slots with that slot open and highlighted. **Ask now** opens the question form.
+2. The app's paid slots are now listed in Purchased Slots, sorted by purchase date with the others.
+3. When the question is sent, the slot becomes Used, the question is in My Questions and the row leaves Home. This stays after a reload.
+
+Files (`user/src/`): `pages/Home/Home.jsx`, `context/AppContext.jsx`, `pages/TextQuestion/TextQuestion.jsx`, `askEngine.js`, `AskAstrologer.css`.
+
+Tested in the browser (demo data restored): open, send with a double tap (one question, one slot used), reload, Back, 390 px. `npm run build` passed. Not tested: a slot that expires while the page is open, a personal-question slot.
+
+Known limit: the sample slot has no transaction ID, so it shows "Not recorded".

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useApp, cssToStyle } from "../../context/AppContext";
 import heroImg from "../../assets/images/hero.jpg";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import AstroRibbons from "../../components/AstroRibbons/AstroRibbons";
 import HeroWheel from "../../components/HeroWheel/HeroWheel";
 import { astrologyUpdates, panchang } from "./homeData";
 import { useInstant } from "../Instant/InstantContext";
@@ -10,6 +11,7 @@ import { usePerkStore } from "../../data/perkStore";
 import { useTickets } from "../../data/supportStore";
 
 const PERK_NAMES = { 0: "Meenakshi Iyer", 1: "Arvind Nair", 3: "Karthik Subramanian" };
+import { rateOf, offersService, MIN_PREPAID } from "../../data/instantRates";
 import "./Home.css";
 
 const S = cssToStyle;
@@ -27,13 +29,13 @@ const ICONS = {
 const DAY_MS = 86400000;
 const VIS_LABEL = { "Followers Only": "Followers", "Subscribers Only": "Subscribers", Silver: "Silver members", Gold: "Gold members", Platinum: "Platinum members" };
 
-// One "Needs Your Attention" row: a summary line that expands inline to show the details and the action.
+// One "Needs Your Attention" row: a summary line that expands inline to show the details and the action, or opens its page at once (direct).
 // The body holds rows (label, value), a short text or a set of choices (new times).
 function AttentionItem({ item, open, onToggle }) {
-  const m = item.rem; // today's remedy: progress, its actions, and an arrow to the Remedies page
+  const m = item.rem; // today's remedy: progress and its actions
   return (
     <article className={"hm-att" + (open ? " open" : "")}>
-      <button className="hm-att-head" onClick={onToggle} aria-expanded={open}>
+      <button className="hm-att-head" onClick={item.direct || onToggle} aria-expanded={item.direct ? undefined : open}>
         <span className="hm-att-ico" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICONS[item.icon] || ICONS.q}</svg>
         </span>
@@ -43,7 +45,7 @@ function AttentionItem({ item, open, onToggle }) {
           <span className="hm-att-due">{item.badge}</span>
         </span>
         <span className={"hm-badge" + (item.urgent ? " hm-urgent" : "")}>{item.badge}</span>
-        <svg className="hm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+        <svg className={"hm-chev" + (item.direct ? " hm-chev-go" : "")} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
       </button>
       {open ? (
         <div className="hm-att-body">
@@ -58,10 +60,6 @@ function AttentionItem({ item, open, onToggle }) {
               <div className="hm-att-acts">
                 <button className="hm-act" onClick={m.needsProof ? m.open : m.done}>{m.needsProof ? "Add photo proof" : "Mark as Completed"}</button>
                 <button className="hm-link" onClick={m.open}>View</button>
-                <button className="hm-more" onClick={item.onAll} aria-label="Open all remedies">
-                  {item.more ? "+" + item.more + " more today" : "All remedies"}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </button>
               </div>
             </>
           ) : null}
@@ -105,8 +103,6 @@ function Home() {
   const left = (t) => { const d = inDays(t); return d <= 0 ? "Ends today" : d + (d === 1 ? " day left" : " days left"); };
   const dateOf = (t) => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const act = app.homeActions, rem = app.homeRemedies;
-  // One remedy only: the one the user has followed the most (most days completed). The arrow opens the Remedies page with all of them.
-  const topRem = rem.reduce((x, m) => (!x || m.doneN > x.doneN ? m : x), null);
   // rank: 0 starting within the hour, 1 cancelled by the astrologer, 2 correction asked, 3 appointment today, 4 today's remedies,
   // 5 ends or starts within 2 days, 6 paid question to send, 7 support is waiting, 8 answer to rate, 9 later. Same rank: earliest first.
   const soon = (t, rank) => (inDays(t) <= 2 ? 5 : rank);
@@ -117,7 +113,7 @@ function Home() {
         key: "ap" + u.id, icon: "cal", rank: hour1 ? 0 : d <= 0 ? 3 : soon(u.start, 9), due: u.start, urgent: hour1,
         label: "Appointment with " + u.who, summary: u.dayText + ", " + u.timeText.split(" – ")[0],
         badge: u.status === "In progress" || mins <= 0 ? "In progress" : hour1 ? "Starts in " + mins + " min" : d <= 0 ? "Today" : d === 1 ? "Tomorrow" : "In " + d + " days",
-        rows: [["Time", u.timeText], ["Duration", u.durText], ["Status", u.status]], cta: "View appointment", go: () => navigate("/appt/my"),
+        rows: [["Time", u.timeText], ["Duration", u.durText], ["Status", u.status]], cta: "View appointment", go: () => navigate("/appt/my?focus=act-" + u.id),
       };
     }),
     act.cancelled.map((c) => ({
@@ -129,13 +125,15 @@ function Home() {
       text: "With no reply by " + dateOf(c.due) + ", the question is cancelled" + (c.paid ? " and ₹" + c.paid + " is refunded to your Wallet." : "."), rows: [["Question", c.title]],
       cta: "Replace question", go: c.go, cta2: "View question", go2: c.view,
     })),
-    topRem ? [{
-      key: "rm", icon: "rm", rank: 4, due: now, n: rem.length, label: "Today's remedy", summary: topRem.who + " · Day " + topRem.dayN + " of " + topRem.daysN, badge: "Due today",
-      rem: topRem, more: rem.length - 1, onAll: () => navigate("/remedy"),
+    // One remedy due: shown here with its actions. Two or more: one row that opens the Remedies page with only those.
+    rem.length === 1 ? [{
+      key: "rm", icon: "rm", rank: 4, due: now, label: "Today's remedy", summary: rem[0].who + " · Day " + rem[0].dayN + " of " + rem[0].daysN, badge: "Due today", rem: rem[0],
+    }] : rem.length ? [{
+      key: "rm", icon: "rm", rank: 4, due: now, n: rem.length, label: rem.length + " remedies due today", summary: [...new Set(rem.map((m) => m.who))].join(", "), badge: "Due today", direct: () => navigate("/remedy?due=today"),
     }] : [],
     act.slots.map((x) => ({
       key: "sl" + x.id, icon: "q", rank: soon(x.expiresAt, 6), due: x.expiresAt, label: "Submit your question", summary: "Paid Text Question · " + x.who, badge: left(x.expiresAt),
-      text: "You have paid for this question. Send it before " + dateOf(x.expiresAt) + "; after that it expires.", cta: "Submit question", go: x.go,
+      direct: x.go, // opens Purchased Slots with this slot expanded
     })),
     tickets.filter((t) => t.status === "Waiting for User").map((t) => ({
       key: "tk" + t.id, icon: "q", rank: 7, due: t.updated || 0, label: "Reply to support", summary: t.subject, badge: "Waiting for you",
@@ -143,15 +141,15 @@ function Home() {
     })),
     act.answers.map((x) => ({
       key: "an" + x.id, icon: "q", rank: 8, due: 0, label: "Answer from " + x.who, summary: x.title, badge: "Not rated yet",
-      rows: [["Answered on", x.when]], cta: "Read answer and rate", go: x.go,
+      direct: x.go, // opens My Questions with this question expanded
     })),
     perks.subs.filter((x) => x.st === "Active" && x.e > now && x.e - now <= 7 * DAY_MS).map((x) => ({
       key: "sub" + x.id, icon: "cal", rank: soon(x.e, 9), due: x.e, label: "Renew subscription", summary: x.tier + " · " + (PERK_NAMES[x.a] || "Astrologer"), badge: left(x.e),
-      rows: [["Ends on", dateOf(x.e)]], cta: "View my plans", go: () => navigate("/perks/plans"),
+      rows: [["Ends on", dateOf(x.e)]], cta: "View my plans", go: () => navigate("/perks/plans?focus=" + x.id),
     })),
     perks.bought.filter((x) => x.kind === "q" && x.exp > now && x.tot - x.used > 0).map((x) => ({
       key: "bn" + x.id, icon: "q", rank: soon(x.exp, 9), due: x.exp, label: "Use your benefit", summary: x.n + " · " + x.link, badge: x.tot - x.used + (x.tot - x.used === 1 ? " question left" : " questions left"),
-      rows: [["Expires", dateOf(x.exp)]], cta: "Ask your question", go: () => navigate("/perks/benefits"),
+      rows: [["Expires", dateOf(x.exp)]], cta: "Ask your question", go: () => navigate("/perks/benefits?focus=" + x.id),
     })),
   ).sort((x, y) => x.rank - y.rank || x.due - y.due);
   const attCount = attention.reduce((n, x) => n + (x.n || 1), 0); // each remedy counts
@@ -171,8 +169,8 @@ function Home() {
   // ----- Astrologers Available Now -----
   const astros = app.homeAvail.map((a) => ({
     id: a.id, name: a.name, spec: a.spec, status: a.avail || "Online", busy: a.avail === "Busy",
-    rating: a.ratingAvg, reviews: a.ratingN, call: a.callFrom, chat: a.chatFrom,
-    fol: a.fol, sub: a.sub, open: a.open, onCall: () => inst.begin(a, "call"), onChat: () => inst.begin(a, "chat"), follow: () => app.homeFollow(a.id),
+    rating: a.ratingAvg, reviews: a.ratingN, kinds: ["call", "chat"].map((k) => ({ k, name: k === "call" ? "Call" : "Chat", takes: offersService(a.id, k), go: () => inst.begin(a, k) })),
+    fol: a.fol, tier: a.sub ? (app.planInfo[a.id] || {}).tier : "", open: a.open,
   }));
 
   // ----- Astrology Updates -----
@@ -278,6 +276,7 @@ function Home() {
       <div className="hm-astros">
         {astros.map((a) => (
           <article key={a.id} className="hm-ac">
+            <AstroRibbons tier={a.tier} following={a.fol} />
             <button className="hm-ac-info" onClick={a.open} aria-label={"Open " + a.name + " profile"}>
               <span className="hm-ac-av">
                 <AstroAvatar id={a.id} size={58} name={a.name} />
@@ -290,15 +289,10 @@ function Home() {
               </span>
             </button>
             <div className="hm-ac-foot">
-              <span className="hm-ac-price">Call ₹{a.call} · Chat ₹{a.chat}<span className="hm-dim"> /5 min</span></span>
-              <span className="hm-ac-tags">
-                {a.sub ? <span className="hm-chip hm-chip-gold">Subscribed</span> : null}
-                {a.fol ? <span className="hm-chip">Following</span> : <button className="hm-follow" onClick={a.follow}>+ Follow</button>}
-              </span>
+              <span className="hm-ac-price">{a.kinds.map((s) => s.name + " " + (s.takes ? "₹" + rateOf(a.id, s.k) + "/min" : "–")).join(" · ")}<span className="hm-dim">{" · min " + MIN_PREPAID + " min"}</span></span>
             </div>
             <div className="hm-ac-acts">
-              <button className="hm-act" onClick={a.onCall}>Call</button>
-              <button className="hm-act hm-act-o" onClick={a.onChat}>Chat</button>
+              {a.kinds.map((s) => (<button key={s.k} className={"hm-act" + (s.k === "chat" ? " hm-act-o" : "") + (s.takes ? "" : " hm-act-off")} disabled={!s.takes} onClick={s.go}>{s.name}{s.takes ? null : <small>Not available</small>}</button>))}
             </div>
           </article>
         ))}

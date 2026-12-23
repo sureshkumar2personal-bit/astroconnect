@@ -60,7 +60,7 @@ booked in advance for a specific date and time (D-40).
 | D-15 | Critical notifications (includes appointment alerts) | [15](15_NOTIFICATIONS.md) |
 | D-28 | IST calendar-day counting | [06](06_TEXT_QUESTION_SERVICE.md) |
 | D-32 | Refunds go to the Wallet | [10](10_WALLET_AND_PAYMENTS.md) |
-| D-33 | Payment with Wallet or direct UPI/bank | [10](10_WALLET_AND_PAYMENTS.md) |
+| D-33 | Payment from the Wallet only | [10](10_WALLET_AND_PAYMENTS.md) |
 | D-37 | Consent for sharing birth data | [13](13_BIRTH_PROFILES_AND_KUNDLI.md) |
 | D-38 | Astrologer DND: profile hidden; no bookings | [05](05_ASTROLOGER_PROFILE.md) |
 | D-51 | Remedy Tracker links to the originating appointment | [16](16_REMEDY_TRACKER.md) |
@@ -69,7 +69,7 @@ booked in advance for a specific date and time (D-40).
 
 ### 5.1 Book an appointment
 1. The user chooses an astrologer and views available slots and prices for 15-minute and 30-minute appointments, within a rolling 90-day horizon (D-40).
-2. The user selects a slot; it is held for 10 minutes while the user pays (D-40), with the Wallet or by direct payment (D-33 → [10](10_WALLET_AND_PAYMENTS.md)).
+2. The user selects a slot; it is held for 10 minutes while the user pays (D-40), from the Wallet (D-33 → [10](10_WALLET_AND_PAYMENTS.md)).
 3. Successful payment confirms the appointment immediately; the astrologer does not approve it (D-40).
 4. Payment failure or an expired hold releases the slot (D-40).
 5. Subscription requirement: `PENDING DISCUSSION` (P-07-08). Birth profile shared: `PENDING DISCUSSION` (P-13-09); birth details are shared only with consent (D-37).
@@ -203,3 +203,4 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | 2026-11-19 | Referenced D-32 (refunds to Wallet) and D-38 (no bookings during astrologer DND). |
 | 2026-11-20 | Aligned with the Astrologer App (X-17, X-18, X-19): D-10 and D-30 re-quoted (amended); D-40 – D-43 added; R-07-02 and R-07-04 updated; R-07-05 – R-07-13 added; P-07-01 – P-07-03, P-07-07, P-07-09 Resolved; P-07-04 – P-07-06, P-07-10 partially answered. D-33, D-37, D-51 referenced. |
 | 2026-12-22 | D-10 re-quoted (amended — rating optional, with Skip and Close; correction US-26). §5, R-07-02, §8 and acceptance criteria updated. |
+| 2026-12-23 | D-33 amended — services are paid only from the Wallet; UPI, cards and bank only recharge it. |

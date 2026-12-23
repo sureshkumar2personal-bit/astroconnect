@@ -88,7 +88,7 @@
 /* Wallet amount button */
 :root .navbar .navbar-wallet { flex:none; margin-right:-12px; padding:0 14px 0 12px; font-size:16px; font-weight:700; white-space:nowrap; cursor:pointer; }
 :root .navbar .navbar-wallet svg { flex:none; color:var(--acc); }
-:root .navbar .navbar-wallet.on { background:#5a3cc0; border-color:transparent; color:#fff; }
+:root .navbar .navbar-wallet.on { background:#5a3cc0; border-color:transparent; color:#fff; box-shadow:none; } /* no glass edge on the solid colour */
 :root .navbar .navbar-wallet.on svg { color:#fff; }
 @media (max-width: 1100px) { :root .navbar .navbar-wallet { margin-right:0; } }
 
