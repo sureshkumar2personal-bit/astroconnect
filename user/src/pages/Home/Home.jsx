@@ -11,7 +11,7 @@ import { usePerkStore } from "../../data/perkStore";
 import { useTickets } from "../../data/supportStore";
 
 const PERK_NAMES = { 0: "Meenakshi Iyer", 1: "Arvind Nair", 3: "Karthik Subramanian" };
-import { rateOf, offersService, MIN_PREPAID } from "../../data/instantRates";
+import { rateOf, offersService } from "../../data/instantRates";
 import "./Home.css";
 
 const S = cssToStyle;
@@ -288,11 +288,8 @@ function Home() {
                 <span className="hm-ac-meta"><span className="hm-star">★</span> {a.rating} <span className="hm-dim">({a.reviews})</span> · <span className="hm-on">● {a.status}</span></span>
               </span>
             </button>
-            <div className="hm-ac-foot">
-              <span className="hm-ac-price">{a.kinds.map((s) => s.name + " " + (s.takes ? "₹" + rateOf(a.id, s.k) + "/min" : "–")).join(" · ")}<span className="hm-dim">{" · min " + MIN_PREPAID + " min"}</span></span>
-            </div>
             <div className="hm-ac-acts">
-              {a.kinds.map((s) => (<button key={s.k} className={"hm-act" + (s.k === "chat" ? " hm-act-o" : "") + (s.takes ? "" : " hm-act-off")} disabled={!s.takes} onClick={s.go}>{s.name}{s.takes ? null : <small>Not available</small>}</button>))}
+              {a.kinds.map((s) => (<button key={s.k} className={"hm-act" + (s.k === "chat" ? " hm-act-o" : "") + (s.takes ? "" : " hm-act-off")} disabled={!s.takes} onClick={s.go}>{s.name}{s.takes ? " ₹" + rateOf(a.id, s.k) + "/min" : <small>Not available</small>}</button>))}
             </div>
           </article>
         ))}

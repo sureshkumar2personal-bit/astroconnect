@@ -1,6 +1,7 @@
 import React from "react";
-import { pwOK, mobM, emM } from "./profileData";
+import { activeSessions, openPassword, pwOK, mobM, emM, verifyStart } from "./profileData";
 import { Sheet, Field } from "./ui";
+import GoogleSheet from "./GoogleSheet";
 
 // Modal sheets for the Profile section. All flows are simulated.
 export default function Sheets({ s, set, toast, onLogout }) {
@@ -78,12 +79,30 @@ export default function Sheets({ s, set, toast, onLogout }) {
       </Sheet>
     );
   }
-  if (m === "google") return (
-    <Sheet title={s.googleLinked ? "Unlink Google?" : "Link Google?"} onClose={close} label="Google login">
-      <div className="pf-mut">{s.googleLinked ? "You will sign in with your mobile number and password instead. Your account and data stay the same." : "You can then sign in with one tap, without a password."}</div>
-      <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={() => { set({ googleLinked: !s.googleLinked, modal: "" }); toast(s.googleLinked ? "Google unlinked" : "Google linked"); }}>{s.googleLinked ? "Unlink Google" : "Link Google"}</button></Btns>
+  if (m === "mobileLogin") return (
+    <Sheet title="Mobile number login" onClose={close} label="Mobile number login">
+      <div><div className="pf-t">{mobM(s.mobile)}</div><div className="pf-mut">You sign in with this number and your password. It always stays on, so you can’t be locked out.</div></div>
+      <div className="pf-btns pf-col">
+        <button className="pf-btn" onClick={() => set(verifyStart(s, "mobile"))}>Change number</button>
+        <button className="pf-btn2" onClick={() => openPassword(set)}>Change password</button>
+        <button className="pf-btn2" onClick={close}>Close</button>
+      </div>
     </Sheet>
   );
+  if (m === "google") return <GoogleSheet s={s} set={set} toast={toast} close={close} />;
+  // Log out one device (outId) or, with outId 0, every device except this one.
+  if (m === "sessionOut") {
+    const others = activeSessions(s).filter((x) => !x.cur);
+    const one = others.find((x) => x.id === s.outId);
+    const ids = one ? [one.id] : others.map((x) => x.id);
+    const out = () => { set({ out: [...s.out, ...ids], outTip: true, modal: "" }); toast(one ? one.device + " logged out" : "Logged out from other sessions"); };
+    return (
+      <Sheet title={one ? "Log out " + one.device + "?" : "Log out from other sessions?"} onClose={close} label="Confirm device logout">
+        <div className="pf-mut">{one ? one.loc + " · " + one.last + ". This device will need to sign in again." : others.map((x) => x.device).join(", ") + " will need to sign in again. You stay logged in here."}</div>
+        <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn3" onClick={out}>Log out</button></Btns>
+      </Sheet>
+    );
+  }
   if (m === "logout") return (
     <Sheet title="Log out of AstroConnect?" onClose={close} label="Confirm logout">
       <div className="pf-mut">You’ll need to log in again to access your account.</div>

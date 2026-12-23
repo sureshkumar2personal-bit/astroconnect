@@ -34,7 +34,7 @@ function Profile() {
   const set = (p) => setS((x) => ({ ...x, ...(typeof p === "function" ? p(x) : p) }));
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.current.push(t); return t; };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  useEffect(() => { savePrefs(s); }, [s.lang, s.dailyTime, s.remedyOn, s.remedyTime]);
+  useEffect(() => { savePrefs(s); }, [s.lang, s.dailyTime, s.remedyOn, s.remedyTime, s.google, s.out]);
   const showToast = (msg) => { setToastMsg(msg); later(() => setToastMsg((t) => (t === msg ? "" : t)), 2600); };
   useEffect(() => {
     if (!s.modal) return undefined;

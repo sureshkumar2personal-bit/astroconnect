@@ -212,9 +212,8 @@
 :root .home-page .home-dash .hm-star { color:var(--h-t-B07F1F); }
 :root .home-page .home-dash .hm-on { color:var(--green); font-weight:700; }
 :root .home-page .home-dash .hm-dim { color:var(--h-t-5E6866); font-weight:500; font-size:12.5px; }
-:root .home-page .home-dash .hm-ac-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13.5px; font-weight:700; }
 :root .home-page .home-dash .hm-ac-acts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:auto; }
-:root .home-page .home-dash .hm-ac-acts .hm-act { padding:0; }
+:root .home-page .home-dash .hm-ac-acts .hm-act { padding:0; white-space:nowrap; }
 :root .home-page .home-dash .hm-ac-acts .hm-act small { display:block; font-size:11px; line-height:1; }
 :root .home-page .home-dash .hm-ac-acts .hm-act-off, :root .home-page .home-dash .hm-ac-acts .hm-act-off:hover { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
 

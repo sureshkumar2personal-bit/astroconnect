@@ -439,6 +439,9 @@ html,body{margin:0;background:var(--page)}
 :root[data-theme="light"] .btn-g:hover,
 :root[data-theme="light"] .chip:hover,
 :root[data-theme="light"] .ico:hover { background-color: rgba(255, 255, 255, 0.7); }
+/* The selected option keeps its purple fill, because its text is white */
+:root[data-theme="light"] .chip.on,
+:root[data-theme="light"] .chip.on:hover { background-color: #5a3cc0; border-color: var(--acc2); color: #fff; }
 :root[data-theme="light"] .app-shell.has-art .page h1,
 :root[data-theme="light"] .app-shell.has-art .page h2,
 :root[data-theme="light"] .app-shell.has-art .page > div > h1 + p { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.6); }

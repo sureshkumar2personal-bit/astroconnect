@@ -85,7 +85,7 @@ function Following() {
         </div>
         <div className="fa-lang">{a.langList.join(", ")}</div>
         <div className="fa-tags">{a.expertise.slice(0, 3).map((t) => (<span key={t}>{t}</span>))}{a.isNew ? <span className="new">New</span> : null}</div>
-        <div className="fa-price">{"Call ₹" + rateOf(a.id, "call") + "/min · Chat ₹" + rateOf(a.id, "chat") + "/min"}<small>{" · min 5 min"}</small></div>
+        <div className="fa-price">{"Call ₹" + rateOf(a.id, "call") + "/min · Chat ₹" + rateOf(a.id, "chat") + "/min"}</div>
         <div className="fa-acts">
           {rec ? (
             <>

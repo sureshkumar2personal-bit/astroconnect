@@ -148,20 +148,8 @@ function AstrologerProfile() {
               {/* Metadata & Rating Footer Strip */}
               <div className="ap-hero-footer">
                 <div className="ap-rating-strip">
-                  <span className="ap-star-icon" aria-hidden="true">★</span>
-                  <span className="ap-rating-val">{app.pf.rating}</span>
-                  <span className="ap-rating-note">· rating counts Published reviews only</span>
-                </div>
-                <div className="ap-footer-links">
-                  {app.fp.subStatus ? (
-                    <span className="ap-footer-status">{app.fp.subStatus}</span>
-                  ) : null}
-                  <button type="button" className="ap-link-btn" onClick={app.openTerms}>
-                    Subscription terms
-                  </button>
-                  <button type="button" className="ap-link-btn ap-link-muted" onClick={app.openReport}>
-                    Share or report
-                  </button>
+                  {app.pf.noReviews ? null : <span className="ap-star-icon" aria-hidden="true">★</span>}
+                  <span className="ap-rating-val">{app.pf.rating.replace("★ ", "")}</span>
                 </div>
               </div>
             </article>
@@ -283,7 +271,7 @@ function AstrologerProfile() {
               <h2 id="reviews-heading" className="ap-section-title">Reviews</h2>
               {!app.pf.noReviews ? (
                 <span className="ap-reviews-count">
-                  {app.pf.reviews.length} published reviews
+                  {app.pf.reviews.length} {app.pf.reviews.length === 1 ? "review" : "reviews"}
                 </span>
               ) : null}
             </div>

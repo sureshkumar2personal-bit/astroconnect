@@ -197,20 +197,6 @@ function Dialog() {
             <button className="btn-g dialog-7" disabled>Report or share</button>
           </>
         ) : null}
-        {app.dTerms ? (
-          <>
-            <div className="dialog-8">
-              {app.terms.map((t, i1) => (
-                <Fragment key={i1}>
-                  <div className="dialog-9">
-                    <span>{t.l}</span>
-                  </div>
-                </Fragment>
-              ))}
-            </div>
-            <p className="u-15">A subscription is required before asking a Text Question.</p>
-          </>
-        ) : null}
       </div>
     </div>
   );
