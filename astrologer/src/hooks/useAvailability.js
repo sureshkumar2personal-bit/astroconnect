@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import usePresence from '@/lib/presence.js';
 import { isFreshLogin, loadAvailability, saveAvailability } from '@/lib/session.js';
 
 // Availability rules: AD-04 – AD-09 (docs/02-astrologer-app/01_HOME_SCREEN.md), shared live by
 // Home, Instant Call & Chat and Profile (App passes one instance to every page).
-// mode: 'online' | 'offline' | null (null = DND just turned off, AD-08).
-// pu: Planned Unavailability period { start, end } (YYYY-MM-DD) or null (AD-09).
+// mode: 'online' | 'offline' — automatic presence (lib/presence.js): Online while the app is open, visible,
+// connected and in use; never set by hand and never changes Call, Chat, DND or Planned Unavailability.
+// pu: Planned Unavailability period { start, end } (YYYY-MM-DD) + optional { startTime, endTime } (HH:MM; none = all day) or null (AD-09).
 // Daily Answer Goal: 20, 25 or 30 per day (default 20). An older saved value that isn't one of these resets to 20.
 /** Confirmation shown after Instant Call / Instant Chat is switched; `on` is the new state. */
 export const SERVICE_MESSAGES = {
@@ -27,41 +29,38 @@ export default function useAvailability(answeredToday) {
   // everything as it was. Call and Chat are independent switches (AD-04 – AD-06); requests only arrive
   // for a service that is ON while Online and not on DND (availableFor in hooks/useCalls.js).
   const [state, setState] = useState(() => {
-    const base = { mode: 'online', call: false, chat: false, dnd: false, goal: 20, pu: null };
+    const base = { call: false, chat: false, dnd: false, goal: 20, pu: null };
     const saved = loadAvailability();
     if (!saved) return base;
     const goal = GOALS.includes(Number(saved.goal)) ? Number(saved.goal) : 20;
     if (isFreshLogin) return { ...base, goal, pu: saved.pu ?? null };
-    return { ...base, ...saved, goal };
+    const { mode: _old, ...rest } = saved; // the old manual status is no longer stored
+    return { ...base, ...rest, goal };
   });
   // Saved on every change, so every page and a refresh see the same availability.
   useEffect(() => { saveAvailability(state); }, [state]);
 
   const actions = useMemo(
     () => ({
-      setOnline: () => setState((s) => ({ ...s, mode: 'online' })),
-      setOffline: () => setState((s) => ({ ...s, mode: 'offline' })),
       toggleCall: () => setState((s) => ({ ...s, call: !s.call })),
       toggleChat: () => setState((s) => ({ ...s, chat: !s.chat })),
-      // Turning DND off does not make the astrologer Online (AD-08).
-      toggleDnd: () =>
-        setState((s) => (s.dnd ? { ...s, dnd: false, mode: null } : { ...s, dnd: true })),
+      toggleDnd: () => setState((s) => ({ ...s, dnd: !s.dnd })),
       setGoal: (goal) => setState((s) => ({ ...s, goal: Number(goal) })),
       setPlanned: (pu) => setState((s) => ({ ...s, pu })),
     }),
     []
   );
 
-  const { mode, call, chat, dnd, goal, pu } = state;
+  const mode = usePresence() ? 'online' : 'offline';
+  const { call, chat, dnd, goal, pu } = state;
   const sub = (on) => (dnd ? 'Paused by DND' : mode !== 'online' && on ? 'Not available while offline' : '');
   const left = Math.max(0, goal - answeredToday);
 
   // Note wording from the reference Home (AD-07 – AD-09, AD-164).
   let note;
   if (dnd) note = 'DND is on: your whole profile is hidden and no new service can be booked or submitted. Confirmed appointments stay valid; submitted questions keep their 30-day deadlines.';
-  else if (mode === null) note = 'DND is off. Choose Online or Offline to resume.';
   else if (mode === 'offline')
-    note = 'Offline: Written Guidance and Appointments can still arrive. Instant Call and Chat cannot.';
+    note = 'Offline (app not active): Written Guidance and Appointments can still arrive. Instant Call and Chat cannot.';
   else note = 'DND stops all new services. Offline still allows Written Guidance and Appointments.';
 
   return {

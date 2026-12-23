@@ -53,7 +53,7 @@ export default function AnalyticsProfile({ s, P, cur: curCls = '' }) {
   }
 
   return (
-    <section className={'panel' + curCls} aria-labelledby="s-prof">
+    <section className={'panel an-prof' + curCls} aria-labelledby="s-prof">
       <div className="sh"><h2 className="h2" id="s-prof">How your profile is growing</h2></div>
       <div className="cards c3" role="group" aria-label="Profile metric">
         {PM.map((m) => {
@@ -69,7 +69,7 @@ export default function AnalyticsProfile({ s, P, cur: curCls = '' }) {
           <h3 className="bt">{cur.name} per {unitF}</h3>
           <div className="mini-leg"><span><i style={{ background: cur.c }} />This period</span><span><i className="dash" />Previous period</span></div>
         </div>
-        <LineChart H={240} main={main} prev={prev} color={cur.c} labels={P.fine} hi={hi} si={si} fmt={n} fill={0.1}
+        <LineChart H={130} main={main} prev={prev} color={cur.c} labels={P.fine} hi={hi} si={si} fmt={n} fill={0} w1={2.25}
           aria={(i) => `${P.fine[i].long}: ${main[i]} ${cur.name.toLowerCase()}`}
           onHover={setHi} onClick={(i) => setSi((x) => (x === i ? null : i))} tipAt={tipAt} />
       </div>

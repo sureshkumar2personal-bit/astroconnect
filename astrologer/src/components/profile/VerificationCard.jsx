@@ -4,7 +4,7 @@ import { PendingTag } from '@/components/ui/sectionKit.jsx';
 
 // Verification Documents (AD-85): KYC, identity and certificate verification statuses + re-upload documents.
 // Status values and KYC steps are not decided (AP-04-01) — the sample values stay tagged as pending.
-// The documents listed are the ones already on file in Profile Media (AD-83); no other categories
+// The documents listed are the ones already on file under Professional Information → Document Upload (AD-81); no other categories
 // or statuses are invented (PRF-04). Prototype: chosen files are not uploaded anywhere.
 const DOC_FIELDS = ['Certificates / Qualification Documents', 'Supporting Documents'];
 const EMPTY = '—';
@@ -16,7 +16,7 @@ export function StatusPill({ status }) {
 }
 
 export default function VerificationCard({ s, ui }) {
-  const media = s.sections.media.fields;
+  const media = s.sections.professional.fields;
   const docs = DOC_FIELDS.map((label) => ({ label, value: media.find((x) => x.label === label)?.value || EMPTY }));
 
   const reuploadAll = (e) => {
@@ -30,7 +30,7 @@ export default function VerificationCard({ s, ui }) {
   const reuploadOne = (label) => (e) => {
     const name = e.target.files?.[0]?.name;
     if (name) {
-      profileActions.saveSection('media', { [label]: name });
+      profileActions.saveSection('professional', { [label]: name });
       profileActions.reupload();
       ui.toast('Document uploaded for verification (prototype)');
     }

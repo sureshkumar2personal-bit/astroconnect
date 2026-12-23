@@ -5,8 +5,8 @@ import { tabOf } from '@/components/profile/ProfileTabs.jsx';
 
 // My Profile (spec 04_PROFILE_AND_VERIFICATION.md, AD-79 – AD-87). Routes:
 //   #/profile             profile header + six horizontal section tabs, one section shown at a time
-//   #/profile/<section>   Edit Profile on that section's tab — personal | professional | expertise |
-//                         media (edited separately, AD-79) | verification | services
+//   #/profile/<section>   Edit Profile on that section's tab — personal | professional |
+//                         verification | services (each edited separately, AD-79)
 //   #/profile/preview     how users see the profile in the User App — AD-86
 // Any other sub-path shows the profile (as in the reference).
 const sectionOf = (route) => {

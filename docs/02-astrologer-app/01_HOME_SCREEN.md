@@ -31,7 +31,7 @@ Astrologer App bottom navigation.
 - Default landing screen (AD-63).
 - The seven Home sections, in the agreed order (AD-02).
 - Bottom navigation (AD-03).
-- Availability: Online/Offline, Instant Call and Instant Chat switches, DND / Planned Unavailability (AD-04 – AD-09, AD-12; activation and visibility AD-74).
+- Availability: automatic Online/Offline presence (avatar status dot), Instant Call and Instant Chat switches, DND / Planned Unavailability (AD-04 – AD-09, AD-12; activation and visibility AD-74).
 - Earnings widget — today's expected net earnings (AD-14, AD-15).
 - Peak Demand Hours widget (AD-16).
 - Today's Work, daily counts, Daily Answer Goal, Text-Based Questions and Subscription Questions as separate categories (AD-17 – AD-19, AD-64, AD-65, AD-72).
@@ -65,12 +65,12 @@ Astrologer App bottom navigation.
 | AD-01 | Home Screen design direction is a **Balanced Dashboard**. Work, earnings, peak demand, and availability must all be prominent. |
 | AD-02 | Home Screen sections: 1. Welcome & Profile; 2. Availability; 3. Today's Earnings, with weekly/monthly summaries; 4. Peak Demand Hours chart; 5. Today's Work; 6. Recent Activity; 7. Exactly four Quick Actions. Welcome & Profile shows the astrologer's name, profile photo, and notification access. |
 | AD-03 | Bottom navigation has four tabs: **Home, My Work, Live, Earnings**. Profile is not a tab; it opens from **View Profile** in the header profile menu. *(Amended 2026-12-22; supersedes "exactly five tabs: Home, My Work, Live, Earnings, Profile".)* |
-| AD-04 | **Online:** services can be available, subject to the individual Instant Call and Instant Chat switches. |
+| AD-04 | **Online:** services can be available, subject to the individual Instant Call and Instant Chat switches. Online/Offline is **automatic presence** (no manual switch): the astrologer is Online while the app is open, visible, connected to the internet and in use, and Offline when the app is closed, moved to the background, loses its connection, the astrologer logs out or is idle; a small status dot on the header profile avatar shows it (green with a soft pulse = Online, grey = Offline). Presence never changes the Instant Call, Instant Chat, DND or Planned Unavailability settings, and being Online does not by itself make the astrologer available for consultations. *(Amended 2026-12-23; supersedes the manual Online/Offline selector.)* |
 | AD-05 | **Offline:** Text-Based Questions and Appointments can still arrive. Instant Call and Instant Chat cannot arrive. |
 | AD-06 | Only **Instant Call** and **Instant Chat** have individual ON/OFF switches. Text-Based Questions and Appointments have no individual availability switches. |
 | AD-07 | **DND / Planned Unavailability:** DND and Planned Unavailability are the **same feature**. While it is active, the astrologer is unavailable for **all new** services: no new Text-Based Questions, Appointments, Instant Calls, Instant Chats, online/offline consultations, or other services — including subscription-based requests — can be purchased, booked, submitted, or started. **Existing confirmed appointments remain valid** obligations (AD-09). DND takes priority over the individual Instant Call and Instant Chat switches. *(Amended 2026-11-19. Amended 2026-11-20 (AP-01-14): new-service availability separated from existing confirmed appointments; supersedes "unavailable for **all** services — Text-Based Questions, Appointments, …".)* |
-| AD-08 | Turning DND **OFF** does not automatically make the astrologer Online. The astrologer must independently select Online or Offline. |
-| AD-09 | **Planned Unavailability:** the astrologer can specify a future unavailable period (for example, 10 days), and can **edit or cancel** it. During the selected period no new services can be purchased, booked, submitted, or started (AD-07, AD-74). **Existing confirmed appointments remain valid** when DND / Planned Unavailability is activated. Closing a date that contains confirmed appointments is a separate appointment workflow (date closure, AD-94). *(Amended 2026-11-19. Amended 2026-11-20: confirmed appointments remain valid; supersedes the earlier rule that booked appointments in the period are cancelled with a full refund and the date blocked.)* |
+| AD-08 | Turning DND **OFF** does not change Online/Offline; presence stays automatic (AD-04). *(Amended 2026-12-23; supersedes "The astrologer must independently select Online or Offline".)* |
+| AD-09 | **Planned Unavailability:** the astrologer can specify a future unavailable period (for example, 10 days), and can **edit or cancel** it. During the selected period no new services can be purchased, booked, submitted, or started (AD-07, AD-74). **Existing confirmed appointments remain valid** when DND / Planned Unavailability is activated. The period has a From Date and To Date (one day or several consecutive days) and either **All day** or a From Time and To Time; dates cannot be in the past and the end cannot be earlier than the start. *(Amended 2026-12-23.)* Closing a date that contains confirmed appointments is a separate appointment workflow (date closure, AD-94). *(Amended 2026-11-19. Amended 2026-11-20: confirmed appointments remain valid; supersedes the earlier rule that booked appointments in the period are cancelled with a full refund and the date blocked.)* |
 | AD-12 | New requests resume when DND is turned OFF or the unavailable period ends, subject to other rules. |
 | AD-13 | Availability Schedule and timings belong to the **Appointment Module**, not to Home or Text-Based Questions. |
 | AD-14 | **Today's Earnings** on Home shows today's **expected Net Earnings after platform commission** — the amount the astrologer can earn by completing today's booked/assigned work — to motivate the astrologer. Home Earnings is kept simple: **no refund deductions, refund adjustments, refund status, or refund calculations** are shown on Home; refund details and refund-related accounting are shown separately in the **Wallet** section only. This Week and This Month keep the completed-service basis. The Earnings/Wallet section can separately display **Gross Revenue, Commission, and Net Earnings**. Settlement timing is handled separately in Earnings/Wallet. *(Amended 2026-11-19.)* |
@@ -90,7 +90,7 @@ Astrologer App bottom navigation.
 | AD-67 | **Campaign Questions Home visual:** a compact chart/progress visual showing today's received question count (green indicator), the astrologer's **currently selected** Daily Answer Goal (yellow indicator; default 10, AD-19 — not a fixed 10), and critical questions (red indicator). *(Amended 2026-11-19.)* |
 | AD-68 | **Disputes on Home** are shown separately. An **immediate notification** is sent when a dispute is raised, and a **reminder** is sent before the 3-day Dispute Answer deadline expires. No generic repeated "within 3 days" warning is shown for every open dispute. If the astrologer does not respond within 3 days, the dispute is escalated to Admin Review (AD-41). *(Amended 2026-11-19.)* |
 | AD-164 | **Offline vs DND:** Offline means the astrologer is not accepting that instant service; DND means the astrologer is unavailable for new services across the platform. Appointments may still arrive when the astrologer is Offline (AD-05), but not while DND is active (AD-74). |
-| AD-165 | **DND confirmation and indicator:** turning DND on first shows a confirmation, and DND takes effect only when the astrologer confirms. The message shown is: "DND Mode is ON. You will not appear online, receive new appointments, or receive any consultation requests." While DND is ON the app clearly indicates DND Mode is ON on Home, and the astrologer can turn DND OFF at any time. Turning DND OFF restores the ability to receive new requests; the astrologer then chooses Online or Offline (AD-08). Existing confirmed appointments remain valid (AD-07, AD-09). Activation restriction during an ongoing Instant Call/Chat stays (AD-74). |
+| AD-165 | **DND confirmation and indicator:** turning DND on first shows a confirmation, and DND takes effect only when the astrologer confirms. The message shown is: "DND Mode is ON. You will not appear online, receive new appointments, or receive any consultation requests." While DND is ON the app clearly indicates DND Mode is ON on Home, and the astrologer can turn DND OFF at any time. Turning DND OFF restores the ability to receive new requests; Online/Offline stays automatic (AD-04, AD-08). Existing confirmed appointments remain valid (AD-07, AD-09). Activation restriction during an ongoing Instant Call/Chat stays (AD-74). |
 | AD-166 | **Live Activity ticker:** Home shows a single-line ticker between the greeting and Today's Work. It scrolls continuously from right to left and shows today's activity messages built from live app data (for example "2 New Followers joined today.", "2 New Subscribers joined today."). New Followers, New Subscribers, and Appointments are always shown, including a count of 0; when all counts are 0 it shows "Welcome! Your daily activity updates will appear here." Messages update when the underlying data changes. The ticker may pause while the user hovers or touches it, and shows a static line when the device requests reduced motion. While DND is ON (AD-07, AD-165) the ticker stops scrolling and shows the updates as they were when DND was turned on; no new activity is displayed during DND. When DND is turned OFF the ticker scrolls again and shows the current counts. Flowers are not shown until defined (AP-01-16); the appointments message is not shown as "booked today" until the booking date is confirmed (AP-01-17). |
 
 **Referenced decisions** (owned by [`02_TEXT_BASED_QUESTIONS.md`](02_TEXT_BASED_QUESTIONS.md))
@@ -114,8 +114,8 @@ Astrologer App bottom navigation.
 ### 5.1 Launch the app
 1. The app opens to the Home Dashboard (AD-63).
 
-### 5.2 Set Online or Offline
-1. The astrologer selects **Online** or **Offline** in the Availability section.
+### 5.2 Online or Offline (automatic)
+1. Online/Offline is set automatically from the astrologer's presence and shown as the status dot on the header profile avatar; there is no manual switch (AD-04).
 2. **Online:** services can be available, subject to the Instant Call and Instant Chat switches (AD-04).
 3. **Offline:** Text-Based Questions and Appointments can still arrive; Instant Call and Instant Chat cannot arrive (AD-05).
 
@@ -134,7 +134,7 @@ DND and Planned Unavailability are the same feature (AD-07).
    - Existing confirmed appointments **remain valid** (AD-09). Closing a date that has confirmed appointments is a separate appointment workflow (AD-94 → [05](05_APPOINTMENTS.md)). DND blocks all new services; previously confirmed appointments remain obligations (AD-07, AD-09).
    - Planned Unavailability limits (maximum duration, notice period): `PENDING DISCUSSION` (AP-01-15).
 4. The astrologer can **edit or cancel** a planned unavailability period (AD-09).
-5. When DND is turned OFF or the period ends, the astrologer is not automatically Online; the astrologer selects Online or Offline independently (AD-08). New requests resume, subject to other rules (AD-12).
+5. When DND is turned OFF or the period ends, Online/Offline stays automatic (AD-04, AD-08). New requests resume, subject to other rules (AD-12).
 
 Vacation is not a Home Quick Action (AD-21).
 
@@ -170,7 +170,7 @@ Vacation is not a Home Quick Action (AD-21).
 | # | Section | Content |
 |---|---------|---------|
 | 1 | Welcome & Profile | Astrologer's name, profile photo, notification bell → Notifications (AD-02, AD-66) |
-| 2 | Availability | Online/Offline selector (AD-04, AD-05); Instant Call and Instant Chat switches (AD-06); DND / Planned Unavailability with edit and cancel, unavailable during an active Call/Chat (AD-07 – AD-09, AD-74) |
+| 2 | Availability | Automatic Online/Offline presence with the avatar status dot (AD-04, AD-05); Instant Call and Instant Chat switches (AD-06); DND / Planned Unavailability with edit and cancel, unavailable during an active Call/Chat (AD-07 – AD-09, AD-74) |
 | 3 | Today's Earnings | Today's **expected Net Earnings** after commission from today's booked/assigned work (prominent); This Week and This Month on the completed-service basis; comparisons with previous periods (AD-14, AD-15). No refund figures and no pending payout figures. |
 | 4 | Peak Demand Hours | Compact bar chart from the last 7 days of incoming Text-Based Questions and Appointment bookings: Morning, Afternoon, Evening, Night (IST ranges in §7.3); peak in gold; "Peak Time" label (AD-16) |
 | 5 | Today's Work | Appointments: today's count and the next 3 upcoming appointments, View All → Appointments tab (AD-17). Questions, as two separate categories (AD-65, AD-72): **Text-Based Questions** and **Subscription Questions**, each with its own daily counts (AD-18, AD-64). Daily Answer Goal and progress (AD-19). Campaign Questions visual (AD-67). Disputes, shown separately and prominently (AD-68). |
@@ -275,7 +275,7 @@ Mock figures are illustrative only (AD-15).
 - The Live Activity ticker follows AD-166: single line between the greeting and Today's Work, live counts, all three updates always shown (including 0), welcome message only when all counts are 0; stops during DND and resumes when DND is OFF. Flowers and "booked today" are `PENDING DISCUSSION` (AP-01-16, AP-01-17).
 - Only one pending request or active consultation is allowed across Instant Call and Instant Chat (single atomic lock, AD-105 → [06](06_INSTANT_CALL_AND_CHAT.md)).
 - Appointment timings belong to the Appointment Module (AD-13).
-- Turning DND OFF does not make the astrologer Online (AD-08).
+- Turning DND OFF does not change Online/Offline; presence stays automatic (AD-08).
 - New requests resume when DND is turned OFF or the unavailable period ends, subject to other rules (AD-12).
 
 ### 7.2 Earnings (AD-14, AD-15)
@@ -339,7 +339,7 @@ Mock figures are illustrative only (AD-15).
 | Online with Instant Call OFF | Instant Call not available; other services per AD-04 |
 | Astrologer tries to activate DND during an Instant Call or Instant Chat | Not allowed; finish the Call/Chat first (AD-74) |
 | DND active | Entire profile invisible to all users; no service can be booked; overrides switches (AD-07, AD-74) |
-| DND turned OFF | Astrologer is not automatically Online; selects Online or Offline (AD-08) |
+| DND turned OFF | Online/Offline unchanged; presence stays automatic (AD-08) |
 | Planned Unavailability edited or cancelled | Allowed (AD-09) |
 | Confirmed appointment falls within DND / Planned Unavailability | Appointment remains valid (AD-07, AD-09) |
 | Astrologer closes a date with confirmed appointments | Date-closure workflow: reschedule or full User Wallet refund (AD-94 → [05](05_APPOINTMENTS.md)) |
@@ -433,10 +433,11 @@ Confirmed rules only.
 - [ ] Only Instant Call and Instant Chat have individual ON/OFF switches (AD-06).
 - [ ] DND and Planned Unavailability are one feature; while active, all services stop and it overrides the Instant Call and Instant Chat switches (AD-07).
 - [ ] DND cannot be activated during an ongoing Instant Call or Instant Chat; while active, the whole profile is hidden from all users and no service can be booked (AD-74).
-- [ ] Turning DND OFF does not make the astrologer Online (AD-08).
+- [ ] Online/Offline is automatic (open, visible, connected and in use = Online; background, closed, disconnected, logged out or idle = Offline), shown by the avatar status dot, with no manual switch; it never changes Call, Chat, DND or Planned Unavailability (AD-04).
+- [ ] Turning DND OFF does not change Online/Offline (AD-08).
 - [ ] Planned Unavailability can be set, edited, and cancelled; existing confirmed appointments remain valid (AD-09).
 - [ ] Offline and DND are distinct: Appointments can arrive while Offline but not during DND (AD-164).
-- [ ] Turning DND on shows the confirmation message first; while DND is ON, Home clearly shows DND Mode is ON; DND can be turned off at any time, after which the astrologer chooses Online or Offline (AD-165, AD-08).
+- [ ] Turning DND on shows the confirmation message first; while DND is ON, Home clearly shows DND Mode is ON; DND can be turned off at any time; Online/Offline stays automatic (AD-165, AD-08).
 - [ ] The Live Activity ticker appears between the greeting and Today's Work, scrolls right to left in a loop, uses live counts, always shows New Followers, New Subscribers, and Appointments (including 0), shows the welcome message only when all counts are 0, and stops while DND is ON and resumes when DND is OFF (AD-166, AD-165).
 - [ ] New requests resume when DND is turned OFF or the unavailable period ends, subject to other rules (AD-12).
 - [ ] Home contains no Availability Schedule or timings controls (AD-13).

@@ -210,3 +210,21 @@
   .tq .pf-sec .pf-card__h { padding: 14px 16px 8px; }
   .tq .pf-sec .pf-card__b { padding: 0 16px 10px; }
 }
+
+/* Professional Information → Document Upload (AD-81, amended 2026-12-23): compact list of documents + optional intro video. */
+.pfx .pf-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: 100%; }
+.pfx .pf-docs__i { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+.pfx .pf-docs__l { font-weight: 600; color: var(--text); min-width: min(100%, 220px); }
+.pfx .pf-docs__i .pf-drop { flex: 1 1 100%; }
+.pfx .pf-subh { grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; font-weight: 700; color: var(--heading); }
+
+/* Profile Preview: rating line, Subscription terms link and the Services list with disabled Start buttons. */
+.tq .pv-rating { margin-top: 6px; font-size: 13.5px; color: var(--pf-ink, inherit); }
+.tq .pv-star { color: var(--accent, #c99a3b); margin-right: 4px; }
+.tq .pv-link { align-self: center; border: 0; background: none; padding: 2px 0; font: inherit; font-size: 13px; text-decoration: underline; color: var(--pf-mut); }
+.tq .pv-cta .btn:disabled, .tq .pv-svc .btn:disabled, .tq .pv-link:disabled { cursor: not-allowed; opacity: .6; }
+.tq .pv-svc--btn { flex-direction: row; align-items: center; gap: 12px; }
+.tq .pv-svc__info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tq .pv-svc--btn .btn { flex: 0 0 auto; min-width: 72px; }
+.tq .pv-svc--btn .pv-svc__t { flex-wrap: wrap; justify-content: flex-start; gap: 0 8px; }
+.tq .pv-svc--btn .pv-svc__t b { white-space: nowrap; }

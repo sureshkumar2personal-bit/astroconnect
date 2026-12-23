@@ -2,7 +2,8 @@ import { createStore, useStore } from '@/lib/store.js';
 import { APPROVAL_FIELDS, VISIBILITY_DEFAULTS, profileSeed } from '@/data/mockProfile.js';
 
 // Profile & Verification state (spec 04_PROFILE_AND_VERIFICATION.md, AD-79 – AD-87).
-// Prototype only: nothing is uploaded or sent for approval; state resets on reload.
+// Prototype only: nothing is uploaded or sent for approval. Saved field values and pending approvals are kept in the
+// browser (PROFILE_KEY) so a refresh — and the public profile record (lib/publicProfile.js) — keep the astrologer's inputs.
 
 // Visibility settings (which details users can see) are kept in the browser so they survive a refresh. Hiding a detail
 // never removes its value. Only keys in VISIBILITY_DEFAULTS are used.
@@ -15,7 +16,24 @@ const loadVisibility = () => {
 };
 const saveVisibility = (v) => { try { localStorage.setItem(VIS_KEY, JSON.stringify(v)); } catch { /* storage unavailable: kept for this session only */ } };
 
-export const profileStore = createStore({ ...structuredClone(profileSeed), visibility: loadVisibility() });
+const PROFILE_KEY = 'ac-profile-saved';
+const loadSaved = () => {
+  const base = structuredClone(profileSeed);
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    if (!saved) return base;
+    // Only saved values of fields that still exist are applied (labels and kinds come from the seed).
+    const sections = Object.fromEntries(Object.entries(base.sections).map(([k, sec]) => [k, { ...sec,
+      fields: sec.fields.map((f) => (saved.values?.[k] && f.label in saved.values[k] ? { ...f, value: saved.values[k][f.label] } : f)) }]));
+    return { ...base, sections, pending: saved.pending || base.pending };
+  } catch { return base; }
+};
+export const profileStore = createStore({ ...loadSaved(), visibility: loadVisibility() });
+const persist = () => {
+  const s = profileStore.get();
+  const values = Object.fromEntries(Object.entries(s.sections).map(([k, sec]) => [k, Object.fromEntries(sec.fields.map((f) => [f.label, f.value]))]));
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ values, pending: s.pending })); } catch { /* storage unavailable */ }
+};
 
 export const visKey = (section, label) => `${section}:${label}`;
 /** Is this detail visible to users? (Details without a setting are not part of the visibility controls.) */
@@ -56,6 +74,7 @@ export const profileActions = {
       });
       return { sections: { ...s.sections, [key]: { ...s.sections[key], fields } }, pending };
     });
+    persist();
   },
   /** Save visibility choices: { [`${section}:${label}`]: boolean }. */
   saveVisibility(vis) {

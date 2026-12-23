@@ -351,3 +351,245 @@
     .chips button { height: 34px; padding: 0 11px; }
   }
 }
+
+/* How your profile is growing: compact tab row + clean line chart (UI only, scoped to this section). */
+.tq .an .an-prof {
+  .cards.c3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .stat { border-radius: 14px; padding: 10px 14px; gap: 3px; background: transparent; border: 1px solid var(--an-line); box-shadow: none; }
+  button.stat:hover { border-color: var(--accent-border); background: var(--an-hover); }
+  .stat.on { background: var(--an-sel); border-color: transparent; box-shadow: none; }
+  .stat .lbl { font-size: 13px; font-weight: 500; color: var(--an-soft); }
+  .stat.on .lbl { color: var(--an-ink); font-weight: 600; }
+  .stat .val { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .stat .srow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .stat .ss { font-size: 11.5px; }
+  .block { margin-top: 18px; }
+  .bh { margin-bottom: 8px; }
+  .bt { font-size: 14px; font-weight: 600; }
+  .mini-leg { font-size: 11.5px; }
+  .chart { grid-template-columns: 36px minmax(0, 1fr); }
+  .grid { border-top: 1px solid var(--an-line2); }
+  .ylab span { right: 10px; font-size: 11.5px; }
+  .xl { height: 24px; font-size: 11.5px; }
+  @container (max-width: 560px) {
+    .cards.c3 { gap: 6px; }
+    .stat { padding: 8px 10px; }
+    .stat .lbl { font-size: 12px; gap: 5px; }
+    .stat .val { font-size: 16px; }
+    .stat .ss { font-size: 10.5px; }
+  }
+}
+
+/* Save / export icon button in the page heading (Analytics only). */
+.tq .top-act { display: flex; align-items: center; margin-left: auto; flex: 0 0 auto; }
+.tq .mtop .row .top-act { padding-left: 8px; }
+.tq .an-export { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 999px; border: 1px solid var(--accent-border, var(--border)); background: var(--card); color: var(--text); cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.tq .an-export:hover { background: color-mix(in srgb, var(--accent, currentColor) 10%, var(--card)); color: var(--accent, var(--text)); }
+.tq .an-export:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+
+/* Print / Save as PDF: a clean report of the analytics on screen. */
+@media print {
+  body:has(.tq .an) .ac-sidebar, body:has(.tq .an) .ac-bottomnav, body:has(.tq .an) .ac-header__brand, body:has(.tq .an) .top-act,
+  body:has(.tq .an) .back, body:has(.tq .an) .pg-back, body:has(.tq .an) .rq-rail, .tq .an .stabs, .tq .an .hit { display: none !important; }
+  body:has(.tq .an) .ac-app { display: block; }
+  body:has(.tq .an) .ac-main { margin: 0; max-width: none; width: auto; }
+  .tq .an .fbar { position: static; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .tq .an .panel { break-inside: avoid; box-shadow: none; }
+  .tq .an { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Bar rows (reference "Views by content type"): label above, value right, rounded bar on a soft track.
+   Used by Questions, Appointments, Instant Call & Chat, Live and Posts. */
+.tq .an {
+  .brows { display: flex; flex-direction: column; gap: 4px; }
+  .brows { --bv: 72px; }
+  .brows--x { --bv: 176px; }
+  .brow { display: grid; grid-template-columns: minmax(0, 1fr) var(--bv); grid-template-areas: 'l v' 't v'; align-items: center; column-gap: 20px; row-gap: 8px;
+    width: 100%; padding: 8px 0; border: 0; background: transparent; text-align: left; font: inherit; color: var(--an-ink); border-radius: 8px; }
+  button.brow { cursor: pointer; padding: 8px; margin: 0 -8px; width: calc(100% + 16px); }
+  button.brow:hover { background: var(--an-hover); }
+  button.brow.on { background: var(--an-sel); }
+  .brow-l { grid-area: l; font-size: 14px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brow-v { grid-area: v; align-self: end; display: flex; align-items: center; justify-content: flex-end; gap: 10px; white-space: nowrap; }
+  .brow-v b { font-size: 15px; font-weight: 700; min-width: 2ch; text-align: right; }
+  .brow-p { font-size: 12px; color: var(--an-mut); min-width: 44px; text-align: right; }
+  .brow-c { min-width: 64px; display: inline-flex; justify-content: flex-end; }
+  .brow-t { grid-area: t; display: flex; gap: 3px; height: 10px; border-radius: 99px; background: var(--an-track); overflow: hidden; }
+  .brow-t span { height: 100%; border-radius: 99px; flex: 0 0 auto; transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+  .brow-t span[style*='width: 0.00%'] { display: none; }
+  .blg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 8px; font-size: 12.5px; color: var(--an-soft); }
+  .blg span { display: inline-flex; align-items: center; gap: 7px; }
+  .blg i { width: 8px; height: 8px; border-radius: 50%; }
+  .bblk { margin-bottom: 22px; }
+  .bblk .bt { margin-bottom: 6px; }
+  .acc-r .brow { padding-bottom: 4px; }
+  .acc-r .acc-n { margin: 0 0 8px; }
+  @container (max-width: 560px) {
+    .brow { column-gap: 12px; }
+    .brows--x { --bv: 100px; }
+    .brow-c { display: none; }
+    .brow-l { font-size: 13.5px; }
+  }
+}
+
+/* Performance by Service Type: six service bar rows; a tapped row opens that service's existing details. */
+.tq .an .an-svc {
+  .sh + .blg { margin-top: 14px; }
+  > .brows { --bv: 130px; }
+  @container (max-width: 560px) { > .brows { --bv: 112px; } }
+  .svc-r .brow-l { font-weight: 600; }
+  .svc-r.on > .brow { background: var(--an-sel); }
+  .svc-body { margin: 6px 0 14px; padding: 4px 0 18px; border-bottom: 1px solid var(--an-row); }
+  .svc-body > .panel { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; display: block !important; }
+  .svc-body > .panel > .sh .h2 { display: none; }
+  .svc-body > .panel > .sh:not(:has(> :not(.h2))) { display: none; }
+  .svc-hint { font-size: 12px; margin: 10px 0 0; }
+}
+
+/* Audience Active Times (reference "Follower active times"): day buttons, rounded bar chart, most-active list. */
+.tq .an .an-act {
+  .act-h { display: flex; align-items: center; gap: 10px; }
+  .act-i { display: inline-flex; color: var(--an-soft); cursor: help; border-radius: 50%; }
+  .act-i:focus-visible { outline: 2px solid var(--an-pri); outline-offset: 2px; }
+  .act-tz { margin: 6px 0 18px; font-size: 14px; color: var(--an-mut); }
+  .act-days { display: flex; gap: 10px; margin: 24px 0 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .act-days button { flex: 0 0 auto; min-width: 56px; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--an-line); background: transparent;
+    font: inherit; font-size: 15px; font-weight: 500; color: var(--an-ink); cursor: pointer; transition: background .2s, border-color .2s; }
+  .act-days button:hover { border-color: var(--accent-border); }
+  .act-days button.on { background: var(--an-sel); border-color: transparent; font-weight: 600; }
+  .act-chart { position: relative; margin-top: 18px; }
+  .act-empty { position: absolute; inset: 40% 0 auto; text-align: center; font-size: 13px; margin: 0; }
+  .act-bars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; align-items: end; height: 240px; }
+  .act-col { position: relative; height: 100%; display: flex; align-items: flex-end; }
+  .act-bar { display: block; width: 100%; min-height: 0; background: var(--an-pri); border-radius: 8px 8px 0 0; transition: height .4s cubic-bezier(.2, .8, .2, 1), opacity .2s; outline: none; }
+  .act-bar[style*='height: 0.0%'] { height: 0 !important; }
+  .act-col.hi .act-bar { opacity: .82; }
+  .act-bar:focus-visible { box-shadow: 0 0 0 2px var(--an-solid), 0 0 0 4px var(--an-pri); }
+  .act-tip { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; padding: 4px 8px; border-radius: 8px;
+    background: var(--an-solid); color: var(--an-ink); border: 1px solid var(--an-line); box-shadow: 0 4px 12px rgba(0, 0, 0, .12); z-index: 2; pointer-events: none; }
+  .act-x { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .act-x span { text-align: center; font-size: 14px; color: var(--an-mut); }
+  .act-mh { font-family: inherit; letter-spacing: 0; font-size: 17px; font-weight: 600; margin: 32px 0 12px; color: var(--an-ink); }
+  .act-top { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .act-top li { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+  .act-top b { font-weight: 600; }
+  .act-top span { color: var(--an-soft); }
+  .act-none { margin: 0; }
+  @container (max-width: 560px) {
+    .act-days { gap: 8px; }
+    .act-days button { min-width: 48px; height: 40px; padding: 0 12px; font-size: 14px; }
+    .act-bars { height: 200px; gap: 6px; }
+    .act-x { gap: 6px; }
+    .act-x span { font-size: 12.5px; }
+  }
+}
+
+/* ---------- Compact page: no boxed sections, light metrics, shorter charts (simplification pass) ---------- */
+.tq .an {
+  .fbar { background: color-mix(in srgb, var(--bg) 94%, transparent); border: 0; border-bottom: 1px solid var(--an-line); border-radius: 0; box-shadow: none; }
+  .an-main { gap: 0; padding: 4px 24px 24px; margin: 12px 0 96px; background: var(--an-surf); border-radius: 16px; }
+  .an-main > .panel { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 24px 0; border-top: 1px solid var(--an-line); }
+  .an-main > .panel:first-child { border-top: 0; }
+  .h2 { font-size: 19px; }
+  .block { margin-top: 18px; }
+  /* metrics: one compact row, no boxes */
+  .cards { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; }
+  .stat { background: none; border: 0; border-radius: 8px; padding: 4px 0; gap: 2px; box-shadow: none; min-width: 0; }
+  button.stat { padding: 4px 8px; margin: 0 -8px; }
+  button.stat:hover { background: var(--an-hover); border: 0; }
+  .stat .val { font-size: 20px; }
+  .stat .lbl { font-size: 12.5px; }
+  .stat.hero { background: none; color: var(--an-ink); }
+  .stat.hero .lbl, .stat.hero .ss { color: var(--an-mut); }
+  .stat.hero .val { color: var(--an-pri); }
+  .stat.hero .chg.good { background: var(--tq-okS, rgba(110, 190, 140, .2)); color: var(--tq-okT, inherit); }
+  .stat.hero .chg.flat, .stat.hero .chg.na { background: var(--an-fill); color: var(--an-mut); }
+  .etot { padding: 16px 20px; margin-bottom: 16px; }
+  /* Active Times: tighter */
+  .an-act .act-tz { margin: 4px 0 4px; font-size: 13px; }
+  .an-act .act-days { margin: 18px 0 4px; gap: 8px; }
+  .an-act .act-days button { height: 38px; min-width: 48px; padding: 0 14px; font-size: 14px; }
+  .an-act .act-bars { height: 170px; gap: 8px; }
+  .an-act .act-x { gap: 8px; margin-top: 8px; }
+  .an-act .act-x span { font-size: 12.5px; }
+  .an-act .act-mh { font-size: 15px; margin: 22px 0 8px; }
+  .an-act .act-top { gap: 10px; }
+  .an-act .act-top li { font-size: 14px; }
+  /* Profile tabs & service rows */
+  .an-prof .cards.c3 { display: grid; gap: 8px; margin-top: 12px; }
+  .an-prof .stat { border: 1px solid var(--an-line); padding: 8px 12px; margin: 0; border-radius: 12px; }
+  .an-prof .stat.on { border-color: transparent; background: var(--an-sel); }
+  .an-prof .stat .val { font-size: 17px; }
+  .an-svc .brow { padding: 6px 0; row-gap: 6px; }
+  .an-svc button.brow { padding: 6px 8px; }
+  .brow-t { height: 8px; }
+  .svc-body > .panel { padding: 0; }
+  @container (max-width: 560px) {
+    .an-main > .panel { padding: 18px 0; }
+    .an-main { padding: 0 14px 14px; margin-top: 10px; }
+    .cards:not(.c3) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .h2 { font-size: 17px; }
+    .cards { gap: 4px 20px; }
+    .stat .val { font-size: 18px; }
+    .an-act .act-bars { height: 150px; gap: 5px; }
+    .an-act .act-x { gap: 5px; }
+    .an-act .act-days button { height: 36px; min-width: 42px; padding: 0 10px; }
+  }
+}
+
+/* ---------- Proportionate sizes on wider screens (sizing pass) ---------- */
+.tq .an {
+  .etot { padding: 14px 18px; align-items: center; }
+  .etot .v { font-size: 30px; margin: 4px 0 6px; }
+  .an-act .act-bars, .an-act .act-x { height: auto; }
+  .an-act .act-bars { height: 150px; }
+  .an-act .act-tz + .cards { margin-bottom: 4px; }
+  .an-act .act-mh, .an-svc .blg, .block { margin-top: 16px; }
+  @container (min-width: 561px) {
+    .an-act .act-col { justify-content: center; }
+    .an-act .act-bar { max-width: 56px; margin: 0 auto; }
+    .an-prof .cards.c3 { display: flex; flex-wrap: wrap; }
+    .an-prof .stat { flex: 0 1 auto; min-width: 180px; max-width: 260px; }
+    .an-svc > .brows { --bv: 110px; }
+    .an-svc .brow { column-gap: 14px; }
+    .an-svc .brow-v { justify-content: flex-end; }
+  }
+}
+
+/* Profile section: smaller tabs and chart */
+.tq .an .an-prof {
+  .cards.c3 { margin-top: 10px; gap: 6px; }
+  .stat { padding: 6px 12px; gap: 1px; }
+  .stat .lbl { font-size: 12px; }
+  .stat .val { font-size: 15px; }
+  .stat .ss { font-size: 11px; }
+  .block { margin-top: 12px; }
+  .bh { margin-bottom: 4px; }
+}
+
+/* The app top bar is sticky on every page: the date filter bar sticks just below it. */
+.tq .an .fbar { top: var(--ac-topbar-h, 0px); z-index: 7; }
+
+/* ---------- Layout refinement (review pass): fill rows, align values, fit day buttons, even spacing ---------- */
+.tq .an {
+  .an-main { margin-bottom: 24px; }
+  /* Performance: value column sits level with the service name and bar, not below them */
+  .brow-v { align-self: center; }
+  @container (min-width: 561px) {
+    /* Profile tabs share the full row */
+    .an-prof .cards.c3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .an-prof .stat { max-width: none; min-width: 0; }
+    /* Active Times metrics spread evenly; most-active list in columns */
+    .an-act .act-tz + .cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 20px; }
+    .an-act .act-tz + .cards > .stat { margin: 0; }
+    .an-act .act-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; }
+  }
+  @container (max-width: 560px) {
+    .an-main { margin-bottom: 96px; }
+    .an-prof .stat { padding: 6px 8px; }
+    .an-prof .stat .lbl { font-size: 11.5px; line-height: 1.25; }
+    /* all seven day buttons fit without cutting off Saturday */
+    .an-act .act-days { gap: 4px; justify-content: space-between; }
+    .an-act .act-days button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 4px; font-size: 13px; }
+  }
+}

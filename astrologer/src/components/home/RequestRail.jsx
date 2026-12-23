@@ -69,7 +69,7 @@ export default function RequestRail({ a, home = false, onToast }) {
   let icon; let text; let off = false;
   if (live) { icon = 'clock'; text = 'Waiting for requests. New ones appear here on every screen.'; }
   else if (!home) return null;
-  else if (a.mode !== 'online') { icon = 'info'; text = "You're Offline. Instant Call and Instant Chat requests can't arrive until you go Online."; }
+  else if (a.mode !== 'online') { icon = 'info'; text = "You're Offline (app not active). Instant Call and Instant Chat requests can arrive again when you're back in the app."; }
   else {
     // Both services off: highlighted hint with the key words emphasised (wording unchanged).
     icon = 'info'; off = true;
