@@ -1,0 +1,20 @@
+/* Subscription Details box: open spacing, a thin line between sections. On a small screen the box scrolls. */
+:root .perks-page .pk-sheet:has(> .sd) { max-width:560px; padding:24px; box-sizing:border-box; }
+.sd h2, .sd h3 { margin:0; font:700 18px/1.3 var(--font-head); color:var(--ink); }
+.sd b { color:var(--ink); font-weight:700; }
+.sd small { color:var(--muted); font-size:13px; line-height:1.4; }
+.sd-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+.sd-st { padding:3px 12px; border-radius:999px; font-size:13px; font-weight:700; background:rgba(var(--ln),.16); color:var(--muted); }
+.sd-st.on { background:color-mix(in srgb, rgb(var(--gn)) 16%, transparent); color:var(--green); }
+.sd-who { display:flex; align-items:center; gap:14px; }
+.sd-who b, .sd-who small { display:block; } .sd-who b { font-size:17px; line-height:1.3; }
+.sd section, .sd-foot { margin-top:20px; padding-top:20px; border-top:1px solid rgba(var(--ln),.25); }
+.sd-price { margin:0 0 8px; } .sd-price b { font-size:24px; line-height:1.2; }
+.sd-plan { display:block; font-size:17px; line-height:1.3; }
+.sd ul { list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:16px; }
+.sd li { display:flex; align-items:center; gap:14px; margin:0; }
+.sd li svg { flex:none; width:20px; height:20px; } .sd li circle { fill:#15803d; } .sd li path { fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.sd li b, .sd li small { display:block; } .sd li b { font-size:16px; line-height:1.3; }
+.sd dl { margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
+.sd dt { color:var(--muted); font-size:13px; } .sd dd { margin:2px 0 0; color:var(--ink); font-size:16px; font-weight:700; }
+.sd-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }

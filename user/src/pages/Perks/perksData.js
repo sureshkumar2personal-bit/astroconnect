@@ -1,6 +1,6 @@
 // Sample data for the Perks & Benefits page. Every figure here is an illustrative sample.
 // Tiers and benefit-question counts follow D-31 (Silver 1 / Gold 3 / Platinum 4); prices reuse the sample TIERS.
-import { TIERS } from "../../data/mockData";
+import { ASTRO, TIERS } from "../../data/mockData";
 
 export const DAY = 86400000;
 
@@ -11,7 +11,7 @@ export const TIER_PRICE = Object.fromEntries(TIERS.map((t) => [t.name, t.price])
 export const PLAN_DAYS = 30;
 export const BENEFIT_DAYS = 7;
 
-// Astrologers shown on this page (ids match data/mockData.js ASTRO).
+// Astrologers with offers, posts and plan cards on this page (ids match data/mockData.js ASTRO).
 export const PERK_ASTROS = {
   0: { name: "Meenakshi Iyer" },
   1: { name: "Arvind Nair" },
@@ -84,7 +84,7 @@ export const OFFERS = [
 ];
 
 // One plan per astrologer and tier.
-export const PLANS = Object.keys(PERK_ASTROS).flatMap((a) =>
+export const PLANS = ASTRO.flatMap(({ id: a }) =>
   TIER_ORDER.map((tier) => ({ astro: Number(a), tier, price: TIER_PRICE[tier], days: PLAN_DAYS, q: TIER_QUESTIONS[tier] }))
 );
 

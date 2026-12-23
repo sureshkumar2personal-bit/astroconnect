@@ -1,0 +1,12 @@
+/* Corner ribbons on astrologer cards. Each .ar is a square in the corner that clips a diagonal band; clicks pass through it. */
+.ar { position:absolute; z-index:2; top:-1px; left:-1px; width:72px; height:72px; border-top-left-radius:inherit; overflow:hidden; pointer-events:none; }
+.ar > i { position:absolute; left:-36px; top:15px; width:120px; height:18px; font:700 10.5px/18px var(--font-body); letter-spacing:.02em; text-align:center; white-space:nowrap; transform:rotate(-45deg); box-shadow:0 1px 4px rgba(0,0,0,.3); }
+/* The middle of each band is 24px from both card edges */
+.ar-follow > i { background:#5a3cc0; color:#fff; }
+.ar-silver > i { background:linear-gradient(90deg,#b4bac8,#eceef3,#b4bac8); color:#23263a; }
+.ar-gold > i { background:linear-gradient(90deg,#e0a21f,#ffdf85,#e0a21f); color:#3a2600; }
+.ar-platinum > i { background:linear-gradient(90deg,#a3a9f5,#dcdfff,#a3a9f5); color:#1d1a55; }
+.ar-subscribed > i { font-size:9.5px; letter-spacing:0; background:#0f766e; color:#fff; }
+
+/* Room for the ribbon, so it never covers the photo; the same on cards without one, so rows line up (wins over each page's own card padding) */
+:has(> .ar) { position:relative; padding-top:32px !important; }

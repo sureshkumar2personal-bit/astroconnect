@@ -43,13 +43,6 @@
 .in-opt span { font:600 24px var(--font-head); color:var(--em); }
 .in-opt em { font-style:normal; font-size:12px; color:var(--subtle); }
 .in-opt.on { background:color-mix(in srgb, rgb(var(--gl)) 20%, var(--glass-base)); border-color:var(--acc2); box-shadow:0 0 0 2px rgba(154,124,255,.25); }
-.in-methods { display:flex; flex-direction:column; gap:10px; }
-.in-method { display:flex; align-items:center; gap:12px; text-align:left; padding:14px 16px; border-radius:14px; background:color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); border:1px solid rgba(var(--ln),.25); color:var(--ink); }
-.in-method span:last-child { display:flex; flex-direction:column; } .in-method small { color:var(--subtle); }
-.in-method:disabled { opacity:.5; cursor:not-allowed; }
-.in-method.on { border-color:var(--acc2); background:color-mix(in srgb, rgb(var(--gl)) 16%, var(--glass-base)); }
-.in-dot { width:18px; height:18px; border-radius:50%; border:2px solid var(--subtle); flex:none; }
-.in-method.on .in-dot { border-color:var(--acc2); background:radial-gradient(circle,var(--acc2) 45%,transparent 50%); }
 .in-dl { margin:0; display:grid; }
 .in-dl div { display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-top:1px solid rgba(var(--ln),.15); font-size:14.5px; }
 .in-dl div:first-child { border-top:0; }
@@ -57,7 +50,7 @@
 .in-summary { position:sticky; top:calc(var(--nav-h, 72px) + 12px); transition:top .25s ease; }
 .in-total { display:flex; justify-content:space-between; align-items:baseline; padding:12px 0; border-top:1px solid rgba(var(--ln),.25); }
 .in-total b { font:600 30px var(--font-head); }
-.in-wait, .in-refund { max-width:640px; width:100%; box-sizing:border-box; margin:0 auto; }
+.in-wait { max-width:640px; width:100%; box-sizing:border-box; margin:0 auto; }
 .in-pos { text-align:center; } .in-pos small { color:var(--subtle); } .in-pos b { display:block; font:600 54px var(--font-head); } .in-pos b span { font-size:20px; font-weight:400; color:var(--muted); }
 .in-slots { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
 .in-slots li { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px; border-radius:12px; background:color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); border:1px solid rgba(var(--ln),.2); font-size:13px; color:var(--muted); }
@@ -67,12 +60,6 @@
 .in-ready { text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; } .in-ready h1 { margin:0; font:600 30px var(--font-head); }
 .in-leave { align-self:flex-start; }
 .in-empty { align-items:flex-start; max-width:560px; }
-.in-refund h1 { margin:0; font:600 32px var(--font-head); } .in-refund p { margin:0; color:var(--muted); }
-.in-steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
-.in-steps li { display:flex; gap:12px; align-items:flex-start; }
-.in-steps li span { flex:none; width:22px; height:22px; border-radius:50%; border:2px solid var(--subtle); display:flex; align-items:center; justify-content:center; font-size:12px; }
-.in-steps li.ok span { background:var(--green); border-color:var(--green); color:#0b0721; }
-.in-steps li div { display:flex; flex-direction:column; } .in-steps small { color:var(--subtle); }
 .in-scrim { position:fixed; inset:0; z-index:60; background:rgba(8,5,26,.65); border:0; }
 .in-modal { position:fixed; z-index:61; top:50%; left:50%; transform:translate(-50%,-50%); width:min(420px,calc(100vw - 24px)); padding:26px; border-radius:20px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; background:var(--surf); color:var(--ink); border:1px solid rgba(var(--ln),.3); box-shadow:0 30px 80px rgba(0,0,0,.45); }
 .in-modal h3 { margin:0; font:600 24px var(--font-head); } .in-modal p { margin:0; color:var(--muted); } .in-modal small { color:var(--subtle); }
@@ -222,3 +209,4 @@
   .is-full:not(:has(.is-body)) { grid-template-rows:minmax(0,1fr); }
   .is-full:not(:has(.is-body)) .is-mainp { min-height:0; }
 }
+.in-page .btn-p:disabled, .is-modal .btn-p:disabled { opacity:.5; cursor:not-allowed; }

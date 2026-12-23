@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
+import WalletPay from "../../components/WalletPay/WalletPay";
 import { PKGS } from "../../data/mockData";
 import { inr, showDate, showTime } from "./instantUtils";
 
@@ -46,6 +47,8 @@ function InstantSession({ apt }) {
   const [muted, setMuted] = useState(false);
   const [speaker, setSpeaker] = useState(true);
   const [ext, setExt] = useState(false);
+  const extended = useRef(false); // one Extend window extends once, also on a double tap
+  useEffect(() => { if (ext) extended.current = false; }, [ext]);
   const [extMins, setExtMins] = useState(5);
   const [endAsk, setEndAsk] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -293,8 +296,8 @@ function InstantSession({ apt }) {
               ))}
             </div>
             <div className="is-total"><span>Total amount</span><b>{inr(pk.price)}</b></div>
-            <p className="is-bal">{"Wallet balance " + inr(app.walletNow)}</p>
-            <div className="in-modal-acts"><button className="btn-g" onClick={() => setExt(false)}>Not now</button><button className="btn-p" onClick={() => { app.instantExtend(extMins); setExt(false); }}>{"Extend " + extMins + " min · " + inr(pk.price)}</button></div>
+            <WalletPay price={pk.price} onLeave={() => setExt(false)} />
+            <div className="in-modal-acts"><button className="btn-g" onClick={() => setExt(false)}>Not now</button><button className="btn-p" disabled={app.walletNow < pk.price} onClick={() => { if (extended.current) return; extended.current = true; app.instantExtend(extMins); setExt(false); }}>{"Extend " + extMins + " min · " + inr(pk.price)}</button></div>
           </div>
         </>
       ) : null}

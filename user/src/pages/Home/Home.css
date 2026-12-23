@@ -167,8 +167,6 @@
 :root .home-page .home-dash .hm-link:not(.see-top) { display:inline-flex; }
 :root .home-page .home-dash .hm-link-b { height:48px; border-radius:14px; border:1.5px solid var(--h-o-0E4D4A); background:var(--h-b-FFFFFF); color:var(--h-t-0E4D4A); font-weight:700; font-size:14.5px; align-items:center; justify-content:center; }
 :root .home-page .home-dash .hm-empty { padding:20px; border-radius:20px; border:1px dashed var(--h-o-EFE4CF); background:var(--h-b-FFFCF6); color:var(--h-t-5E6866); text-align:center; }
-:root .home-page .home-dash .hm-chip { display:inline-flex; align-items:center; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--h-b-EEE7D9); color:var(--h-t-4A5452); white-space:nowrap; }
-:root .home-page .home-dash .hm-chip-gold { background:var(--h-b-FBF1DE); color:var(--h-t-7D5E1E); }
 :root .home-page .home-dash .hm-badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--h-b-FBF1DE); color:var(--h-t-7D5E1E); white-space:nowrap; }
 :root .home-page .home-dash .hm-act { height:40px; padding:0 18px; border-radius:12px; border:none; background:var(--h-b-0E4D4A); color:var(--h-t-FFFFFF); font-weight:700; font-size:14px; }
 :root .home-page .home-dash .hm-act-o { background:var(--h-b-FFFFFF); color:var(--h-t-0E4D4A); border:1.5px solid var(--h-o-0E4D4A); }
@@ -215,10 +213,10 @@
 :root .home-page .home-dash .hm-on { color:var(--green); font-weight:700; }
 :root .home-page .home-dash .hm-dim { color:var(--h-t-5E6866); font-weight:500; font-size:12.5px; }
 :root .home-page .home-dash .hm-ac-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13.5px; font-weight:700; }
-:root .home-page .home-dash .hm-ac-tags { display:inline-flex; align-items:center; gap:6px; }
-:root .home-page .home-dash .hm-follow { height:26px; padding:0 10px; border-radius:999px; border:1px solid var(--h-o-0E4D4A); background:transparent; color:var(--h-t-0E4D4A); font-weight:700; font-size:12px; }
 :root .home-page .home-dash .hm-ac-acts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:auto; }
 :root .home-page .home-dash .hm-ac-acts .hm-act { padding:0; }
+:root .home-page .home-dash .hm-ac-acts .hm-act small { display:block; font-size:11px; line-height:1; }
+:root .home-page .home-dash .hm-ac-acts .hm-act-off, :root .home-page .home-dash .hm-ac-acts .hm-act-off:hover { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
 
 /* Astrology Updates */
 :root .home-page .home-dash .hm-upd { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
@@ -288,14 +286,12 @@
 :root .home-page .home-dash .hm-prog-bar { flex:1; height:8px; border-radius:999px; background:rgba(var(--ln), .28); overflow:hidden; }
 :root .home-page .home-dash .hm-prog-bar i { display:block; height:100%; border-radius:999px; background:#5a3cc0; }
 :root[data-theme="dark"] .home-page .home-dash .hm-prog-bar i { background:var(--acc); }
-:root .home-page .home-dash .hm-more { margin-left:auto; display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 4px; border:0; background:transparent; color:var(--h-t-0E4D4A); font-size:13.5px; font-weight:700; white-space:nowrap; }
 :root .home-page .home-dash .hm-times { display:flex; flex-wrap:wrap; gap:8px; }
 :root .home-page .home-dash .hm-times .hm-link { height:38px; padding:0 14px; font-size:13.5px; border-radius:12px; border:1.5px solid var(--h-o-0E4D4A); }
 @media (max-width:640px) {
   :root .home-page .home-dash .hm-att-due { display:block; font-size:12.5px; font-weight:700; color:var(--h-t-7D5E1E); }
   :root .home-page .home-dash .hm-att-n { margin-left:8px; }
   :root .home-page .home-dash .hm-att-body .hm-att-acts { flex-wrap:wrap; }
-  :root .home-page .home-dash .hm-more { margin-left:0; }
   :root .home-page .home-dash .hm-att-acts .hm-act, :root .home-page .home-dash .hm-att-acts .hm-link, :root .home-page .home-dash .hm-times .hm-link { height:42px; }
 }
 
@@ -350,3 +346,5 @@
 :root[data-theme="light"] .home-page .home-dash .d-hero .hero-quote { text-shadow:none; }
 :root[data-theme="light"] .home-page .home-dash .d-hero .hero-quote-mark { color:#8a5a12; }
 :root[data-theme="light"] .home-page .home-dash .d-hero .hero-quote-line { background:linear-gradient(90deg, #8a5a12, rgba(138,90,18,0)); }
+/* A row that opens its page at once: the arrow points right */
+:root .home-page .home-dash .hm-att .hm-chev-go { transform:rotate(-90deg); }

@@ -1,10 +1,11 @@
 // Perks & Benefits purchases and how much of each has been used. Saved in the browser (localStorage) so they
 // survive leaving the page and reloading. Prototype data: nothing here is a real payment or order.
 import { useSyncExternalStore } from "react";
+import { ASTRO } from "./mockData";
 
 const KEY = "ac-perks-v2";
 const DAY = 86400000;
-const NAMES = { 0: "Meenakshi Iyer", 1: "Arvind Nair", 3: "Karthik Subramanian" };
+const NAMES = Object.fromEntries(ASTRO.map((a) => [a.id, a.name]));
 const TIERS = { Silver: 199, Gold: 449, Platinum: 699 };
 const PLUS = 149;
 
@@ -79,12 +80,13 @@ export const sendQuestion = (ref, text, benefit, extra) => {
 // Questions sent from My Benefits, read by the Ask Question screen.
 export const getPerkQuestions = () => state.questions || [];
 
-// ---- Astrologer subscriptions (30-day memberships). One live plan per astrologer; a new plan replaces the old one.
+// ---- Astrologer subscriptions (30-day memberships). This is the only record of them: Explore, profiles, Home and Appointments read it through AppContext.
+// One live plan per astrologer; a new plan replaces the old one.
 export const isLive = (s, now) => s.st === "Active" && s.e > now;
 export const subStatus = (s, now) => (s.st === "Active" && s.e <= now ? "Expired" : s.st);
-export const subscribeTo = (a, tier, via) => {
+export const subscribeTo = (a, tier, via, auto) => {
   const now = Date.now(), seq = state.seq + 1;
-  const sub = { id: "SUB-" + (20600 + seq), a: Number(a), tier, p: TIERS[tier], s: now, e: now + 30 * DAY, auto: false, st: "Active" };
+  const sub = { id: "SUB-" + (20600 + seq), a: Number(a), tier, p: TIERS[tier], s: now, e: now + 30 * DAY, auto: !!auto, st: "Active" };
   const subs = state.subs.map((x) => (x.a === Number(a) && isLive(x, now) ? { ...x, st: "Cancelled", e: now, auto: false } : x));
   commit({ ...state, seq, subs: [sub].concat(subs), pay: state.pay.concat([{ d: now, t: tier + " · " + NAMES[a], r: sub.id, amt: sub.p, via }]) });
   return sub;
@@ -98,6 +100,12 @@ export const renewSub = (id, via) => {
   commit({ ...state, subs: state.subs.map((y) => (y.id === id ? n : y)), subUsed: live || !su ? state.subUsed : { ...state.subUsed, [id]: { ...su, used: 0 } },
     pay: state.pay.concat([{ d: now, t: x.tier + " · " + NAMES[x.a], r: id, amt: n.p, via }]) });
   return n;
+};
+// The plan that counts for each astrologer: the live one, else the latest that ended. { astroId: subscription }
+export const planByAstro = (subs, now) => {
+  const by = {};
+  subs.forEach((x) => { const y = by[x.a]; if (!y || (isLive(x, now) && !isLive(y, now)) || (isLive(x, now) === isLive(y, now) && x.e > y.e)) by[x.a] = x; });
+  return by;
 };
 export const cancelSub = (id) => commit({ ...state, subs: state.subs.map((x) => (x.id === id ? { ...x, st: "Cancelled", e: Date.now(), auto: false } : x)) });
 export const toggleAuto = (id) => commit({ ...state, subs: state.subs.map((x) => (x.id === id ? { ...x, auto: !x.auto } : x)) });

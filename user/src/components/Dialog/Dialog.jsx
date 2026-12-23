@@ -1,6 +1,7 @@
 import React, { Fragment } from "react";
 import { useApp, cssToStyle } from "../../context/AppContext";
 import { limitText } from "../../data/uploadLimits";
+import WalletPay from "../WalletPay/WalletPay";
 import "./Dialog.css";
 
 function Dialog() {
@@ -72,39 +73,9 @@ function Dialog() {
             </div>
             <p className="u-15">Benefit questions are shown separately from questions you buy, and are valid for 7 days.</p>
             <label className="tq-check"><input type="checkbox" checked={!!app.autoRen} onChange={app.toggleAutoRen} />{" Auto-renew (optional, off by default)"}</label>
-            <div className="u-12">
-              {app.payChips.map((c, i1) => (
-                <Fragment key={i1}>
-                  <button className={c.cls} onClick={c.go}>{c.label}</button>
-                </Fragment>
-              ))}
-            </div>
+            <WalletPay price={app.subPrice} onLeave={app.holdDlg} />
             <div className="u-1">
-              <button className="btn-p" onClick={app.confirmSubscribe}>{"Subscribe · ₹"}{app.subPrice}</button>
-              <button className="btn-g" onClick={app.closeDlg}>Cancel</button>
-            </div>
-          </>
-        ) : null}
-        {app.dPay ? (
-          <>
-            <div className="u-32">{app.payLabel}</div>
-            <div className="u-32">{"Amount: ₹"}{app.payAmt}</div>
-            <div className="u-12">
-              {app.payMs.map((m, i1) => (
-                <Fragment key={i1}>
-                  <button className={m.cls} onClick={m.go}>{m.label}</button>
-                </Fragment>
-              ))}
-            </div>
-            {app.payIsUpi ? (
-              <>
-                <label className="u-11" htmlFor="upi">UPI ID</label>
-                <input id="upi" className="inp" placeholder="name@bank" value={app.upi ?? ""} onChange={app.onUpi} />
-              </>
-            ) : <p className="u-15">You would be taken to your bank or card page here.</p>}
-            <p className="u-15">This payment does not use your Wallet. </p>
-            <div className="u-1">
-              <button className="btn-p" onClick={app.confirmDirect}>{"Pay ₹"}{app.payAmt}</button>
+              <button className="btn-p wp-pay" disabled={app.walletNow < app.subPrice} onClick={app.confirmSubscribe}>{"Subscribe · ₹"}{app.subPrice}</button>
               <button className="btn-g" onClick={app.closeDlg}>Cancel</button>
             </div>
           </>

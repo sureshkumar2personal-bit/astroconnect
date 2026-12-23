@@ -1,7 +1,7 @@
 :root .sky .topup-modal {
   position:fixed;
   inset:0;
-  z-index:30;
+  z-index:75; /* opens from the Wallet sheet, so it sits above it */
   background:rgba(8,4,30,.75);
   display:flex;
   align-items:center;
@@ -17,3 +17,23 @@
   flex-direction:column;
   gap:16px;
 }
+
+:root .topup-modal .top-up-modal-1 { max-height:calc(100dvh - 32px); overflow:auto; color:var(--ink); }
+
+/* Shared by this window and the Wallet page */
+:root .sky .tu-col { display:flex; flex-direction:column; gap:10px; }
+:root .sky .tu-lbl { font-size:14px; font-weight:600; color:var(--muted); }
+:root .sky .tu-pm { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 14px; text-align:left; font:inherit; color:inherit; border-radius:14px; border:1px solid rgba(var(--ln),.25); background:color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); cursor:pointer; }
+:root .sky .tu-pm.on { border-color:var(--acc2); background:color-mix(in srgb, rgb(var(--gl)) 16%, var(--glass-base)); }
+:root .sky .tu-pm i { flex:none; width:18px; height:18px; border-radius:50%; border:2px solid var(--subtle); }
+:root .sky .tu-pm.on i { border-color:var(--acc2); background:radial-gradient(circle,var(--acc2) 45%,transparent 50%); }
+:root .sky .tu-pm span { display:flex; flex-direction:column; }
+:root .sky .tu-pm small { color:var(--subtle); font-size:13px; }
+:root .sky .tu-link { align-self:flex-start; min-height:44px; padding:0; border:0; background:none; color:var(--acc); font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+:root .sky .tu-fld { display:flex; flex-direction:column; gap:6px; }
+:root .sky .tu-note { margin:0; font-size:13px; color:var(--subtle); }
+:root .sky .tu-err { margin:0; font-size:14px; color:var(--red); }
+:root .sky .tu-acts { display:flex; gap:10px; flex-wrap:wrap; }
+:root .sky .tu-wait { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 0; text-align:center; color:var(--muted); }
+:root .sky .tu-wait b { font-size:17px; color:var(--ink); }
+:root .sky .tu-amt { font-size:28px; font-weight:700; color:var(--ink); }

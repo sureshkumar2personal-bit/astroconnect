@@ -87,3 +87,5 @@
 :root .remedy-page .rm-pacts { display:flex; gap:8px; flex-wrap:wrap; }
 :root .remedy-page .rm-err { color:var(--red); font-size:13px; }
 @media (max-width:560px) { :root .remedy-page .rm-kv { grid-template-columns:minmax(0,1fr); } :root .remedy-page .rm-detail-title { font-size:23px; } :root .remedy-page .rm-list { grid-template-columns:minmax(0,1fr); } }
+:root .remedy-page .rm-cacts { display:flex; gap:8px; flex-wrap:wrap; }
+:root .remedy-page .rm-duehead { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }

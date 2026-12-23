@@ -256,18 +256,6 @@
 }
 
 /* Payment method choice (offers, subscriptions, renewals) */
-:root .perks-page .pk-pms { display: flex; flex-direction: column; gap: 8px; }
-:root .perks-page .pk-pm { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left; font: inherit; color: inherit; border-radius: 14px; border: 1px solid rgba(var(--ln), .25); background: color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); cursor: pointer; }
-:root .perks-page .pk-pm.on { border-color: var(--acc2); background: color-mix(in srgb, rgb(var(--gl)) 16%, var(--glass-base)); }
-:root .perks-page .pk-pm:disabled { opacity: .55; cursor: not-allowed; }
-:root .perks-page .pk-pm i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--subtle); }
-:root .perks-page .pk-pm.on i { border-color: var(--acc2); background: radial-gradient(circle, var(--acc2) 45%, transparent 50%); }
-:root .perks-page .pk-pm span { display: flex; flex-direction: column; }
-:root .perks-page .pk-pm small { color: var(--subtle); font-size: 13px; }
-:root .perks-page .pk-addm { margin-top: 6px; }
-/* Add money opens from the payment window, so it must sit above it */
-:root:has(.topup-modal) .perks-page .pk-modal { z-index: 29; }
-
 /* Offer already bought, shown inside Subscription details */
 :root .perks-page .pk-own { margin-top: 6px; padding: 4px 12px 10px; border: 1px solid rgba(var(--ln), .3); border-radius: 14px; background: rgba(var(--ln), .06); }
 :root .perks-page .pk-own .pk-acts { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

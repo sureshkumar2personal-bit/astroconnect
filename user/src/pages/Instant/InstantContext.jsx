@@ -17,7 +17,7 @@ export const useInstant = () => useContext(Ctx);
 
 const EMPTY_DET = () => ({ name: "", dob: "", tob: "", pob: "", file: null, err: {} });
 
-// State for the Instant Call / Chat flow in the Services tab: booking, details, payment, waiting list and refunds.
+// State for the Instant Call / Chat flow in the Services tab: booking, details, payment and waiting list.
 export function InstantProvider({ children }) {
   const app = useApp();
   const navigate = useNavigate();
@@ -27,7 +27,6 @@ export function InstantProvider({ children }) {
   const [bk, setBk] = useState(null);
   const [others, setOthers] = useState(() => ({ ...WAIT_SEED }));
   const [wait, setWait] = useState(null);
-  const [refund, setRefund] = useState(null);
   const [notify, setNotify] = useState({});
   const [payErr, setPayErr] = useState(null);
   const [modal, setModal] = useState(null);
@@ -75,12 +74,15 @@ export function InstantProvider({ children }) {
     navigate("/services/instant/waiting");
   };
   // Payment happens only when the consultation actually starts.
+  const paying = useRef(false); // a double tap must not pay twice
   const confirmPay = () => {
-    if (!bk) return;
+    if (!bk || paying.current) return;
+    paying.current = true;
     const b = { ...bk, method: bk.method || (appRef.current.walletNow >= priceOf(bk.kind, bk.mins, bk.astroId) ? "wallet" : "upi") };
     setPayErr(null);
     setModal({ type: "processing", text: "Confirming payment…" });
     later(() => {
+      paying.current = false;
       const a = astroById(b.astroId), price = priceOf(b.kind, b.mins, b.astroId), payRef = rid("AC-PAY");
       if (outcome === "fail") { setModal(null); setPayErr({ t: "Payment failed", d: " No money was taken. Your " + KIND[b.kind].name.toLowerCase() + " hasn’t started. Try again or choose another method." }); return; }
       if (!appRef.current.instantPay(price, KIND[b.kind].label + " · " + b.mins + " min · " + a.name, b.method)) { setModal(null); return; }
@@ -123,11 +125,10 @@ export function InstantProvider({ children }) {
     setWait({ ...wait, pos: wait.pos - 1 });
     toast("Queue update: you’re now #" + (wait.pos - 1) + ".");
   };
-  const refundDone = () => setRefund((r) => (r ? { ...r, status: "done", doneAt: clock() } : r));
 
   const value = {
     dev, det, setDet, bk, patchBk, begin, fillFromProfile, validate, payErr, outcome, setOutcome, confirmPay,
-    others, wait, myPos, waitingCount, kindCount, notify, toggleNotify, leaveWait, joinWait, requestAccepted, startFromWait, refund, qAdvance, refundDone, priceOf,
+    others, wait, myPos, waitingCount, kindCount, notify, toggleNotify, leaveWait, joinWait, requestAccepted, startFromWait, qAdvance, priceOf,
   };
   const a = modal && modal.type === "full" ? astroById(modal.astroId) : null;
   return (
@@ -155,7 +156,6 @@ export function InstantProvider({ children }) {
           <b>Test controls</b>
           <label>Next payment<select value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="success">Success</option><option value="fail">Failure</option></select></label>
           {wait ? <button onClick={qAdvance}>Move queue forward</button> : null}
-          {refund && refund.status !== "done" ? <button onClick={refundDone}>Complete refund</button> : null}
           <span>{inr(app.walletNow)}</span>
         </div>
       ) : null}

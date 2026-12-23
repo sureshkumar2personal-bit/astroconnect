@@ -53,13 +53,13 @@ available astrologer, without prior booking, paid as a prepaid package (D-44, D-
 | D-03 | Purpose of the Activity tab | [01](01_NAVIGATION_AND_STRUCTURE.md) |
 | D-11 | Remedies in the Remedy Tracker | [16](16_REMEDY_TRACKER.md) |
 | D-15 | Critical notifications | [15](15_NOTIFICATIONS.md) |
-| D-33 | Payment with Wallet or direct UPI/bank | [10](10_WALLET_AND_PAYMENTS.md) |
+| D-33 | Payment from the Wallet only | [10](10_WALLET_AND_PAYMENTS.md) |
 | D-38 | Astrologer DND: profile hidden; no Instant Chat | [05](05_ASTROLOGER_PROFILE.md) |
 | D-48 | Packages shown on the astrologer profile | [05](05_ASTROLOGER_PROFILE.md) |
 
 ## 5. User flows
 
-1. Start a chat: the user chooses Instant Chat, sees the astrologers currently available for it, selects one, and sends a request; the user is never routed to another astrologer automatically (D-44). Packages are shown on the astrologer's profile (D-48); the whole package is paid before the chat starts (D-45), with the Wallet or by direct payment (D-33). Subscription requirement: `PENDING DISCUSSION` (P-09-06). Birth profile shared: `PENDING DISCUSSION` (P-13-09).
+1. Start a chat: the user chooses Instant Chat, sees the astrologers currently available for it, selects one, and sends a request; the user is never routed to another astrologer automatically (D-44). Packages are shown on the astrologer's profile (D-48); the whole package is paid before the chat starts (D-45), from the Wallet (D-33). Subscription requirement: `PENDING DISCUSSION` (P-09-06). Birth profile shared: `PENDING DISCUSSION` (P-13-09).
 2. Astrologer does not accept within 30 seconds: the request expires; if declined, the user can Try Again or Try Some Other Astrologer; the user may cancel before acceptance (D-44).
    - During the chat, the extension option appears 1 minute before the package ends; either party may end early, with no refund (D-45). Messages are saved across reconnection (D-46).
    - Chat messages stay visible for 24 hours only; records remain afterwards (D-47).
@@ -161,3 +161,4 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | 2026-11-19 | Referenced D-38 (no Instant Chat during astrologer DND). |
 | 2026-11-20 | Aligned with the Astrologer App (X-18, X-20): D-10 re-quoted (amended — mandatory rating); D-44 – D-47 added; R-09-04 – R-09-08 added; P-09-items resolved or partially answered per the review list; D-33, D-48 referenced. |
 | 2026-12-22 | D-10 re-quoted (amended — rating optional, with Skip and Close; correction US-26). §5, R-09-02 and acceptance criteria updated. |
+| 2026-12-23 | D-33 amended — services are paid only from the Wallet; UPI, cards and bank only recharge it. |

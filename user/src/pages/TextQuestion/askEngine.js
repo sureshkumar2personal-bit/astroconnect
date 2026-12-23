@@ -1,5 +1,8 @@
+import { holdChoices, takeChoices, balanceText, shortText } from "../../components/WalletPay/WalletPay";
 import { getPerkQuestions } from "../../data/perkStore";
 import { totalErr, sumBytes, limitText } from "../../data/uploadLimits";
+import "../../components/AstroRibbons/AstroRibbons.css";
+import { photoOf } from "../../components/AstroAvatar/AstroAvatar";
 import drRani from "../../assets/astrologers/dr-rani.png";
 import arjunSharma from "../../assets/astrologers/arjun-sharma.png";
 import acharyaMeena from "../../assets/astrologers/acharya-meena.png";
@@ -10,7 +13,24 @@ import devMalhotra from "../../assets/astrologers/dev-malhotra.png";
 // Profile pictures are re-used from the app's existing astrologer photos, matched by gender.
 const PHOTO = { x0:drRani, x1:arjunSharma, x3:acharyaMeena, a1:devMalhotra, a2:drRani, a3:arjunSharma, a4:ishitaSen, a5:priyaSharma, a6:acharyaMeena };
 /* Ported from the approved "Ask an Astrologer" prototype. Sample data is local to this screen. */
-export function mountAsk(root,initialTab,openId,onTab){
+// Bought slots, asked questions and new subscriptions are saved in the browser, like the Wallet balance that pays for them.
+const KEY = "ac-tq-v1";
+const loadSaved = () => {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.purs) && Array.isArray(s.qs)) return { used: {}, subs: {}, ...s }; } catch (e) { /* unreadable storage */ }
+  return { purs: [], qs: [], used: {}, subs: {} };
+};
+const storeSaved = (s) => {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); }
+  catch (e) { // attached pictures can be too big for the browser storage: keep the question without them
+    try { localStorage.setItem(KEY, JSON.stringify({ ...s, qs: s.qs.map((q) => ({ ...q, files: [] })) })); } catch (e2) { /* storage unavailable */ }
+  }
+};
+
+// pay: the app's Wallet (see TextQuestion.jsx).
+// shared: answered questions kept in the app's own records (also used by Home); save(id, patch) writes a rating or dispute back.
+// shared.slots: paid slots from the app's records, one question each; useSlot(id) marks one as used.
+// shared.people: every astrologer of the app (ids x0, x1, ...); shared.astro: the one opened from a profile, first in Ask New and selected.
+export function mountAsk(root,initialTab,openId,onTab,pay,shared){
 const $id=id=>root.querySelector('#'+CSS.escape(id));
 const cleanups=[];
 const on=(t,fn)=>{ root.addEventListener(t,fn); cleanups.push(()=>root.removeEventListener(t,fn)); };
@@ -217,11 +237,25 @@ let PURCHASES = [
 ];
 PURCHASES.forEach(p=>p.expiry=new Date(p.date.getTime()+7*DAY));
 const P = id => PURCHASES.find(p=>p.id===id);
-let qSeq = 24141, pSeq = 81261;
+const saved = loadSaved();
+PURCHASES = saved.purs.map(p=>({...p,date:new Date(p.date),expiry:new Date(p.expiry)})).concat(PURCHASES);
+PURCHASES.forEach(p=>{ if(saved.used[p.id]) p.used=saved.used[p.id]; if(p.camp && C(p.camp) && saved.purs.some(x=>x.id===p.id)) C(p.camp).left-=p.count; });
+QUESTIONS = saved.qs.map(q=>({...q,submitted:new Date(q.submitted)})).concat(QUESTIONS);
+Object.keys(saved.subs).forEach(id=>{ const until=new Date(saved.subs[id]); if(until>NOW){ A(id).sub=true; A(id).subUntil=until; } });
+let qSeq = 24141+saved.qs.length, pSeq = 81261+saved.purs.length;
 
 /* ---------- State ---------- */
 /* Questions sent from My Benefits are listed with the others (waiting for an answer). */
 QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:r.cat||'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:r.lang||'English',who:r.who||snap(ME),text:r.text,files:(r.files||[]).map(f=>({name:f.name}))})));
+const iniOf = n => n.split(' ').map(w=>w[0]).join('').slice(0,2);
+shared.people.forEach(x=>{ if(!EXTRA_ASTROS.some(a=>a.id==='x'+x.id)) EXTRA_ASTROS.push({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,prices:{},offers:{}}); });
+if(shared.astro){ const x=shared.astro; ASTROS.unshift({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,rating:x.rating,reviews:x.reviews,exp:x.exp,sub:true,subUntil:new Date(x.until),prices:x.prices,offers:{}}); }
+QUESTIONS = QUESTIONS.concat(shared.list.map(x=>{ const d=x.dispute;
+  return {id:x.qid,act:x.id,astro:'x'+x.astro,camp:null,cat:'Ask Anything',type:x.kind==='Personal'?'personal':'general',submitted:new Date(x.submittedAt),amount:x.paid||0,benefit:x.benefit?'Benefit question':'',
+    status:d?(d.answeredAt?'dispute_answered':d.admin?'admin_review':'disputed'):x.rating?'completed':'answered',answeredAt:new Date(x.answeredAt),text:x.title,answer:x.answer,refs:(x.attachments||[]).map(f=>({name:f.name})),links:x.links||[],
+    review:x.rating?{stars:x.rating,text:x.review||'',date:new Date(x.ratedAt||x.answeredAt)}:undefined,dispute:d?{date:new Date(d.raisedAt),reason:d.reason||'',answer:d.answer,answeredAt:d.answeredAt?new Date(d.answeredAt):undefined}:undefined}; }));
+PURCHASES = PURCHASES.concat(shared.slots.map(x=>({id:x.pid,slot:x.id,astro:'x'+x.astro,camp:null,label:x.label||'',type:x.type==='Personal'?'personal':'general',date:new Date(x.boughtAt),expiry:new Date(x.expiresAt),count:1,used:x.used?1:0,txn:'Not recorded',unit:x.price||0,paid:x.price||0}))).sort((a,b)=>b.date-a.date);
+const saveRating = x => { if(x.act) shared.save(x.act,{rating:x.review.stars,review:x.review.text,ratedAt:Date.now()}); };
 const S = {
   pop:null, rt:null, rtOpen:null,
   tab:initialTab||'questions',
@@ -250,7 +284,7 @@ const ic = {
   upload:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
   warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg>'
 };
-const av = (a,s='sm') => `<span class="av av-${s}" style="--av:${a.color}" aria-hidden="true">${PHOTO[a.id]?`<img src="${PHOTO[a.id]}" alt="">`:a.ini}</span>`;
+const av = (a,s='sm') => `<span class="av av-${s}" style="--av:${a.color}" aria-hidden="true"><img src="${PHOTO[a.id]||photoOf(String(a.id).slice(1))}" alt=""></span>`;
 const isImg = n => /\.(jpe?g|png|gif|webp|heic)$/i.test(n);
 function left(ms){ if(ms<=0) return 'Expired'; const d=Math.floor(ms/DAY), h=Math.floor((ms%DAY)/HR); if(d>0) return `${d} day${d>1?'s':''} ${h} hr left`; const m=Math.max(1,Math.floor((ms%HR)/6e4)); return `${h} hr ${m} min left`; }
 
@@ -348,7 +382,7 @@ function renderMQList(){
 }
 function qRow(x){
   const a=A(x.astro), c=x.camp?C(x.camp):null, open=S.openQ.has(x.id);
-  return `<article class="row q-row${open?' open':''}" data-id="${x.id}">
+  return `<article class="row q-row${open?' open':''}" data-id="${x.id}" data-focus="${x.id}">
     <button class="row-main q-cols" data-action="toggle-q" data-id="${x.id}" aria-expanded="${open}">
       <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${TYPE[x.type].name}${c?', '+esc(c.name):''}${x.benefit?', '+esc(x.benefit):''}</small></span></span>
       <span class="cell gid"><span class="lbl">Question ID</span><span class="mono">${x.id}</span></span>
@@ -383,8 +417,8 @@ function timeline(x){
   if(x.status==='refunded'||x.status==='refund_processing'){
     ev.push({t:'30-day deadline missed',d:dl,s:'alert',n:'The astrologer didn’t answer in time, so the question was cancelled automatically.'});
     ev.push({t:x.benefit?'Benefit question returned':`Refund of ${inr(x.amount)} started`,d:new Date(dl.getTime()+HR),s:''});
-    if(x.refund) ev.push({t:'Refund credited to your original payment method',d:x.refund.date,s:'',n:`Refund ID ${x.refund.id}`});
-    else ev.push({t:'Refund in progress',d:null,s:'next',n:'Usually credited within 5–7 working days to your original payment method.'});
+    if(x.refund) ev.push({t:'Refund credited to your Wallet',d:x.refund.date,s:'',n:`Refund ID ${x.refund.id}`});
+    else ev.push({t:'Refund in progress',d:null,s:'next',n:'The refund goes to your Wallet.'});
   }
   ev.sort((a,b)=>(a.d?a.d.getTime():Infinity)-(b.d?b.d.getTime():Infinity));
   return `<ul class="tl">${ev.map(e=>`<li class="${e.s}"><b>${e.t}</b>${e.d?`<span class="when">${fDT(e.d)}</span>`:''}${e.n?`<span class="note">${e.n}</span>`:''}</li>`).join('')}</ul>`;
@@ -446,7 +480,7 @@ function qDetail(x){
   let h=`<div class="detail">
     <section class="sec"><h4>Question timeline</h4>${timeline(x)}</section>
     <section class="sec"><h4>Your question</h4><p>${esc(x.text)}</p>${meta}</section>`;
-  if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}${x.status==='answered'?' has-disp':''}"><div class="ans-head"><h4>Astrologer’s answer</h4>${x.status==='answered'?`<button class="btn btn-danger btn-sm" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="answer">${esc(x.answer)}</p></section>`;
+  if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}${x.status==='answered'?' has-disp':''}"><div class="ans-head"><h4>Astrologer’s answer</h4>${x.status==='answered'?`<button class="btn btn-danger btn-sm" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="answer">${esc(x.answer)}</p>${(x.links||[]).map(l=>`<p><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></p>`).join('')}</section>`;
   if(mine.length||theirs.length) h+=`<section class="sec"><h4>Attachments and references</h4>${theirs.length?attGroup('From the astrologer',theirs):''}${mine.length?attGroup('From you',mine):''}</section>`;
   if(x.dispute){
     h+=`<section class="sec"><h4>Your dispute</h4>${x.dispute.reason?clipped(x,'reason','Your reason',x.dispute.reason,'Your reason: '):'<p class="muted">No reason was recorded for this dispute.</p>'}</section>`;
@@ -492,9 +526,9 @@ function renderPSList(){
 function pRow(p){
   const a=A(p.astro), c=p.camp?C(p.camp):null, st=pState(p), open=S.openP.has(p.id);
   const av_=availNow(p);
-  return `<article class="row p-row${open?' open':''}" data-id="${p.id}">
+  return `<article class="row p-row${open?' open':''}" data-id="${p.id}" data-focus="${p.id}">
     <button class="row-main p-cols" data-action="toggle-p" data-id="${p.id}" aria-expanded="${open}">
-      <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${c?esc(c.name):'Ask Anything'}</small></span></span>
+      <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${c?esc(c.name):esc(p.label||'Ask Anything')}</small></span></span>
       <span class="cell gid"><span class="lbl">Purchase ID</span><span class="mono">${p.id}</span></span>
       <span class="cell gdt"><span class="lbl">Purchased</span>${fD(p.date)}<small>${fT(p.date)}</small></span>
       <span class="cell gty"><span class="lbl">Type</span>${TYPE[p.type].name.replace(' question','')}</span>
@@ -517,7 +551,7 @@ function pDetail(p){
     <section class="sec"><h4>Purchase details</h4><dl class="kv">
       <dt>Purchase ID</dt><dd class="mono">${p.id}</dd>
       <dt>Astrologer</dt><dd>${esc(a.name)}</dd>
-      <dt>Campaign</dt><dd>${c?esc(c.name)+(c.kind==='special'?' '+spc(c):''):'Ask Anything (no campaign)'}</dd>
+      <dt>Campaign</dt><dd>${c?esc(c.name)+(c.kind==='special'?' '+spc(c):''):esc(p.label||'Ask Anything (no campaign)')}</dd>
       <dt>Purchased</dt><dd>${fDT(p.date)}</dd>
       <dt>Question type</dt><dd>${TYPE[p.type].name}</dd>
       <dt>Expiry</dt><dd>${fDT(p.expiry)}</dd>
@@ -588,7 +622,7 @@ function astroCard(a){
   return `<button class="astro-card" aria-pressed="${sel}" data-action="pick-astro" data-id="${a.id}">
     <span class="tick" aria-hidden="true"></span>
     <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span></span></span>
-    <span class="ac-flag">${a.sub?`<span class="pill p-teal">Subscribed</span><small>until ${a.subUntil.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</small>`:`<span class="pill p-grey">Not subscribed</span><small>${inr(a.subPrice)}/month</small>`}</span>
+    ${a.sub?'<span class="ar ar-plan ar-subscribed"><i>Subscribed</i></span>':`<span class="ac-flag"><small>${inr(a.subPrice)}/month</small></span>`}
     <span class="ac-meta"><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small>${slotsChip(a)}</span>
     <span class="ac-price">${pr('general')}${pr('personal')}</span>
   </button>`;
@@ -609,7 +643,8 @@ function astroPanel(a){
       <div class="ap-grid">
         <div class="box opt" id="aa-config">${aaConfig(a)}</div>
         <div class="box opt" id="apc-box">${apcInner(a,false)}</div>
-      </div>`
+      </div>
+      <div class="box ap-total" id="ap-total" role="group" aria-label="Your payment">${totalInner(a)}</div>`
     :`<div class="box" style="margin-bottom:14px">${subGate(a)}</div>
       <div class="lockline" style="justify-content:flex-start;margin:0 2px 8px">${ic.lock} Unlocks after subscribing</div>
       <div class="ap-grid locked" inert>
@@ -638,18 +673,19 @@ function summaryBlock(unit,pct,qty){
 /* A purchase can mix question types: every type has its own quantity (General and Personal can be bought together). */
 const MAX_PER_TYPE = 5;
 function initQ(prices){ const q={}; let first=true; Object.keys(TYPE).forEach(t=>{ if(prices[t]){ q[t]=first?1:0; first=false; } }); return q; }
-function buyLines(prices,offers,q){
-  return Object.keys(TYPE).filter(t=>prices[t]&&(q[t]||0)>0).map(t=>{ const pct=(offers&&offers[t])||0; return {type:t,qty:q[t],unit:prices[t],pct,final:disc(prices[t],pct)*q[t]}; });
+function buyLines(prices,offers,q,camp){
+  return Object.keys(TYPE).filter(t=>prices[t]&&(q[t]||0)>0).map(t=>{ const pct=(offers&&offers[t])||0; return {type:t,camp:camp||null,qty:q[t],unit:prices[t],pct,final:disc(prices[t],pct)*q[t]}; });
 }
 const linesTotal = L => L.reduce((x,l)=>x+l.final,0);
 const linesQty = L => L.reduce((x,l)=>x+l.qty,0);
+const lineName = l => `${l.camp?esc(C(l.camp).name):'Ask Anything'}: ${TYPE[l.type].name}`;
 /* A campaign's remaining slots are shared by all types. */
 const campCap = (c,q) => t => { const others=Object.keys(q).filter(k=>k!==t).reduce((x,k)=>x+(q[k]||0),0); return Math.max(q[t]||0,Math.min(MAX_PER_TYPE,c.left-others)); };
 function summaryMulti(L){
   if(!L.length) return `<div class="summary"><div class="tot"><span>Total payable</span><span>${inr(0)}</span></div></div>`;
   const orig=L.reduce((x,l)=>x+l.unit*l.qty,0), fin=linesTotal(L);
   return `<div class="summary">
-    ${L.map(l=>`<div><span>${TYPE[l.type].name} (${inr(l.unit)} × ${l.qty})</span><span>${inr(l.unit*l.qty)}</span></div>`).join('')}
+    ${L.map(l=>`<div><span>${lineName(l)} (${inr(l.unit)} × ${l.qty})</span><span>${inr(l.unit*l.qty)}</span></div>`).join('')}
     ${orig>fin?`<div class="disc"><span>Offer savings</span><span>−${inr(orig-fin)}</span></div>`:''}
     <div class="tot"><span>Total payable (${linesQty(L)} question${linesQty(L)>1?'s':''})</span><span>${inr(fin)}</span></div>
   </div>`;
@@ -667,21 +703,25 @@ function buyButton(L,action,id){
   return `<button class="btn btn-primary btn-block" data-action="${action}" data-id="${id}" ${L.length?'':'disabled'}>${L.length?`Review and pay ${inr(linesTotal(L))}`:'Choose at least one question'}</button>`;
 }
 function aaConfig(a,locked){
-  const st=S.aa[a.id]||(S.aa[a.id]={q:initQ(a.prices)});
+  const st=S.aa[a.id]||(S.aa[a.id]={q:{}});
   const scope=`data-scope="aa" data-id="${a.id}"`;
   if(locked) return `<div class="opt-h"><h4>Ask Anything</h4></div>${typeOptions(a.prices,a.offers,null,null,true)}`;
-  const L=buyLines(a.prices,a.offers,st.q);
   return `<div class="opt-h"><h4>Ask Anything</h4></div>
-    ${typeRows(a.prices,a.offers,st.q,()=>MAX_PER_TYPE,scope)}
-    ${summaryMulti(L)}
-    ${buyButton(L,'buy-aa',a.id)}`;
+    ${typeRows(a.prices,a.offers,st.q,()=>MAX_PER_TYPE,scope)}`;
 }
+/* One payment for this astrologer: Ask Anything questions and the picked campaign together. */
+function cartLines(a){
+  const aa=S.aa[a.id], sel=S.apc[a.id]&&S.apc[a.id].sel, c=sel?C(sel):null;
+  return buyLines(a.prices,a.offers,aa?aa.q:{}).concat(c?buyLines(c.prices,c.offers,S.cs[c.id].q,c.id):[]);
+}
+const totalInner = a => { const L=cartLines(a); return summaryMulti(L)+buyButton(L,'buy-all',a.id); };
+function refreshTotal(aid){ const el=$id('ap-total'); if(el) el.innerHTML=totalInner(A(aid)); }
 /* Selected astrologer's campaigns: compact rows, first 3, View all, category chips at 6+, single purchase area */
 const APC_LIMIT = 3;
 function apcInner(a,locked){
   const st=S.apc[a.id]||(S.apc[a.id]={sel:null,all:false,cat:'',info:new Set()});
   const all=CAMPS.filter(c=>c.astro===a.id);
-  const head=`<div class="opt-h"><h4>Or pick one campaign</h4></div>`;
+  const head=`<div class="opt-h"><h4>Add a campaign</h4></div>`;
   if(!all.length) return head+`<p style="margin-top:12px;font-size:14px;color:var(--muted)">No active campaigns from this astrologer right now. Ask Anything is always available.</p>`;
   const cats=[...new Set(all.map(c=>c.cat))];
   const chips = st.all && all.length>=6 && cats.length>1;
@@ -704,23 +744,21 @@ function apcInner(a,locked){
   let buy='';
   if(st.sel && !locked){
     const c=C(st.sel), cs=S.cs[c.id]||(S.cs[c.id]={q:initQ(c.prices)});
-    const scope=`data-scope="camp" data-id="${c.id}" data-ctx="p"`, L=buyLines(c.prices,c.offers,cs.q);
+    const scope=`data-scope="camp" data-id="${c.id}" data-ctx="p"`;
     buy=`<div class="buy-area" id="apc-buy"><h5>${esc(c.name)} ${spc(c)}</h5>
-      ${typeRows(c.prices,c.offers,cs.q,campCap(c,cs.q),scope)}
-      ${summaryMulti(L)}
-      ${buyButton(L,'buy-camp',c.id)}</div>`;
+      ${typeRows(c.prices,c.offers,cs.q,campCap(c,cs.q),scope)}</div>`;
   } else if(!locked){
     buy='';
   }
   return head+chipHTML+`<div class="crows" role="radiogroup" aria-label="Campaigns">${rows}</div>`+more+buy;
 }
-function refreshApc(aid){ const el=$id('apc-box'); if(el) el.innerHTML=apcInner(A(aid),false); }
+function refreshApc(aid){ const el=$id('apc-box'); if(el) el.innerHTML=apcInner(A(aid),false); refreshTotal(aid); }
 function campCard(c,ctx){
   const a=A(c.astro), key=ctx+':'+c.id, open=S.openCamp.has(key);
   const st=S.cs[c.id]||(S.cs[c.id]={q:initQ(c.prices)});
   const fo=cFromOrig(c), fromNow=cFrom(c);
   const scope=`data-scope="camp" data-id="${c.id}" data-ctx="${ctx}"`;
-  const L=buyLines(c.prices,c.offers,st.q);
+  const L=buyLines(c.prices,c.offers,st.q,c.id);
   return `<article class="camp${open?' open':''}" id="camp-${ctx}-${c.id}">
     <div class="camp-top">${av(a)}<div class="who"><b>${esc(a.name)}</b><small>★ ${a.rating}</small></div><span class="tag">${c.cat}</span>${spc(c)}${offBadge(c)}</div>
     <h3>${esc(c.name)}</h3>
@@ -742,7 +780,7 @@ function campCard(c,ctx){
         ? `<div><div class="fl" style="font-weight:600;font-size:14px">Choose how many questions</div>${typeRows(c.prices,c.offers,st.q,campCap(c,st.q),scope)}
            ${summaryMulti(L)}
            ${buyButton(L,'buy-camp',c.id)}
-           <p class="fine">You’re subscribed to ${esc(a.name)}. Slots must be used within 7 days of payment.</p></div>`
+           <p class="fine">You’re subscribed to ${esc(a.name)}. Slots must be used within 7 days of payment, or before the campaign ends if that is earlier.</p></div>`
         : `<div><div class="fl" style="font-weight:600;font-size:14px;margin-bottom:-4px">Question prices</div>${typeOptions(c.prices,c.offers,null,null,true)}<div class="box" style="background:var(--surface-2)">${subGate(a,true)}</div></div>`}
     </div></div></div>
   </article>`;
@@ -754,31 +792,37 @@ function refreshCamp(id){
 /* ---------- Payment (unchanged flow) ---------- */
 function openPay(o){ S.pay={status:'review',fail:false,...o}; renderOverlay(); }
 function payBody(){
-  const p=S.pay, a=A(p.astro), c=p.camp?C(p.camp):null;
+  const p=S.pay, a=A(p.astro);
   if(p.status==='success'){
     if(p.kind==='sub') return {title:'Subscription active',body:`
       <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>You’re subscribed to ${esc(a.name)}</h4><p style="color:var(--muted);font-size:14px">You can now buy question slots from this astrologer.</p></div>
-      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Plan</dt><dd>Monthly subscription</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Valid until</dt><dd>${fD(a.subUntil)}</dd></dl>`,
+      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Plan</dt><dd>Monthly subscription</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Paid with</dt><dd>${esc(p.via)}</dd><dt>Valid until</dt><dd>${fD(a.subUntil)}</dd></dl>`,
       foot:`<button class="btn btn-primary btn-block" data-action="pay-close">Continue to question slots</button>`};
-    const pur=P(p.purchaseId);
+    const purs=p.purs.map(P), sameDay=purs.every(x=>+x.expiry===+purs[0].expiry);
+    const useBy=sameDay?`Use your slot${linesQty(p.lines)>1?'s':''} by <b>${fDT(purs[0].expiry)}</b>.`:purs.map((x,i)=>`${lineName(p.lines[i])}: use by <b>${fDT(x.expiry)}</b>.`).join('<br>');
     return {title:'Payment successful',body:`
       <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>Payment successful</h4><p style="color:var(--muted);font-size:14px">Your slots are ready to use.</p></div>
-      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)}</dd>`:''}${p.lines.map(l=>`<dt>${TYPE[l.type].name}s</dt><dd>${l.qty}</dd>`).join('')}<dt>Total slots</dt><dd>${linesQty(p.lines)}</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd></dl>
-      <div class="callout co-gold">${ic.clock}<span>Use your slot${linesQty(p.lines)>1?'s':''} by <b>${fDT(pur.expiry)}</b>. Unused slots expire after 7 days and aren’t refunded.</span></div>`,
+      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${p.lines.map(l=>`<dt>${lineName(l)}</dt><dd>${l.qty}</dd>`).join('')}<dt>Total slots</dt><dd>${linesQty(p.lines)}</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Paid with</dt><dd>${esc(p.via)}</dd></dl>
+      <div class="callout co-gold">${ic.clock}<span>${useBy} Unused slots expire and aren’t refunded.</span></div>`,
       foot:`<div class="row2"><button class="btn btn-ghost" data-action="pay-later">Ask later</button><button class="btn btn-primary" data-action="pay-now">Ask now</button></div>`};
   }
   const proc=p.status==='processing';
-  const failBox=p.status==='failed'?`<div class="callout co-red" role="alert">${ic.warn}<span><b>Payment failed.</b> You weren’t charged and ${p.kind==='sub'?'your subscription wasn’t activated':'no slots were added'}. Check your payment method and try again.</span></div>`:'';
-  const btn=`<button class="btn btn-primary btn-block" data-action="pay-go" ${proc?'disabled':''}>${proc?'<span class="spin"></span> Processing payment…':(p.status==='failed'?`Try again, pay ${inr(p.final)}`:`Pay ${inr(p.final)}`)}</button>`;
+  const failBox=p.status==='failed'?`<div class="callout co-red" role="alert">${ic.warn}<span><b>Payment failed.</b> You weren’t charged and ${p.kind==='sub'?'your subscription wasn’t activated':'no slots were added'}. Please try again.</span></div>`:'';
+  const low=pay.balance()<p.final;
+  const methods=`<div><div class="fl" style="font-weight:600;font-size:14px">Pay with</div><div class="wp"><div class="wp-box${low?' low':''}"><b>AstroConnect Wallet</b><span>${balanceText(pay.balance())}</span></div>
+    ${low&&!proc?`<p class="wp-low" role="status">${shortText(pay.balance(),p.final)} <button type="button" class="wp-link" data-action="pay-recharge">Recharge now</button></p>`:''}</div></div>`;
+  const btn=`<button class="btn btn-primary btn-block" data-action="pay-go" ${proc||low?'disabled':''}>${proc?'<span class="spin"></span> Processing payment…':(p.status==='failed'?`Try again, pay ${inr(p.final)}`:`Pay ${inr(p.final)}`)}</button>`;
   if(p.kind==='sub') return {title:'Subscribe',body:`${failBox}
     <div style="display:flex;gap:12px;align-items:center">${av(a,'md')}<div><b>${esc(a.name)}</b><br><small>${esc(a.spec)}</small></div></div>
     <dl class="kv"><dt>Plan</dt><dd>Monthly subscription</dd><dt>Valid for</dt><dd>30 days from payment</dd><dt>Subscription price</dt><dd><b>${inr(p.final)}</b></dd></dl>
+    ${methods}
     <div class="callout co-gold">${ic.info}<span>This payment covers only the subscription. Question slots are paid separately, with their own transaction ID.</span></div>`,
     foot:btn};
   return {title:'Purchase summary',body:`${failBox}
-    <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)}</dd>`:'<dt>Campaign</dt><dd>Ask Anything (none)</dd>'}${p.lines.map(l=>`<dt>${TYPE[l.type].name}s</dt><dd>${l.qty}</dd>`).join('')}</dl>
+    <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd></dl>
     ${summaryMulti(p.lines)}
-    <div class="callout co-gold">${ic.clock}<span>Slots must be used within 7 days of payment. Unused slots expire and aren’t refunded.</span></div>`,
+    ${methods}
+    <div class="callout co-gold">${ic.clock}<span>Slots must be used within 7 days of payment, or before the campaign ends if that is earlier. Unused slots expire and aren’t refunded.</span></div>`,
     foot:btn};
 }
 function doPay(){
@@ -788,15 +832,20 @@ function doPay(){
     if(!S.pay||S.pay!==p) return;
     if(p.fail){ p.status='failed'; renderOverlay(); return; }
     if(!p.txn){
-      p.txn=txnId();
       const a=A(p.astro);
-      if(p.kind==='sub'){ a.sub=true; a.subUntil=ahead(30); }
+      if(!pay.charge(p.final,`${p.kind==='sub'?'Subscription':'Text question slots'} · ${a.name}`)){ p.status='review'; renderOverlay(); return; }
+      p.via='AstroConnect Wallet'; p.txn=txnId();
+      if(p.kind==='sub'){ a.sub=true; a.subUntil=ahead(30); saved.subs[a.id]=a.subUntil; }
       else {
-        // One payment, one transaction ID, and one purchase record per question type.
-        const purs=p.lines.map(l=>{ const pur={id:'P-'+(pSeq++),astro:p.astro,camp:p.camp,type:l.type,date:new Date(),count:l.qty,used:0,txn:p.txn,unit:disc(l.unit,l.pct),paid:l.final}; pur.expiry=new Date(pur.date.getTime()+7*DAY); return pur; });
-        PURCHASES.unshift(...purs); p.purchaseId=purs[0].id;
-        if(p.camp) C(p.camp).left-=linesQty(p.lines);
+        // One payment, one transaction ID, and one purchase record per question type and source.
+        const purs=p.lines.map(l=>{ const pur={id:'P-'+(pSeq++),astro:p.astro,camp:l.camp,type:l.type,date:new Date(),count:l.qty,used:0,txn:p.txn,unit:disc(l.unit,l.pct),paid:l.final}; // D-07: 7 days from purchase, or the campaign's end if that is earlier
+          pur.expiry=new Date(Math.min(pur.date.getTime()+7*DAY,l.camp?C(l.camp).to.getTime():Infinity)); return pur; });
+        PURCHASES.unshift(...purs); p.purchaseId=purs[0].id; p.purs=purs.map(x=>x.id);
+        p.lines.forEach(l=>{ if(l.camp) C(l.camp).left-=l.qty; });
+        saved.purs=purs.map(x=>({...x})).concat(saved.purs);
+        if(p.cart){ S.aa[a.id].q={}; const sel=S.apc[a.id].sel; if(sel){ delete S.cs[sel]; S.apc[a.id].sel=null; } } // paid, so the same questions are not left selected
       }
+      storeSaved(saved);
     }
     p.status='success'; renderOverlay(); renderTabs();
   },1300);
@@ -973,11 +1022,11 @@ function rerenderPeople(){ const el=$id('qf-people'); if(el) el.innerHTML=person
 function submitQuestion(){
   const f=S.form, p=P(f.pid);
   if(availNow(p)<1){ toast('This slot is no longer available.'); return; }
-  p.used++;
+  p.used++; if(p.slot) shared.useSlot(p.slot); else saved.used[p.id]=p.used;
   const c=p.camp?C(p.camp):null, person=personById(f,f.personId);
   const files = isPersonal(f) ? [{linked:true,name:'Horoscope of '+person.name},...f.files.map(x=>x.saved?{saved:true,name:x.name}:{name:x.name,size:x.size,src:x.src})] : [];
   const q={id:'Q-'+(qSeq++),astro:p.astro,camp:p.camp,cat:c?c.cat:'Ask Anything',type:p.type,submitted:new Date(),amount:p.unit,status:'waiting',text:f.text.trim(),lang:f.lang,who:snap(person),files};
-  QUESTIONS.unshift(q); f.qid=q.id; f.step='done'; S.confirm=false;
+  QUESTIONS.unshift(q); saved.qs.unshift({...q}); storeSaved(saved); f.qid=q.id; f.step='done'; S.confirm=false;
   renderOverlay(); renderTabs();
   if(S.tab!=='new') renderPanel();
 }
@@ -1055,15 +1104,17 @@ const act = {
   'apc-cat':t=>{ S.apc[t.dataset.a].cat=t.dataset.k; refreshApc(t.dataset.a); focusSame(`#apc-box [data-action="apc-cat"][data-k="${t.dataset.k}"]`); },
   qty:t=>{
     const d=+t.dataset.d, ty=t.dataset.t;
-    if(t.dataset.scope==='aa'){ const st=S.aa[t.dataset.id]; st.q[ty]=Math.max(0,Math.min(MAX_PER_TYPE,(st.q[ty]||0)+d)); $id('aa-config').innerHTML=aaConfig(A(t.dataset.id)); focusSame(`#aa-config [data-t="${ty}"][data-d="${d}"]`); }
+    if(t.dataset.scope==='aa'){ const st=S.aa[t.dataset.id]; st.q[ty]=Math.max(0,Math.min(MAX_PER_TYPE,(st.q[ty]||0)+d)); $id('aa-config').innerHTML=aaConfig(A(t.dataset.id)); refreshTotal(t.dataset.id); focusSame(`#aa-config [data-t="${ty}"][data-d="${d}"]`); }
     else { const c=C(t.dataset.id), st=S.cs[c.id]; st.q[ty]=Math.max(0,Math.min(campCap(c,st.q)(ty),(st.q[ty]||0)+d)); afterCampChange(c.id,t.dataset.ctx,`[data-t="${ty}"][data-d="${d}"]`); }
   },
   subscribe:t=>{ const a=A(t.dataset.id); const campEl=t.closest('.camp'); openPay({kind:'sub',astro:a.id,final:a.subPrice,camp:campEl?campEl.id.split('-').pop():null}); },
-  'buy-aa':t=>{ const a=A(t.dataset.id), L=buyLines(a.prices,a.offers,S.aa[a.id].q); if(!L.length) return; openPay({kind:'slots',astro:a.id,camp:null,lines:L,final:linesTotal(L)}); },
-  'buy-camp':t=>{ const c=C(t.dataset.id), L=buyLines(c.prices,c.offers,S.cs[c.id].q); if(!L.length) return; openPay({kind:'slots',astro:c.astro,camp:c.id,lines:L,final:linesTotal(L)}); },
+  'buy-all':t=>{ const L=cartLines(A(t.dataset.id)); if(L.length) openPay({kind:'slots',astro:t.dataset.id,cart:true,lines:L,final:linesTotal(L)}); },
+  'buy-camp':t=>{ const c=C(t.dataset.id), L=buyLines(c.prices,c.offers,S.cs[c.id].q,c.id); if(L.length) openPay({kind:'slots',astro:c.astro,lines:L,final:linesTotal(L)}); },
+  // Kept while the user recharges the Wallet; put back when they return to this page.
+  'pay-recharge':()=>{ const {tab,selAstro,cat,openCamp,browseAll,aa,cs,apc}=S, p=S.pay; holdChoices('text',{tab,selAstro,cat,openCamp,browseAll,aa,cs,apc,pay:{...p,status:'review'}}); pay.recharge(p.final); },
   'pay-go':()=>doPay(),
   'pay-close':()=>{ if(S.pay&&S.pay.status==='processing') return; closePay(); },
-  'pay-later':()=>{ const pur=P(S.pay.purchaseId), n=linesQty(S.pay.lines); closePay(); toast(`Saved to Purchased Slots. Use ${n>1?'them':'it'} by ${fD(pur.expiry)}.`); },
+  'pay-later':()=>{ const n=linesQty(S.pay.lines), pur=S.pay.purs.map(P).sort((x,y)=>x.expiry-y.expiry)[0]; closePay(); toast(`Saved to Purchased Slots. Use ${n>1?'them':'it'} by ${fD(pur.expiry)}.`); },
   'pay-now':()=>{ const id=S.pay.purchaseId; S.pay=null; if(S.tab==='new') renderPanel(); openForm(id); },
   'ask-now':t=>openForm(t.dataset.id),
   'voice-toggle':()=>{ rec?stopVoice():startVoice(); },
@@ -1082,7 +1133,7 @@ const act = {
   'rt-close':()=>{ S.rtOpen=null; S.rt=null; renderPanel(); },
   'rt-star':t=>{ const id=t.dataset.id; S.rt={id,stars:+t.dataset.n,text:S.rt&&S.rt.id===id?S.rt.text:''}; renderPanel(); },
   'rt-submit':t=>{ const x=QUESTIONS.find(q=>q.id===t.dataset.id); if(!x||!S.rt||S.rt.id!==x.id||!S.rt.stars) return;
-    x.review={stars:S.rt.stars,text:(S.rt.text||'').trim(),date:new Date()}; const wasAnswered=x.status==='answered'; if(wasAnswered) x.status='completed'; S.rt=null; S.rtOpen=null; renderPanel();
+    x.review={stars:S.rt.stars,text:(S.rt.text||'').trim(),date:new Date()}; saveRating(x); const wasAnswered=x.status==='answered'; if(wasAnswered) x.status='completed'; S.rt=null; S.rtOpen=null; renderPanel();
     toast(wasAnswered?'Thank you. Your rating was saved and the question is completed.':'Thank you. Your rating was saved.'); },
   'pop-open':t=>{ S.rtOpen=null; const same=S.pop&&S.pop.id===t.dataset.id&&S.pop.kind===t.dataset.kind; S.pop=same?null:{id:t.dataset.id,kind:t.dataset.kind}; renderPanel(); },
   'pop-close':()=>{ S.pop=null; renderPanel(); },
@@ -1093,9 +1144,9 @@ const act = {
   'rev-to-dispute':()=>{ S.rev.mode='dispute'; renderOverlay(); },
   'rev-to-rate':()=>{ S.rev.mode='rate'; renderOverlay(); },
   'rev-rate':()=>{ const r=S.rev, x=QUESTIONS.find(q=>q.id===r.id); if(!x||!r.stars) return;
-    x.review={stars:r.stars,text:r.text.trim(),date:new Date()}; x.status='completed'; S.rev=null; renderOverlay(); renderPanel(); toast('Thank you. Your rating was saved and the question is completed.'); },
+    x.review={stars:r.stars,text:r.text.trim(),date:new Date()}; saveRating(x); x.status='completed'; S.rev=null; renderOverlay(); renderPanel(); toast('Thank you. Your rating was saved and the question is completed.'); },
   'rev-dispute':()=>{ const r=S.rev, x=QUESTIONS.find(q=>q.id===r.id); if(!x||!r.reason.trim()) return;
-    x.dispute={date:new Date(),reason:r.reason.trim()}; x.status='disputed'; S.rev=null; renderOverlay(); renderPanel(); toast('Dispute raised. Support will review it.'); },
+    x.dispute={date:new Date(),reason:r.reason.trim()}; if(x.act) shared.save(x.act,{dispute:{raisedAt:Date.now(),simStart:Date.now(),reason:x.dispute.reason}}); x.status='disputed'; S.rev=null; renderOverlay(); renderPanel(); toast('Dispute raised. Support will review it.'); },
   'set-lang':t=>{ const wasOn=!!rec; if(wasOn) stopVoice(); S.form.lang=t.dataset.v; if(wasOn) startVoice(); t.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===t)); updateFormState(); },
   'set-who':t=>{
     const f=S.form, v=t.dataset.v; if(f.who===v) return;
@@ -1210,11 +1261,21 @@ onDoc('keydown',e=>{
 });
 
 /* Opened from a link such as /text?open=BQ-123456: show My Questions with that question expanded. */
-if(openId && QUESTIONS.some(q=>q.id===openId)){ S.tab='questions'; S.openQ.add(openId); }
+if(shared.astro){ S.selAstro='x'+shared.astro.id; }
+const kept=takeChoices('text');
+if(kept) Object.assign(S,kept);
+if(openId && QUESTIONS.some(q=>q.id===openId)){ S.tab='questions'; S.openQ.add(openId);
+  /* the list shows 5 a page, newest first: go to the page that has this question */
+  S.mq.page=Math.floor(QUESTIONS.slice().sort((a,b)=>b.submitted-a.submitted).findIndex(q=>q.id===openId)/5)+1; }
+/* ?open=P-80123: show Purchased Slots with that slot expanded. */
+if(openId && P(openId)){ S.tab='slots'; S.openP.add(openId); }
 renderPanel();
-if(openId){ setTimeout(()=>{ const el=root.querySelector(`.q-row[data-id="${openId}"]`); if(el) el.scrollIntoView({block:'center'}); },80); }
+if(kept) renderOverlay();
+if(openId){ setTimeout(()=>{ const el=root.querySelector(`.row[data-id="${openId}"]`); if(el) el.scrollIntoView({block:'start'}); },80); }
 
-const stop=()=>{ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('no-scroll'); };
+const stop=()=>{ S.pay=null; /* leaving during "Processing" charges nothing */ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('no-scroll'); };
+/* The Wallet balance changed while the payment window is open. */
+stop.payChanged=()=>{ if(S.pay && S.pay.status!=='success') renderOverlay(); };
 /* Show a tab when the browser history moves (Back / Forward); the page passes the tab of that step. */
 stop.setTab=k=>{ if(k && k!==S.tab){ S.tab=k; renderPanel(); window.scrollTo({top:0,behavior:'smooth'}); } };
 return stop;
