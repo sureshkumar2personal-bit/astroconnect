@@ -14,7 +14,7 @@ const startOf = (label, t) => {
 // Names that start with the text come first, then a later word ("iyer"), then related words ("job" finds Career).
 export function suggest(items, text) {
   const t = text.trim().toLowerCase();
-  if (!t) return items.filter((x) => x.kind === "Category");
+  if (!t) return []; // suggestions only while typing
   const rank = (x) => { const i = startOf(x.label, t); return i === 0 ? 0 : i > 0 ? 1 : startOf(x.words || "", t) > -1 ? 2 : 3; };
   return items.map((x) => [rank(x), x]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
 }
@@ -26,7 +26,7 @@ function Marked({ label, text }) {
 
 const keepInView = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: "nearest" }); };
 
-// One choice in the bar (Experience, Language). Several can still be chosen in Filters; the bar then shows how many.
+// One choice in the bar (Language). Several can still be chosen in Filters; the bar then shows how many.
 function Pick({ label, any, options, value, onPick }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -58,12 +58,12 @@ function Pick({ label, any, options, value, onPick }) {
   );
 }
 
-// The Explore search bar: suggestions while typing (categories, languages, astrologers), Experience, Language and Search.
-export default function ExploreSearch({ value, onText, onClear, items, onChoose, exp, lang, onSearch }) {
+// The Explore search bar: suggestions while typing (categories, languages, astrologers), Language and Search.
+export default function ExploreSearch({ value, onText, onClear, items, onChoose, lang, onSearch }) {
   const id = useId();
   const input = useRef(null);
   const [open, setOpen] = useState(false);
-  const [typed, setTyped] = useState(false); // a chosen category in the box still opens the full list
+  const [typed, setTyped] = useState(false); // a chosen category in the box is not typed text, so it opens no list
   const [at, setAt] = useState(-1);
   const text = typed ? value : "";
   const list = open ? suggest(items, text) : [];
@@ -96,7 +96,6 @@ export default function ExploreSearch({ value, onText, onClear, items, onChoose,
           </ul>
         ) : null}
       </div>
-      <Pick label="Experience" any="Any experience" {...exp} />
       <Pick label="Language" any="Any language" {...lang} />
       <button type="button" className="btn-p xs-go" onClick={search}>Search</button>
     </div>

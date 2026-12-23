@@ -212,41 +212,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-:root .astrologer-profile-page .ap-rating-note {
-  color: var(--muted);
-}
-
-:root .astrologer-profile-page .ap-footer-links {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 13px;
-}
-
-:root .astrologer-profile-page .ap-footer-status {
-  color: var(--muted);
-}
-
-:root .astrologer-profile-page .ap-link-btn {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--em);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-:root .astrologer-profile-page .ap-link-btn:hover {
-  color: var(--acc);
-}
-
-:root .astrologer-profile-page .ap-link-muted {
-  color: var(--muted);
-}
-
 /* Sections */
 :root .astrologer-profile-page .ap-section {
   display: flex;

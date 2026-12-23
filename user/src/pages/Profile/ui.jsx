@@ -15,9 +15,12 @@ const PATHS = {
   key: "M15 7a4 4 0 1 1-3.9 4.9L3 20v-3l2-2v-2h2l2.1-2.1A4 4 0 0 1 15 7z",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
   device: "M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2",
+  tablet: "M6 3h12a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3zM10.5 18h3",
+  laptop: "M5 5h14a1 1 0 0 1 1 1v9H4V6a1 1 0 0 1 1-1zM2 18.5h20",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0",
   warn: "M12 3.5 2.5 20h19zM12 10v4.5M12 17.5v.01",
   camera: "M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+  plus: "M12 5v14M5 12h14",
   pause: "M8 5v14M16 5v14",
   check: "M5 12.5l4.5 4.5L19 7.5",
   x: "M6 6l12 12M18 6L6 18",
@@ -29,7 +32,7 @@ const PATHS = {
   clock: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3 2",
 };
 // Google's own logo colours; used instead of a line icon so Google is recognised at once.
-const GoogleLogo = ({ size = 20 }) => (
+export const GoogleLogo = ({ size = 20 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
     <path fill="#4285F4" d="M22.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h5.9a5.05 5.05 0 0 1-2.19 3.31v2.75h3.54c2.07-1.91 3.25-4.72 3.25-8.09Z" />
     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.54-2.75c-.98.66-2.24 1.05-3.74 1.05-2.87 0-5.31-1.94-6.18-4.55H2.17v2.84A11 11 0 0 0 12 23Z" />
@@ -60,11 +63,11 @@ export function Row({ icon, tone, label, sub, right, onClick, chev, expanded, ch
   return onClick ? <button className="pf-row" onClick={onClick} aria-expanded={expanded}>{inner}</button> : <div className="pf-row">{inner}{children}</div>;
 }
 export const Field = ({ id, label, children }) => (<div className="pf-fld"><label className="pf-lbl" htmlFor={id}>{label}</label>{children}</div>);
-export function Sheet({ title, onClose, children, label }) {
+export function Sheet({ title, onClose, children, label, action }) {
   return (
     <div className="pf-ov" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="pf-sheet" role="dialog" aria-modal="true" aria-label={label || title}>
-        <div className="pf-t pf-sh">{title}</div>
+        {action ? <div className="pf-shr"><div className="pf-t pf-sh">{title}</div>{action}</div> : <div className="pf-t pf-sh">{title}</div>}
         {children}
       </div>
     </div>

@@ -1,16 +1,16 @@
 # User Side Correction Tracker
 
-## Progress: 24 of 28 completed (86%)
+## Progress: 30 of 38 completed (79%)
 
-🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜
+🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜⬜⬜⬜⬜⬜⬜
 
 | | Status | Count |
 | :-: | --- | --: |
-| ✅ | Completed | 24 |
-| 🟡 | In progress | 0 |
-| ❓ | Pending: needs a decision | 1 |
-| ⬜ | Pending: not started | 3 |
-| | **Total** | **28** |
+| ✅ | Completed | 30 |
+| 🟡 | In progress | 1 |
+| ❓ | Pending: needs a decision | 2 |
+| ⬜ | Pending: not started | 5 |
+| | **Total** | **38** |
 
 ## All items at a glance
 
@@ -44,8 +44,18 @@
 | ✅ | US-26 | Ratings & Reviews | Add Skip and Close options to Ratings & Reviews instead of making them compulsory. | ⬜ |
 | ⬜ | US-27 | Services | Redesign the entire Services section. | ⬜ |
 | ✅ | US-28 | More | Remove the duplicate My Activity option from the More section. | ⬜ |
+| ❓ | US-28 (new) | Explore Astrologers | Review the Astrologers Available section and finalize whether all four services (Call, Chat, Appointment, and Text Questions) should be displayed instead of only Call and Chat. | ⬜ |
+| ✅ | US-29 | Astrologer Profiles | Review and correct the four separate service tabs and pricing display in the Astrologer Profile. | ⬜ |
+| ⬜ | US-30 | Astrologer Profiles | Replace the large Live Session display with a small indicator. | ⬜ |
+| ✅ | US-31 | Astrologer Profiles | Review whether Ratings, Counts, and Published Reviews Only labels below the Astrologer Name are necessary. | ⬜ |
+| ✅ | US-32 | Astrologer Profiles | Review and correct duplicate Share a Report options and Subscription Terms display. | ⬜ |
+| ⬜ | US-33 | Astrologer Profiles | Improve the design of the Posts and Post Reviews sections and finalize the layout. | ⬜ |
+| 🟡 | US-34 | Explore Astrologers | Text Questions: Clicking Text Questions from an individual Astrologer Profile should navigate to that astrologer's available campaigns instead of a different page. | ⬜ |
+| ✅ | US-35 | Explore Astrologers | Service Navigation: Appointment, Call, and Chat options should navigate directly to the respective service request flow within the selected astrologer's profile instead of the common Services page. | ⬜ |
+| ✅ | US-36 | Explore Astrologers | Explore by Category & Filters: Replace the large category boxes and filter lists with searchable dropdowns/autocomplete suggestions that display relevant categories and filter options as users type (e.g., typing "V" should suggest "Vedic Astrology"). | ⬜ |
+| ✅ | US-37 | Astrologers Profile Card | Show only per-minute Call and Chat pricing on Astrologer Profile Cards; keep prepaid minimum and package details inside the service flow. | ⬜ |
 
-## ✅ Completed (24)
+## ✅ Completed (30)
 
 | ID | Correction | Updated | Remarks | Note |
 | --- | --- | --- | --- | --- |
@@ -73,8 +83,14 @@
 | US-21 | Review Runner functions and decide whether to retain or remove them. | 2026-12-23 | Removed from Home. **Reason:** the user does not know its purpose; offers and live sessions have their own pages, and personal updates are in the bell and Needs Your Attention. It was first kept as a showcase on 2026-12-22 | [Note](home/updates-runner-correction.md) |
 | US-22 | Improve the Need Your Attention page. | 2026-12-22 | Three rows, the most urgent first, with a total and View all; an opened row fills the section. Only the remedy the user has followed the most, and two new cases: cancelled by the astrologer and correction asked. **Reason:** only 3 of 10 items showed, and not the most urgent ones | [Note](home/needs-your-attention-correction.md) |
 | US-20 | Finalize Home Page Quotes and decide whether to fetch them from the backend or API. | 2026-12-23 | The old quote was removed and one fixed positive note is shown: "A calm mind is a quiet strength." **Reason:** the old text had no known author, was the same for everyone and named a zodiac sign. A real source can be added later | [Note](home/hero-insight-removed-correction.md) |
+| US-29 | Review and correct the four separate service tabs and pricing display in the Astrologer Profile. | 2026-12-23 | Each service shows its price and opens this astrologer. **Reason:** no price was shown | [Note](profile/astrologer-services-correction.md) |
+| US-31 | Review whether Ratings, Counts, and Published Reviews Only labels below the Astrologer Name are necessary. | 2026-12-23 | Rating and count stay, the label is removed. **Reason:** the label explains an internal rule; the rating and count help users choose | [Note](profile/astrologer-services-correction.md) |
+| US-32 | Review and correct duplicate Share a Report options and Subscription Terms display. | 2026-12-23 | One "Share or report" stays; the "Subscription terms" link and popup are removed. **Reason:** the popup had only headings, because the rules are on hold | [Note](profile/astrologer-services-correction.md) |
+| US-35 | Service Navigation: Appointment, Call, and Chat options should navigate directly to the respective service request flow within the selected astrologer's profile instead of the common Services page. | 2026-12-23 | Book Now, Call Now and Chat Now open this astrologer's own steps. **Reason:** they opened general pages | [Note](profile/astrologer-services-correction.md) |
+| US-36 | Explore by Category & Filters: Replace the large category boxes and filter lists with searchable dropdowns/autocomplete suggestions that display relevant categories and filter options as users type (e.g., typing "V" should suggest "Vedic Astrology"). | 2026-12-23 | One search bar with suggestions while typing; the category boxes are removed. **Reason:** a cleaner page | [Note](explore/search-suggestions-correction.md) |
+| US-37 | Show only per-minute Call and Chat pricing on Astrologer Profile Cards; keep prepaid minimum and package details inside the service flow. | 2026-12-23 | The price per minute is inside the Call and Chat buttons; "min 5 min" shows only in the service steps. **Reason:** less text on the cards | [Note](explore/card-price-correction.md) |
 
-## ➕ Extra changes (not in the 28 items)
+## ➕ Extra changes (not in the numbered items when they were made)
 
 | Change | Updated | Remarks | Note |
 | --- | --- | --- | --- |
@@ -106,25 +122,45 @@
 | Subscription Details in My Plans has a new open layout with less text. | 2026-12-23 | **Reason:** the user wants it like their picture and not crowded | [Note](subscriptions/my-plans-subscription-details-correction.md) |
 | The selected Wallet button in the top bar is one flat colour, without a white line and shadow. | 2026-12-23 | **Reason:** the glass edge looked like an extra layer in the light theme | [Note](navigation/wallet-amount-correction.md) |
 | Subscription Details says "Special Event Predictions". | 2026-12-23 | **Reason:** Contents calls the same posts Special Events | [Note](subscriptions/my-plans-subscription-details-correction.md) |
+| The Experience dropdown is removed from the Explore search bar. | 2026-12-23 | **Reason:** the user wants a simpler bar; Experience is still in Filters | [Note](explore/search-suggestions-correction.md) |
+| "Min 5 min" is removed from Explore, Home, My Astrologers and Instant Call & Chat cards. | 2026-12-23 | **Reason:** less text on the cards; the minimum still shows where the user pays | [Note](explore/card-price-correction.md) |
+| Home, Explore and Instant Call & Chat cards show the price inside the Call and Chat buttons. | 2026-12-23 | **Reason:** the user wants the price on the button it belongs to, with the button size unchanged. This replaced the prices above the buttons, made the same day | [Note](explore/card-price-correction.md) |
+| "Sort by" is removed from Explore. | 2026-12-23 | **Reason:** the user wants a simpler page; the list keeps the recommended order | [Note](explore/search-suggestions-correction.md) |
+| Explore search shows suggestions only while typing. | 2026-12-23 | **Reason:** the user does not want a list to open on an empty box | [Note](explore/search-suggestions-correction.md) |
+| Astrologer profile: the "Published reviews only" label and repeated texts below the name are removed; the rating and count stay. | 2026-12-23 | **Reason:** the label explains an internal rule; the rating and count help users choose | [Note](profile/astrologer-services-correction.md) |
+| Astrologer profile: the "Subscription terms" link and its popup are removed. | 2026-12-23 | **Reason:** the popup had only headings; the price, renewal and refund rules are on hold | [Note](profile/astrologer-services-correction.md) |
+| Light mode: the selected option is purple and readable on every page; Perks buttons and labels have clearer colours. | 2026-12-23 | **Reason:** the chosen plan in the Subscribe popup was white on white | [Note](light-mode/selected-option-correction.md) |
+| Login & Security: login methods can be clicked, unlinking Google asks for a code, and each device can be logged out on its own. | 2026-12-23 | **Reason:** the user wants these sections to be useful and safer. Follow-up to US-18 | [Note](profile/login-activity-correction.md) |
+| Google login window: add up to 3 accounts with +, remove an account with a code, change password, close. | 2026-12-23 | **Reason:** the user wants to manage Google accounts there | [Note](profile/login-activity-correction.md) |
 | Keep the top bar (including More) on screen on wider screens, and stop the scrolling tab row from cutting off the More dropdown up to 1100 px; the bar still hides on scroll on phones. | 2026-12-23 | **Reason:** the user could not see the More button or its menu at 1096 px wide | [Note](navigation/navbar-always-visible-correction.md) |
 
-## ❓ Pending: needs a decision (1)
+## 🟡 In progress (1)
+
+| ID | Section | Correction | What is left |
+| --- | --- | --- | --- |
+| US-34 | Explore Astrologers | Text Questions: Clicking Text Questions from an individual Astrologer Profile should navigate to that astrologer's available campaigns instead of a different page. | "Ask Now" opens Ask New with this astrologer selected; check that this astrologer's campaigns show there |
+
+## ❓ Pending: needs a decision (2)
 
 | ID | Section | Correction | Waiting for |
 | --- | --- | --- | --- |
 | US-23 | Services / Questions / Appointments | Review and finalize the design requirements for all service-related sections, including Services, Questions, and Appointments, with Deepak Sir. | Waiting for Deepak Sir |
+| US-28 (new) | Explore Astrologers | Review the Astrologers Available section and finalize whether all four services (Call, Chat, Appointment, and Text Questions) should be displayed instead of only Call and Chat. | To be discussed later, as ma'am said. The cards show only Call and Chat for now |
 
-## ⬜ Pending: not started (3)
+## ⬜ Pending: not started (5)
 
 | ID | Section | Correction |
 | --- | --- | --- |
 | US-12 | Privacy & Accessibility | Correct Wallet, Payment, and Account Details privacy information. |
 | US-13 | Privacy & Accessibility | Update Privacy Controls and Data Controls to ensure data consistency. |
 | US-27 | Services | Redesign the entire Services section. |
+| US-30 | Astrologer Profiles | Replace the large Live Session display with a small indicator. |
+| US-33 | Astrologer Profiles | Improve the design of the Posts and Post Reviews sections and finalize the layout. |
 
 ## How to update
 
 - This file is the up-to-date tracker. `AstroConnect_User_Side_Correction_Tracker.xlsx` is not updated any more, at the user's request; it stops at US-28 (2026-12-22) and does not show US-26.
 - **Completed** means the developer says the work is done. **Team verified** means the team has checked it: replace ⬜ with ✅ and the name.
 - When a status changes: change the tick, move the item to its new section, and update the counts and the progress bar.
-- All items have Medium priority.
+- US-01 to US-27 and the first US-28 have Medium priority. No priority is set yet for US-28 (new) to US-37.
+- The number US-28 was used twice: first for the My Activity option in More (done), then in the team's sheet for the Astrologers Available section. The second one is called **US-28 (new)** here.

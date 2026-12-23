@@ -194,6 +194,10 @@
 :root .perks-page .pk-mcard .pk-ben { color: #f6ead0; }
 :root .perks-page .pk-mcard .btn-g { color: #f6ead0; border-color: rgba(246, 234, 208, .5); background: none; }
 :root .perks-page .pk-mcard .btn-p { background: var(--gold); color: #2a1a33; border-color: var(--gold); }
+/* Light theme: bright gold behind dark text, light green on the dark plan card, stronger red on light cards */
+:root[data-theme="light"] .perks-page .pk-badge, :root[data-theme="light"] .perks-page .pk-mcard .btn-p { background: #f6c244; border-color: #f6c244; }
+:root[data-theme="light"] .perks-page .pk-mcard .pk-ok { color: #7ee8ab; border-color: #7ee8ab; }
+:root[data-theme="light"] .perks-page .pk-bad { color: var(--red); border-color: var(--red); }
 :root .perks-page .pk-plat { max-width: 560px; }
 :root .perks-page .pk-pk { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--gd), .2); color: var(--gold); flex: none; }
 :root .perks-page .pk-hrow { align-items: flex-end; margin-top: 12px; }

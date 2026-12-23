@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import AstroRibbons from "../../components/AstroRibbons/AstroRibbons";
-import { rateOf, offersService, MIN_PREPAID } from "../../data/instantRates";
+import { rateOf, offersService } from "../../data/instantRates";
 import { consultedBefore } from "./instantHistoryData";
 import { WAIT_LIMIT } from "./InstantContext";
 import { inr } from "./instantUtils";
@@ -30,13 +30,12 @@ export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
             {a.isNew ? <i className="ir-b">New</i> : null}</div>
           <div className="ir-spec">{a.specLabel}</div>
           <div className="ir-meta"><span><b><Star />{a.ratingAvg}</b> ({a.ratingN})</span><span>{a.langList.join(", ")}</span>{consultedBefore(a.id) ? <span className="ir-cb">Consulted before</span> : null}</div>
-          <div className="ir-price">{["call", "chat"].map((k, i) => (<React.Fragment key={k}>{i ? <span className="ir-dot"> · </span> : null}<b>{(k === "call" ? "Call " : "Chat ") + (kinds.includes(k) ? inr(rateOf(a.id, k)) + "/min" : "–")}</b></React.Fragment>))}<small>{" · min " + MIN_PREPAID + " min"}</small></div>
         </div>
         <div className="ir-ctas">
           {["call", "chat"].map((k) => {
-            const takes = kinds.includes(k), off = !takes || busy; // greyed out when busy or when this astrologer does not take the service
+            const takes = kinds.includes(k), off = !takes || busy; // the price is on the button; greyed out when busy or when this astrologer does not take the service
             return (<button key={k} className={"btn-p ir-cta" + (k === "chat" ? " ir-cta-o" : "") + (off ? " ir-off" : "")} disabled={off} onClick={() => onBegin(a, "book", k)}>
-              {k === "call" ? "Call Now" : "Chat Now"}{off ? <small>{takes ? "Busy" : "Not available"}</small> : null}</button>);
+              {(k === "call" ? "Call" : "Chat") + (takes ? " " + inr(rateOf(a.id, k)) + "/min" : "")}{off ? <small>{takes ? "Busy" : "Not available"}</small> : null}</button>);
           })}
         </div>
       </div>

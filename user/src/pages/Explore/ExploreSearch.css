@@ -1,4 +1,4 @@
-/* Explore search bar: one rounded bar with the search box, Experience, Language and Search */
+/* Explore search bar: one rounded bar with the search box, Language and Search */
 :root .xp-page .xp-intro { position:relative; z-index:5; } /* the open list stays above the cards */
 :root .xp-page .xs-bar { flex:1; min-width:0; display:flex; align-items:center; min-height:56px; padding:5px 6px 5px 18px; border-radius:14px; background:color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); border:1px solid rgba(var(--ln),.35); }
 :root .xp-page .xs-bar:focus-within { border-color:var(--acc2); box-shadow:0 0 0 3px rgba(154,124,255,.18); }
