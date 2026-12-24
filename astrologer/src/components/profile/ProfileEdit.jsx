@@ -5,6 +5,7 @@ import { lastTab, stepOf, tabOf } from './ProfileTabs.jsx';
 import VerificationCard from './VerificationCard.jsx';
 import { ServiceList } from './ProfileOverview.jsx';
 import { Location, TagInput } from './ProfileInputs.jsx';
+import { MAX_CHARS, MAX_DOC_BYTES, MAX_DOC_MB } from '@/data/mockProfile.js';
 import { CERTIFICATION_OPTIONS, EDUCATION_OPTIONS, SPECIALIZATION_OPTIONS } from '@/data/profileOptions.js';
 
 // Display names in the form (stored labels stay the same, so saved values and approval rules keep working).
@@ -23,25 +24,45 @@ export const clearDrafts = () => { Object.keys(drafts).forEach((k) => delete dra
 
 const idOf = (i) => `pf${i}`;
 
+// File picker with the document size limit (MAX_DOC_MB). Larger files are refused with a message.
+function FileInput({ id, value, onChange }) {
+  const [err, setErr] = useState('');
+  const pick = (e) => {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file) return;
+    if (file.size > MAX_DOC_BYTES) { setErr(`“${file.name}” is larger than ${MAX_DOC_MB * 1024} KB. Choose a smaller file.`); return; }
+    setErr(''); onChange(file.name);
+  };
+  return (
+    <>
+      <span className="pf-file">
+        <span className="pf-file__name">{value}</span>
+        <label className="btn btn-o sm pf-filebtn">
+          Choose file
+          <input type="file" id={id} className="sr" onChange={pick} />
+        </label>
+      </span>
+      {err ? <span className="pf-file__err" role="alert">{err}</span> : <span className="pf-file__hint">Max {MAX_DOC_MB * 1024} KB</span>}
+    </>
+  );
+}
+
 function FieldInput({ f, i, value, onChange }) {
   if (f.kind === 'location') return <Location id={idOf(i)} value={value} onChange={onChange} />;
   if (f.label === 'Education') return <TagInput id={idOf(i)} value={value} onChange={onChange} options={EDUCATION_OPTIONS} placeholder="Type and press Enter, e.g. B.A." />;
   if (f.label === 'Certification') return <TagInput id={idOf(i)} value={value} onChange={onChange} options={CERTIFICATION_OPTIONS} placeholder="Type and press Enter, e.g. Jyotish Visharad" />;
   if (f.label === 'Specialization') return <TagInput id={idOf(i)} value={value} onChange={onChange} options={SPECIALIZATION_OPTIONS} placeholder="Type and press Enter, e.g. Vedic" />;
   if (f.kind === 'long') {
-    return <textarea className="short" id={idOf(i)} value={value} onChange={(e) => onChange(e.target.value)} />;
-  }
-  if (f.kind === 'file') {
+    const max = MAX_CHARS[f.label];
+    const len = (value || '').length;
     return (
-      <span className="pf-file">
-        <span className="pf-file__name">{value}</span>
-        <label className="btn btn-o sm pf-filebtn">
-          Choose file
-          <input type="file" id={idOf(i)} className="sr" onChange={(e) => { const n = e.target.files?.[0]?.name; if (n) onChange(n); }} />
-        </label>
-      </span>
+      <>
+        <textarea className="short" id={idOf(i)} value={value} maxLength={max} onChange={(e) => onChange(max ? e.target.value.slice(0, max) : e.target.value)} />
+        {max && <span className={`pf-count${len >= max ? ' is-max' : ''}`} aria-live="polite">{len} / {max}</span>}
+      </>
     );
   }
+  if (f.kind === 'file') return <FileInput id={idOf(i)} value={value} onChange={onChange} />;
   return <input id={idOf(i)} value={value} disabled={f.kind === 'locked'} onChange={(e) => onChange(e.target.value)} />;
 }
 
@@ -95,7 +116,6 @@ function SectionForm({ sectionKey, section, ui, vis0 }) {
           </div></Fragment>
         ))}
       </div>
-      <p className="muted sm pf-formnote">Some important changes need Platform Admin approval; until then users see the previously verified details.</p>
       <div className="pf-actions">
         <button type="button" className="btn btn-o" onClick={cancel}>Cancel</button>
         <button type="button" className="btn pf-btn-p" onClick={save}>Save Changes</button>

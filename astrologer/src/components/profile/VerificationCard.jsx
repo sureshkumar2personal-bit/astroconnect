@@ -1,6 +1,7 @@
 import Icon from '@/components/ui/Icon.jsx';
 import { profileActions } from '@/hooks/useProfile.js';
 import { PendingTag } from '@/components/ui/sectionKit.jsx';
+import { MAX_DOC_BYTES, MAX_DOC_MB } from '@/data/mockProfile.js';
 
 // Verification Documents (AD-85): KYC, identity and certificate verification statuses + re-upload documents.
 // Status values and KYC steps are not decided (AP-04-01) — the sample values stay tagged as pending.
@@ -19,7 +20,11 @@ export default function VerificationCard({ s, ui }) {
   const media = s.sections.professional.fields;
   const docs = DOC_FIELDS.map((label) => ({ label, value: media.find((x) => x.label === label)?.value || EMPTY }));
 
+  const tooBig = (files) => [...(files || [])].filter((f) => f.size > MAX_DOC_BYTES);
+  const sizeMsg = (big) => `${big.length === 1 ? `“${big[0].name}” is` : `${big.length} files are`} larger than ${MAX_DOC_MB} MB. Choose a smaller file.`;
   const reuploadAll = (e) => {
+    const big = tooBig(e.target.files);
+    if (big.length) { ui.toast(sizeMsg(big)); e.target.value = ''; return; }
     const n = e.target.files?.length || 0;
     if (n) {
       profileActions.reupload();
@@ -28,6 +33,8 @@ export default function VerificationCard({ s, ui }) {
     e.target.value = '';
   };
   const reuploadOne = (label) => (e) => {
+    const big = tooBig(e.target.files);
+    if (big.length) { ui.toast(sizeMsg(big)); e.target.value = ''; return; }
     const name = e.target.files?.[0]?.name;
     if (name) {
       profileActions.saveSection('professional', { [label]: name });
@@ -78,7 +85,7 @@ export default function VerificationCard({ s, ui }) {
       ))}
 
       <label className="btn btn-o pf-filebtn pf-upload">
-        <Icon name="paperclip" size={16} />Re-upload documents
+        <Icon name="paperclip" size={16} />Re-upload documents · max {MAX_DOC_MB} MB each
         <input type="file" className="sr" multiple onChange={reuploadAll} />
       </label>
     </>

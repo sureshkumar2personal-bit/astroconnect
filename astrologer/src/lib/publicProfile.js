@@ -15,7 +15,7 @@ import { getGatewaySession } from '@/lib/gatewaySession.js';
  *   localStorage key  `astroconnect.public-profile.<astrologer account id>`  (e.g. astrologer-ananya)
  *   value             see buildPublicProfile() below; `updatedAt` = ms epoch of the last publish.
  * Never included: hidden details (Edit Profile visibility), values still waiting for approval (the previously
- * verified value is used, AD-87), private details (mobile and email unless turned on, date of birth, gender, city) and verification
+ * verified value is used, AD-87), private details (date of birth, gender, mobile and email unless turned on; city) and verification
  * documents. During DND `dnd: true` — the User App hides the profile (AD-74).
  */
 export const PUBLIC_KEY_PREFIX = 'astroconnect.public-profile.';
@@ -39,6 +39,8 @@ export function buildPublicProfile({ s, reviews, audience, availability, p15 }) 
     initials: initialsOf(name),
     photo: clean(fieldOf(s, 'personal', 'Profile Photo')?.value) || null,
     // Contact details only when the astrologer turned them on (Edit Profile); off by default.
+    dob: v('personal', 'Date of Birth'),
+    gender: v('personal', 'Gender'),
     mobile: v('personal', 'Mobile'),
     email: v('personal', 'Email'),
     bio: v('personal', 'About Me / Bio'),
