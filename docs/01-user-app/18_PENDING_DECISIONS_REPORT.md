@@ -700,6 +700,9 @@ rule; availability indicator style.
 
 **P-IDs:** P-05-01, P-05-02, P-05-05, P-17-05
 
+**Update (2026-12-24):** P-05-05 and P-17-05 are Resolved (D-52). The rest
+of this group is still open.
+
 **Decision needed:** What the profile shows and whether users can share or
 report it.
 

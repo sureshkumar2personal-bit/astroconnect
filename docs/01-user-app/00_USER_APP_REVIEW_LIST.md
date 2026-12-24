@@ -123,6 +123,8 @@ instead of repeating the full rule.
 | D-49 | **Review visibility:** reviews hidden by the astrologer or Platform Admin are not shown in the User App. The public overall rating uses **Published** reviews only. | 05 | — | ✅ |
 | D-50 | **Live Sessions and posts (user view):** Live Sessions are free; only the audience selected by the astrologer (Public, Followers, Subscribers, or specific subscription tiers) receives Live notifications and can comment; there is no recording or replay. Users can Like and Comment on astrologers' General Posts. Subscriber-only content is available only to users with an active subscription of the selected tier; users with an expired subscription cannot access it. | 14 | — | ✅ |
 | D-51 | **Remedy Tracker links:** notes, remedies, recommendations, and reports that an astrologer attaches after an Appointment also appear in the user's Remedy Tracker, and each item links back to its originating Appointment/Consultation. | 16 | 07 | ✅ |
+| D-52 | **Share and report an astrologer profile:** a user can share a link to an astrologer's profile (copy the link, WhatsApp, email, or the phone's own share list); the person who opens it must be logged in. A user can report an astrologer from the profile by choosing a reason (rude or abusive behaviour, wrong or misleading information, asked for payment outside the app, fake profile, other) and adding details. The report becomes a ticket in Help and Support. The astrologer is not told who reported. | 05 | 17 | ✅ |
+| D-53 | **Block an astrologer:** a user can block an astrologer from the profile, after a confirmation. A blocked astrologer is hidden from Home, Explore, Instant Call and Chat, My Astrologers, and new bookings, and the follow is removed. Blocking is allowed with an active plan or a booked appointment, after a warning: what is already paid continues until it ends, with no automatic refund. The user can unblock from Profile → Privacy → Blocked accounts. | 05 | 12, 14 | ✅ |
 
 ### Documentation process decisions
 
@@ -211,7 +213,7 @@ are not restored.
 | P-05-02 | How are an astrologer's active campaigns displayed? | Open |
 | P-05-03 | How are reviews displayed and sorted? | Open — confirmed so far: hidden reviews are not shown; public rating from Published reviews only (D-49); display and sorting not confirmed |
 | P-05-04 | How is astrologer availability displayed? | Open |
-| P-05-05 | Can users share or report an astrologer profile? | Open |
+| P-05-05 | Can users share or report an astrologer profile? | Resolved — yes, both; from the profile (D-52) |
 | P-05-06 | Which actions are available on an astrologer profile (e.g. follow/subscribe, ask a question, book an appointment, start an Instant Call or Instant Chat)? | Open — confirmed so far: Instant Call/Chat packages shown on the profile (D-48); full list of actions not confirmed |
 
 ### 06 — Text-based Question service
@@ -358,7 +360,7 @@ are not restored.
 | P-17-02 | Ticket categories. | Open |
 | P-17-03 | Expected response times. | Open |
 | P-17-04 | How support relates to Text Question disputes. | Open |
-| P-17-05 | Can users report an astrologer through support? | Open |
+| P-17-05 | Can users report an astrologer through support? | Resolved — yes; a report from the profile becomes a support ticket (D-52) |
 
 ---
 
@@ -423,6 +425,7 @@ Run this across the whole document set.
 | 2026-12-22 | `00`, `05` – `09` | **D-10 and D-17 amended (dated, history in the decision text):** the 1–5 star rating is optional; the user can skip or close the rating request and rate later. **Reason:** correction US-26 asks for Skip and Close options instead of compulsory ratings. No user edit/delete is unchanged. P-07-10 stays Open (time limit). **Not aligned yet:** Astrologer AD-40, AD-129, AP-10-01, X-18, and the topic titles in `CONTEXT.md`. | User (US-26) | Approved |
 | 2026-12-22 | `00`, `13` | **D-37 amended (dated):** the Birth Profile Details page does not show a sharing history or consent list. **Reason:** the user asked to remove it (correction US-10). The consent rule itself is unchanged. | User (US-10) | Approved |
 | 2026-12-23 | `00`, `06` – `10` | **D-33 amended (dated, history in the decision text):** services are paid only from the Wallet; UPI, cards and bank are only for recharging it on the Wallet page, reached with "Recharge now" when the balance is not enough. P-10-04 answer updated. **Reason:** the user asked for one payment source on every service. | User | Approved |
+| 2026-12-24 | `00`, `05`, `17`, `18` | **D-52 added** (share and report an astrologer profile) and **D-53 added** (block an astrologer). **Resolved (IDs kept):** P-05-05, P-17-05 → D-52. **Reason:** the user asked for a three-dots menu on the astrologer profile. | User | Approved |
 
 **Retired IDs (never reuse):** P-06-02, P-06-04, P-06-05, P-06-08, P-06-09, P-06-10, P-06-11, P-06-17, P-16-02, P-06-01
 

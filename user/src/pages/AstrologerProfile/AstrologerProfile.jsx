@@ -1,10 +1,12 @@
-import React, { Fragment } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { Fragment, useLayoutEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { useInstant } from "../Instant/InstantContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import { LiveCoverflow } from "../../components/ui/LiveCoverflow";
+import ProfileMenu from "./ProfileMenu";
+import { useBlocked, unblock } from "../../data/blockStore";
 import "./AstrologerProfile.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
 
@@ -45,6 +47,14 @@ function AstrologerProfile() {
   const goBack = useGoBack("/explore");
   const navigate = useNavigate();
   const instant = useInstant();
+  const [params] = useSearchParams();
+  const linkId = params.get("id");
+  const block = useBlocked().find((b) => b.astro === app.cur.id);
+  // The address decides which astrologer is shown; an old address without an id gets one.
+  useLayoutEffect(() => {
+    if (linkId === null) navigate("/astro?id=" + app.cur.id, { replace: true });
+    else if (!/^\d+$/.test(linkId) || !app.showAstro(Number(linkId))) { app.homeToast("This profile was not found"); navigate("/explore", { replace: true }); }
+  }, [linkId]);
   const handleJoinLive = (live) => {
     const audKey =
       live.audience === "Followers"
@@ -94,16 +104,20 @@ function AstrologerProfile() {
           </div>
 
           <div className="ap-banner-actions">
-            <SaveAstroButton id={app.cur.id} name={app.cur.name} label />
-            <button type="button" className="btn-g ap-banner-btn" onClick={app.openReport}>
-              Share or report
-            </button>
+            {block ? null : <SaveAstroButton id={app.cur.id} name={app.cur.name} label />}
+            {block ? null : <ProfileMenu key={app.cur.id} id={app.cur.id} name={app.cur.name} />}
           </div>
         </div>
       </header>
 
       <div className="ap-main-stack">
-      {app.pf.dnd ? (
+      {block ? (
+        <section className="card ap-unavail">
+          <h2 className="u-28">You blocked {app.cur.name}</h2>
+          <p className="u-30">Unblock to see this profile again. What you already paid for continues.</p>
+          <div><button type="button" className="btn-p" onClick={() => { unblock(block.id); app.homeToast(app.cur.name + " unblocked"); }}>Unblock</button></div>
+        </section>
+      ) : app.pf.dnd ? (
         <section className="card ap-unavail">
           <h2 className="u-28">This astrologer is unavailable</h2>
           <p className="u-30">
@@ -118,7 +132,7 @@ function AstrologerProfile() {
               <div className="ap-hero-main">
                 <div className="ap-hero-identity">
                   <div className="ap-avatar-wrap">
-                    <AstroAvatar id={app.cur.id} size={96} name={app.cur.name} />
+                    <AstroAvatar id={app.cur.id} size={100} name={app.cur.name} status={(app.exCards.find((a) => a.id === app.cur.id) || {}).avail} />
                   </div>
                   <div className="ap-hero-info">
                     <div className="ap-name-row">
@@ -128,8 +142,13 @@ function AstrologerProfile() {
                       ) : null}
                     </div>
                     <p className="ap-spec">
-                      {app.cur.spec}{" "}
-                      <span className="ap-langs">· {app.cur.langs}</span>
+                      {app.cur.spec}
+                    </p>
+                    <p className="ap-langs">{app.cur.langs}</p>
+                    <p className="ap-facts">
+                      {((app.exCards.find((a) => a.id === app.cur.id) || {}).yearsN || 0) + " yrs exp · "}
+                      {app.pf.noReviews ? null : <span className="ap-star-icon" aria-hidden="true">★ </span>}
+                      <b>{app.pf.rating.replace("★ ", "")}</b>
                     </p>
                     <p className="ap-bio">{app.pf.bio}</p>
                   </div>
@@ -139,17 +158,11 @@ function AstrologerProfile() {
                   <button className={app.fp.followCls} onClick={app.fp.toggleFollow}>
                     {app.fp.followLabel}
                   </button>
-                  <button className={app.subCls} onClick={app.toggleSub}>
-                    {app.subLabel}
-                  </button>
-                </div>
-              </div>
-
-              {/* Metadata & Rating Footer Strip */}
-              <div className="ap-hero-footer">
-                <div className="ap-rating-strip">
-                  {app.pf.noReviews ? null : <span className="ap-star-icon" aria-hidden="true">★</span>}
-                  <span className="ap-rating-val">{app.pf.rating.replace("★ ", "")}</span>
+                  {app.isSub ? (
+                    <button className="btn-g" onClick={() => navigate("/perks/plans?focus=sub-" + app.cur.id + "-" + app.planInfo[app.cur.id].tier.toLowerCase() + "&manage=" + app.cur.id)}>Manage Subscription</button>
+                  ) : (
+                    <button className={app.subCls} onClick={app.toggleSub}>{app.subLabel}</button>
+                  )}
                 </div>
               </div>
             </article>

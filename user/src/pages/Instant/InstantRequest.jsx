@@ -14,9 +14,9 @@ function InstantRequest() {
   const navigate = useNavigate();
   const { bk, requestAccepted } = useInstant();
   const [left, setLeft] = useState(REQUEST_SECONDS);
-  const [status, setStatus] = useState("Waiting");
-  const t0 = useRef(Date.now());
   const behave = bk ? REQ_BEHAVIOR[bk.astroId] || "accept" : "accept";
+  const [status, setStatus] = useState(behave === "busy" ? "Busy" : "Waiting"); // in another call or chat: Busy at once, no 30-second wait (D-44)
+  const t0 = useRef(Date.now());
   useEffect(() => {
     if (!bk) return undefined;
     t0.current = Date.now();
@@ -25,6 +25,7 @@ function InstantRequest() {
       setLeft(Math.max(0, REQUEST_SECONDS - Math.floor(el / 1000)));
       setStatus((s) => {
         if (s !== "Waiting") return s;
+        if (behave === "busy" && el >= 1000) return "Busy";
         if (behave === "accept" && el >= 4000) return "Accepted";
         if (behave === "decline" && el >= 4000) return "Declined";
         if (el >= REQUEST_SECONDS * 1000) return "Expired";
@@ -51,10 +52,10 @@ function InstantRequest() {
         {status === "Accepted" ? (
           <div className="in-ready"><h1>{a.name} accepted your request</h1><p>{"Pay for your prepaid package (" + inr(rateOf(a.id, bk.kind)) + "/min, minimum 5 min) to start."}</p><button className="btn-p" onClick={requestAccepted}>Continue to Payment</button></div>
         ) : null}
-        {status === "Declined" || status === "Expired" ? (
+        {status === "Declined" || status === "Expired" || status === "Busy" ? (
           <div className="in-ready">
-            <h1>{status === "Declined" ? a.name + " declined your request" : a.name + " did not respond"}</h1>
-            <p>{(status === "Expired" ? "There was no reply within 30 seconds, so the request expired. " : "") + "You have not been charged."}</p>
+            <h1>{status === "Busy" ? a.name + " is busy" : status === "Declined" ? a.name + " declined your request" : a.name + " did not respond"}</h1>
+            <p>{(status === "Busy" ? "They are in another call or chat now. " : status === "Expired" ? "There was no reply within 30 seconds, so the request expired. " : "") + "You have not been charged."}</p>
             <div className="in-modal-acts"><button className="btn-g" onClick={back}>Choose another astrologer</button><button className="btn-p" onClick={() => { t0.current = Date.now(); setLeft(REQUEST_SECONDS); setStatus("Waiting"); }}>Try again</button></div>
           </div>
         ) : null}

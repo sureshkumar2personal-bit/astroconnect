@@ -11,6 +11,7 @@ import { loadAppts, saveAppts } from "../../data/apptStore";
 import WalletPay, { holdChoices, takeChoices } from "../../components/WalletPay/WalletPay";
 import { docFileErr } from "../Kundli/kundliData";
 import { limitText, usedText } from "../../data/uploadLimits";
+import { useBlocked } from "../../data/blockStore";
 import "./Appointment.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
 
@@ -41,7 +42,7 @@ class Appointment extends Component {
   componentDidMount() {
     const from = this.props.astroId; // from an astrologer's profile: open on this astrologer's date and time
     if (this.state.screen === 'sub' && this.isSub(this.state.astroId)) this.enterB2(this.state.astroId);
-    else if (from && this.state.screen === 'b1' && !this.state.astroId && this.isSub(from) && this.astroBase().some((x) => x.id === from)) this.enterB2(from);
+    else if (from && this.state.screen === 'b1' && !this.state.astroId && this.isSub(from) && !this.isBlk(from) && this.astroBase().some((x) => x.id === from)) this.enterB2(from);
     this._unsubProfiles = subscribeProfiles(() => this.forceUpdate()); }
 
   // Every screen change is a step in the browser history, so Back (app or browser) retraces the screens.
@@ -186,6 +187,7 @@ class Appointment extends Component {
     return s ? s.t : null;
   }
   isSub(id) { return this.props.subs.includes(Number(String(id).slice(1))); } // the same plans as My Plans
+  isBlk(id) { return this.props.blocked.includes(Number(String(id).slice(1))); } // blocked: no new booking; booked appointments go on (D-53)
   enterB2(id) {
     const astro = this.astroBase().find((x) => x.id === id);
     this.setState({ pickAstro: false, screen: 'b1', rsId: null, astroId: id, dur: astro.durations[0].min, winIdx: 0, bDate: this.firstAvail(astro), bTime: null, bTimes: [], error: '' });
@@ -297,7 +299,7 @@ class Appointment extends Component {
         canRate: a.status === 'completed' && !rated, isRated: a.status === 'completed' && rated, ratedText: stars ? 'You rated ' + stars + ' out of 5' : 'Rated',
         canBookAgain: (a.status === 'completed' || isCancel) && !awaiting,
         rate: () => (a.actId && this.props.onRate ? this.props.onRate(a.actId) : set({ rate: { id: a.id, stars: 0 } })),
-        bookAgain: () => startBook(a.astro),
+        astroId: a.astro, bookAgain: () => startBook(a.astro),
         reschedule: () => startResched(a),
         cancel: () => set({ dlg: { type: 'cancel', id: a.id }, reason: '' }),
         expanded: exp, toggle: () => set({ expanded: Object.assign({}, st.expanded, { [a.id]: !st.expanded[a.id] }) }),
@@ -398,7 +400,7 @@ class Appointment extends Component {
       const rate = inf.avg && inf.avg !== '–' ? inf.avg : a.rating;
       return {
         id: a.id, appId: a.appId, name: a.name, init: a.init, spec: a.spec,
-        ratingText: rate + ' ★' + (inf.n ? ' · ' + inf.n + ' Review' + (inf.n === 1 ? '' : 's') : ''), expText: inf.yrs ? inf.yrs + ' yrs experience' : '',
+        langs: inf.langs || '', ratingText: '★ ' + rate + (inf.n ? ' (' + inf.n + ')' : ''), expText: inf.yrs ? inf.yrs + ' yrs exp · ' : '',
         cardCls: 'apcard acc' + (sub && st.astroId === a.id ? ' selpick' : ''),
         tier: sub ? (this.props.planInfo[a.appId] || {}).tier : '', following: this.props.follows.includes(a.appId),
         durs: a.durations.map((d) => ({ label: d.min + ' min · ' + this.money(d.price) })), availText: n > 0 ? n + ' Slots Available' : 'Currently Unavailable', noAvail: n === 0,
@@ -409,7 +411,7 @@ class Appointment extends Component {
     };
     const needle = st.q.trim().toLowerCase();
     const sorters = { rec: null, rating: (x, y) => y._rate - x._rate, exp: (x, y) => y._yrs - x._yrs, low: (x, y) => x._price - y._price, high: (x, y) => y._price - x._price };
-    const cardsAll = astros.filter((a) => !needle || a.name.toLowerCase().includes(needle)).map(mkCard);
+    const cardsAll = astros.filter((a) => !this.isBlk(a.id)).filter((a) => !needle || a.name.toLowerCase().includes(needle)).map(mkCard);
     const astroCards = cardsAll.sort(sorters[st.sortBy] || ((x, y) => y._sub - x._sub)); // Recommended: subscribed astrologers first
 
     const unit = curDur.price; const price = unit * Math.max(1, selTimes.length); const wallet = this.props.wallet;
@@ -718,7 +720,7 @@ Appointment.prototype.render = function render() {
                 {c.reschedHint ? (<span className="muted sm">{c.reschedHint}</span>) : null}
                 {c.canRate ? (<button className="btn btn-primary sm" onClick={c.rate}>Rate astrologer</button>) : null}
                 {c.isRated ? (<span className="muted sm">{c.ratedText}</span>) : null}
-                {c.canBookAgain ? (<button className="btn btn-ghost sm" onClick={c.bookAgain}>Book again</button>) : null}
+                {c.canBookAgain && !this.isBlk(c.astroId) ? (<button className="btn btn-ghost sm" onClick={c.bookAgain}>Book again</button>) : null}
               </div>
             </div>
             {c.expanded ? (<>
@@ -862,9 +864,8 @@ Appointment.prototype.render = function render() {
         <AstroRibbons tier={a.tier} following={a.following} />
         <div className="c-top">
           <AstroAvatar id={a.appId} size={48} name={a.name} />
-          <div className="c-id"><div className="c-name">{a.name}</div><div className="muted sm">{a.spec}</div></div>
+          <div className="c-id"><div className="c-name">{a.name}</div><div className="muted sm">{a.spec}</div><div className="muted sm">{a.langs}</div><div className="sm">{a.expText}<b>{a.ratingText}</b></div></div>
         </div>
-        <div className="sm"><b>{a.ratingText}</b>{a.expText ? " · " + a.expText : ""}</div>
         <div className="rowflex" aria-label="Appointment durations and prices">
           {a.durs.map((d, d_i) => (<Fragment key={d_i}><span className="dur-chip">{d.label}</span></Fragment>))}
         </div>
@@ -1119,12 +1120,13 @@ Appointment.prototype.render = function render() {
 export default function AppointmentPage() {
   const { tab } = useParams();
   const app = useApp();
+  const blocked = useBlocked().map((b) => b.astro);
   const goBack = useGoBack("/services");
   const navigate = useNavigate();
   const loc = useLocation();
   const hs = loc.state || {};
   const from = new URLSearchParams(loc.search).get("astro");
   const onStep = (screen, o) => navigate(loc.pathname + loc.search, { state: { apScreen: screen, apBase: o.base }, replace: !!o.replace });
-  return <Appointment key={tab || "my"} astroId={from ? "a" + from : null} initialScreen={tab === "book" ? "b1" : "history"} onBack={goBack} histKey={loc.key} step={hs.apScreen} base={hs.apBase} onStep={onStep} astroInfo={app.apptAstroInfo} acts={app.apptActs} ratings={app.apptRatings} onRate={app.apptRate} subs={app.subIds} planInfo={app.planInfo} follows={app.homeRel.follows} onSubscribe={app.subscribeAstro}
+  return <Appointment key={tab || "my"} astroId={from ? "a" + from : null} initialScreen={tab === "book" ? "b1" : "history"} onBack={goBack} histKey={loc.key} step={hs.apScreen} base={hs.apBase} onStep={onStep} astroInfo={app.apptAstroInfo} acts={app.apptActs} ratings={app.apptRatings} onRate={app.apptRate} subs={app.subIds} planInfo={app.planInfo} follows={app.homeRel.follows} blocked={blocked} onSubscribe={app.subscribeAstro}
     wallet={app.walletNow} onPay={app.instantPay} onRefund={(amt, label) => app.instantRefund(amt, label, 'wallet')} />;
 }

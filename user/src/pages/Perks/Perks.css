@@ -10,7 +10,11 @@
 :root .perks-page .pk-note { margin: 10px 0 0; }
 
 /* tabs */
-:root .perks-page .pk-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(var(--ln), .25); margin-bottom: 20px; }
+:root .perks-page .pk-tabs { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(var(--ln), .25); }
+:root .perks-page .pk-tabrow { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+:root .perks-page .pk-savb { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; border: 0; background: none; color: var(--ink); font: 600 14px var(--font-body); cursor: pointer; }
+:root .perks-page .pk-savb.on { color: var(--acc); }
+:root .perks-page .pk-savb:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
 :root .perks-page .pk-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 16px; min-height: 44px; font-size: 16px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 :root .perks-page .pk-tab.on { color: var(--em); border-bottom-color: var(--acc2); }
 :root .perks-page .pk-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }

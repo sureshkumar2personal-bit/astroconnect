@@ -38,3 +38,15 @@ Files: `pages/Profile/Profile.jsx` (header line), `pages/Profile/Profile.css` (u
 | --- | --- |
 | `npm run build` in `user/` | Passed |
 | Profile header | Name and masked number only; no "Verified" text on the page |
+
+## 5. Third change (2026-12-24): saved lists open from a save icon
+
+Sections 1 and 2 about the Saved Posts row and page no longer apply.
+
+1. **My Astrologers:** a save icon with the number, beside Following and Subscribed, shows only the saved astrologers; a second click shows the full list. An astrologer who is only saved is not in the main list any more (user decision).
+2. **Perks & Benefits, Contents:** the same icon at the right end of the tab row shows only the saved posts. It is there only while Contents is open. It is a plain icon and number: no box, and no line under it (user request).
+3. **Profile:** the Saved Posts row and its page are removed. The old link `/journals` opens Contents. Saved posts are kept.
+
+Files (`user/src/`): `pages/Following/Following.jsx`, `Following.css`, `pages/Perks/Perks.jsx`, `Perks.css`, `pages/Profile/Profile.jsx`, `App.jsx`; `pages/SavedJournals/` deleted.
+
+Tested on a separate copy of the demo data: `npm run build` passed; icon on and off, saving and removing, empty lists, old link, Profile row gone; light on desktop, dark at phone size, 390 px without sideways scroll. Not tested: a screen reader.

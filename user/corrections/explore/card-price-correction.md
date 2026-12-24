@@ -76,3 +76,15 @@ The buttons read "Call ₹52/min" and "Chat ₹34/min", and the price line is re
 Files: `Instant/InstantRow.jsx`, `InstantList/InstantList.css`.
 
 Tested: build passes; all 30 buttons are 109.5 x 42 px (104.8 x 42 at 390 px), the same as before, with nothing cut; prices right on all 15 cards; Chat opens the details page for Instant Chat; light and dark at desktop, light at 390 px. A three-digit price ("Chat ₹100/min", put in by the test) fits too. Not tested: tablet width, screen reader.
+
+## 9. Update (2026-12-24): busy astrologers
+
+**Reason:** a busy astrologer cannot take another call or chat, but on Explore the buttons still worked. The user filled in the details, waited 30 seconds and read "did not respond".
+
+1. On Explore, Call and Chat are greyed out with the price and "Busy", as on Instant Call & Chat and the profile.
+2. If the astrologer becomes busy while the user fills in the details, the request page says "... is busy" at once (D-44), with "Choose another astrologer" and "Try again". Nothing is charged.
+3. Offline astrologers stay as they are: prices as text, no buttons.
+
+Files (`user/src/`): `pages/Explore/Explore.jsx`, `pages/Instant/InstantRequest.jsx`.
+
+Tested on a separate copy of the demo data: all 19 Explore cards; a tap on a busy button does nothing; a request to a busy astrologer (started by a script, because the button is off) and Try again; a normal request is still accepted; desktop and 390 px. `npm run build` passed.

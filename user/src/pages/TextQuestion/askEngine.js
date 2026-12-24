@@ -82,12 +82,12 @@ const snap = h => ({name:h.name,rel:h.rel,dob:h.dob,time:h.time,place:h.place,ge
 
 /* ---------- Astrologers & campaigns ---------- */
 const ASTROS = [
- {id:'a1',name:'Pandit Raghavan Iyer',ini:'RI',color:'#7A5C2E',spec:'Vedic astrology, marriage matching',rating:4.9,reviews:1240,exp:22,sub:true,subUntil:ahead(18),subPrice:299,prices:{general:199,personal:349},offers:{}},
- {id:'a2',name:'Dr. Meera Krishnan',ini:'MK',color:'#2E5E6B',spec:'Career and numerology',rating:4.8,reviews:986,exp:15,sub:true,subUntil:ahead(4),subPrice:349,prices:{general:249,personal:449},offers:{personal:15}},
- {id:'a3',name:'Acharya Vikram Sharma',ini:'VS',color:'#5B3B5E',spec:'KP astrology, wealth and property',rating:4.7,reviews:712,exp:18,sub:false,subPrice:399,prices:{general:299,personal:499},offers:{}},
- {id:'a4',name:'Lakshmi Narayanan',ini:'LN',color:'#3E6B4A',spec:'Medical astrology, wellbeing',rating:4.6,reviews:431,exp:11,sub:false,subPrice:249,prices:{general:179,personal:299},offers:{general:10}},
- {id:'a5',name:'Sanjana Rao',ini:'SR',color:'#8A4A3C',spec:'Tarot, family and relationships',rating:4.8,reviews:854,exp:9,sub:true,subUntil:ahead(23),subPrice:199,prices:{general:149,personal:279},offers:{}},
- {id:'a6',name:'Guru Arvind Desai',ini:'AD',color:'#3A4E7A',spec:'Education and career guidance',rating:4.5,reviews:388,exp:14,sub:false,subPrice:299,prices:{general:199,personal:329},offers:{}}
+ {id:'a1',name:'Pandit Raghavan Iyer',ini:'RI',color:'#7A5C2E',spec:'Vedic astrology, marriage matching',langs:'Tamil, English',rating:4.9,reviews:1240,exp:22,sub:true,subUntil:ahead(18),subPrice:299,prices:{general:199,personal:349},offers:{}},
+ {id:'a2',name:'Dr. Meera Krishnan',ini:'MK',color:'#2E5E6B',spec:'Career and numerology',langs:'Telugu, English',rating:4.8,reviews:986,exp:15,sub:true,subUntil:ahead(4),subPrice:349,prices:{general:249,personal:449},offers:{personal:15}},
+ {id:'a3',name:'Acharya Vikram Sharma',ini:'VS',color:'#5B3B5E',spec:'KP astrology, wealth and property',langs:'Hindi, English',rating:4.7,reviews:712,exp:18,sub:false,subPrice:399,prices:{general:299,personal:499},offers:{}},
+ {id:'a4',name:'Lakshmi Narayanan',ini:'LN',color:'#3E6B4A',spec:'Medical astrology, wellbeing',langs:'Tamil, English',rating:4.6,reviews:431,exp:11,sub:false,subPrice:249,prices:{general:179,personal:299},offers:{general:10}},
+ {id:'a5',name:'Sanjana Rao',ini:'SR',color:'#8A4A3C',spec:'Tarot, family and relationships',langs:'Kannada, English',rating:4.8,reviews:854,exp:9,sub:true,subUntil:ahead(23),subPrice:199,prices:{general:149,personal:279},offers:{}},
+ {id:'a6',name:'Guru Arvind Desai',ini:'AD',color:'#3A4E7A',spec:'Education and career guidance',langs:'Gujarati, Hindi, English',rating:4.5,reviews:388,exp:14,sub:false,subPrice:299,prices:{general:199,personal:329},offers:{}}
 ];
 /* Astrologers behind questions sent from Perks & Benefits. They are not offered in Ask New, only shown on their questions. */
 const EXTRA_ASTROS = [
@@ -249,7 +249,7 @@ let qSeq = 24141+saved.qs.length, pSeq = 81261+saved.purs.length;
 QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:r.cat||'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:r.lang||'English',who:r.who||snap(ME),text:r.text,files:(r.files||[]).map(f=>({name:f.name}))})));
 const iniOf = n => n.split(' ').map(w=>w[0]).join('').slice(0,2);
 shared.people.forEach(x=>{ if(!EXTRA_ASTROS.some(a=>a.id==='x'+x.id)) EXTRA_ASTROS.push({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,prices:{},offers:{}}); });
-if(shared.astro){ const x=shared.astro; ASTROS.unshift({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,rating:x.rating,reviews:x.reviews,exp:x.exp,sub:true,subUntil:new Date(x.until),prices:x.prices,offers:{}}); }
+if(shared.astro){ const x=shared.astro; ASTROS.unshift({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,langs:x.langs,rating:x.rating,reviews:x.reviews,exp:x.exp,sub:true,subUntil:new Date(x.until),prices:x.prices,offers:{}}); }
 QUESTIONS = QUESTIONS.concat(shared.list.map(x=>{ const d=x.dispute;
   return {id:x.qid,act:x.id,astro:'x'+x.astro,camp:null,cat:'Ask Anything',type:x.kind==='Personal'?'personal':'general',submitted:new Date(x.submittedAt),amount:x.paid||0,benefit:x.benefit?'Benefit question':'',
     status:d?(d.answeredAt?'dispute_answered':d.admin?'admin_review':'disputed'):x.rating?'completed':'answered',answeredAt:new Date(x.answeredAt),text:x.title,answer:x.answer,refs:(x.attachments||[]).map(f=>({name:f.name})),links:x.links||[],
@@ -621,9 +621,9 @@ function astroCard(a){
   const pr=t=>{const p=disc(a.prices[t],a.offers[t]);return `<span>${t==='general'?'General':'Personal'}<strong>${inr(p)}</strong>${a.offers[t]?`<s>${inr(a.prices[t])}</s>`:''}</span>`;};
   return `<button class="astro-card" aria-pressed="${sel}" data-action="pick-astro" data-id="${a.id}">
     <span class="tick" aria-hidden="true"></span>
-    <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span></span></span>
+    <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span><span class="spec">${esc(a.langs)}</span></span></span>
     ${a.sub?'<span class="ar ar-plan ar-subscribed"><i>Subscribed</i></span>':`<span class="ac-flag"><small>${inr(a.subPrice)}/month</small></span>`}
-    <span class="ac-meta"><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small>${slotsChip(a)}</span>
+    <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small>${slotsChip(a)}</span>
     <span class="ac-price">${pr('general')}${pr('personal')}</span>
   </button>`;
 }
