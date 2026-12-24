@@ -87,3 +87,33 @@ Files: `pages/Explore/Explore.jsx`, `Explore.css`, `pages/Home/Home.jsx`, `Home.
 | Follow from the profile, then back to Explore | The Following ribbon shows |
 
 Not tested: tablet width, screen reader.
+
+## 8. Medal for subscribed astrologers (2026-12-24)
+
+1. The Silver, Gold and Platinum ribbon is replaced by a small medal (wavy seal with two ribbon tails) at the top right, with the plan name beside it. Colours: Silver with blue tails, Gold with purple tails, Platinum darker grey with red tails. The drawing is our own.
+2. It is on every page that had the plan ribbon, for subscribed astrologers only (user decision).
+3. The "Following" ribbon stays at the top left for followed astrologers. A card still shows one of the two at most. My Astrologers has no "Following" ribbon.
+4. Text Questions does not know the plan name, so its medal is teal and says "Subscribed".
+5. Card sizes do not change: the medal uses the space kept for the ribbon.
+
+Files: `components/AstroRibbons/AstroRibbons.jsx`, `AstroRibbons.css`, `pages/TextQuestion/askEngine.js`.
+
+| Test (1521 px and 390 px, separate copy of the demo data) | Result |
+| --- | --- |
+| `npm run build` in `user/`; check for undefined names | Passed; none |
+| Home, Explore, Call list, Appointment booking, Text Questions, My Astrologers | Medal only on subscribed astrologers; it covers nothing on the card; no sideways scroll |
+| Platinum | Colours checked in a picture only, no demo astrologer has this plan |
+
+Not tested: tablet width, screen reader.
+
+## 9. Medal without text (2026-12-24)
+
+The plan name beside the medal is removed (user decision), also "Subscribed" in Text Questions. The name shows as a tooltip on hover and is still there for screen readers. This replaces "with the plan name beside it" in section 8.
+
+Files: `components/AstroRibbons/AstroRibbons.jsx`, `AstroRibbons.css`. `npm run build` passed; checked on My Astrologers, Explore and Text Questions at 1521 px, and My Astrologers at 390 px. Not tested: a screen reader.
+
+## 10. Save icon moved down (2026-12-24)
+
+The medal and the save icon were crowded in the top right corner. The save icon is now at the bottom right: beside the special fields in My Astrologers, and above the Chat button on Explore. It is in the same place on all cards of these pages, with or without a medal. Long special fields in My Astrologers end in "…" with the full text in the tooltip.
+
+Files: `pages/Following/Following.css`, `pages/Explore/Explore.css`. `npm run build` passed; checked at 1521 px and 390 px on a separate copy of the demo data. Not tested: tablet width.
