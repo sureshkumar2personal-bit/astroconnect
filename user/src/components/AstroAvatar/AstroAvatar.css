@@ -2,3 +2,10 @@
 .astro-photo { overflow: hidden; background: color-mix(in srgb, rgb(var(--gl)) 15%, var(--glass-base)); }
 .astro-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.2); }
 .astro-photo.nz img { transform: none; }
+
+/* Status ring and dot: green online, red busy, grey offline. */
+.astro-st { --st: #8f96a8; position: relative; flex: none; display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--st); }
+.astro-st.online { --st: #22a958; }
+.astro-st.busy { --st: #e5484d; }
+.astro-st .astro-avatar { box-shadow: none; }
+.astro-st-dot { position: absolute; right: -1px; bottom: -1px; border-radius: 50%; background: var(--st); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st) 25%, #fff); }

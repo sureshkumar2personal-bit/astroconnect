@@ -29,7 +29,6 @@ import Remedy from "./pages/Remedy/Remedy";
 import AnswerDetail from "./pages/AnswerDetail/AnswerDetail";
 import EditProfile from "./pages/EditProfile/EditProfile";
 import Help from "./pages/Help/Help";
-import SavedJournals from "./pages/SavedJournals/SavedJournals";
 import InstantList from "./pages/InstantList/InstantList";
 import { InstantProvider } from "./pages/Instant/InstantContext";
 import InstantDetails from "./pages/Instant/InstantDetails";
@@ -86,7 +85,7 @@ function Shell() {
             <Route path="/answer" element={<AnswerDetail />} />
             <Route path="/edit" element={<Navigate to="/profile/edit" replace />} />
             <Route path="/help/*" element={<Help />} />
-            <Route path="/journals" element={<SavedJournals />} />
+            <Route path="/journals" element={<Navigate to="/perks/contents" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </InstantProvider>

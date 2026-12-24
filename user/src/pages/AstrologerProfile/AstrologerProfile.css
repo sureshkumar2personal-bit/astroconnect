@@ -90,12 +90,6 @@
   flex-wrap: wrap;
 }
 
-:root .astrologer-profile-page .ap-banner-btn {
-  min-height: 40px;
-  padding: 8px 16px;
-  font-size: 14px;
-}
-
 /* Hero Profile Card */
 :root .astrologer-profile-page .ap-hero {
   padding: 28px;
@@ -122,9 +116,6 @@
 :root .astrologer-profile-page .ap-avatar-wrap {
   shrink: 0;
   flex-shrink: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 2px solid rgba(var(--ln), 0.35);
 }
 
 :root .astrologer-profile-page .ap-hero-info {
@@ -182,34 +173,10 @@
   flex-shrink: 0;
 }
 
-/* Hero Footer Strip */
-:root .astrologer-profile-page .ap-hero-footer {
-  padding-top: 18px;
-  border-top: 1px solid rgba(var(--ln), 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  font-size: 14px;
-}
-
-:root .astrologer-profile-page .ap-rating-strip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 :root .astrologer-profile-page .ap-star-icon {
   color: color-mix(in srgb, var(--gold) 78%, #fff3b0);
   font-size: 17px;
   line-height: 1;
-}
-
-:root .astrologer-profile-page .ap-rating-val {
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
 }
 
 /* Sections */
@@ -604,3 +571,33 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* More actions (⋮) menu and its windows */
+:root .pm { position:relative; }
+:root .pm-dots { width:44px; height:44px; padding:0; display:grid; place-items:center; border:1px solid rgba(var(--ln),.4); border-radius:50%; background:none; color:var(--ink); cursor:pointer; }
+:root .pm-dots:hover { background:rgba(var(--gl),.15); }
+:root .pm-menu { position:absolute; top:50px; right:0; z-index:30; width:220px; padding:6px; border:1px solid rgba(var(--ln),.35); border-radius:14px; background:var(--surf); box-shadow:0 16px 40px rgba(0,0,0,.35); }
+:root .pm-menu button { width:100%; min-height:44px; padding:0 12px; display:flex; align-items:center; gap:12px; border:0; border-radius:10px; background:none; color:var(--ink); font:500 15px var(--font-body); text-align:left; cursor:pointer; }
+:root .pm-menu button:hover, :root .pm-menu button:focus-visible { background:rgba(var(--gl),.15); }
+:root .pm-menu button.red { color:var(--red); }
+:root[data-theme="dark"] .pm-menu button.red { color:#ff9d9d; }
+:root .pm-dots:focus-visible, :root .pm-menu button:focus-visible, :root .pm-win :is(button,a,input,textarea):focus-visible { outline:2px solid var(--acc2); outline-offset:2px; }
+:root .pm-over { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(8,5,26,.6); }
+:root .pm-win { box-sizing:border-box; width:min(420px,100%); max-height:100%; overflow-y:auto; padding:18px 20px 20px; display:flex; flex-direction:column; gap:14px; border:1px solid rgba(var(--ln),.35); border-radius:18px; background:var(--surf); color:var(--ink); font:400 15px/1.45 var(--font-body); outline:0; }
+:root .pm-win * { box-sizing:border-box; }
+:root .pm-win p { margin:0; color:var(--muted); }
+:root .pm-win .pm-warn { padding:10px 12px; border-radius:10px; background:rgba(var(--gd),.14); color:var(--ink); }
+:root .pm-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+:root .pm-head h2 { margin:0; font:600 19px/1.3 var(--font-body); }
+:root .pm-x { flex:none; width:40px; height:40px; margin-right:-10px; border:0; border-radius:10px; background:none; color:var(--muted); font-size:16px; cursor:pointer; }
+:root .pm-link, :root .pm-text { width:100%; padding:11px 12px; border:1px solid rgba(var(--ln),.4); border-radius:10px; background:transparent; color:var(--ink); font:inherit; resize:vertical; }
+:root .pm-text::placeholder { color:var(--subtle); opacity:1; }
+:root .pm-opt { min-height:42px; display:flex; align-items:center; gap:12px; cursor:pointer; }
+:root .pm-opt input { flex:none; width:20px; height:20px; margin:0; accent-color:#5a3cc0; }
+:root .pm-acts { display:flex; flex-wrap:wrap; gap:10px; }
+:root .pm-acts > * { flex:1 1 auto; min-height:44px; padding:8px 16px; display:inline-flex; align-items:center; justify-content:center; font:600 15px var(--font-body); text-decoration:none; }
+:root .pm-acts > :disabled { opacity:.5; cursor:not-allowed; }
+:root .pm-acts .pm-red { background:#b3261e; border-color:#b3261e; color:#fff; }
+:root .astrologer-profile-page .ap-banner-actions { margin-left:auto; }
+:root .astrologer-profile-page :is(.ap-langs, .ap-facts) { margin: 2px 0 0; font-size: 14px; }
+:root .astrologer-profile-page .ap-facts { color: var(--ink); }

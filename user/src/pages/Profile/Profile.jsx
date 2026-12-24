@@ -70,7 +70,6 @@ function Profile() {
               <Group>
                 <Row icon="star" label="Birth Profiles & Kundli" onClick={() => go("/kundli")} chev />
                 <Row icon="help" label="Help & Support" onClick={() => go("/help")} chev />
-                <Row icon="bookmark" label="Saved Posts" onClick={() => go("/journals")} chev />
               </Group>
               <h2 className="pf-hc">Account Settings</h2>
               <Group>

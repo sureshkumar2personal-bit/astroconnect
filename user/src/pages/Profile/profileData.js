@@ -53,7 +53,6 @@ export const INIT = {
     { id: 3, device: "Edge on Windows", loc: "Coimbatore, India", last: "8 days ago, 6:40 PM", cur: false, kind: "laptop" },
   ],
   blkOpen: false,
-  blocked: [{ id: 1, name: "Pt. Mohan Das", type: "Astrologer" }, { id: 2, name: "user_9281", type: "User" }],
   dataStatus: 0, deactivated: false, dStep: 0, resolved: false, delReason: "", delAck: false, delDone: false,
   modal: "", vType: "mobile", vStep: 1, vVal: "", vCode: "", vErr: "", rStep: 1, rVia: "Mobile", rCode: "", rPw: "", rPw2: "", rErr: "", consentOn: false, delType: "",
 };

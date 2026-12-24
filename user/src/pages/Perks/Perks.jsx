@@ -113,6 +113,8 @@ function Perks() {
   const [draft, setDraft] = useState("");
   const [liked, setLiked] = useState({});
   const savedJ = useSavedJournals();
+  const [savedOnly, setSavedOnly] = useState(false); // Contents: the save icon shows only the saved posts
+  const savedPosts = savedJ.map((id) => POSTS.find((p) => p.id === id)).filter(Boolean);
   const [cms, setCms] = useState({});
   const [hf, setHf] = useState("All");
   const subs = perk.subs, plat = perk.plat;
@@ -120,6 +122,14 @@ function Perks() {
   const [toast, setToast] = useState("");
   const toastTimer = useRef(null);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+  // Manage Subscription on a profile: that astrologer's Manage plan window opens once (not again on reload).
+  useEffect(() => {
+    const who = query.get("manage");
+    if (who === null) return;
+    const s = subs.find((x) => String(x.a) === who && isLive(x, now));
+    if (s) setModal({ k: "manage", id: s.id });
+    navigate("/perks/plans" + (query.get("focus") ? "?focus=" + query.get("focus") : ""), { replace: true });
+  }, []);
   useEffect(() => {
     if (!modal) return undefined;
     const onKey = (e) => { if (e.key === "Escape") setModal(null); };
@@ -170,7 +180,7 @@ function Perks() {
       {(() => {
         const on = savedJ.includes(p.id);
         return (
-          <button className={"pk-bm" + (on ? " on" : "")} aria-pressed={on} aria-label={on ? "Remove from Saved Posts" : "Save to Saved Posts"} onClick={() => say(toggleJournal(p.id) ? "Saved to Saved Posts" : "Removed from Saved Posts")}>
+          <button className={"pk-bm" + (on ? " on" : "")} aria-pressed={on} aria-label={on ? "Remove from saved posts" : "Save post"} onClick={() => say(toggleJournal(p.id) ? "Post saved" : "Removed from saved posts")}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" /></svg>
           </button>
         );
@@ -285,6 +295,16 @@ function Perks() {
   const contentsTab = () => {
     const postsFor = (f, c) => POSTS.filter((p) => (c === "All" || p.cat === c) && (f === "Recommended" || (f === "Following" ? following(p.by) : active(p.by))));
     const list = postsFor(feed, cat);
+    if (savedOnly) {
+      return (
+        <>
+          <h2 className="pk-sec first">Saved posts</h2>
+          <div className="pk-feed">
+            {savedPosts.length ? savedPosts.map(postCard) : <div className="card pk-empty"><b>No saved posts yet</b><p>Tap the save icon on a post to keep it here.</p></div>}
+          </div>
+        </>
+      );
+    }
     return (
       <>
         <div className="pk-flt">
@@ -381,7 +401,7 @@ function Perks() {
     }
     if (act.type === "book") return (<><button className="btn-p pk-sm" disabled={!live} onClick={() => navigate("/appt/book")}>Book now</button>{live ? null : <span className="pk-mut">{b.st === "Expired" ? "This benefit has expired." : "Already used."}</span>}</>);
     if (act.type === "report") return <button className="btn-p pk-sm" onClick={() => navigate("/kundli")}>View report</button>;
-    if (act.type === "read") return (<><button className="btn-p pk-sm" disabled={!live} onClick={() => { setFeed("My Subscriptions"); setTab("Contents"); window.scrollTo(0, 0); }}>Read posts</button>{live ? null : <span className="pk-mut">This benefit has expired.</span>}</>);
+    if (act.type === "read") return (<><button className="btn-p pk-sm" disabled={!live} onClick={() => { setFeed("My Subscriptions"); setSavedOnly(false); setTab("Contents"); window.scrollTo(0, 0); }}>Read posts</button>{live ? null : <span className="pk-mut">This benefit has expired.</span>}</>);
     return null;
   };
   const benefitCard = (b, i) => {
@@ -818,8 +838,11 @@ function Perks() {
       </div>
       {openPost ? postDetail(openPost) : (
         <div>
+          <div className="pk-tabrow">
           <div className="pk-tabs" role="tablist">
             {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} className={"pk-tab" + (tab === t ? " on" : "")} onClick={() => setTab(t)}>{t}</button>)}
+          </div>
+          {tab === "Contents" ? <button type="button" className={"pk-savb" + (savedOnly ? " on" : "")} aria-pressed={savedOnly} aria-label={"Saved posts, " + savedPosts.length} title={savedOnly ? "Show all posts" : "Saved posts"} onClick={() => setSavedOnly(!savedOnly)}><svg width="20" height="20" viewBox="0 0 24 24" fill={savedOnly ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" /></svg><b>{savedPosts.length}</b></button> : null}
           </div>
           {tab === "Offers" ? offersTab() : tab === "My Benefits" ? benefitsTab() : tab === "Contents" ? contentsTab() : plansTab()}
         </div>

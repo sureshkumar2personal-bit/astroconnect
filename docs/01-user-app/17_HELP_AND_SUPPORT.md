@@ -40,10 +40,13 @@ This module owns no confirmed decisions.
 | D-09 | Services without a dispute option | [07](07_APPOINTMENT_SERVICE.md), [08](08_INSTANT_CALL.md), [09](09_INSTANT_CHAT.md) |
 | D-19 | One dispute; 3-day dispute answer; Admin Review | [06](06_TEXT_QUESTION_SERVICE.md) |
 | D-27 | Platform Complaint after a dispute answer | [06](06_TEXT_QUESTION_SERVICE.md) |
+| D-52 | Reporting an astrologer from the profile | [05](05_ASTROLOGER_PROFILE.md) |
 
 ## 5. User flows
 
-`PENDING DISCUSSION` (P-17-01, P-17-02, P-17-05).
+- A report made on an astrologer's profile creates a support ticket (D-52 → [05](05_ASTROLOGER_PROFILE.md)).
+
+`PENDING DISCUSSION` (P-17-01, P-17-02).
 
 ## 6. Screens and content
 
@@ -71,7 +74,7 @@ None confirmed.
 ## 10. Dependencies on other modules
 
 - [06](06_TEXT_QUESTION_SERVICE.md) — disputes (P-17-04).
-- [05](05_ASTROLOGER_PROFILE.md) — reporting an astrologer (P-05-05, P-17-05).
+- [05](05_ASTROLOGER_PROFILE.md) — reporting an astrologer (D-52).
 
 ## 11. PENDING DISCUSSION
 
@@ -85,14 +88,14 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | P-17-02 | Ticket categories |
 | P-17-03 | Response times |
 | P-17-04 | Relationship to Text Question disputes |
-| P-17-05 | Reporting an astrologer |
+| P-17-05 | Reporting an astrologer — **Resolved** (D-52) |
 
 **Related (owned elsewhere)**
 
 | ID | Topic |
 |----|-------|
 | P-01-05 | Entry point |
-| P-05-05 | Share or report a profile |
+| P-05-05 | Share or report a profile — **Resolved** (D-52) |
 
 ## 12. Acceptance criteria
 
@@ -104,3 +107,4 @@ No confirmed criteria owned by this module yet.
 |------|--------|
 | 2026-11-17 | Initial draft created. |
 | 2026-11-19 | Referenced D-19 (Admin Review) and D-27 (Platform Complaint). |
+| 2026-12-24 | Referenced D-52 (report an astrologer); P-05-05 and P-17-05 marked Resolved. |

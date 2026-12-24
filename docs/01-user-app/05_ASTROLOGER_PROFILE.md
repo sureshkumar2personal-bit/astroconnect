@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | User App |
 | Status | Draft |
-| Owned decisions | D-38, D-48, D-49 |
+| Owned decisions | D-38, D-48, D-49, D-52, D-53 |
 | Review list | [`00_USER_APP_REVIEW_LIST.md`](00_USER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -40,6 +40,8 @@ Defines the astrologer profile page as seen by a user.
 | D-38 | **Astrologer DND / Planned Unavailability (user view):** while an astrologer's DND is active, the astrologer's profile is **hidden** — users cannot discover or view it, cannot purchase or submit new Text-Based Questions (including Campaign Questions, Open Questions, and Subscription Questions), cannot book Appointments, and cannot start Instant Calls or Instant Chats. Existing purchased question slots keep their established validity and expiry rules (D-07). |
 | D-48 | **Astrologer profile content (user view):** the astrologer's Instant Call and Instant Chat packages are shown on the profile. When an astrologer's selected important profile changes are awaiting Platform Admin approval, the user continues to see the previously verified details. |
 | D-49 | **Review visibility:** reviews hidden by the astrologer or Platform Admin are not shown in the User App. The public overall rating uses **Published** reviews only. |
+| D-52 | **Share and report an astrologer profile:** a user can share a link to an astrologer's profile (copy the link, WhatsApp, email, or the phone's own share list); the person who opens it must be logged in. A user can report an astrologer from the profile by choosing a reason (rude or abusive behaviour, wrong or misleading information, asked for payment outside the app, fake profile, other) and adding details. The report becomes a ticket in Help and Support. The astrologer is not told who reported. |
+| D-53 | **Block an astrologer:** a user can block an astrologer from the profile, after a confirmation. A blocked astrologer is hidden from Home, Explore, Instant Call and Chat, My Astrologers, and new bookings, and the follow is removed. Blocking is allowed with an active plan or a booked appointment, after a warning: what is already paid continues until it ends, with no automatic refund. The user can unblock from Profile → Privacy → Blocked accounts. |
 
 **Referenced decisions**
 
@@ -70,12 +72,12 @@ Where a flow begins on this page, its rules come from the owning file:
 - Display and sorting of reviews (P-05-03). Confirmed: hidden reviews are not shown; the public rating uses Published reviews only (D-49).
 - Instant Call and Instant Chat packages (D-48).
 - Availability display (P-05-04).
-- Share or report options (P-05-05).
+- A menu with Share, Report, and Block (D-52, D-53).
 - Available actions (P-05-06).
 
 ## 7. Business rules and validations
 
-Owned rules: D-38, D-48, D-49 (listed below). Referenced rules: D-04, D-05
+Owned rules: D-38, D-48, D-49, D-52, D-53 (listed below). Referenced rules: D-04, D-05
 (→ [06](06_TEXT_QUESTION_SERVICE.md)), D-10 (→ 07, 08, 09).
 
 - While an astrologer's DND / Planned Unavailability is active, the profile is hidden: it cannot be discovered or viewed, and no Text-Based Question (including Campaign, Open, and Subscription Questions), Appointment, Instant Call, or Instant Chat can be purchased, submitted, booked, or started. Existing purchased slots keep their validity (D-38).
@@ -84,7 +86,12 @@ Owned rules: D-38, D-48, D-49 (listed below). Referenced rules: D-04, D-05
 - Hidden reviews are not shown; the public overall rating uses Published reviews only (D-49).
 - While an astrologer's Text-Based Questions service is suspended, new question slots cannot be bought from the profile; other services remain available (D-39 → [06](06_TEXT_QUESTION_SERVICE.md)).
 
+- Share gives a link to that astrologer's profile; Report needs a reason and becomes a support ticket, and the astrologer is not told who reported (D-52 → ticket handling in [17](17_HELP_AND_SUPPORT.md)).
+- Block asks for confirmation, hides the astrologer, and removes the follow; what is already paid continues until it ends, with no automatic refund (D-53).
+
 ## 8. States and edge cases
+
+- A blocked astrologer's profile opened by a link shows that it is blocked and offers Unblock (D-53).
 
 `PENDING DISCUSSION` — e.g. astrologer with no active campaigns, no
 reviews, or unavailable (P-05-02, P-05-03, P-05-04).
@@ -112,7 +119,7 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | P-05-02 | Display of active campaigns |
 | P-05-03 | Display and sorting of reviews (confirmed parts in D-49) |
 | P-05-04 | Availability display |
-| P-05-05 | Share or report a profile |
+| P-05-05 | Share or report a profile — **Resolved** (D-52) |
 | P-05-06 | Actions available on the profile (confirmed parts in D-48) |
 
 **Related (owned elsewhere)**
@@ -132,6 +139,8 @@ verified in their owning files.
 - [ ] During DND / Planned Unavailability the astrologer profile is hidden and nothing can be purchased, submitted, booked, or started (D-38).
 - [ ] Instant Call and Instant Chat packages are shown; previously verified details stay visible while changes await approval (D-48).
 - [ ] Hidden reviews never appear; the public rating uses Published reviews only (D-49).
+- [ ] A shared link opens the right astrologer; a report creates a support ticket (D-52).
+- [ ] A blocked astrologer is hidden from lists and new bookings; paid services continue; Unblock brings the astrologer back (D-53).
 
 ## 13. Change log
 
@@ -142,3 +151,4 @@ verified in their owning files.
 | 2026-11-19 | D-38 added (profile hidden during DND); D-36 and D-39 referenced; P-14-01 marked Resolved. |
 | 2026-11-20 | Aligned with the Astrologer App (X-18, X-24, X-25): D-48, D-49 added; D-10 and D-20 topics updated; D-45 referenced; P-05-01, P-05-03, P-05-06 partially answered. |
 | 2026-12-22 | D-10 topic updated (rating optional; correction US-26). |
+| 2026-12-24 | D-52 (share and report) and D-53 (block) added; P-05-05 Resolved. |

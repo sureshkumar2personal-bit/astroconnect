@@ -1,5 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import { IC } from "./exploreIcons";
+import ExploreFilter from "./ExploreFilter";
 import "./ExploreSearch.css";
 
 const Ico = ({ d, size = 18 }) => (<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>);
@@ -26,78 +29,78 @@ function Marked({ label, text }) {
 
 const keepInView = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: "nearest" }); };
 
-// One choice in the bar (Language). Several can still be chosen in Filters; the bar then shows how many.
-function Pick({ label, any, options, value, onPick }) {
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const [at, setAt] = useState(0);
-  const all = [any].concat(options);
-  const cur = value.length === 1 ? all.indexOf(value[0]) : value.length ? -1 : 0;
-  const text = value.length > 1 ? value.length + " selected" : value[0] || label;
-  const show = () => { setAt(Math.max(0, cur)); setOpen(true); };
-  const pick = (i) => { onPick(i ? [all[i]] : []); setOpen(false); };
-  useEffect(() => { if (open) keepInView(id + at); }, [open, at, id]);
-  const onKey = (e) => {
-    if (e.key === "Escape") { setOpen(false); return; }
-    if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) return;
-    e.preventDefault();
-    if (!open) show();
-    else if (e.key === "Enter" || e.key === " ") pick(at);
-    else setAt(Math.min(all.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1))));
-  };
-  return (
-    <div className="xs-pick">
-      <button type="button" className={"xs-pbtn" + (value.length ? " set" : "")} role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={id} aria-label={label + ": " + (value.length ? text : any)}
-        aria-activedescendant={open ? id + at : undefined} onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKey} onBlur={() => setOpen(false)}><span>{text}</span><Ico d="M6 9l6 6 6-6" size={16} /></button>
-      {open ? (
-        <ul id={id} className="xs-list" role="listbox" aria-label={label} onMouseDown={(e) => e.preventDefault()}>
-          {all.map((o, i) => (<li key={o} id={id + i} role="option" aria-selected={i === cur} className={i === at ? "at" : ""} onMouseEnter={() => setAt(i)} onClick={() => pick(i)}><span>{o}</span>{i === cur ? <Ico d={IC.check} size={15} /> : null}</li>))}
-        </ul>
-      ) : null}
-    </div>
-  );
-}
+// Shown before typing.
+const SERVICES = [["Text Questions", "ask", "/text/new"], ["Appointment", "calendar", "/appt/book"], ["Call & Chat", "phone", "/services/call"]];
+const LINKS = [["Wallet", "wallet", "/wallet"], ["Help", "question", "/help"], ["My Activity", "activity", "/activity"], ["Profile", "user", "/profile"]];
 
-// The Explore search bar: suggestions while typing (categories, languages, astrologers), Language and Search.
-export default function ExploreSearch({ value, onText, onClear, items, onChoose, lang, onSearch }) {
+// The Explore search window, opened by the search icon beside the heading: search box, Filter and Search. Filter shows Sort & Filter in the same window.
+// Shortcuts before typing, suggestions while typing (categories, languages, astrologers). Nothing changes on the page until Search or a suggestion is chosen.
+export default function ExploreSearch({ start, cat, groups, startDraft, emptyDraft, items, onChoose, onSearch, onClose }) {
   const id = useId();
-  const input = useRef(null);
-  const [open, setOpen] = useState(false);
-  const [typed, setTyped] = useState(false); // a chosen category in the box is not typed text, so it opens no list
+  const navigate = useNavigate();
+  const win = useRef(null), input = useRef(null), filterBtn = useRef(null);
+  const [text, setText] = useState(start);
+  const [draft, setDraft] = useState(startDraft);
+  const [view, setView] = useState("search");
   const [at, setAt] = useState(-1);
-  const text = typed ? value : "";
-  const list = open ? suggest(items, text) : [];
+  const typing = !!text.trim() && text !== cat; // a chosen category in the box is not typed text, so it opens no list
+  const list = typing ? suggest(items, text) : [];
   const shown = list.length > 0;
   useEffect(() => { if (at > -1) keepInView(id + at); }, [at, id]);
-  const show = () => { setAt(-1); setOpen(true); };
-  const close = () => { setOpen(false); setAt(-1); };
-  const choose = (x) => { setTyped(false); close(); onChoose(x); };
-  const search = () => { close(); onSearch(); };
-  const onKey = (e) => {
-    if (e.key === "Escape") close();
-    else if (e.key === "Enter") { e.preventDefault(); if (shown && at > -1) choose(list[at]); else search(); }
-    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+  // The page behind does not scroll; closing returns to the search icon.
+  useEffect(() => {
+    const back = document.activeElement, old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    input.current.focus();
+    return () => { document.body.style.overflow = old; if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  }, []);
+  const nf = Object.values(draft.f).filter((l) => l.length).length + (draft.sort !== emptyDraft().sort ? 1 : 0);
+  const back = () => { setView("search"); setTimeout(() => filterBtn.current && filterBtn.current.focus(), 0); };
+  const type = (v) => { setText(v); setAt(-1); };
+  const search = () => onSearch(text.trim(), draft);
+  const go = (to) => { onClose(); navigate(to); };
+  const onInputKey = (e) => {
+    if (e.key === "Enter") { e.preventDefault(); if (at > -1 && list[at]) onChoose(list[at], draft); else search(); }
+    else if (shown && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       e.preventDefault();
-      if (!shown) { show(); return; }
       setAt(e.key === "ArrowDown" ? (at + 1) % list.length : at < 1 ? list.length - 1 : at - 1);
     }
   };
-  return (
-    <div className="xs-bar" role="search">
-      <div className="xs-box">
-        <Ico d={IC.search} />
-        <input ref={input} type="text" role="combobox" aria-label="Search astrologers" aria-autocomplete="list" aria-expanded={shown} aria-controls={id} aria-activedescendant={shown && at > -1 ? id + at : undefined} autoComplete="off"
-          placeholder="Search category, astrologer or language" value={value} onFocus={() => { setTyped(!items.some((x) => x.kind === "Category" && x.label === value)); show(); }} onClick={() => { if (!open) show(); }}
-          onBlur={close} onChange={(e) => { setTyped(true); show(); onText(e.target.value); }} onKeyDown={onKey} />
-        {value ? <button type="button" className="xs-x" aria-label="Clear search" onMouseDown={(e) => e.preventDefault()} onClick={() => { onClear(); setTyped(false); input.current.focus(); }}><Ico d={IC.close} size={15} /></button> : null}
-        {shown ? (
-          <ul id={id} className="xs-list" role="listbox" aria-label="Suggestions" onMouseDown={(e) => e.preventDefault()}>
-            {list.map((x, i) => (<li key={x.kind + x.label} id={id + i} role="option" aria-selected={i === at} className={i === at ? "at" : ""} onMouseEnter={() => setAt(i)} onClick={() => choose(x)}><Ico d={IC[x.icon]} size={17} /><span><Marked label={x.label} text={text} /></span><small>{x.kind}</small></li>))}
-          </ul>
-        ) : null}
+  const onWinKey = (e) => {
+    if (e.key === "Escape") { if (view === "filter") back(); else onClose(); return; }
+    if (e.key !== "Tab") return;
+    const f = win.current.querySelectorAll("input,button"), first = f[0], last = f[f.length - 1]; // Tab stays inside the window
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  const tiles = (rows, cls) => (<div className={cls}>{rows.map(([name, icon, to]) => (<button key={name} type="button" onClick={() => go(to)}><Ico d={IC[icon]} size={22} />{name}</button>))}</div>);
+  return createPortal(
+    <div className="xs-over" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={win} className="xs-win" role="dialog" aria-modal="true" aria-label="Search astrologers" onKeyDown={onWinKey}>
+        {view === "filter" ? <ExploreFilter groups={groups} draft={draft} setDraft={setDraft} onReset={() => setDraft(emptyDraft())} onApply={search} onBack={back} /> : (<>
+        <div className="xs-bar" role="search">
+          <div className="xs-box">
+            <Ico d={IC.search} />
+            <input ref={input} type="text" role="combobox" aria-label="Search astrologers" aria-autocomplete="list" aria-expanded={shown} aria-controls={id} aria-activedescendant={shown && at > -1 ? id + at : undefined} autoComplete="off"
+              placeholder="Search category, astrologer or language" value={text} onChange={(e) => type(e.target.value)} onKeyDown={onInputKey} />
+          </div>
+          <button ref={filterBtn} type="button" className={"xs-fbtn" + (nf ? " set" : "")} onClick={() => setView("filter")}><Ico d={IC.sliders} />{nf ? "Filter · " + nf : "Filter"}</button>
+          <button type="button" className="btn-p xs-go" onClick={search}>Search</button>
+          <button type="button" className="xs-x" aria-label="Close search" onClick={onClose}><Ico d={IC.close} size={20} /></button>
+        </div>
+        <div className="xs-body">
+          {shown ? (
+            <ul id={id} className="xs-sug" role="listbox" aria-label="Suggestions" onMouseDown={(e) => e.preventDefault()}>
+              {list.map((x, i) => (<li key={x.kind + x.label} id={id + i} role="option" aria-selected={i === at} className={i === at ? "at" : ""} onMouseEnter={() => setAt(i)} onClick={() => onChoose(x, draft)}><Ico d={IC[x.icon]} size={17} /><span><Marked label={x.label} text={text} /></span><small>{x.kind}</small></li>))}
+            </ul>
+          ) : typing ? <p className="xs-none">No suggestions</p> : (
+            <>
+              <h2>Top Services</h2>{tiles(SERVICES, "xs-svc")}
+              <h2>Quick Links</h2>{tiles(LINKS, "xs-links")}
+            </>
+          )}
+        </div>
+        </>)}
       </div>
-      <Pick label="Language" any="Any language" {...lang} />
-      <button type="button" className="btn-p xs-go" onClick={search}>Search</button>
-    </div>
-  );
+    </div>, document.body);
 }

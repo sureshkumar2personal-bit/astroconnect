@@ -24,12 +24,13 @@ export default function InstantRow({ a, busy, inst, onStatus, onBegin }) {
     <article className="ir" aria-label={a.name}>
       <AstroRibbons tier={tier} following={a.fol} />
       <div className="ir-top">
-        <button className="ir-ph" onClick={a.open} aria-label={"View profile of " + a.name}><AstroAvatar id={a.id} size={52} name={a.name} /></button>
+        <button className="ir-ph" onClick={a.open} aria-label={"View profile of " + a.name + ", " + a.avail}><AstroAvatar id={a.id} size={52} name={a.name} status={a.avail} /></button>
         <div className="ir-main">
-          <div className="ir-l1"><b className="ir-name">{a.name}</b>
-            {a.isNew ? <i className="ir-b">New</i> : null}</div>
+          <div className="ir-l1"><b className="ir-name" title={a.name}>{a.name}</b>
+            {a.isNew ? <i className="ir-b" role="img" aria-label="New astrologer" title="New astrologer">N</i> : null}</div>
           <div className="ir-spec">{a.specLabel}</div>
-          <div className="ir-meta"><span><b><Star />{a.ratingAvg}</b> ({a.ratingN})</span><span>{a.langList.join(", ")}</span>{consultedBefore(a.id) ? <span className="ir-cb">Consulted before</span> : null}</div>
+          <div className="ir-spec">{a.langList.join(", ")}</div>
+          <div className="ir-meta"><span>{a.yearsN + " yrs exp"}</span><span><b><Star />{a.ratingAvg}</b> ({a.ratingN})</span>{consultedBefore(a.id) ? <span className="ir-cb">Consulted before</span> : null}</div>
         </div>
         <div className="ir-ctas">
           {["call", "chat"].map((k) => {

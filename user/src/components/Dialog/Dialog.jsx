@@ -191,12 +191,6 @@ function Dialog() {
             {app.rs.canR ? null : <p className="u-15">You have already rescheduled this appointment once.</p>}
           </>
         ) : null}
-        {app.dReport ? (
-          <>
-            <p className="u-23">Whether users can share or report an astrologer profile is not decided.</p>
-            <button className="btn-g dialog-7" disabled>Report or share</button>
-          </>
-        ) : null}
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import HeroWheel from "../../components/HeroWheel/HeroWheel";
 import { astrologyUpdates, panchang } from "./homeData";
 import { useInstant } from "../Instant/InstantContext";
 import { usePerkStore } from "../../data/perkStore";
+import { useBlocked } from "../../data/blockStore";
 
 const PERK_NAMES = { 0: "Meenakshi Iyer", 1: "Arvind Nair", 3: "Karthik Subramanian" };
 import { rateOf, offersService } from "../../data/instantRates";
@@ -85,6 +86,7 @@ function AttentionItem({ item, open, onToggle }) {
 
 function Home() {
   const app = useApp();
+  const blocked = useBlocked().map((b) => b.astro);
   const inst = useInstant();
   const navigate = useNavigate();
   const hour = new Date().getHours();
@@ -159,12 +161,12 @@ function Home() {
   // ----- Astrologers Available Now -----
   const astros = app.homeAvail.map((a) => ({
     id: a.id, name: a.name, spec: a.spec, status: a.avail || "Online", busy: a.avail === "Busy",
-    rating: a.ratingAvg, reviews: a.ratingN, kinds: ["call", "chat"].map((k) => ({ k, name: k === "call" ? "Call" : "Chat", takes: offersService(a.id, k), go: () => inst.begin(a, k) })),
+    langs: a.langList.join(", "), years: a.yearsN, rating: a.ratingAvg, reviews: a.ratingN, kinds: ["call", "chat"].map((k) => ({ k, name: k === "call" ? "Call" : "Chat", takes: offersService(a.id, k), go: () => inst.begin(a, k) })),
     fol: a.fol, tier: a.sub ? (app.planInfo[a.id] || {}).tier : "", open: a.open,
   }));
 
-  // ----- Astrology Updates -----
-  const updates = astrologyUpdates(app.homeRel, now, 3);
+  // ----- Astrology Updates (none from blocked astrologers) -----
+  const updates = astrologyUpdates(app.homeRel, now, 3, blocked);
 
   return (
     <div className="home-page page">
@@ -262,15 +264,15 @@ function Home() {
         {astros.map((a) => (
           <article key={a.id} className="hm-ac">
             <AstroRibbons tier={a.tier} following={a.fol} />
-            <button className="hm-ac-info" onClick={a.open} aria-label={"Open " + a.name + " profile"}>
+            <button className="hm-ac-info" onClick={a.open} aria-label={"Open " + a.name + " profile, " + a.status}>
               <span className="hm-ac-av">
-                <AstroAvatar id={a.id} size={58} name={a.name} />
-                <span className="hm-dot" aria-hidden="true"></span>
+                <AstroAvatar id={a.id} size={62} name={a.name} status={a.status} />
               </span>
               <span className="hm-ac-text">
                 <span className="hm-ac-name">{a.name}</span>
                 <span className="hm-ac-spec">{a.spec}</span>
-                <span className="hm-ac-meta"><span className="hm-star">★</span> {a.rating} <span className="hm-dim">({a.reviews})</span> · <span className="hm-on">● {a.status}</span></span>
+                <span className="hm-ac-spec">{a.langs}</span>
+                <span className="hm-ac-meta">{a.years + " yrs exp · "}<span className="hm-star">★</span> {a.rating} <span className="hm-dim">({a.reviews})</span></span>
               </span>
             </button>
             <div className="hm-ac-acts">

@@ -52,12 +52,13 @@ const ageOf = (d) => {
 };
 
 // rel = { follows: [astroId], subs: { astroId: { tier, expiresAt } } } from the app state.
-export function astrologyUpdates(rel, now, limit = 3) {
+export function astrologyUpdates(rel, now, limit = 3, blocked = []) {
   const follows = new Set(rel.follows || []);
   const subs = rel.subs || {};
   const activeSub = (a) => !!subs[a] && subs[a].expiresAt > now;
   const out = [];
   POSTS.forEach((p) => {
+    if (blocked.includes(p.by)) return; // D-53
     const sub = activeSub(p.by);
     const fol = follows.has(p.by) || sub;
     if (p.vis !== "Public" && !fol) return; // never surface exclusive content from astrologers the user has no link with
