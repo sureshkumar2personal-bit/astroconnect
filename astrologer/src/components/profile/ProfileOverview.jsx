@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from '@/components/ui/Icon.jsx';
 import { navigate } from '@/lib/router.js';
-import { PendingTag } from '@/components/ui/sectionKit.jsx';
 import ProfileTabs, { PROFILE_GROUPS, groupOf, lastTab, tabOf } from './ProfileTabs.jsx';
 const PROFILE_GROUPS_N = PROFILE_GROUPS.length;
 import ProfileEdit, { clearDrafts } from './ProfileEdit.jsx';
@@ -225,18 +224,10 @@ export default function ProfileOverview({ s, ui, ctx, editKey }) {
     if (editKey) navigate('/profile');
     else setViewTab(key);
   };
-  const pending = Object.keys(s.pending);
   const group = groupOf(current);
 
   return (
     <div className="pfx">
-      {pending.length > 0 && (
-        <div className="pf-note">
-          <Icon name="info" size={16} />
-          <span>Waiting for Platform Admin approval: {pending.join(', ')}. Users still see your previously verified details.{' '}
-            <PendingTag id="AP-04-02 which changes need approval" /></span>
-        </div>
-      )}
       <ProfileTabs current={current} onPick={pick} />
 
       {editKey ? (

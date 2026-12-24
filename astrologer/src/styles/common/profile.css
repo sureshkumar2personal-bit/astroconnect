@@ -444,3 +444,7 @@
   .tq .pf-uedit .pf-field input { height: 40px; }
 }
 
+.tq .pf-file__hint { font-size: 11.5px; color: var(--muted); }
+.tq .pf-file__err { font-size: 12px; font-weight: 600; color: var(--danger, #b3261e); }
+.tq .pf-count { align-self: flex-end; font-size: 11.5px; color: var(--muted); line-height: 1; }
+.tq .pf-count.is-max { color: var(--danger, #b3261e); font-weight: 600; }

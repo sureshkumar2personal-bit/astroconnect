@@ -54,7 +54,6 @@ export default function ProfilePreview({ s, ctx }) {
         <Icon name="eye" size={17} />
         <span><b>Profile preview</b> · This is how User App visitors see your profile.</span>
       </div>
-      {Object.keys(s.pending).length > 0 && <p className="pf-note"><Icon name="info" size={16} /><span>Pending changes are not shown until approved.</span></p>}
       {a?.dnd && <p className="pf-note pf-note--warn"><Icon name="alert" size={16} /><span>DND is on — your profile is hidden from all users.</span></p>}
 
       <section className="pv-top" aria-label="Astrologer summary">
@@ -67,6 +66,8 @@ export default function ProfilePreview({ s, ctx }) {
           <div className="pv-facts">
             {years && years !== EMPTY && <span><Icon name="briefcase" size={17} /><span><b>{/^\d+$/.test(years.trim()) ? `${years.trim()} years` : years}</b> experience</span></span>}
             {langs && langs !== EMPTY && <span><Icon name="chat" size={17} /><span><b>{langs}</b></span></span>}
+            {P.gender && <span><Icon name="user" size={17} /><span><b>{P.gender}</b></span></span>}
+            {P.dob && <span><Icon name="calendar" size={17} /><span>Born <b>{P.dob}</b></span></span>}
             {P.mobile && <span><Icon name="phone" size={17} /><span><b>{P.mobile}</b></span></span>}
             {P.email && <span><Icon name="send" size={17} /><span><b>{P.email}</b></span></span>}
           </div>

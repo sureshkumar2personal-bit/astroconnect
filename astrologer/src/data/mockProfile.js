@@ -62,7 +62,9 @@ export const APPROVAL_FIELDS = ['Full Name', 'Experience', 'Certification', 'Spe
 export const VISIBILITY_DEFAULTS = {
   'personal:About Me / Bio': true,
   'personal:Languages': true,
-  // Contact details are private unless the astrologer turns them on.
+  // Private details stay hidden unless the astrologer turns them on.
+  'personal:Date of Birth': false,
+  'personal:Gender': false,
   'personal:Mobile': false,
   'personal:Email': false,
   'professional:Specialization': true,
@@ -79,3 +81,10 @@ export const CALL_CHAT_PACKAGES = {
   call: [{ m: 5, p: 75 }, { m: 10, p: 140 }, { m: 20, p: 260 }],
   chat: [{ m: 5, p: 60 }, { m: 15, p: 160 }],
 };
+
+// Maximum size for profile document uploads (Qualification / Supporting documents and re-uploads).
+export const MAX_DOC_MB = 5;
+export const MAX_DOC_BYTES = MAX_DOC_MB * 1024 * 1024;
+
+// Character limits for the description boxes in Edit Profile.
+export const MAX_CHARS = { 'About Me / Bio': 300, Experience: 200 };
