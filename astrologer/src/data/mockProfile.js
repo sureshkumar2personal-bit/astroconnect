@@ -15,12 +15,12 @@ export const profileSeed = {
       title: 'Personal Information',
       fields: [
         f('Full Name', 'Ananya Ramesh'),
-        f('Profile Photo', 'ananya.jpg', 'file'),
+        f('Profile Photo', '—', 'photo'), // managed from the My Profile avatar (data URL; '—' = no photo → initials)
         f('Date of Birth', '14 Jun 1988'),
         f('Gender', 'Female'),
         f('Mobile', '+91 98400 12345'),
         f('Email', 'ananya@astroconverse.in'),
-        f('City / State / Country', 'Chennai, Tamil Nadu, India'),
+        f('City / State / Country', 'Chennai, Tamil Nadu, India', 'location'),
         f('Languages', 'Tamil, English'),
         f('About Me / Bio', 'Vedic astrologer helping families with career and marriage guidance for 12 years.', 'long'),
       ],
@@ -30,14 +30,15 @@ export const profileSeed = {
     professional: {
       title: 'Professional Information',
       fields: [
-        f('Specialization', 'Vedic, KP, Numerology, Marriage, Career, Finance, Muhurtham, Horoscope matching'),
+        // Order: Education · Experience · Certification; Specialization is its own section below.
+        // Education, Certification and Specialization hold several values, comma-separated.
+        f('Education', 'M.A. Jyotish Shastra', 'multi'),
         f('Experience', '12 years · Specialised in marriage matching and career timing.', 'long'),
-        f('Education', 'M.A. Jyotish Shastra'),
-        f('Certification', 'Jyotish Visharad'),
+        f('Certification', 'Jyotish Visharad', 'multi'),
+        f('Specialization', 'Vedic, KP, Numerology, Marriage, Career, Finance, Muhurtham, Horoscope matching', 'multi'),
         // Document Upload
         f('Certificates / Qualification Documents', 'jyotish-visharad.pdf', 'file'),
         f('Supporting Documents', '—', 'file'),
-        f('Introduction Video (optional)', '—', 'file'),
       ],
     },
   },
@@ -57,10 +58,13 @@ export const APPROVAL_FIELDS = ['Full Name', 'Experience', 'Certification', 'Spe
 
 // Which profile details users can see (the astrologer decides in Edit Profile). Key = `${section}:${label}`.
 // Defaults keep today's public profile exactly as it is: details already shown start Visible, the others start Hidden.
-// Name, the internal astrologer id, private contact details, files and documents are never part of this (Name is always shown).
+// Name, the internal astrologer id, files and documents are never part of this (Name is always shown).
 export const VISIBILITY_DEFAULTS = {
   'personal:About Me / Bio': true,
   'personal:Languages': true,
+  // Contact details are private unless the astrologer turns them on.
+  'personal:Mobile': false,
+  'personal:Email': false,
   'professional:Specialization': true,
   'professional:Experience': true,
   'professional:Education': true,

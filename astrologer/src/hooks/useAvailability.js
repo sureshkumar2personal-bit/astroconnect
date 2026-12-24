@@ -6,7 +6,7 @@ import { isFreshLogin, loadAvailability, saveAvailability } from '@/lib/session.
 // Home, Instant Call & Chat and Profile (App passes one instance to every page).
 // mode: 'online' | 'offline' — automatic presence (lib/presence.js): Online while the app is open, visible,
 // connected and in use; never set by hand and never changes Call, Chat, DND or Planned Unavailability.
-// pu: Planned Unavailability period { start, end } (YYYY-MM-DD) + optional { startTime, endTime } (HH:MM; none = all day) or null (AD-09).
+// pu: Planned Unavailability { dates: [YYYY-MM-DD, …] } (any dates within the next 90 days) (whole days) or null (AD-09).
 // Daily Answer Goal: 20, 25 or 30 per day (default 20). An older saved value that isn't one of these resets to 20.
 /** Confirmation shown after Instant Call / Instant Chat is switched; `on` is the new state. */
 export const SERVICE_MESSAGES = {

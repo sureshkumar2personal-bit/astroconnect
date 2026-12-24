@@ -188,7 +188,7 @@
 .ac-topbar .ac-bell__badge { top: -7px; right: -7px; width: 19px; height: 19px; font-size: 11px; }
 .ac-profile { position: relative; }
 .ac-profile__btn {
-  display: flex; align-items: center; gap: 4px; padding: 3px 8px 3px 3px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; padding: 2px; border-radius: 50%;
   border: 1px solid var(--hdr-line, var(--card-border)); background: var(--card); color: var(--heading); cursor: pointer;
 }
 .ac-profile__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -976,8 +976,6 @@
 .sw-mcall .sw-cc.on > span { background: #f6e7c8; color: #2b1e0f; }
 .sw-mcall .sw-cc--end > span { background: #d0442f; color: #fff; }
 /* Planned Unavailability dialog: All day toggle and the date / time grid (two columns, one on phones). */
-.pu-allday { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; cursor: pointer; margin-bottom: 4px; }
-.pu-allday input { width: 16px; height: 16px; accent-color: var(--accent); }
 @media (max-width: 480px) { .tq-dialog .grid2 { grid-template-columns: 1fr; } }
 
 /* App top bar on every page: page title headers sit below it, not under it. */
@@ -991,3 +989,41 @@
 .ac-presence.is-on::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22a559; animation: ac-presence-pulse 2.4s ease-out infinite; }
 @keyframes ac-presence-pulse { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(2.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ac-presence.is-on::after { animation: none; display: none; } }
+
+/* Planned Unavailability · week date list */
+.pu-week { border: 1px solid var(--divider); border-radius: 12px; overflow: hidden; background: var(--card); }
+.pu-week__nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--divider); }
+.pu-week__nav strong { font-size: 14px; color: var(--heading); }
+.pu-week__arr { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--divider); background: var(--card); color: var(--heading); cursor: pointer; font-size: 18px; line-height: 1; }
+.pu-week__arr:disabled { opacity: .4; cursor: not-allowed; }
+.pu-week__arr:not(:disabled):hover { border-color: var(--accent-border); }
+.tq .form label.pu-day, .pu-day { display: grid; flex-direction: row; text-align: left; margin: 0; height: auto; border: 0; border-radius: 0; font-size: 14px; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--divider); }
+.tq .form label.pu-day { border-bottom: 1px solid var(--divider); }
+.tq .form label.pu-day:last-child, .pu-day:last-child { border-bottom: 0; }
+.pu-day input { width: 17px; height: 17px; accent-color: var(--accent); margin: 0; }
+.pu-day__d { align-items: flex-start; display: flex; flex-direction: column; font-size: 14px; color: var(--heading); font-weight: 600; }
+.pu-day__d small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.pu-day__s { justify-self: end; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--chip); color: var(--text-soft); }
+.pu-day.is-off { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.pu-day.is-off .pu-day__s { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--heading); }
+.pu-week__count { font-size: 13px; color: var(--muted); margin-top: 6px; }
+/* Compact Planned Unavailability dialog (close to the original small modal) */
+.tq .tq-dialog:has(.pu-form) { width: min(400px, 92vw); max-width: 400px; }
+.tq .tq-dialog:has(.pu-form) .mhead { padding: 10px 14px; }
+.tq .tq-dialog:has(.pu-form) .mhead h2 { font-size: 18px; }
+.tq .tq-dialog:has(.pu-form) .mbody { padding: 10px 14px 12px; gap: 8px; }
+.tq .tq-dialog:has(.pu-form) .mbody > p.sm { font-size: 12px; line-height: 1.4; margin: 0; }
+.tq .tq-dialog .pu-form { gap: 6px; }
+.pu-week { border-radius: 10px; }
+.pu-week__nav { padding: 4px 6px; }
+.pu-week__nav strong { font-size: 13px; }
+.pu-week__arr { width: 26px; height: 26px; border-radius: 8px; font-size: 16px; }
+.tq .form label.pu-day, .pu-day { grid-template-columns: 16px 1fr auto; padding: 4px 10px; gap: 8px; min-height: 0; }
+.pu-day input { width: 15px; height: 15px; }
+.pu-day__d { flex-direction: row; align-items: baseline; gap: 6px; font-size: 13px; line-height: 1.2; }
+.pu-day__d small { font-size: 11.5px; }
+.pu-day__s { font-size: 11px; padding: 2px 8px; }
+.pu-week__count, .pu-form .muted.sm { font-size: 11.5px; margin: 0; }
+.pu-form .warn-t:empty { display: none; }
+.tq .tq-dialog:has(.pu-form) .actions { gap: 8px; margin-top: 2px; }
+.tq .tq-dialog:has(.pu-form) .actions .btn { min-height: 36px; height: 36px; padding: 0 14px; font-size: 13.5px; }

@@ -4,6 +4,12 @@ import { hasVisibility, isVisible, profileActions, visKey } from '@/hooks/usePro
 import { lastTab, stepOf, tabOf } from './ProfileTabs.jsx';
 import VerificationCard from './VerificationCard.jsx';
 import { ServiceList } from './ProfileOverview.jsx';
+import { Location, TagInput } from './ProfileInputs.jsx';
+import { CERTIFICATION_OPTIONS, EDUCATION_OPTIONS, SPECIALIZATION_OPTIONS } from '@/data/profileOptions.js';
+
+// Display names in the form (stored labels stay the same, so saved values and approval rules keep working).
+export const FIELD_NAME = { Certification: 'Certifications', 'Certificates / Qualification Documents': 'Qualification documents', 'Supporting Documents': 'Supporting documents', Mobile: 'Mobile Number', Email: 'Email Address' };
+const nameOf = (label) => FIELD_NAME[label] || label;
 
 // Edit Profile: one section at a time (AD-79, PRF-01), chosen with the horizontal tabs.
 // Fields per section: AD-80 – AD-83. Saving may put "important" changes on hold for Platform Admin
@@ -18,6 +24,10 @@ export const clearDrafts = () => { Object.keys(drafts).forEach((k) => delete dra
 const idOf = (i) => `pf${i}`;
 
 function FieldInput({ f, i, value, onChange }) {
+  if (f.kind === 'location') return <Location id={idOf(i)} value={value} onChange={onChange} />;
+  if (f.label === 'Education') return <TagInput id={idOf(i)} value={value} onChange={onChange} options={EDUCATION_OPTIONS} placeholder="Type and press Enter, e.g. B.A." />;
+  if (f.label === 'Certification') return <TagInput id={idOf(i)} value={value} onChange={onChange} options={CERTIFICATION_OPTIONS} placeholder="Type and press Enter, e.g. Jyotish Visharad" />;
+  if (f.label === 'Specialization') return <TagInput id={idOf(i)} value={value} onChange={onChange} options={SPECIALIZATION_OPTIONS} placeholder="Type and press Enter, e.g. Vedic" />;
   if (f.kind === 'long') {
     return <textarea className="short" id={idOf(i)} value={value} onChange={(e) => onChange(e.target.value)} />;
   }
@@ -36,11 +46,11 @@ function FieldInput({ f, i, value, onChange }) {
 }
 
 // Visible to Users / Hidden from Users switch. Hiding never deletes the value.
-function VisToggle({ on, onChange, name }) {
+function VisToggle({ on, onChange, name, disabled, note, title, compact }) {
   return (
-    <div className={`pf-vis${on ? ' on' : ''}`}>
-      <button type="button" role="switch" aria-checked={on} aria-label={`${name}: ${on ? 'Visible to Users' : 'Hidden from Users'}`} className="pf-switch" onClick={() => onChange(!on)}><span /></button>
-      <span className="pf-vis__t">{on ? 'Visible to Users' : 'Hidden from Users'}</span>
+    <div className={`pf-vis${on ? ' on' : ''}${disabled ? ' is-disabled' : ''}${compact ? ' pf-vis--sm' : ''}`}>
+      <button type="button" role="switch" aria-checked={on} disabled={disabled} aria-label={`${name}: ${on ? 'Visible to Users' : 'Hidden from Users'}`} className="pf-switch" onClick={() => onChange(!on)}><span /></button>
+      <span className="pf-vis__t">{compact ? (on ? 'Visible' : 'Hidden') : <>{title ? `${title} · ` : ''}{on ? 'Visible to Users' : 'Hidden from Users'}</>}{note && <span className="muted"> · {note}</span>}</span>
     </div>
   );
 }
@@ -79,7 +89,7 @@ function SectionForm({ sectionKey, section, ui, vis0 }) {
         {section.fields.map((f, i) => (
           <Fragment key={f.label}>{sectionKey === 'professional' && f.kind === 'file' && section.fields.findIndex((x) => x.kind === 'file') === i && <h3 className="pf-field--wide pf-subh">Document Upload</h3>}
           <div className={`pf-field${f.kind === 'long' ? ' pf-field--wide' : ''}${f.label in vis ? ` pf-vcard${vis[f.label] ? '' : ' is-hidden'}` : ''}`}>
-            <label htmlFor={idOf(i)}>{f.label}{f.kind === 'locked' && <span className="muted"> · cannot be changed</span>}</label>
+            <label htmlFor={idOf(i)}>{f.kind === 'location' ? 'Location' : nameOf(f.label)}{f.kind === 'locked' && <span className="muted"> · cannot be changed</span>}</label>
             <FieldInput f={f} i={i} value={values[f.label]} onChange={(v) => set(f.label, v)} />
             {f.label in vis && <VisToggle name={f.label} on={vis[f.label]} onChange={(v) => setV(f.label, v)} />}
           </div></Fragment>
@@ -126,7 +136,11 @@ function ServicesVisibility({ s, ui, done }) {
 const KEYS = ['personal', 'professional'];
 const BIO = 'About Me / Bio';
 const SPEC = 'Specialization';
+const EDU = 'Education';
+const filledV = (v) => !!v && v.trim() !== '' && v !== '—';
 function UnifiedForm({ s, ui }) {
+  // The Qualification switch works only once a qualification has been saved.
+  const eduSaved = filledV(s.sections.professional.fields.find((f) => f.label === EDU)?.value);
   const init = (k) => drafts[k] || Object.fromEntries(s.sections[k].fields.map((f) => [f.label, f.value]));
   const vinit = (k) => drafts[`vis:${k}`] || Object.fromEntries(s.sections[k].fields.filter((f) => hasVisibility(k, f.label)).map((f) => [f.label, isVisible(s, k, f.label)]));
   const [values, setValues] = useState(() => Object.fromEntries(KEYS.map((k) => [k, init(k)])));
@@ -134,6 +148,9 @@ function UnifiedForm({ s, ui }) {
   const set = (k, label, v) => setValues((x) => { const n = { ...x, [k]: { ...x[k], [label]: v } }; drafts[k] = n[k]; return n; });
   const setV = (k, label, v) => setVis((x) => { const n = { ...x, [k]: { ...x[k], [label]: v } }; drafts[`vis:${k}`] = n[k]; return n; });
   const save = () => {
+    // No qualification left → the Qualification switch turns OFF.
+    // A first qualification is saved with the switch OFF; the astrologer can then turn it on.
+    if (!eduSaved || !filledV(values.professional[EDU])) vis.professional[EDU] = false;
     KEYS.forEach((k) => profileActions.saveSection(k, values[k], Object.fromEntries(Object.entries(vis[k]).map(([l, v]) => [visKey(k, l), v]))));
     clearDrafts();
     ui.toast('Profile saved');
@@ -144,11 +161,17 @@ function UnifiedForm({ s, ui }) {
   const field = (k, f) => {
     const i = n++;
     const on = f.label in vis[k];
+    const sw = on && (f.label === EDU
+      ? <VisToggle compact name="Qualification" title="Qualification" on={eduSaved && vis[k][f.label]} disabled={!eduSaved} onChange={(v) => setV(k, f.label, v)} />
+      : <VisToggle compact name={nameOf(f.label)} on={vis[k][f.label]} onChange={(v) => setV(k, f.label, v)} />);
     return (
-      <div key={`${k}:${f.label}`} className={`pf-field${f.kind === 'long' ? ' pf-field--wide' : ''}${on ? ` pf-vcard${vis[k][f.label] ? '' : ' is-hidden'}` : ''}`}>
-        <label htmlFor={idOf(i)}>{f.label}{f.kind === 'locked' && <span className="muted"> · cannot be changed</span>}</label>
+      <div key={`${k}:${f.label}`} className={`pf-field${(f.kind === 'long' || f.kind === 'multi') && ![EDU, 'Experience', 'Certification'].includes(f.label) ? ' pf-field--wide' : ''}`}>
+        <div className="pf-field__h">
+          <label htmlFor={idOf(i)}>{f.kind === 'location' ? 'Location' : nameOf(f.label)}{f.kind === 'locked' && <span className="muted"> · cannot be changed</span>}</label>
+          {sw}
+        </div>
         <FieldInput f={f} i={i} value={values[k][f.label]} onChange={(v) => set(k, f.label, v)} />
-        {on && <VisToggle name={f.label} on={vis[k][f.label]} onChange={(v) => setV(k, f.label, v)} />}
+        {f.label === EDU && !eduSaved && <span className="muted sm">Add and save a qualification to show it to users.</span>}
       </div>
     );
   };
@@ -156,7 +179,7 @@ function UnifiedForm({ s, ui }) {
   const R = s.sections.professional.fields;
   const groups = [
     [BIO, 'personal', P.filter((f) => f.label === BIO)],
-    [tabOf('personal').label, 'personal', P.filter((f) => f.label !== BIO)],
+    [tabOf('personal').label, 'personal', P.filter((f) => f.label !== BIO && f.kind !== 'photo')],
     [tabOf('professional').label, 'professional', R.filter((f) => f.kind !== 'file' && f.label !== SPEC)],
     [SPEC, 'professional', R.filter((f) => f.label === SPEC)],
     ['Document Upload', 'professional', R.filter((f) => f.kind === 'file')],
@@ -164,12 +187,11 @@ function UnifiedForm({ s, ui }) {
   return (
     <>
       {groups.map(([title, k, fs]) => (
-        <div key={title} className="pf-esec">
+        <div key={title} className={`pf-esec${title === tabOf('personal').label ? ' pf-esec--personal' : ''}`}>
           <h3 className="pf-subh">{title}</h3>
           <div className="pf-form">{fs.map((f) => field(k, f))}</div>
         </div>
       ))}
-      <p className="muted sm pf-formnote">Some important changes need Platform Admin approval; until then users see the previously verified details.</p>
       <div className="pf-actions">
         <button type="button" className="btn btn-o" onClick={cancel}>Cancel</button>
         <button type="button" className="btn pf-btn-p" onClick={save}>Save Changes</button>

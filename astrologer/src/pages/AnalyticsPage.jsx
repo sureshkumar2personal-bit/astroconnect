@@ -3,7 +3,7 @@ import useAnalytics, { analyticsActions } from '@/hooks/useAnalytics.js';
 import useCalls from '@/hooks/useCalls.js';
 import useLive from '@/hooks/useLive.js';
 import useContent from '@/hooks/useContent.js';
-import useEarnings from '@/hooks/useEarnings.js';
+import { analyticsTx } from '@/data/earningsWalletModel.js';
 import Icon from '@/components/ui/Icon.jsx';
 import { buildRecords, period } from '@/lib/analytics.js';
 import AnalyticsFilters from '@/components/analytics/AnalyticsFilters.jsx';
@@ -34,7 +34,7 @@ export default function AnalyticsPage({ ctx }) {
   const { hist } = useCalls();
   const { past } = useLive();
   const { posts } = useContent();
-  const { tx } = useEarnings();
+  const tx = useMemo(() => analyticsTx(), []); // same records as Earnings & Wallet
   const D = useMemo(
     () => buildRecords({ questions: ctx.tq.questions, apts: ctx.apt.list, hist, past, posts, tx }),
     [ctx.tq.questions, ctx.apt.list, hist, past, posts, tx],

@@ -1,13 +1,11 @@
+import { earningsSummary } from './earningsWalletModel.js';
 export const astrologer = { firstName: 'Ananya', initial: 'A' };
 
 export const notifications = { unread: 3 };
 
-export const earnings = {
-  today: { label: 'Today’s Earnings', amount: '₹2,450', change: 18, versus: 'yesterday' },
-  week: { label: 'This Week', amount: '₹14,800', change: 22, versus: 'last week' },
-  month: { label: 'This Month', amount: '₹48,500', change: 15, versus: 'last month' },
-  lastMonth: { label: 'Last Month', amount: '₹42,170', change: -4, versus: 'September' },
-};
+// Earnings Overview amounts are not stored here: they are derived from the Earnings & Wallet records
+// (earningsSummary() in data/earningsWalletModel.js), so Home and Earnings & Wallet always agree.
+export const earnings = earningsSummary();
 
 export const instantToday = {
   calls: { received: 8, completed: 6, missed: 2, duration: '1h 12m' },
