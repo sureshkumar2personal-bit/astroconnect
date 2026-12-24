@@ -12,6 +12,20 @@ const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'O
 const dayMon = (iso) => `${iso.slice(8, 10)} ${SHORT[Number(iso.slice(5, 7)) - 1]}`;
 const TONE = { follow: 'follow', unfollow: 'muted', sub: 'gold', renew: 'gold', expired: 'bad', appt: 'ok', booked: 'ok', content: 'pri', saved: 'pri' };
 const SHOWN = 7;
+// Icons for the redesigned page (stroke paths, 24x24).
+const IC = {
+  cal: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 15h6',
+  users: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20a6 6 0 0112 0zM16 5a3 3 0 010 6M17 14a5 5 0 014 6',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  crown: 'M4 8l4 4 4-7 4 7 4-4-2 11H6z',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM5 21a7 7 0 0114 0z',
+  id: 'M3 5h18v14H3zM7 10h4M7 14h4M14 10h3M14 14h3',
+  pulse: 'M3 12h4l3-7 4 14 3-7h4',
+  layers: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',
+};
+const FACT_IC = [IC.cal, IC.users, IC.clock, IC.crown];
+const INFO_IC = [IC.user, IC.id, IC.cal, IC.users, IC.pulse];
+const Sv = ({ d, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>;
 
 function BlockPanel({ b }) {
   const decided = b.s === 'Approved' || b.s === 'Rejected';
@@ -69,33 +83,38 @@ export default function CustomerProfile({ u }) {
 
   return (
     <div className={`au-prof au-prof--page${tierCls}`}>
-      <header className="au-ph">
-        <div className="au-ph__top">
-          <div className="au-prof__id">
-            <Avatar u={u} large />
-            <div>
-              <h2 className="au-prof__name">{u.name}</h2>
-              <div className="au-prof__uid">{u.uid} · Customer since {fmtD(u.since)}</div>
-              <div className="au-prof__badges">
-                <FollowBadge u={u} /><TierBadge u={u} />
-                {block && <span className={`au-blk${block.s === 'Approved' ? ' is-ok' : ''}`}><Ic n="flag" size={11} />{blockLabel(block)}</span>}
-              </div>
+      <div className="au-hero">
+        <header className="au-ph">
+          <Avatar u={u} large />
+          <div className="au-ph__id">
+            <h2 className="au-prof__name">{u.name}</h2>
+            <div className="au-prof__uid">{u.uid} · Customer since {fmtD(u.since)}</div>
+            <div className="au-prof__badges">
+              <FollowBadge u={u} /><TierBadge u={u} />
+              {block && <span className={`au-blk${block.s === 'Approved' ? ' is-ok' : ''}`}><Ic n="flag" size={11} />{blockLabel(block)}</span>}
             </div>
           </div>
           {!block && !u.blocked && (
             <div className="au-ph__act">
               <a className="au-btn au-btn--danger" href={`#/support/new/Audience%2FCustomers/${encodeURIComponent(u.uid)}`}
                 title="You can't block a user directly. Send a request and Platform Admin will review it. Admin makes the final decision.">
-                <Ic n="flag" size={13} />Request to block this user
+                <Ic n="flag" size={14} />Request to block this user
               </a>
             </div>
           )}
-        </div>
-        <dl className="au-facts">{facts.map(([k, v, sub]) => <div key={k}><dt>{k}</dt><dd>{v}{sub && <small>{sub}</small>}</dd></div>)}</dl>
-        {!block && !u.blocked && (
-          <p className="au-ph__note"><Ic n="flag" size={12} /><span><b>Concerned about this customer?</b> You can't block a user directly. Send a request and Platform Admin will review it. Admin makes the final decision.</span></p>
-        )}
-      </header>
+        </header>
+        <dl className="au-facts">
+          {facts.map(([k, v, sub], i) => (
+            <div key={k} className={i === 3 && cur && cur.status !== 'Active' ? 'is-bad' : ''}>
+              <span className="au-fic"><Sv d={FACT_IC[i]} size={22} /></span>
+              <div><dt>{k}</dt><dd>{v}{sub && <small>{sub}</small>}</dd></div>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {!block && !u.blocked && (
+        <p className="au-ph__note"><Ic n="flag" size={12} /><span><b>Concerned about this customer?</b> You can't block a user directly. Send a request and Platform Admin will review it. Admin makes the final decision.</span></p>
+      )}
 
       {block && <BlockPanel b={block} />}
       {!block && u.blocked && <p className="au-blkp">{u.blocked}</p>}
@@ -103,17 +122,20 @@ export default function CustomerProfile({ u }) {
       <div className="au-prof__grid">
         <aside className="au-prof__side">
           <section className="au-ps au-ps--info">
-            <h3>Customer information</h3>
-            <dl className="au-kv au-kv--list">{info.map(([k, v, sub]) => <div key={k}><dt>{k}</dt><dd>{v}{sub && <small>{sub}</small>}</dd></div>)}</dl>
-            <p className="au-ps__note">Birth details only where the user has given consent.</p>
+            <h3><Sv d={IC.user} size={20} /><span className="au-ps__t">Customer information</span></h3>
+            <dl className="au-kv au-kv--list">{info.map(([k, v, sub], i) => (
+              <div key={k}><span className="au-fic au-fic--sm"><Sv d={INFO_IC[i]} size={17} /></span><dt>{k}</dt><dd>{v}{sub && <small>{sub}</small>}</dd></div>
+            ))}</dl>
+            <p className="au-ps__note"><Ic n="info" size={14} />Birth details only where the user has given consent.</p>
           </section>
 
           <section className="au-ps au-ps--sub">
-            <h3>Subscription details</h3>
+            <h3><Sv d={IC.layers} size={20} /><span className="au-ps__t">Subscription details</span></h3>
             {cur ? (
               <div className={`au-subcard${cur.status === 'Active' ? ` is-active t-${cur.tier.toLowerCase()}` : ` t-${cur.tier.toLowerCase()}`}`}>
                 <div className="au-subcard__h">
-                  <div><b><Ic n="diamond" size={12} />{cur.plan}</b><small>{cur.status === 'Active' ? `${cur.period} plan · renews manually` : `Ended ${fmtD(cur.end)}${u.follow ? ' · still follows you' : ''}`}</small></div>
+                  <span className="au-fic au-fic--tier"><Sv d={IC.crown} size={20} /></span>
+                  <div><b>{cur.plan}</b><small>{cur.status === 'Active' ? `${cur.period} plan · renews manually` : `Ended ${fmtD(cur.end)}${u.follow ? ' · still follows you' : ''}`}</small></div>
                   <span className={`au-st${cur.status === 'Active' ? ' is-a' : ''}`}>{cur.status}</span>
                 </div>
                 <dl className="au-kv">
@@ -139,7 +161,7 @@ export default function CustomerProfile({ u }) {
 
         <div className="au-prof__main">
           <section className="au-ps au-ps--hist">
-            <h3>Subscription history {subs.length > 0 && <span>{subs.length} {subs.length === 1 ? 'record' : 'records'}</span>}</h3>
+            <h3><Sv d={IC.layers} size={22} /><span className="au-ps__t">Subscription history</span>{subs.length > 0 && <span className="au-cnt">{subs.length} {subs.length === 1 ? 'record' : 'records'}</span>}</h3>
             {subs.length ? (
               <div className="au-htbl-w">
                 <table className="au-htbl">
@@ -162,20 +184,20 @@ export default function CustomerProfile({ u }) {
           </section>
 
           <section className="au-ps au-ps--act">
-            <h3>Activity history {recent.length > 0 && <span>{recent.length} in the last 12 months</span>}</h3>
+            <h3><span className="au-fic au-fic--sm"><Sv d={IC.pulse} size={18} /></span><span className="au-ps__t">Activity history</span>{recent.length > 0 && <span className="au-cnt">{recent.length} in the last 12 months</span>}</h3>
             {recent.length ? (
               <>
-                {groups.map((g) => (
-                  <div className="au-tlg" key={g.key}>
-                    <p className="au-tlg__m">{g.label}</p>
-                    <ol className="au-tl">
-                      {g.items.map((e, i) => (
-                        <li key={i}><span className={`au-tl__ic tone-${TONE[e.k] || 'info'}`}><Ic n={e.k} size={14} /></span><div><b>{e.t}</b><small>{e.d}</small></div><span className="au-tl__w">{e.when}</span></li>
-                      ))}
-                    </ol>
-                  </div>
-                ))}
-                {recent.length > SHOWN && <button type="button" className="au-more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${recent.length} activities`}</button>}
+                <ol className="au-tl">
+                  {groups.flatMap((g) => g.items.map((e, i) => (
+                    <li key={`${g.key}-${i}`}>
+                      <span className="au-tl__m">{i === 0 && <span className="au-cnt">{g.label}</span>}</span>
+                      <span className="au-tl__rail" aria-hidden="true"><i /></span>
+                      <span className={`au-tl__ic tone-${TONE[e.k] || 'info'}`}><Ic n={e.k} size={18} /></span>
+                      <div className="au-tl__b"><div><b>{e.t}</b><small>{e.d}</small></div><span className="au-tl__w">{e.when}</span></div>
+                    </li>
+                  )))}
+                </ol>
+                {recent.length > SHOWN && <button type="button" className="au-more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${recent.length} activities →`}</button>}
               </>
             ) : (
               <div className="au-mini"><b>No activity in the last 12 months</b><span>{first}’s last interaction was on {fmtD(u.last)}. Interactions older than 12 months are archived.</span></div>

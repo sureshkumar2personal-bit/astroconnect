@@ -59,7 +59,7 @@ export default function NewTicket({ init, refs, ui, onClose, onView }) {
   return (
     <div className="modal-wrap">
       <div className="overlay" onClick={onClose} />
-      <div className="modal" role="dialog" aria-modal="true" aria-label="New ticket">
+      <div className="modal modal--nt" role="dialog" aria-modal="true" aria-label="New ticket">
         {done ? (
           <>
             <div className="success">
@@ -76,10 +76,12 @@ export default function NewTicket({ init, refs, ui, onClose, onView }) {
         ) : (
           <form onSubmit={submit} noValidate>
             <div className="m-head">
-              <div><h2>New ticket</h2></div>
+              <div className="nt-title"><span className="nt-ic"><Ic n="msg" /></span><h2>New ticket</h2></div>
               <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><Ic n="x" /></button>
             </div>
             <div className="m-body">
+              <section className="nt-sec">
+              <h3 className="nt-sec__h"><Ic n="inbox" />About the issue</h3>
               <div className={'fld' + (bad.cat ? ' invalid' : '')}>
                 <label className="lbl" htmlFor="nt-cat">Category <span className="req" aria-hidden="true">*</span></label>
                 <select ref={catEl} className="select" id="nt-cat" value={d.cat} aria-invalid={!!bad.cat} onChange={(e) => set({ cat: e.target.value }, 'cat')}>
@@ -96,6 +98,9 @@ export default function NewTicket({ init, refs, ui, onClose, onView }) {
                 </select>
                 <div className="help"><span>Subcategories aren't defined yet.</span></div>
               </div>
+              </section>
+              <section className="nt-sec">
+              <h3 className="nt-sec__h"><Ic n="file" />Details</h3>
               <div className={'fld' + (bad.subject ? ' invalid' : '')}>
                 <label className="lbl" htmlFor="nt-subj">Subject <span className="req" aria-hidden="true">*</span></label>
                 <input ref={subjEl} className="input" id="nt-subj" maxLength={120} value={d.subject} aria-invalid={!!bad.subject} placeholder="e.g. Withdrawal not received in bank account" onChange={(e) => set({ subject: e.target.value }, 'subject')} />
@@ -107,6 +112,9 @@ export default function NewTicket({ init, refs, ui, onClose, onView }) {
                 <div className="err">Describe the issue.</div>
                 <div className="help"><span>Include dates, amounts or screens involved.</span><span>{d.desc.length} / 1000</span></div>
               </div>
+              </section>
+              <section className="nt-sec">
+              <h3 className="nt-sec__h"><Ic n="clip" />References</h3>
               <div className="fld">
                 <label className="lbl" htmlFor="nt-rel">Related ID <span className="opt">Optional</span></label>
                 <input className="input" id="nt-rel" maxLength={40} value={d.ref} placeholder={relPh} onChange={(e) => set({ ref: e.target.value })} />
@@ -135,6 +143,7 @@ export default function NewTicket({ init, refs, ui, onClose, onView }) {
                 </div>
                 {d.files.length > 0 && <div className="comp-files"><Files list={d.files} onRemove={(i) => set({ files: d.files.filter((_, k) => k !== i) })} /></div>}
               </div>
+              </section>
             </div>
             <div className="m-foot">
               <button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button>
