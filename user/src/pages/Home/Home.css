@@ -272,6 +272,7 @@
 :root .home-page .home-dash .hm-att-n { display:inline-block; vertical-align:middle; margin-left:12px; min-width:28px; padding:0 8px; box-sizing:border-box; border-radius:999px; background:#5a3cc0; color:#fff; font-size:15px; line-height:28px; text-align:center; }
 :root .home-page .home-dash .hm-att-due { display:none; }
 :root .home-page .home-dash .hm-badge.hm-urgent { background:#b3261e; color:#fff; }
+:root .home-page .home-dash .hm-badge.hm-quiet { background:rgba(var(--ln), .22); color:inherit; }
 :root .home-page .home-dash .hm-att-text { margin:0; font-size:14px; line-height:1.45; }
 /* An opened row fills the section, as tall as Astrology Updates beside it */
 :root .home-page .home-dash .hm-split { align-items:stretch; }
@@ -289,6 +290,7 @@
 :root .home-page .home-dash .hm-times .hm-link { height:38px; padding:0 14px; font-size:13.5px; border-radius:12px; border:1.5px solid var(--h-o-0E4D4A); }
 @media (max-width:640px) {
   :root .home-page .home-dash .hm-att-due { display:block; font-size:12.5px; font-weight:700; color:var(--h-t-7D5E1E); }
+  :root .home-page .home-dash .hm-att-due.hm-quiet { color:var(--h-t-5E6866); font-weight:600; }
   :root .home-page .home-dash .hm-att-n { margin-left:8px; }
   :root .home-page .home-dash .hm-att-body .hm-att-acts { flex-wrap:wrap; }
   :root .home-page .home-dash .hm-att-acts .hm-act, :root .home-page .home-dash .hm-att-acts .hm-link, :root .home-page .home-dash .hm-times .hm-link { height:42px; }
