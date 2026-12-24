@@ -109,7 +109,7 @@
 :root .ic-ctas .ic-cta small { font-size:11px; font-weight:600; }
 :root .ic-ctas .ic-off, :root .ic-ctas .ic-off:hover { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
 
-:root .ic-card { position: relative; } :root .ic-top .sa-bm { margin: -4px -6px 0 0; }
+:root .ic-card { position: relative; } /* The save icon is at the bottom, above the Chat button; the medal has the top corner */ :root .ic-top .sa-bm { align-self: flex-end; margin: 0 -6px -8px 0; }
 /* The tag that matches the chosen category or filter */
 :root .ic-tags span.hit { background:#5a3cc0; border-color:#5a3cc0; color:#fff; font-weight:600; }
 @media (max-width:480px) { :root .xp-page .xp-bhead h1 { font-size:25px; } }

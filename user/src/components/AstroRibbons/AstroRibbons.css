@@ -1,12 +1,22 @@
-/* Corner ribbons on astrologer cards. Each .ar is a square in the corner that clips a diagonal band; clicks pass through it. */
+/* Marks at the top of astrologer cards. The Following ribbon is a square in the corner that clips a diagonal band; clicks pass through it. */
 .ar { position:absolute; z-index:2; top:-1px; left:-1px; width:72px; height:72px; border-top-left-radius:inherit; overflow:hidden; pointer-events:none; }
 .ar > i { position:absolute; left:-36px; top:15px; width:120px; height:18px; font:700 10.5px/18px var(--font-body); letter-spacing:.02em; text-align:center; white-space:nowrap; transform:rotate(-45deg); box-shadow:0 1px 4px rgba(0,0,0,.3); }
 /* The middle of each band is 24px from both card edges */
 .ar-follow > i { background:#5a3cc0; color:#fff; }
-.ar-silver > i { background:linear-gradient(90deg,#b4bac8,#eceef3,#b4bac8); color:#23263a; }
-.ar-gold > i { background:linear-gradient(90deg,#e0a21f,#ffdf85,#e0a21f); color:#3a2600; }
-.ar-platinum > i { background:linear-gradient(90deg,#a3a9f5,#dcdfff,#a3a9f5); color:#1d1a55; }
-.ar-subscribed > i { font-size:9.5px; letter-spacing:0; background:#0f766e; color:#fff; }
 
-/* Room for the ribbon, so it never covers the photo; the same on cards without one, so rows line up (wins over each page's own card padding) */
+/* Plan medal for subscribed astrologers: a small seal, top right, above the save icon; the plan name is its tooltip */
+.ar.ar-plan { top:3px; right:12px; left:auto; width:auto; height:auto; overflow:visible; border-radius:0; pointer-events:auto; }
+.ar-medal { display:block; flex:none; filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35)); }
+.ar-medal .tail { fill:var(--ar-tail); }
+.ar-medal .seal { fill:var(--ar-seal); }
+.ar-medal .face { fill:var(--ar-face); stroke:var(--ar-line); stroke-width:.8; }
+.ar-medal .star { fill:var(--ar-line); }
+.ar-silver { --ar-seal:#c3c7d0; --ar-face:#eceef3; --ar-line:#6d7384; --ar-tail:#3fa9e0; }
+.ar-gold { --ar-seal:#eeb021; --ar-face:#ffdf7a; --ar-line:#8f5f00; --ar-tail:#6a2c91; }
+.ar-platinum { --ar-seal:#858b99; --ar-face:#c4c9d3; --ar-line:#3b4152; --ar-tail:#d3202f; }
+.ar-subscribed { --ar-seal:#0f8a7e; --ar-face:#8ee0d4; --ar-line:#0b5a53; --ar-tail:#0f766e; }
+/* Text Questions has its selection circle in the corner */
+.astro-card > .ar.ar-plan { right:38px; }
+
+/* Room for the ribbon or medal, so it never covers the photo; the same on cards without one, so rows line up (wins over each page's own card padding) */
 :has(> .ar) { position:relative; padding-top:32px !important; }

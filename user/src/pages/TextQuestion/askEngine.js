@@ -1,7 +1,7 @@
 import { holdChoices, takeChoices, balanceText, shortText } from "../../components/WalletPay/WalletPay";
 import { getPerkQuestions } from "../../data/perkStore";
 import { totalErr, sumBytes, limitText } from "../../data/uploadLimits";
-import "../../components/AstroRibbons/AstroRibbons.css";
+import { planBadgeHtml } from "../../components/AstroRibbons/AstroRibbons";
 import { photoOf } from "../../components/AstroAvatar/AstroAvatar";
 import drRani from "../../assets/astrologers/dr-rani.png";
 import arjunSharma from "../../assets/astrologers/arjun-sharma.png";
@@ -622,7 +622,7 @@ function astroCard(a){
   return `<button class="astro-card" aria-pressed="${sel}" data-action="pick-astro" data-id="${a.id}">
     <span class="tick" aria-hidden="true"></span>
     <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span><span class="spec">${esc(a.langs)}</span></span></span>
-    ${a.sub?'<span class="ar ar-plan ar-subscribed"><i>Subscribed</i></span>':`<span class="ac-flag"><small>${inr(a.subPrice)}/month</small></span>`}
+    ${a.sub?planBadgeHtml("Subscribed"):`<span class="ac-flag"><small>${inr(a.subPrice)}/month</small></span>`}
     <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small>${slotsChip(a)}</span>
     <span class="ac-price">${pr('general')}${pr('personal')}</span>
   </button>`;

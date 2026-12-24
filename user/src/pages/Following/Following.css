@@ -1,60 +1,56 @@
 /* My Astrologers: themed with the app tokens; classes prefixed fa- */
 :root .following-page { max-width: 1100px; width: 100%; margin: 0 auto; box-sizing: border-box; font-family: var(--font-body); }
-:root .following-page .fa-head { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
-:root .following-page .fa-h1 { margin: 0; font: 600 38px var(--font-head); font-variant-numeric: lining-nums; }
+:root .following-page .fa-head { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+:root .following-page .fa-h1 { flex: none; margin: 0; white-space: nowrap; font: 600 38px var(--font-head); font-variant-numeric: lining-nums; }
 :root .following-page .fa-sumbtn { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(var(--ln), .35); background: color-mix(in srgb, rgb(var(--gl)) 10%, var(--glass-base)); color: var(--muted); cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
 :root .following-page .fa-sumbtn:hover { border-color: var(--acc2); background: color-mix(in srgb, rgb(var(--gl)) 18%, var(--glass-base)); }
 :root .following-page .fa-sumbtn:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
 :root .following-page .fa-sumbtn.on { background: #5a3cc0; border-color: #5a3cc0; color: #fff; }
 :root .following-page .fa-sumbtn.on b { color: #fff; }
-:root .following-page .fa-tools { display: flex; gap: 10px; align-items: center; }
-:root .following-page .fa-search { flex: 1; min-width: 0; }
-:root .following-page .fa-search input { width: 100%; min-height: 46px; padding: 0 16px; border-radius: 14px; background: color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); border: 1px solid rgba(var(--ln), .35); color: var(--ink); font: inherit; font-size: 15px; box-sizing: border-box; }
-:root .following-page .fa-fbtn { min-height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid rgba(var(--ln), .4); background: color-mix(in srgb, rgb(var(--gl)) 10%, var(--glass-base)); color: var(--ink); font-weight: 600; cursor: pointer; }
-:root .following-page .fa-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; align-items: end; padding: 14px; border-radius: 16px; border: 1px solid rgba(var(--ln), .25); background: color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); }
-:root .following-page .fa-fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; }
-:root .following-page .fa-fld select { min-height: 42px; border-radius: 12px; border: 1px solid rgba(var(--ln), .35); background: color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); color: var(--ink); padding: 0 10px; font: inherit; font-size: 14px; }
-:root .following-page .fa-h2 { margin: 0; font: 600 24px var(--font-head); font-variant-numeric: lining-nums; display: flex; align-items: center; gap: 10px; }
+/* Search: an icon beside the title that grows to the right into a search box */
+:root .following-page .fa-search { display: flex; align-items: center; flex: 0 1 auto; width: 44px; height: 44px; min-width: 44px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid rgba(var(--ln), .35); background: color-mix(in srgb, rgb(var(--gl)) 10%, var(--glass-base)); transition: width .26s ease; }
+:root .following-page .fa-search:hover, :root .following-page .fa-search:focus-within { border-color: var(--acc2); }
+:root .following-page .fa-search.open { width: 340px; background: color-mix(in srgb, rgb(var(--bg0)) 60%, var(--glass-base)); }
+:root .following-page .fa-sico, :root .following-page .fa-sx { flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 11px; background: none; color: var(--ink); cursor: pointer; }
+:root .following-page .fa-sx { color: var(--muted); font-size: 14px; }
+:root .following-page .fa-sico:focus-visible, :root .following-page .fa-sx:focus-visible { outline: 2px solid var(--acc2); outline-offset: -3px; }
+:root .following-page .fa-search input { flex: 1; min-width: 0; width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; font-size: 15px; appearance: none; }
+:root .following-page .fa-search input::-webkit-search-cancel-button { display: none; }
+:root .following-page .fa-search:not(.open) input, :root .following-page .fa-search:not(.open) .fa-sx { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { :root .following-page .fa-search { transition: none; } }
+:root .following-page .fa-h2 { margin: 0; font: 600 20px var(--font-head); font-variant-numeric: lining-nums; display: flex; align-items: center; gap: 10px; }
 :root .following-page .fa-cnt { font: 600 13px var(--font-body); padding: 2px 10px; border-radius: 999px; background: #5a3cc0; color: #fff; }
-:root .following-page .fa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 10px; }
-:root .following-page .fa-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px; min-width: 0; border-radius: 18px; border: 1px solid rgba(var(--ln), .28); background: linear-gradient(160deg, color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base)), color-mix(in srgb, rgb(var(--gl)) 5%, var(--glass-base))); box-shadow: 0 6px 20px rgba(8, 4, 30, .18); }
-:root .following-page .fa-top { display: flex; gap: 14px; align-items: center; }
+:root .following-page .fa-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+:root .following-page .fa-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 10px 12px 16px; min-width: 0; border-radius: 18px; border: 1px solid rgba(var(--ln), .28); background: linear-gradient(160deg, color-mix(in srgb, rgb(var(--gl)) 12%, var(--glass-base)), color-mix(in srgb, rgb(var(--gl)) 5%, var(--glass-base))); box-shadow: 0 6px 20px rgba(8, 4, 30, .18); }
+:root .following-page .fa-top { display: flex; gap: 10px; align-items: center; }
 :root .following-page .fa-ph { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 :root .following-page .fa-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-:root .following-page .fa-name { margin: 0; font: 600 22px/1.15 var(--font-head); font-variant-numeric: lining-nums; }
-:root .following-page .fa-spec { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root .following-page .fa-name { margin: 0; font: 600 15px/1.25 var(--font-head); font-variant-numeric: lining-nums; }
+:root .following-page .fa-spec { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 :root .following-page .fa-link { background: none; border: 0; min-height: 42px; padding: 0 6px; color: var(--acc); font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 :root .following-page .fa-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 30px 18px; margin-top: 10px; border-radius: 18px; border: 1px dashed rgba(var(--ln), .4); background: color-mix(in srgb, rgb(var(--gl)) 6%, var(--glass-base)); }
 :root .following-page .fa-empty p { margin: 0; color: var(--muted); max-width: 420px; }
 @media (max-width: 720px) {
   :root .following-page .fa-h1 { font-size: 28px; }
-  :root .following-page .fa-grid { grid-template-columns: minmax(0, 1fr); }
-  :root .following-page .fa-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* The save icon sits in the corner beside the name only, so the line under it can use the full width */
+/* The save icon sits in the bottom right corner, beside the special fields; the medal has the top corner */
 :root .following-page .fa-top { position: relative; }
-:root .following-page .fa-top .sa-bm { position: absolute; top: -6px; right: -6px; }
+:root .following-page .fa-top .sa-bm { position: absolute; bottom: -9px; right: -6px; }
 
-:root .following-page .fa-savb { display: inline-flex; align-items: center; gap: 6px; }
+:root .following-page .fa-savb { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 :root .following-page .fa-savb b { margin: 0; font-size: 14px; }
 :root .following-page .fa-name button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 :root .following-page .fa-name button:hover { text-decoration: underline; text-underline-offset: 3px; }
 :root .following-page .fa-name button:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
-:root .following-page .fa-name { display: flex; align-items: center; gap: 8px; padding-right: 36px; }
+:root .following-page .fa-name { display: flex; }
+:root .following-page .fa-spec { margin-right: 26px; }
 /* One line each for the name and the special fields; the full text is in the tooltip */
 :root .following-page .fa-name button { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Subscribed | Following: a vertical line between the two sides; stacked with a horizontal line on small screens */
-:root .following-page .fa-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-:root .following-page .fa-side { min-width: 0; }
-:root .following-page .fa-split .fa-side:first-child { padding-right: 20px; }
-:root .following-page .fa-split .fa-side:last-child { padding-left: 20px; border-left: 2px solid rgba(var(--ln), .45); }
-@media (max-width: 760px) {
-  :root .following-page .fa-split { grid-template-columns: minmax(0, 1fr); }
-  :root .following-page .fa-split .fa-side:first-child { padding: 0 0 20px; }
-  :root .following-page .fa-split .fa-side:last-child { padding: 20px 0 0; border-left: 0; border-top: 2px solid rgba(var(--ln), .45); }
-}
-/* Wide screens: the page is wider than the others, so each side has two cards in a row */
-@media (min-width: 1340px) {
-  :root .following-page { --fa-w: min(1400px, 100vw - 64px); width: var(--fa-w); max-width: none; margin-left: calc((100% - var(--fa-w)) / 2); margin-right: 0; }
+@media (max-width: 1000px) { :root .following-page .fa-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { :root .following-page .fa-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+/* Phones: the open search takes the place of the title, which stays readable for screen readers */
+@media (max-width: 640px) {
+  :root .following-page .fa-h1.srch { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :root .following-page .fa-search.open { width: calc(100% - 74px); }
 }
