@@ -228,3 +228,133 @@
 .tq .pv-svc--btn .btn { flex: 0 0 auto; min-width: 72px; }
 .tq .pv-svc--btn .pv-svc__t { flex-wrap: wrap; justify-content: flex-start; gap: 0 8px; }
 .tq .pv-svc--btn .pv-svc__t b { white-space: nowrap; }
+
+/* ---------- Profile Preview redesign (#/profile/preview): open hero, simple headed sections, service buttons ---------- */
+.tq .pv2 { display: flex; flex-direction: column; gap: 0; }
+.tq .pv2 .pv-bar { background: none; color: var(--text); padding: 4px 0 14px; border-radius: 0; border-bottom: 1px solid var(--pf-line); font-size: 15px; }
+.tq .pv2 .pv-bar b { color: var(--heading); font-size: 18px; margin-right: 4px; }
+.tq .pv2 .pv-bar svg { color: var(--icon); }
+.tq .pv2 > .pf-note { margin: 12px 0 0; }
+.tq .pv2 .pv-top { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; padding: 26px 4px 18px; background: none; border: 0; box-shadow: none; }
+.tq .pv2 .pv-av-w { position: relative; flex: none; }
+.tq .pv2 .pv-av-w .pf-av--lg { width: 148px; height: 148px; font-size: 52px; box-shadow: 0 0 0 4px var(--card), 0 0 0 7px var(--accent); }
+.tq .pv2 .pv-av-lotus { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--card); color: var(--icon); }
+.tq .pv2 .pv-top__id { position: relative; flex: 1 1 360px; gap: 12px; }
+.tq .pv2 .pf-name--lg { font-size: 42px; line-height: 1.1; color: var(--heading); margin: 0; }
+.tq .pv2 .pv-type { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px; background: var(--chip-alt); color: var(--text); font-size: 16px; }
+.tq .pv2 .pv-type svg { color: var(--icon); }
+.tq .pv2 .pv-facts { gap: 8px 0; font-size: 15px; color: var(--text-soft); }
+.tq .pv2 .pv-facts > span { display: inline-flex; align-items: center; gap: 10px; padding: 0 22px; border-left: 1px solid var(--divider-strong); }
+.tq .pv2 .pv-facts > span:first-child { padding-left: 0; border-left: 0; }
+.tq .pv2 .pv-facts svg { flex: none; color: var(--icon); }
+.tq .pv2 .pv-rating { margin-top: 0; }
+.tq .pv2 .pv-cta { flex: none; min-width: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.tq .pv2 .pv-cta .btn { min-width: 120px; }
+.tq .pv2 .pv-sec { padding: 16px 4px 4px; }
+.tq .pv2 .pv-h { margin: 0 0 12px; padding-bottom: 8px; font-family: 'Playfair Display', Georgia, serif; font-size: 26px; color: var(--heading); border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, var(--accent-border), color-mix(in srgb, var(--accent-border) 20%, transparent)) 1; }
+.tq .pv2 .pv-bio { margin: 0; font-size: 16px; color: var(--text); }
+.tq .pv2 .pv-group { padding: 0; border: 0; }
+.tq .pv2 .pv-label { margin-bottom: 10px; }
+.tq .pv2 .pf-chips { gap: 10px; }
+.tq .pv2 .pf-chip { padding: 8px 18px; border-radius: 999px; background: var(--chip-alt); font-size: 15px; border: 0; }
+.tq .pv2 .pv-qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 28px; }
+.tq .pv2 .pv-q { display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; }
+.tq .pv2 .pv-q svg { flex: none; color: var(--icon); }
+.tq .pv2 .pv-q b { font-weight: 600; }
+.tq .pv2 .pv-svcs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tq .pv2 .pv-svc--btn { flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; border: 0; border-radius: 12px; background: var(--chip); }
+.tq .pv2 .pv-svc--btn:last-child { border: 0; }
+.tq .pv2 .pv-svc__ic { flex: none; color: var(--icon); }
+.tq .pv2 .pv-svc.is-off .pv-svc__ic { color: var(--pf-mut); }
+.tq .pv2 .pv-svc--btn .pv-svc__t { flex-direction: column; align-items: flex-start; gap: 2px; }
+.tq .pv2 .pv-svc--btn .pv-svc__t b { font-size: 15px; white-space: normal; }
+.tq .pv2 .pv-avail { font-size: 12px; }
+.tq .pv2 .pv-svc--btn .btn { min-width: 64px; }
+@media (max-width: 1180px) { .tq .pv2 .pv-svcs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .tq .pv2 .pv-top { flex-direction: column; align-items: center; text-align: center; padding: 20px 0 10px; gap: 18px; }
+  .tq .pv2 .pv-top__id { flex: 1 1 auto; align-items: center; width: 100%; }
+  .tq .pv2 .pv-top__name { justify-content: center; }
+  .tq .pv2 .pv-type { align-self: center; }
+  .tq .pv2 .pv-facts { justify-content: center; }
+  .tq .pv2 .pv-av-w .pf-av--lg { width: 112px; height: 112px; font-size: 40px; }
+  .tq .pv2 .pf-name--lg { font-size: 30px; }
+  .tq .pv2 .pv-cta { justify-content: center; width: 100%; } .tq .pv2 .pv-cta .btn { flex: 1 1 120px; }
+  .tq .pv2 .pv-h { font-size: 22px; }
+  .tq .pv2 .pv-sec { padding: 14px 0 4px; }
+  .tq .pv2 .pv-svcs { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 420px) { .tq .pv2 .pv-facts > span { padding: 0; border: 0; width: 100%; justify-content: center; } }
+/* One continuous readable surface for the whole preview (no nested cards). */
+.tq .pv2 { padding: 18px 28px 26px; border-radius: 20px; background: var(--card-surface, var(--card)); border: 1px solid var(--card-border, var(--border)); backdrop-filter: blur(6px); }
+@media (max-width: 640px) { .tq .pv2 { padding: 14px 14px 20px; border-radius: 16px; } }
+.tq .pv2 .pv-q .muted { flex: none; }
+@media (max-width: 1180px) { .tq .pv2 .pv-qs { grid-template-columns: minmax(0, 1fr); } }
+
+/* Compact header (wheel removed). */
+.tq .pv2 .pv-top { max-width: 1000px; gap: 14px 28px; padding: 16px 4px 12px; }
+.tq .pv2 .pv-av-w .pf-av--lg { width: 112px; height: 112px; font-size: 40px; box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--accent); }
+.tq .pv2 .pv-av-lotus { width: 30px; height: 30px; bottom: -10px; }
+.tq .pv2 .pv-top__id { gap: 8px; }
+.tq .pv2 .pf-name--lg { font-size: 34px; }
+.tq .pv2 .pv-type { padding: 6px 16px; font-size: 15px; }
+.tq .pv2 .pv-cta { margin-top: 4px; }
+@media (max-width: 640px) { .tq .pv2 .pv-top { padding: 12px 0 8px; } .tq .pv2 .pv-av-w .pf-av--lg { width: 96px; height: 96px; font-size: 34px; } .tq .pv2 .pf-name--lg { font-size: 28px; } }
+
+/* ---------- My Profile view redesign (#/profile): identity card + one sectioned details card ---------- */
+.tq .pf2 { display: grid; grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tq .pf2-side { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0 22px 20px; text-align: center; }
+.tq .pf2-band { position: absolute; inset: 0 0 auto; height: 76px; background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 34%, var(--card)), color-mix(in srgb, var(--accent) 16%, var(--card))); }
+.tq .pf2-av { position: relative; margin-top: 20px; width: 104px; height: 104px; font-size: 36px; box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--accent); }
+.tq .pf2-name { margin: 16px 0 0; font-size: 22px; }
+.tq .pf2-meta { margin-top: 8px; justify-content: center; }
+.tq .pf2-comp { width: 100%; margin-top: 18px; text-align: left; flex: none; min-width: 0; }
+.tq .pf2-comp .pf-comp__row { font-size: 14px; color: var(--text); font-weight: 600; }
+.tq .pf2-comp .pf-linkbtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
+.tq .pf2-prev { width: 100%; justify-content: center; gap: 8px; margin-top: 16px; min-height: 42px; text-decoration: none; }
+.tq .pf2-about { width: 100%; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--pf-line); text-align: left; }
+.tq .pf2-about p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--text); }
+.tq .pf2-main { padding: 0; }
+.tq .pf2-sec { padding: 16px 24px 18px; border-top: 1px solid var(--pf-line); }
+.tq .pf2-sec:first-child { border-top: 0; }
+.tq .pf2-sec__h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.tq .pf2-sec__h > svg { flex: none; color: var(--icon); }
+.tq .pf2-sec__h h2 { flex: 1; margin: 0; font-family: inherit; font-size: 16.5px; font-weight: 700; color: var(--heading); }
+.tq .pf2-edit { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--pf-burText); text-decoration: none; }
+.tq .pf2-edit:hover { text-decoration: underline; }
+.tq .pf2-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; }
+.tq .pf2-cell { min-width: 0; }
+.tq .pf2-cell__l { font-size: 13px; color: var(--pf-mut); margin-bottom: 2px; }
+.tq .pf2-cell__v { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.tq .pf2-cell__v .pf-val { font-weight: 600; }
+.tq .pf2 .pf-chips { gap: 8px; }
+.tq .pf2 .pf-chip { padding: 6px 14px; border-radius: 999px; background: var(--chip-alt); border: 0; font-weight: 600; font-size: 13.5px; }
+.tq .pf2-intro { margin-top: 14px; }
+@media (max-width: 1100px) { .tq .pf2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .tq .pf2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .tq .pf2-sec { padding: 14px 16px 16px; }
+  .tq .pf2-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tq .pf2-side { padding: 0 16px 16px; }
+}
+/* Unified card: identity column | divider | details (corrections 2026-12-24). */
+.tq .pf2 { gap: 0; padding: 0; overflow: hidden; align-items: stretch; }
+.tq .pf2-side { border-right: 1px solid var(--pf-line); }
+.tq .pf2-prev { margin-top: 18px; }
+@media (max-width: 860px) { .tq .pf2-side { border-right: 0; border-bottom: 1px solid var(--pf-line); } }
+/* Desktop: side column runs beside Personal + Professional; Specialization and Document Upload span the full width below. */
+@media (min-width: 861px) {
+  .tq .pf2 { grid-template-columns: minmax(260px, 300px) minmax(0, 1fr); grid-auto-rows: auto; }
+  .tq .pf2-main { display: contents; }
+  .tq .pf2-side { grid-column: 1; grid-row: 1 / span 2; padding-bottom: 18px; }
+  .tq .pf2-main > .pf2-sec:nth-child(1) { grid-column: 2; grid-row: 1; border-top: 0; }
+  .tq .pf2-main > .pf2-sec:nth-child(2) { grid-column: 2; grid-row: 2; }
+  .tq .pf2-main > .pf2-sec:nth-child(n+3) { grid-column: 1 / -1; }
+}
+/* Single Edit Profile page: simple headed sections. */
+.tq .pf-uedit .pf-card__b { padding-top: 6px; }
+.tq .pf-esec { padding: 16px 0 18px; border-bottom: 1px solid var(--pf-line); }
+.tq .pf-esec:first-child { padding-top: 10px; }
+.tq .pf-esec .pf-subh { margin: 0; font-size: 16.5px; }
+.tq .pf-esec .pf-form { padding-top: 12px; }
+.tq .pf-esec:has(.pf-field:only-child) .pf-field { grid-column: 1 / -1; }

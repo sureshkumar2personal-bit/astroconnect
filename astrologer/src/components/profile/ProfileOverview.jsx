@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import Icon from '@/components/ui/Icon.jsx';
 import { navigate } from '@/lib/router.js';
-import { completion } from '@/hooks/useProfile.js';
 import { PendingTag } from '@/components/ui/sectionKit.jsx';
-import ProfileTabs, { groupOf, lastTab, tabOf } from './ProfileTabs.jsx';
+import ProfileTabs, { PROFILE_GROUPS, groupOf, lastTab, tabOf } from './ProfileTabs.jsx';
+const PROFILE_GROUPS_N = PROFILE_GROUPS.length;
 import ProfileEdit, { clearDrafts } from './ProfileEdit.jsx';
 import VerificationCard from './VerificationCard.jsx';
 
@@ -76,7 +76,7 @@ function IntroVideo({ value }) {
     <div className="pf-drop">
       <span className="pf-drop__ic"><Icon name="live" size={22} stroke={1.7} /></span>
       <div className="pf-drop__t"><b>Introduction video · optional</b><span className="muted sm">A short introduction helps visitors get to know you before a consultation.</span></div>
-      <button type="button" className="btn btn-o sm" onClick={() => navigate('/profile/professional')}><Icon name="paperclip" size={15} />Upload video</button>
+      <button type="button" className="btn btn-o sm" onClick={() => navigate('/profile/edit')}><Icon name="paperclip" size={15} />Upload video</button>
     </div>
   );
 }
@@ -116,35 +116,6 @@ function SectionView({ k, s, ui, ctx, pick }) {
   return <ServiceList ctx={ctx} />;
 }
 
-function ProfileHeader({ s, pick }) {
-  const pct = completion(s);
-  const name = s.sections.personal.fields.find((x) => x.label === 'Full Name')?.value || '';
-  const all = Object.values(s.sections).flatMap((sec) => sec.fields);
-  const missing = all.filter((x) => isEmpty(x.value));
-  const introMissing = missing.some((x) => x.label === INTRO);
-  return (
-    <header className="pf-card pf-head">
-      <span className="pf-av" role="img" aria-label={`Profile photo of ${name}`}>{initials(name)}</span>
-      <div className="pf-head__id">
-        <h2 className="pf-name">{name}</h2>
-        <div className="pf-meta">
-          {!s.verified && <span className="pf-pill pf-pill--off">Not verified</span>}
-        </div>
-      </div>
-      <div className="pf-comp">
-        <div className="pf-comp__row"><span>Profile completion</span><b>{pct}%</b></div>
-        <div className="pf-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion"><span style={{ width: `${pct}%` }} /></div>
-        {introMissing && (
-          <button type="button" className="pf-linkbtn" onClick={() => navigate('/profile/professional')}>
-            {missing.length === 1 ? 'Add an introduction video to finish' : 'Add an introduction video'}
-          </button>
-        )}
-      </div>
-      <a className="btn btn-o pf-prevbtn" href="#/profile/preview"><Icon name="eye" size={17} />Profile Preview</a>
-    </header>
-  );
-}
-
 function SectionCard({ k, s, ui, ctx, pick }) {
   const tab = tabOf(k);
   return (
@@ -159,6 +130,93 @@ function SectionCard({ k, s, ui, ctx, pick }) {
       </div>
       <div className="pf-card__b"><SectionView k={k} s={s} ui={ui} ctx={ctx} pick={pick} /></div>
     </section>
+  );
+}
+
+
+// Redesigned profile view: identity card (left) + one details card with headed sections (right).
+const BIO = 'About Me / Bio';
+function Cell({ f, pend }) {
+  return (
+    <div className="pf2-cell">
+      <div className="pf2-cell__l">{f.label}</div>
+      <div className="pf2-cell__v">
+        {f.kind === 'file' ? <FileValue value={f.value} /> : <span className={isEmpty(f.value) ? 'muted' : 'pf-val'}>{isEmpty(f.value) ? 'Not added' : f.value}</span>}
+        {pend && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}
+      </div>
+    </div>
+  );
+}
+function Sec({ id, icon, title, edit, children }) {
+  return (
+    <section className="pf2-sec" aria-labelledby={id}>
+      <div className="pf2-sec__h">
+        <Icon name={icon} size={19} />
+        <h2 id={id}>{title}</h2>
+        {edit && <a className="pf2-edit" href={edit} aria-label={`Edit ${title}`}><Icon name="edit" size={15} />Edit</a>}
+      </div>
+      {children}
+    </section>
+  );
+}
+function ProfileView({ s }) {
+  const pend = (label) => label in s.pending;
+  const P = s.sections.personal.fields;
+  const R = s.sections.professional.fields;
+  const name = P.find((x) => x.label === 'Full Name')?.value || '';
+  const bio = P.find((x) => x.label === BIO);
+  const spec = R.find((x) => x.label === 'Specialization');
+  const info = R.filter((f) => f.kind !== 'file' && f.label !== 'Specialization');
+  const docs = R.filter((f) => f.kind === 'file');
+  const tP = tabOf('personal').label;
+  const tR = tabOf('professional').label;
+  return (
+    <div className="pf-card pf2">
+      <aside className="pf2-side">
+        <div className="pf2-band" aria-hidden="true" />
+        <span className="pf-av pf2-av" role="img" aria-label={`Profile photo of ${name}`}>{initials(name)}</span>
+        <h2 className="pf-name pf2-name">{name}</h2>
+        {!s.verified && <div className="pf-meta pf2-meta"><span className="pf-pill pf-pill--off">Not verified</span></div>}
+        <a className="btn pf-btn-p pf2-prev" href="#/profile/preview"><Icon name="eye" size={17} />Profile Preview</a>
+        {bio && (
+          <div className="pf2-about">
+            <div className="pf2-sec__h">
+              <Icon name="user" size={19} /><h2 id="pf2-bio">{bio.label}</h2>
+              <a className="pf2-edit" href="#/profile/edit" aria-label="Edit Profile"><Icon name="edit" size={15} />Edit</a>
+            </div>
+            <p className={isEmpty(bio.value) ? 'muted' : ''}>{isEmpty(bio.value) ? 'Not added' : bio.value}</p>
+            {pend(bio.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}
+          </div>
+        )}
+      </aside>
+      <div className="pf2-main">
+        <Sec id="pf-sec-personal" icon="user" title={tP}>
+          <div className="pf2-grid">{P.filter((f) => f.label !== BIO).map((f) => <Cell key={f.label} f={f} pend={pend(f.label)} />)}</div>
+        </Sec>
+        <Sec id="pf-sec-professional" icon="briefcase" title={tR}>
+          <div className="pf2-grid">{info.map((f) => <Cell key={f.label} f={f} pend={pend(f.label)} />)}</div>
+        </Sec>
+        {spec && (
+          <Sec id="pf2-spec" icon="target" title={spec.label}>
+            <Chips items={list(spec.value)} />
+            {pend(spec.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}
+          </Sec>
+        )}
+        {docs.length > 0 && (
+          <Sec id="pf2-docs" icon="file" title="Document Upload">
+            <div className="pf2-grid">
+              {docs.filter((f) => f.label !== INTRO).map((f) => (
+                <div key={f.label} className="pf2-cell">
+                  <div className="pf2-cell__l">{f.label}</div>
+                  <div className="pf2-cell__v"><FileValue value={f.value} ok="On file" />{pend(f.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}</div>
+                </div>
+              ))}
+            </div>
+            {docs.filter((f) => f.label === INTRO).map((f) => <div key={f.label} className="pf2-intro"><IntroVideo value={f.value} /></div>)}
+          </Sec>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -182,7 +240,6 @@ export default function ProfileOverview({ s, ui, ctx, editKey }) {
 
   return (
     <div className="pfx">
-      <ProfileHeader s={s} pick={pick} />
       {pending.length > 0 && (
         <div className="pf-note">
           <Icon name="info" size={16} />
@@ -194,11 +251,11 @@ export default function ProfileOverview({ s, ui, ctx, editKey }) {
 
       {editKey ? (
         <ProfileEdit sectionKey={editKey} s={s} ui={ui} ctx={ctx} />
-      ) : (
+      ) : PROFILE_GROUPS_N > 1 ? (
         <div className="pf-stack" role="tabpanel" id="pf-panel" aria-labelledby={`pf-tab-${group.key}`}>
           {group.sections.map((k) => <SectionCard key={k} k={k} s={s} ui={ui} ctx={ctx} pick={pick} />)}
         </div>
-      )}
+      ) : <ProfileView s={s} />}
     </div>
   );
 }
