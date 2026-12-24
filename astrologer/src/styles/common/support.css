@@ -319,3 +319,38 @@
 @keyframes sp-flash { 0%, 30% { background: color-mix(in srgb, var(--accent) 22%, transparent); } 100% { background: transparent; } }
 @keyframes sp-slide { from { transform: translateX(32px); opacity: .4; } to { transform: none; opacity: 1; } }
 @keyframes sp-pop { from { transform: translateY(8px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- New ticket form: accent header band, three section cards, footer that stays at the bottom ---------- */
+.tq .spx .modal--nt { width: min(680px, 100%); display: flex; flex-direction: column; border-radius: 20px; border: 1px solid var(--sp-line-strong); background: var(--sp-solid); }
+.tq .spx .modal--nt > form { display: flex; flex-direction: column; min-height: 0; }
+.tq .spx .modal--nt .m-head { align-items: center; padding: 16px 20px; background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 30%, var(--card)), color-mix(in srgb, var(--accent) 12%, var(--card))); border-bottom: 1px solid var(--sp-line); position: sticky; top: 0; z-index: 2; }
+.tq .spx .modal--nt .nt-title { display: flex; align-items: center; gap: 12px; }
+.tq .spx .modal--nt .nt-title h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--heading); }
+.tq .spx .modal--nt .nt-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--sp-solid); color: var(--heading); }
+.tq .spx .modal--nt .m-head .icon-btn { background: var(--sp-solid); border-radius: 50%; }
+.tq .spx .modal--nt .m-body { gap: 14px; padding: 16px 20px 4px; }
+.tq .spx .modal--nt .nt-sec { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px; border: 1px solid var(--sp-line); border-radius: 16px; background: var(--sp-solid); }
+.tq .spx .modal--nt .nt-sec__h { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--sp-accent-soft); color: var(--heading); font-size: 15px; font-weight: 700; }
+.tq .spx .modal--nt .nt-sec__h svg { width: 18px; height: 18px; flex: none; }
+.tq .spx .modal--nt .fld label.lbl, .tq .spx .modal--nt .fld .lbl--span { font-weight: 600; color: var(--sp-text); }
+.tq .spx .modal--nt .input, .tq .spx .modal--nt .select, .tq .spx .modal--nt .textarea { border-radius: 12px; height: 42px; min-height: 42px; }
+.tq .spx .modal--nt .textarea { height: auto; padding-top: 10px; padding-bottom: 10px; }
+.tq .spx .modal--nt .input:focus, .tq .spx .modal--nt .select:focus, .tq .spx .modal--nt .textarea:focus { border-color: var(--accent-border); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
+.tq .spx .modal--nt .fld.invalid .input, .tq .spx .modal--nt .fld.invalid .select, .tq .spx .modal--nt .fld.invalid .textarea { border-color: var(--sp-astro-fg); }
+.tq .spx .modal--nt .drop { border-radius: 12px; background: var(--sp-accent-soft); border-color: var(--sp-line-strong); }
+.tq .spx .modal--nt .m-foot { margin-top: 12px; padding: 14px 20px 16px; background: var(--sp-solid); z-index: 2; }
+.tq .spx .modal--nt .m-foot .btn { min-width: 120px; border-radius: 12px; }
+.tq .spx .modal--nt .success { padding: 0 0 8px; }
+.tq .spx .modal--nt .success .ok { margin: -28px auto 14px; width: 64px; height: 64px; box-shadow: 0 0 0 5px var(--sp-solid); }
+.tq .spx .modal--nt .success::before { content: ''; display: block; height: 64px; margin-bottom: 0; border-radius: 20px 20px 0 0; background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 30%, var(--card)), color-mix(in srgb, var(--accent) 12%, var(--card))); }
+.tq .spx .modal--nt .success h2 { color: var(--heading); font-size: 21px; font-weight: 700; }
+.tq .spx .modal--nt .success p { padding: 0 24px; }
+.tq .spx .modal--nt .success .tid { background: var(--sp-accent-soft); color: var(--heading); border-radius: 10px; }
+@media (max-width: 640px) {
+  .tq .spx .modal--nt { border-radius: 0; border: 0; }
+  .tq .spx .modal--nt .m-head { padding: 12px 14px; }
+  .tq .spx .modal--nt .m-body { padding: 12px 12px 4px; }
+  .tq .spx .modal--nt .nt-sec { padding: 12px; }
+  .tq .spx .modal--nt .m-foot { padding: 12px 14px 14px; }
+  .tq .spx .modal--nt .success::before { border-radius: 0; }
+}

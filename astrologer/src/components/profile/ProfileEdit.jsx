@@ -120,7 +120,72 @@ function ServicesVisibility({ s, ui, done }) {
   );
 }
 
+
+// One Edit Profile page for all profile information (#/profile/edit): Bio, Personal Information,
+// Professional Information, Specialization and Document Upload, saved together with one Save Changes.
+const KEYS = ['personal', 'professional'];
+const BIO = 'About Me / Bio';
+const SPEC = 'Specialization';
+function UnifiedForm({ s, ui }) {
+  const init = (k) => drafts[k] || Object.fromEntries(s.sections[k].fields.map((f) => [f.label, f.value]));
+  const vinit = (k) => drafts[`vis:${k}`] || Object.fromEntries(s.sections[k].fields.filter((f) => hasVisibility(k, f.label)).map((f) => [f.label, isVisible(s, k, f.label)]));
+  const [values, setValues] = useState(() => Object.fromEntries(KEYS.map((k) => [k, init(k)])));
+  const [vis, setVis] = useState(() => Object.fromEntries(KEYS.map((k) => [k, vinit(k)])));
+  const set = (k, label, v) => setValues((x) => { const n = { ...x, [k]: { ...x[k], [label]: v } }; drafts[k] = n[k]; return n; });
+  const setV = (k, label, v) => setVis((x) => { const n = { ...x, [k]: { ...x[k], [label]: v } }; drafts[`vis:${k}`] = n[k]; return n; });
+  const save = () => {
+    KEYS.forEach((k) => profileActions.saveSection(k, values[k], Object.fromEntries(Object.entries(vis[k]).map(([l, v]) => [visKey(k, l), v]))));
+    clearDrafts();
+    ui.toast('Profile saved');
+    navigate('/profile');
+  };
+  const cancel = () => { clearDrafts(); navigate('/profile'); };
+  let n = 0;
+  const field = (k, f) => {
+    const i = n++;
+    const on = f.label in vis[k];
+    return (
+      <div key={`${k}:${f.label}`} className={`pf-field${f.kind === 'long' ? ' pf-field--wide' : ''}${on ? ` pf-vcard${vis[k][f.label] ? '' : ' is-hidden'}` : ''}`}>
+        <label htmlFor={idOf(i)}>{f.label}{f.kind === 'locked' && <span className="muted"> · cannot be changed</span>}</label>
+        <FieldInput f={f} i={i} value={values[k][f.label]} onChange={(v) => set(k, f.label, v)} />
+        {on && <VisToggle name={f.label} on={vis[k][f.label]} onChange={(v) => setV(k, f.label, v)} />}
+      </div>
+    );
+  };
+  const P = s.sections.personal.fields;
+  const R = s.sections.professional.fields;
+  const groups = [
+    [BIO, 'personal', P.filter((f) => f.label === BIO)],
+    [tabOf('personal').label, 'personal', P.filter((f) => f.label !== BIO)],
+    [tabOf('professional').label, 'professional', R.filter((f) => f.kind !== 'file' && f.label !== SPEC)],
+    [SPEC, 'professional', R.filter((f) => f.label === SPEC)],
+    ['Document Upload', 'professional', R.filter((f) => f.kind === 'file')],
+  ].filter(([, , fs]) => fs.length);
+  return (
+    <>
+      {groups.map(([title, k, fs]) => (
+        <div key={title} className="pf-esec">
+          <h3 className="pf-subh">{title}</h3>
+          <div className="pf-form">{fs.map((f) => field(k, f))}</div>
+        </div>
+      ))}
+      <p className="muted sm pf-formnote">Some important changes need Platform Admin approval; until then users see the previously verified details.</p>
+      <div className="pf-actions">
+        <button type="button" className="btn btn-o" onClick={cancel}>Cancel</button>
+        <button type="button" className="btn pf-btn-p" onClick={save}>Save Changes</button>
+      </div>
+    </>
+  );
+}
+
 export default function ProfileEdit({ sectionKey, s, ui, ctx }) {
+  if (sectionKey === 'edit') {
+    return (
+      <section className="pf-card pf-uedit" aria-labelledby="pf-uedit-h">
+        <div className="pf-card__b"><h2 id="pf-uedit-h" className="sr">Edit Profile</h2><UnifiedForm s={s} ui={ui} /></div>
+      </section>
+    );
+  }
   const tab = tabOf(sectionKey);
   const section = s.sections[sectionKey];
   const done = () => { lastTab.key = sectionKey; navigate('/profile'); };

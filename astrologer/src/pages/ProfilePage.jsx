@@ -11,12 +11,14 @@ import { tabOf } from '@/components/profile/ProfileTabs.jsx';
 // Any other sub-path shows the profile (as in the reference).
 const sectionOf = (route) => {
   const k = route.parts[0];
+  // One Edit Profile page for all profile information: #/profile/edit (old #/profile/personal | professional open it too).
+  if (k === 'edit' || k === 'personal' || k === 'professional') return 'edit';
   return k && tabOf(k) ? k : null;
 };
 
 export function meta(route) {
   if (route.parts[0] === 'preview') return { title: 'Profile Preview', parent: '/profile' };
-  if (sectionOf(route)) return { title: 'Edit Profile', subtitle: 'Only this section is changed', parent: '/profile' };
+  if (sectionOf(route)) return { title: 'Edit Profile', parent: '/profile' };
   // Back goes to the Home dashboard.
   return { title: 'My Profile', parent: '/' };
 }
