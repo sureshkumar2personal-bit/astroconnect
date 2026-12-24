@@ -98,3 +98,32 @@ Files (`user/src/`): `pages/Home/Home.jsx`, `context/AppContext.jsx`, `pages/Tex
 Tested in the browser (demo data restored): open, send with a double tap (one question, one slot used), reload, Back, 390 px. `npm run build` passed. Not tested: a slot that expires while the page is open, a personal-question slot.
 
 Known limit: the sample slot has no transaction ID, so it shows "Not recorded".
+
+## 9. Update (2026-12-24): only remedies, renewals and text questions
+
+**Reason:** the user wants only these here, not support replies, answers to rate and similar rows. This replaces the order in section 2 and the answer row in section 6.
+
+1. Shown: remedies due today; a subscription ending within 7 days; a paid text question not asked yet; a question pack ending within 7 days. The last three show the days left.
+2. A subscription with auto-renew on is not shown, because it renews by itself.
+3. Removed from this section only: upcoming appointments, support replies, answers to rate and question correction requests.
+4. Kept as a rare extra: an appointment cancelled by the astrologer, because the new time or refund is chosen only here (section 5).
+5. Order: cancelled appointment, remedies, then whichever ends first.
+
+Files (`user/src/`): `pages/Home/Home.jsx`, `context/AppContext.jsx`.
+
+Tested on a separate copy of the demo data: a plan ending in 5 days, today and 9 days (not shown), auto-renew on (not shown); a pack ending in 2 and 10 days (not shown); each row opens its page; a cancelled appointment with the refund tapped twice (refunded once); 390 px. `npm run build` passed.
+
+## 10. Update (2026-12-24): always three rows
+
+**Reason:** the user strictly wants three rows. Section 9 could leave only one or two. This replaces its points 2 and 5, and "View all" in section 2.
+
+1. Fixed order: remedies, subscription, text question. A row with nothing due stays and opens its page: "No remedies due today", "No active subscription" (Explore), "No question waiting" (Ask New).
+2. A plan that is not ending soon shows its days left in a quiet grey label. With auto-renew on it shows "Renews in ... days".
+3. Two or more plans or questions share one row with the nearest days left. If paid slots and question packs are both waiting, the row opens to choose one, because they are on two pages.
+4. The heading number counts only what is due. Each question left in a pack counts.
+5. An appointment cancelled by the astrologer is a temporary extra row on top, until a new time or refund is chosen.
+6. An opened row still fills the section until it is closed.
+
+Files (`user/src/`): `pages/Home/Home.jsx`, `Home.css`.
+
+Tested on a separate copy of the demo data: nothing due, one and several of each kind, auto-renew, slot and pack together, cancelled and refunded, light and dark mode, 390 px. `npm run build` passed.

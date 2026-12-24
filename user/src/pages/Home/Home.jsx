@@ -8,7 +8,6 @@ import HeroWheel from "../../components/HeroWheel/HeroWheel";
 import { astrologyUpdates, panchang } from "./homeData";
 import { useInstant } from "../Instant/InstantContext";
 import { usePerkStore } from "../../data/perkStore";
-import { useTickets } from "../../data/supportStore";
 
 const PERK_NAMES = { 0: "Meenakshi Iyer", 1: "Arvind Nair", 3: "Karthik Subramanian" };
 import { rateOf, offersService } from "../../data/instantRates";
@@ -42,9 +41,9 @@ function AttentionItem({ item, open, onToggle }) {
         <span className="hm-att-main">
           <span className="hm-att-title">{item.label}</span>
           <span className="hm-att-sum">{item.summary}</span>
-          <span className="hm-att-due">{item.badge}</span>
+          {item.badge ? <span className={"hm-att-due" + (item.n ? "" : " hm-quiet")}>{item.badge}</span> : null}
         </span>
-        <span className={"hm-badge" + (item.urgent ? " hm-urgent" : "")}>{item.badge}</span>
+        {item.badge ? <span className={"hm-badge" + (item.urgent ? " hm-urgent" : item.n ? "" : " hm-quiet")}>{item.badge}</span> : null}
         <svg className={"hm-chev" + (item.direct ? " hm-chev-go" : "")} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
       </button>
       {open ? (
@@ -69,14 +68,13 @@ function AttentionItem({ item, open, onToggle }) {
             </div>
           ) : null}
           {item.choices && item.choices.length ? (
-            <div className="hm-times" role="group" aria-label="New times">
+            <div className="hm-times" role="group" aria-label={item.choicesLabel}>
               {item.choices.map((c) => (<button key={c.t} className="hm-link" onClick={c.go}>{c.label}</button>))}
             </div>
           ) : null}
           {item.cta ? (
             <div className="hm-att-acts">
               <button className="hm-act" onClick={item.go}>{item.cta}</button>
-              {item.go2 ? <button className="hm-link" onClick={item.go2}>{item.cta2}</button> : null}
             </div>
           ) : null}
         </div>
@@ -95,67 +93,59 @@ function Home() {
   const pan = panchang(now);
 
   const [openKey, setOpenKey] = useState(null);
-  const [allAtt, setAllAtt] = useState(false);
   const perks = usePerkStore();
-  const tickets = useTickets();
   const istDay = (t) => Math.floor((t + 19800000) / DAY_MS);
   const inDays = (t) => istDay(t) - istDay(now); // calendar days in IST (D-28)
   const left = (t) => { const d = inDays(t); return d <= 0 ? "Ends today" : d + (d === 1 ? " day left" : " days left"); };
   const dateOf = (t) => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
   const act = app.homeActions, rem = app.homeRemedies;
-  // rank: 0 starting within the hour, 1 cancelled by the astrologer, 2 correction asked, 3 appointment today, 4 today's remedies,
-  // 5 ends or starts within 2 days, 6 paid question to send, 7 support is waiting, 8 answer to rate, 9 later. Same rank: earliest first.
-  const soon = (t, rank) => (inDays(t) <= 2 ? 5 : rank);
-  const attention = [].concat(
-    app.homeUpcoming.map((u) => {
-      const mins = Math.ceil((u.start - now) / 60000), d = inDays(u.start), hour1 = mins <= 60;
-      return {
-        key: "ap" + u.id, icon: "cal", rank: hour1 ? 0 : d <= 0 ? 3 : soon(u.start, 9), due: u.start, urgent: hour1,
-        label: "Appointment with " + u.who, summary: u.dayText + ", " + u.timeText.split(" – ")[0],
-        badge: u.status === "In progress" || mins <= 0 ? "In progress" : hour1 ? "Starts in " + mins + " min" : d <= 0 ? "Today" : d === 1 ? "Tomorrow" : "In " + d + " days",
-        rows: [["Time", u.timeText], ["Duration", u.durText], ["Status", u.status]], cta: "View appointment", go: () => navigate("/appt/my?focus=act-" + u.id),
-      };
-    }),
-    act.cancelled.map((c) => ({
-      key: "cx" + c.id, icon: "cal", rank: 1, due: c.start, urgent: true, label: c.who + " cancelled your appointment", summary: "It was on " + c.dayText + ", " + c.timeText, badge: "Choose now",
-      text: (c.times.length ? "Choose a new time at no extra charge, or get" : "Get") + " a full refund of ₹" + c.price + " to your Wallet.", choices: c.times, cta: "Get full refund", go: c.refund,
-    })),
-    act.corrections.map((c) => ({
-      key: "co" + c.id, icon: "q", rank: 2, due: c.due, urgent: true, label: "Correct your question", summary: c.who + " asked you to change it", badge: left(c.due),
-      text: "With no reply by " + dateOf(c.due) + ", the question is cancelled" + (c.paid ? " and ₹" + c.paid + " is refunded to your Wallet." : "."), rows: [["Question", c.title]],
-      cta: "Replace question", go: c.go, cta2: "View question", go2: c.view,
-    })),
-    // One remedy due: shown here with its actions. Two or more: one row that opens the Remedies page with only those.
-    rem.length === 1 ? [{
-      key: "rm", icon: "rm", rank: 4, due: now, label: "Today's remedy", summary: rem[0].who + " · Day " + rem[0].dayN + " of " + rem[0].daysN, badge: "Due today", rem: rem[0],
-    }] : rem.length ? [{
-      key: "rm", icon: "rm", rank: 4, due: now, n: rem.length, label: rem.length + " remedies due today", summary: [...new Set(rem.map((m) => m.who))].join(", "), badge: "Due today", direct: () => navigate("/remedy?due=today"),
-    }] : [],
-    act.slots.map((x) => ({
-      key: "sl" + x.id, icon: "q", rank: soon(x.expiresAt, 6), due: x.expiresAt, label: "Submit your question", summary: "Paid Text Question · " + x.who, badge: left(x.expiresAt),
-      direct: x.go, // opens Purchased Slots with this slot expanded
-    })),
-    tickets.filter((t) => t.status === "Waiting for User").map((t) => ({
-      key: "tk" + t.id, icon: "q", rank: 7, due: t.updated || 0, label: "Reply to support", summary: t.subject, badge: "Waiting for you",
-      rows: [["Ticket", t.id]], cta: "Open ticket", go: () => navigate("/help/" + t.id),
-    })),
-    act.answers.map((x) => ({
-      key: "an" + x.id, icon: "q", rank: 8, due: 0, label: "Answer from " + x.who, summary: x.title, badge: "Not rated yet",
-      direct: x.go, // opens My Questions with this question expanded
-    })),
-    perks.subs.filter((x) => x.st === "Active" && x.e > now && x.e - now <= 7 * DAY_MS).map((x) => ({
-      key: "sub" + x.id, icon: "cal", rank: soon(x.e, 9), due: x.e, label: "Renew subscription", summary: x.tier + " · " + (PERK_NAMES[x.a] || "Astrologer"), badge: left(x.e),
-      rows: [["Ends on", dateOf(x.e)]], cta: "View my plans", go: () => navigate("/perks/plans?focus=" + x.id),
-    })),
-    perks.bought.filter((x) => x.kind === "q" && x.exp > now && x.tot - x.used > 0).map((x) => ({
-      key: "bn" + x.id, icon: "q", rank: soon(x.exp, 9), due: x.exp, label: "Use your benefit", summary: x.n + " · " + x.link, badge: x.tot - x.used + (x.tot - x.used === 1 ? " question left" : " questions left"),
-      rows: [["Expires", dateOf(x.exp)]], cta: "Ask your question", go: () => navigate("/perks/benefits?focus=" + x.id),
-    })),
-  ).sort((x, y) => x.rank - y.rank || x.due - y.due);
-  const attCount = attention.reduce((n, x) => n + (x.n || 1), 0); // each remedy counts
-  // Three rows, or all with View all. An opened row fills the section and hides the others until it is closed.
-  const opened = attention.find((x) => x.key === openKey);
-  const attShown = opened ? [opened] : allAtt ? attention : attention.slice(0, 3);
+  // Always three rows (user, 2026-12-24): remedies, subscription, text question. Several of one kind share its row; with nothing due the row is quiet.
+  // One rare extra on top: an appointment cancelled by the astrologer, because the new time or refund is chosen only here.
+  // n: how many the row adds to the number in the heading. direct: a tap opens the page at once.
+  const endsSoon = (t) => t - now <= 7 * DAY_MS;
+  const names = (list) => [...new Set(list)].join(", ");
+  const cancelled = act.cancelled.map((c) => ({
+    key: "cx" + c.id, icon: "cal", n: 1, urgent: true, label: c.who + " cancelled your appointment", summary: "It was on " + c.dayText + ", " + c.timeText, badge: "Choose now",
+    text: (c.times.length ? "Choose a new time at no extra charge, or get" : "Get") + " a full refund of ₹" + c.price + " to your Wallet.", choices: c.times, choicesLabel: "New times", cta: "Get full refund", go: c.refund,
+  }));
+
+  const remRow = { key: "rm", icon: "rm", n: rem.length, badge: "Due today",
+    ...(rem.length === 1 ? { label: "Today's remedy", summary: rem[0].who + " · Day " + rem[0].dayN + " of " + rem[0].daysN, rem: rem[0] }
+      : rem.length ? { label: rem.length + " remedies due today", summary: names(rem.map((m) => m.who)), direct: () => navigate("/remedy?due=today") }
+      : { label: "No remedies due today", summary: "See all your remedies", badge: "", direct: () => navigate("/remedy") }) };
+
+  // A plan with auto-renew on renews by itself, so it is never due.
+  const plans = perks.subs.filter((x) => x.st === "Active" && x.e > now).sort((x, y) => x.e - y.e);
+  const ending = plans.filter((x) => !x.auto && endsSoon(x.e)), plan = ending[0] || plans[0];
+  const planName = (x) => x.tier + " · " + (PERK_NAMES[x.a] || "Astrologer");
+  const renews = (t) => { const d = inDays(t); return d <= 0 ? "Renews today" : "Renews in " + d + (d === 1 ? " day" : " days"); };
+  const subRow = { key: "sub", icon: "cal", n: ending.length,
+    ...(ending.length > 1 ? { label: ending.length + " subscriptions to renew", summary: ending.map(planName).join(", "), badge: left(plan.e), direct: () => navigate("/perks/plans") }
+      : ending.length ? { label: "Renew subscription", summary: planName(plan), badge: left(plan.e), rows: [["Ends on", dateOf(plan.e)]], cta: "View my plans", go: () => navigate("/perks/plans?focus=" + plan.id) }
+      : plan ? { label: "Subscription", summary: planName(plan), badge: plan.auto ? renews(plan.e) : left(plan.e), direct: () => navigate("/perks/plans?focus=" + plan.id) }
+      : { label: "No active subscription", summary: "Find an astrologer", badge: "", direct: () => navigate("/explore") }) };
+
+  // Paid questions not asked yet: single slots, and question packs (each question counts). A pack is due in its last 7 days.
+  const packs = perks.bought.filter((x) => x.kind === "q" && x.exp > now && x.tot - x.used > 0).sort((x, y) => x.exp - y.exp);
+  const slots = act.slots.slice().sort((x, y) => x.expiresAt - y.expiresAt), duePacks = packs.filter((x) => endsSoon(x.exp));
+  const qN = slots.length + duePacks.reduce((n, x) => n + x.tot - x.used, 0), pack = packs[0];
+  const goSlots = () => navigate("/text/purchased"), goPacks = () => navigate("/perks/benefits");
+  const qRow = { key: "q", icon: "q", n: qN,
+    ...(slots.length === 1 && !duePacks.length ? { label: "Submit your question", summary: "Paid Text Question · " + slots[0].who, badge: left(slots[0].expiresAt), direct: slots[0].go } // opens Purchased Slots with this slot expanded
+      : !slots.length && packs.length && duePacks.length < 2 ? { label: "Use your benefit", summary: pack.n + " · " + pack.link, badge: left(pack.exp), rows: [["Questions left", pack.tot - pack.used], ["Expires", dateOf(pack.exp)]], cta: "Ask your question", go: () => navigate("/perks/benefits?focus=" + pack.id) }
+      : qN ? { label: qN + " questions to submit", summary: names(slots.map((x) => x.who).concat(duePacks.map((x) => x.link))), badge: left(Math.min(...slots.map((x) => x.expiresAt), ...duePacks.map((x) => x.exp))),
+        // Slots and packs are listed on two pages, so with both the user picks one.
+        ...(slots.length && duePacks.length ? { text: "Choose which one to use.", choicesLabel: "Your paid questions", choices: [
+          { t: "slots", label: "Paid Text Question · " + left(slots[0].expiresAt), go: slots.length === 1 ? slots[0].go : goSlots },
+          { t: "packs", label: (duePacks.length === 1 ? duePacks[0].n : "Question packs") + " · " + left(duePacks[0].exp), go: duePacks.length === 1 ? () => navigate("/perks/benefits?focus=" + duePacks[0].id) : goPacks },
+        ] } : { direct: slots.length ? goSlots : goPacks }) }
+      : { label: "No question waiting", summary: "Ask an astrologer", badge: "", direct: () => navigate("/text/new") }) };
+
+  const attention = cancelled.concat(remRow, subRow, qRow);
+  const attCount = attention.reduce((n, x) => n + x.n, 0);
+  // An opened row fills the section and hides the others until it is closed.
+  const opened = attention.find((x) => x.key === openKey && !x.direct);
+  const attShown = opened ? [opened] : attention;
 
   // ----- Get Guidance Your Way -----
   const svcGo = (name) => (app.services.find((v) => v.name === name) || {}).go || app.goServices;
@@ -210,15 +200,10 @@ function Home() {
   <section className="hm-sec">
     <div className="hm-att-top">
       <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Needs Your Attention{attCount ? <span className="hm-att-n" aria-label={attCount + (attCount === 1 ? " item" : " items")}>{attCount}</span> : null}</h2>
-      {attention.length > 3 ? <button className="hm-link" aria-expanded={allAtt} onClick={() => { setAllAtt(!allAtt); setOpenKey(null); }}>{allAtt ? "Show less" : "View all"}</button> : null}
     </div>
-    {attention.length ? (
-      <div className={"hm-att-list" + (opened ? " one" : "")}>
-        {attShown.map((x) => (<AttentionItem key={x.key} item={x} open={x === opened} onToggle={() => setOpenKey(x === opened ? null : x.key)} />))}
-      </div>
-    ) : (
-      <div className="hm-empty">You're all caught up. Nothing needs your attention right now.</div>
-    )}
+    <div className={"hm-att-list" + (opened ? " one" : "")}>
+      {attShown.map((x) => (<AttentionItem key={x.key} item={x} open={x === opened} onToggle={() => setOpenKey(x === opened ? null : x.key)} />))}
+    </div>
   </section>
   <section className="hm-sec">
     <div className="hm-sec-head">
