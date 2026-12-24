@@ -10,7 +10,9 @@
 // Prototype records for team review. Every total on the page is derived from these
 // records using the configured rules below; nothing is hard-coded.
 
-const NOW = new Date(2026, 10, 26, 18, 0).getTime();   // Thu 26 Nov 2026, 6:00 PM IST
+// Same "today" as the rest of the Astrologer App (TODAY in lib/textQuestions.js: Fri 20 Nov 2026, 12:00 PM IST),
+// so Home, Earnings & Wallet and Analytics all read one set of records for one date.
+const NOW = new Date(2026, 10, 20, 12, 0).getTime();
 const DAY = 86400000;
 const MIN_WITHDRAWAL = 500;
 const ASTRO = { name: 'Pt. Ramesh Iyer', id: 'AST-1042', initials: 'RI' };
@@ -119,7 +121,7 @@ for (let day = START; day <= NOW; day += DAY) {
 }
 
 // A few fixed appointment records so every settlement state is represented
-[[new Date(2026, 10, 21, 19, 15).getTime(), 1800, 45], [new Date(2026, 10, 23, 11, 40).getTime(), 2400, 60]].forEach(function (a) {
+[[new Date(2026, 10, 18, 19, 15).getTime(), 1800, 45], [new Date(2026, 10, 19, 11, 40).getTime(), 2400, 60]].forEach(function (a) {
   RAW.push({ kind: 'earn', svc: 'APT', rel: 'APT-' + (nAPT++), t: a[0], gross: a[1], info: a[2] + '-min video consultation · completed ' + fmtDT(a[0]) });
 });
 
@@ -167,7 +169,7 @@ const f = addWD(new Date(2026, 9, 14, 9, 45).getTime(), 'UPI', 'Failed', 0.8);
 if (f) { f.reason = 'UPI ID could not be credited by the bank'; }
 addWD(new Date(2026, 9, 19, 10, 5).getTime(), 'Bank', 'Completed', 0.85);
 addWD(new Date(2026, 10, 10, 16, 30).getTime(), 'Bank', 'Completed', 0.8);
-addWD(new Date(2026, 10, 25, 12, 10).getTime(), 'UPI', 'Processing', 0.6);
+addWD(new Date(2026, 10, 19, 12, 10).getTime(), 'UPI', 'Processing', 0.6);
 WDS.forEach(function (w) { RAW.push(w); });
 
 RAW.sort(function (a, b) { return b.t - a.t; });
@@ -313,4 +315,34 @@ function ringMarkPath(cx, cy, r, a0, a1) {
 }
 function pct(x) { return (Math.round(x * 1000) / 10).toFixed(1) + '%'; }
 
+// Net earnings (after commission; refunds are not earnings) between two times — the same rule as Service-wise Earnings.
+function netBetween(from, to) {
+  let n = 0; RAW.forEach(function (r) { if (r.kind === 'earn' && r.t >= from && r.t < to) n += r.net; }); return r2(n);
+}
+function change(cur, prev) { return prev ? Math.round(((cur - prev) / prev) * 100) : 0; }
+// Home Earnings Overview tiles and the header chip, all derived from RAW (no fixed amounts).
+function earningsSummary() {
+  const d0 = new Date(NOW); d0.setHours(0, 0, 0, 0); const today = d0.getTime();
+  const end = NOW + 1;
+  const wk = today - ((d0.getDay() + 6) % 7) * DAY;               // week starts Monday
+  const m0 = new Date(d0.getFullYear(), d0.getMonth(), 1).getTime();
+  const m1 = new Date(d0.getFullYear(), d0.getMonth() - 1, 1).getTime();
+  const m2 = new Date(d0.getFullYear(), d0.getMonth() - 2, 1).getTime();
+  const tile = function (label, cur, prev, versus) { return { label: label, amount: money(cur), value: cur, change: change(cur, prev), versus: versus }; };
+  return {
+    today: tile('Today’s Earnings', netBetween(today, end), netBetween(today - DAY, today), 'yesterday'),
+    week: tile('This Week', netBetween(wk, end), netBetween(wk - 7 * DAY, wk), 'last week'),
+    month: tile('This Month', netBetween(m0, end), netBetween(m1, m0), 'last month'),
+    lastMonth: tile('Last Month', netBetween(m1, m0), netBetween(m2, m1), MONTH_FULL[new Date(m2).getMonth()]),
+  };
+}
+// Earning records in the transaction shape Analytics reads (gross before commission, AD-145).
+function analyticsTx() {
+  return RAW.filter(function (r) { return r.kind === 'earn'; }).map(function (r) {
+    const d = new Date(r.t); const p = function (x) { return String(x).padStart(2, '0'); };
+    return { id: r.id, svc: SVC[r.svc].short, ref: r.rel, user: r.user, g: r.gross,
+      at: d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) };
+  });
+}
+export { netBetween, earningsSummary, analyticsTx };
 export { NOW, DAY, MIN_WITHDRAWAL, ASTRO, MAX_UPI, SERVICES, SVC, RAW, r2, money, fmtDT, fmtD, monthKey, monthLabel, nextRelease, addWorkingDays, buildPdf, PILL, ALL_STATUSES, SERVICE_FILTERS, THIS_M, availableFrom, maskAcct, maskUpi, methodLabel, loadPayout, storePayout, BANK_EMPTY, UPI_EMPTY, validateBank, validateUpi, txFor, isCredit, txAmount, pieSlicePath, ringSlicePath, ringMarkPath, pct };

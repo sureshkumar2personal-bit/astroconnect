@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import Icon from '@/components/ui/Icon.jsx';
 import { navigate } from '@/lib/router.js';
-import { PendingTag } from '@/components/ui/sectionKit.jsx';
 import ProfileTabs, { PROFILE_GROUPS, groupOf, lastTab, tabOf } from './ProfileTabs.jsx';
 const PROFILE_GROUPS_N = PROFILE_GROUPS.length;
 import ProfileEdit, { clearDrafts } from './ProfileEdit.jsx';
 import VerificationCard from './VerificationCard.jsx';
+import ProfilePhoto from './ProfilePhoto.jsx';
+import { FIELD_NAME } from './ProfileEdit.jsx';
 
 // My Profile (reference "AstroConnect – Astrologer My Profile"), themed Royal Burgundy + Champagne Gold.
 // Header (identity, completion — AD-86, Profile Preview), three grouped tabs, and one card per
@@ -14,7 +15,6 @@ const EMPTY = '—';
 const isEmpty = (v) => !v || v.trim() === '' || v === EMPTY;
 const list = (v) => (isEmpty(v) ? [] : v.split(',').map((x) => x.trim()).filter(Boolean));
 export const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'A';
-const INTRO = 'Introduction Video (optional)';
 
 /** Availability chip from the shared availability state (AD-04 – AD-08). */
 export function availabilityChip(a, online = 'Online') {
@@ -70,17 +70,6 @@ function Chips({ items, alt }) {
   return <span className="pf-chips">{items.map((t) => <span key={t} className={`pf-chip${alt ? ' pf-chip--alt' : ''}`}>{t}</span>)}</span>;
 }
 
-function IntroVideo({ value }) {
-  if (!isEmpty(value)) return <FileValue value={value} />;
-  return (
-    <div className="pf-drop">
-      <span className="pf-drop__ic"><Icon name="live" size={22} stroke={1.7} /></span>
-      <div className="pf-drop__t"><b>Introduction video · optional</b><span className="muted sm">A short introduction helps visitors get to know you before a consultation.</span></div>
-      <button type="button" className="btn btn-o sm" onClick={() => navigate('/profile/edit')}><Icon name="paperclip" size={15} />Upload video</button>
-    </div>
-  );
-}
-
 function SectionView({ k, s, ui, ctx, pick }) {
   const pend = (label) => label in s.pending;
   const fields = s.sections[k]?.fields || [];
@@ -101,9 +90,7 @@ function SectionView({ k, s, ui, ctx, pick }) {
             <ul className="pf-docs">
               {docs.map((f) => (
                 <li key={f.label} className="pf-docs__i">
-                  {f.label === INTRO ? <IntroVideo value={f.value} /> : (
-                    <><span className="pf-docs__l">{f.label}</span><FileValue value={f.value} ok="On file" />{pend(f.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}</>
-                  )}
+                  <span className="pf-docs__l">{FIELD_NAME[f.label] || f.label}</span><FileValue value={f.value} />{pend(f.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}
                 </li>
               ))}
             </ul>
@@ -139,7 +126,7 @@ const BIO = 'About Me / Bio';
 function Cell({ f, pend }) {
   return (
     <div className="pf2-cell">
-      <div className="pf2-cell__l">{f.label}</div>
+      <div className="pf2-cell__l">{f.kind === 'location' ? 'Location' : FIELD_NAME[f.label] || f.label}</div>
       <div className="pf2-cell__v">
         {f.kind === 'file' ? <FileValue value={f.value} /> : <span className={isEmpty(f.value) ? 'muted' : 'pf-val'}>{isEmpty(f.value) ? 'Not added' : f.value}</span>}
         {pend && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}
@@ -159,7 +146,7 @@ function Sec({ id, icon, title, edit, children }) {
     </section>
   );
 }
-function ProfileView({ s }) {
+function ProfileView({ s, ui }) {
   const pend = (label) => label in s.pending;
   const P = s.sections.personal.fields;
   const R = s.sections.professional.fields;
@@ -174,7 +161,7 @@ function ProfileView({ s }) {
     <div className="pf-card pf2">
       <aside className="pf2-side">
         <div className="pf2-band" aria-hidden="true" />
-        <span className="pf-av pf2-av" role="img" aria-label={`Profile photo of ${name}`}>{initials(name)}</span>
+        <ProfilePhoto s={s} ui={ui} name={name} text={initials(name)} />
         <h2 className="pf-name pf2-name">{name}</h2>
         {!s.verified && <div className="pf-meta pf2-meta"><span className="pf-pill pf-pill--off">Not verified</span></div>}
         <a className="btn pf-btn-p pf2-prev" href="#/profile/preview"><Icon name="eye" size={17} />Profile Preview</a>
@@ -191,7 +178,7 @@ function ProfileView({ s }) {
       </aside>
       <div className="pf2-main">
         <Sec id="pf-sec-personal" icon="user" title={tP}>
-          <div className="pf2-grid">{P.filter((f) => f.label !== BIO).map((f) => <Cell key={f.label} f={f} pend={pend(f.label)} />)}</div>
+          <div className="pf2-grid">{P.filter((f) => f.label !== BIO && f.kind !== 'photo').map((f) => <Cell key={f.label} f={f} pend={pend(f.label)} />)}</div>
         </Sec>
         <Sec id="pf-sec-professional" icon="briefcase" title={tR}>
           <div className="pf2-grid">{info.map((f) => <Cell key={f.label} f={f} pend={pend(f.label)} />)}</div>
@@ -205,14 +192,16 @@ function ProfileView({ s }) {
         {docs.length > 0 && (
           <Sec id="pf2-docs" icon="file" title="Document Upload">
             <div className="pf2-grid">
-              {docs.filter((f) => f.label !== INTRO).map((f) => (
+              {docs.map((f) => (
                 <div key={f.label} className="pf2-cell">
-                  <div className="pf2-cell__l">{f.label}</div>
-                  <div className="pf2-cell__v"><FileValue value={f.value} ok="On file" />{pend(f.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}</div>
+                  <div className="pf2-cell__l">{FIELD_NAME[f.label] || f.label}</div>
+                  <div className="pf2-cell__v">
+                    <span className={isEmpty(f.value) ? 'muted' : 'pf-val'}>{isEmpty(f.value) ? 'Not uploaded' : f.value}</span>
+                    {pend(f.label) && <span className="pf-pill pf-pill--warn pf-await">Awaiting approval</span>}
+                  </div>
                 </div>
               ))}
             </div>
-            {docs.filter((f) => f.label === INTRO).map((f) => <div key={f.label} className="pf2-intro"><IntroVideo value={f.value} /></div>)}
           </Sec>
         )}
       </div>
@@ -235,18 +224,10 @@ export default function ProfileOverview({ s, ui, ctx, editKey }) {
     if (editKey) navigate('/profile');
     else setViewTab(key);
   };
-  const pending = Object.keys(s.pending);
   const group = groupOf(current);
 
   return (
     <div className="pfx">
-      {pending.length > 0 && (
-        <div className="pf-note">
-          <Icon name="info" size={16} />
-          <span>Waiting for Platform Admin approval: {pending.join(', ')}. Users still see your previously verified details.{' '}
-            <PendingTag id="AP-04-02 which changes need approval" /></span>
-        </div>
-      )}
       <ProfileTabs current={current} onPick={pick} />
 
       {editKey ? (
@@ -255,7 +236,7 @@ export default function ProfileOverview({ s, ui, ctx, editKey }) {
         <div className="pf-stack" role="tabpanel" id="pf-panel" aria-labelledby={`pf-tab-${group.key}`}>
           {group.sections.map((k) => <SectionCard key={k} k={k} s={s} ui={ui} ctx={ctx} pick={pick} />)}
         </div>
-      ) : <ProfileView s={s} />}
+      ) : <ProfileView s={s} ui={ui} />}
     </div>
   );
 }

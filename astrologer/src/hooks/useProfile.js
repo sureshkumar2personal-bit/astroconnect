@@ -46,7 +46,7 @@ const filled = (v) => !!v && v.trim() !== '' && v !== EMPTY;
 
 /** Profile completion indicator (AD-86): share of filled fields across the information sections. */
 export function completion(s) {
-  const all = Object.values(s.sections).flatMap((sec) => sec.fields);
+  const all = Object.values(s.sections).flatMap((sec) => sec.fields).filter((x) => x.kind !== 'photo');
   return Math.round((all.filter((x) => filled(x.value)).length / all.length) * 100);
 }
 
@@ -76,6 +76,8 @@ export const profileActions = {
     });
     persist();
   },
+  /** Profile photo (AD-80): a data URL, or '—' to remove it (initials are shown). Not an approval field. */
+  setPhoto(dataUrl) { profileActions.saveSection('personal', { 'Profile Photo': dataUrl || EMPTY }); },
   /** Save visibility choices: { [`${section}:${label}`]: boolean }. */
   saveVisibility(vis) {
     const next = { ...profileStore.get().visibility, ...vis };
@@ -93,3 +95,6 @@ export const profileActions = {
 export default function useProfile() {
   return useStore(profileStore);
 }
+
+/** The saved profile photo (data URL) or '' when none. */
+export const photoOf = (s) => { const v = fieldOf(s, 'personal', 'Profile Photo')?.value; return v && v !== EMPTY ? v : ''; };

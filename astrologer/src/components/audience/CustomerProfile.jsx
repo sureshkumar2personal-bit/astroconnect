@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ACTIVITY_SINCE, LAST_LABEL } from '@/data/mockAudience.js';
+import { ACTIVITY_SINCE } from '@/data/mockAudience.js';
 import { subsOf, termOf } from '@/hooks/useAudience.js';
 import { Avatar, FollowBadge, Ic, TierBadge, blockLabel, fmtD } from './CustomerCard.jsx';
 
@@ -23,26 +23,29 @@ const IC = {
   pulse: 'M3 12h4l3-7 4 14 3-7h4',
   layers: 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5',
 };
-const FACT_IC = [IC.cal, IC.users, IC.clock, IC.crown];
-const INFO_IC = [IC.user, IC.id, IC.cal, IC.users, IC.pulse];
 const Sv = ({ d, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>;
 
-function BlockPanel({ b }) {
-  const decided = b.s === 'Approved' || b.s === 'Rejected';
-  const steps = [['Submitted', 'done'], ['Under review', decided ? 'done' : b.s !== 'Requested' ? 'cur' : ''], [b.s === 'Approved' ? 'Approved' : b.s === 'Rejected' ? 'Declined' : 'Admin decision', decided ? 'done' : '']];
-  const note = {
-    Requested: 'Your request has reached Platform Admin and is waiting to be picked up for review.',
-    'Under review': 'Platform Admin is reviewing this request. You’ll be notified in Help & Support when a decision is made.',
-    Approved: `Platform Admin approved this request${b.dec ? ` on ${fmtD(b.dec)}` : ''}.`,
-    Rejected: `Platform Admin reviewed and declined this request${b.dec ? ` on ${fmtD(b.dec)}` : ''}. You can follow up in Help & Support.`,
-  }[b.s];
+// ⋮ menu: Block / Unblock. Both send a request to Platform Admin through Help & Support (AD-161);
+// the astrologer never blocks or unblocks directly.
+function BlockMenu({ canBlock, canUnblock, href }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const off = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const item = (label, on) => (on
+    ? <a role="menuitem" href={href} onClick={() => setOpen(false)}>{label}</a>
+    : <span role="menuitem" aria-disabled="true" className="is-off">{label}</span>);
   return (
-    <div className={`au-blkp${b.s === 'Approved' ? ' is-ok' : b.s === 'Rejected' ? ' is-no' : ''}`}>
-      <div className="au-blkp__h"><Ic n="flag" size={15} /><div><b>Block request · {b.s}</b><small>Submitted {fmtD(b.at)} via Help &amp; Support{b.ref ? ` · Ref ${b.ref}` : ''}</small></div></div>
-      <ol className="au-steps" aria-label="Review progress">{steps.map(([l, c]) => <li key={l} className={c}><i />{l}</li>)}</ol>
-      {b.reason && <p><b>Reason:</b> {b.reason}</p>}
-      <p>{note}</p>
-      <p className="au-blkp__rule">Only Platform Admin can approve or reject block requests. <a href="#/support">View in Help &amp; Support</a></p>
+    <div className="au-kebab" ref={ref}>
+      <button type="button" className="au-kebab__btn" aria-label="More options" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
+      </button>
+      {open && <div className="au-kebab__menu" role="menu">{item('Block', canBlock)}{item('Unblock', canUnblock)}</div>}
     </div>
   );
 }
@@ -63,72 +66,33 @@ export default function CustomerProfile({ u }) {
     g.items.push({ k, t, d, when: `${dayMon(date)} · ${time}` });
   });
   const term = cur && cur.status === 'Active' ? termOf(cur) : null;
-  const info = [
-    ['Customer name', u.name, ''],
-    ['User ID', u.uid, ''],
-    ['Customer since', fmtD(u.since), ''],
-    ['Current follow status', u.follow ? 'Following' : 'Not following', u.follow ? `Since ${fmtD(u.since)}` : u.unf ? `Unfollowed ${fmtD(u.unf)}` : 'Has never followed you'],
-    ['Last activity', fmtD(u.last), LAST_LABEL[u.lastType] || ''],
-  ];
   // A block request with full details, or the existing request note for a customer without them.
   const block = u.block || null;
 
   const tierCls = cur ? ` t-${cur.tier.toLowerCase()}` : '';
-  const facts = [
-    ['Customer since', fmtD(u.since), ''],
-    ['Follow status', u.follow ? 'Following' : 'Not following', info[3][2]],
-    ['Last activity', fmtD(u.last), LAST_LABEL[u.lastType] || ''],
-    ['Current plan', cur ? cur.plan : u.sub || 'No subscription', cur ? cur.status : ''],
-  ];
+
+  const req = `#/support/new/Audience%2FCustomers/${encodeURIComponent(u.uid)}`;
+  // Blocked = an approved block request or an existing block note. An open request disables both actions.
+  const isBlocked = (block && block.s === 'Approved') || (!block && !!u.blocked);
+  const open = block && (block.s === 'Requested' || block.s === 'Under review');
 
   return (
-    <div className={`au-prof au-prof--page${tierCls}`}>
-      <div className="au-hero">
-        <header className="au-ph">
-          <Avatar u={u} large />
-          <div className="au-ph__id">
-            <h2 className="au-prof__name">{u.name}</h2>
-            <div className="au-prof__uid">{u.uid} · Customer since {fmtD(u.since)}</div>
-            <div className="au-prof__badges">
-              <FollowBadge u={u} /><TierBadge u={u} />
-              {block && <span className={`au-blk${block.s === 'Approved' ? ' is-ok' : ''}`}><Ic n="flag" size={11} />{blockLabel(block)}</span>}
-            </div>
+    <div className={`au-prof au-prof--page au-prof--v3${tierCls}`}>
+      <header className="au-ph">
+        <Avatar u={u} large />
+        <div className="au-ph__id">
+          <h2 className="au-prof__name">{u.name}</h2>
+          <div className="au-prof__uid">{u.uid}</div>
+          <div className="au-prof__badges">
+            <FollowBadge u={u} /><TierBadge u={u} />
+            {block && <span className={`au-blk${block.s === 'Approved' ? ' is-ok' : ''}`}><Ic n="flag" size={11} />{blockLabel(block)}</span>}
           </div>
-          {!block && !u.blocked && (
-            <div className="au-ph__act">
-              <a className="au-btn au-btn--danger" href={`#/support/new/Audience%2FCustomers/${encodeURIComponent(u.uid)}`}
-                title="You can't block a user directly. Send a request and Platform Admin will review it. Admin makes the final decision.">
-                <Ic n="flag" size={14} />Request to block this user
-              </a>
-            </div>
-          )}
-        </header>
-        <dl className="au-facts">
-          {facts.map(([k, v, sub], i) => (
-            <div key={k} className={i === 3 && cur && cur.status !== 'Active' ? 'is-bad' : ''}>
-              <span className="au-fic"><Sv d={FACT_IC[i]} size={22} /></span>
-              <div><dt>{k}</dt><dd>{v}{sub && <small>{sub}</small>}</dd></div>
-            </div>
-          ))}
-        </dl>
-      </div>
-      {!block && !u.blocked && (
-        <p className="au-ph__note"><Ic n="flag" size={12} /><span><b>Concerned about this customer?</b> You can't block a user directly. Send a request and Platform Admin will review it. Admin makes the final decision.</span></p>
-      )}
-
-      {block && <BlockPanel b={block} />}
-      {!block && u.blocked && <p className="au-blkp">{u.blocked}</p>}
+        </div>
+        <BlockMenu canBlock={!isBlocked && !open} canUnblock={isBlocked && !open} href={req} />
+      </header>
 
       <div className="au-prof__grid">
         <aside className="au-prof__side">
-          <section className="au-ps au-ps--info">
-            <h3><Sv d={IC.user} size={20} /><span className="au-ps__t">Customer information</span></h3>
-            <dl className="au-kv au-kv--list">{info.map(([k, v, sub], i) => (
-              <div key={k}><span className="au-fic au-fic--sm"><Sv d={INFO_IC[i]} size={17} /></span><dt>{k}</dt><dd>{v}{sub && <small>{sub}</small>}</dd></div>
-            ))}</dl>
-            <p className="au-ps__note"><Ic n="info" size={14} />Birth details only where the user has given consent.</p>
-          </section>
-
           <section className="au-ps au-ps--sub">
             <h3><Sv d={IC.layers} size={20} /><span className="au-ps__t">Subscription details</span></h3>
             {cur ? (
