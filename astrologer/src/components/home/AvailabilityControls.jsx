@@ -2,7 +2,7 @@ import Icon from '@/components/ui/Icon.jsx';
 import { fmtDate } from '@/lib/format.js';
 import { hasActiveSession } from '@/hooks/useCalls.js';
 import { serviceMessage } from '@/hooks/useAvailability.js';
-import PlannedUnavailability from './PlannedUnavailability.jsx';
+import PlannedUnavailability, { puDatesOf } from './PlannedUnavailability.jsx';
 import { DND_MESSAGE } from './DndBanner.jsx';
 
 // Instant Call / Instant Chat / DND: icon + label above a small slider (ON = gold; DND ON = violet).
@@ -61,8 +61,9 @@ export default function AvailabilityControls({ a, ui }) {
         onCancelPeriod={() => { a.setPlanned(null); close(); ui.toast('Planned Unavailability cancelled'); }} />
     ),
   });
-  const plannedTitle = a.pu
-    ? `Planned Unavailability · ${fmtDate(new Date(`${a.pu.start}T00:00`))}${a.pu.startTime ? ` ${a.pu.startTime}` : ''} – ${fmtDate(new Date(`${a.pu.end}T00:00`))}${a.pu.endTime ? ` ${a.pu.endTime}` : ''}${a.pu.startTime ? '' : ' (all day)'}`
+  const puDates = puDatesOf(a.pu);
+  const plannedTitle = puDates.length
+    ? `Planned Unavailability · ${puDates.map((d) => fmtDate(new Date(`${d}T00:00`))).join(', ')}`
     : 'Planned Unavailability';
   const tip = (base, sub) => (sub ? `${base} — ${sub}` : base);
 
@@ -72,7 +73,7 @@ export default function AvailabilityControls({ a, ui }) {
       <PillSwitch label="Instant Chat" short="Chat" icon="chat" on={a.chat} onClick={toggleService('chat')} disabled={a.dnd} title={tip('Instant Chat', a.chatSub)} />
       <PillSwitch label="DND" text="DND Mode" short="DND" icon="moon" on={a.dnd} onClick={toggleDnd} dnd title="DND (Do Not Disturb)" />
       <span className="ac-topbar__rule" aria-hidden="true" />
-      <button type="button" className={`ac-topbar__planned${a.pu ? ' is-set' : ''}`} onClick={openPlanned}
+      <button type="button" className={`ac-topbar__planned${puDates.length ? ' is-set' : ''}`} onClick={openPlanned}
         aria-label={plannedTitle} title={plannedTitle}>
         <Icon name="calendarPlus" size={18} />
         <span className="ac-topbar__planned-label">Planned unavailability</span>

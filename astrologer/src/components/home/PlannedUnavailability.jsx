@@ -6,26 +6,36 @@ import { TODAY, isoDay } from '@/lib/format.js';
 // Planned Unavailability dialog (AD-09): same effect as DND for a future period; profile hidden and
 // no new bookings. Confirmed appointments stay valid; closing a date with bookings is a separate
 // appointment workflow. Maximum length / notice period: AP-01-15.
-// A period is { start, end } dates (YYYY-MM-DD) with optional { startTime, endTime } (HH:MM).
-// No times = All day (also how periods saved before times existed are read). One day or several consecutive days.
+// Saved value: { dates: [YYYY-MM-DD, …] } (whole days).
+// Dates are picked week by week from today up to 90 days ahead. Older { start, end } ranges are read as a list.
+const RANGE = 90;
+const WEEK = 7;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+export const puDatesOf = (pu) => {
+  if (!pu) return [];
+  if (Array.isArray(pu.dates)) return pu.dates;
+  if (!pu.start) return [];
+  const out = []; const end = pu.end || pu.start;
+  for (let d = new Date(`${pu.start}T00:00`); isoDay(d) <= end; d = addDays(d, 1)) out.push(isoDay(d));
+  return out;
+};
+
 export default function PlannedUnavailability({ pu, onSave, onCancelPeriod, onClose }) {
-  const today = isoDay(TODAY);
-  const [start, setStart] = useState(pu?.start || '2026-12-10');
-  const [end, setEnd] = useState(pu?.end || pu?.start || '2026-12-19');
-  const [allDay, setAllDay] = useState(!pu?.startTime);
-  const [startTime, setStartTime] = useState(pu?.startTime || '09:00');
-  const [endTime, setEndTime] = useState(pu?.endTime || '18:00');
+  const today = new Date(TODAY); today.setHours(0, 0, 0, 0);
+  const [picked, setPicked] = useState(() => new Set(puDatesOf(pu)));
+  const [week, setWeek] = useState(0);
   const [err, setErr] = useState('');
-  const edit = (set) => (e) => { setErr(''); set(e.target.value); };
+  const lastWeek = Math.ceil(RANGE / WEEK) - 1;
+  const first = week * WEEK;
+  const days = Array.from({ length: Math.min(WEEK, RANGE - first) }, (_, i) => addDays(today, first + i));
+  const fmt = (d, o) => d.toLocaleDateString('en-IN', o);
+  const toggle = (iso) => { setErr(''); setPicked((p) => { const n = new Set(p); if (n.has(iso)) n.delete(iso); else n.add(iso); return n; }); };
   const save = () => {
-    if (!start || !end) return setErr('Choose the From and To dates.');
-    if (start < today) return setErr('The From date cannot be in the past.');
-    if (!allDay && (!startTime || !endTime)) return setErr('Choose the From and To times, or tick All day.');
-    const from = `${start}T${allDay ? '00:00' : startTime}`;
-    const to = `${end}T${allDay ? '23:59' : endTime}`;
-    if (to <= from) return setErr('The end date and time must be after the start.');
+    const lo = isoDay(today); const hi = isoDay(addDays(today, RANGE - 1));
+    const dates = [...picked].filter((d) => d >= lo && d <= hi).sort();
+    if (!dates.length) return setErr('Tick at least one date you are unavailable.');
     if (hasActiveSession()) return setErr('Finish your ongoing Call/Chat first.');
-    onSave(allDay ? { start, end } : { start, end, startTime, endTime });
+    onSave({ dates });
   };
   return (
     <>
@@ -34,21 +44,32 @@ export default function PlannedUnavailability({ pu, onSave, onCancelPeriod, onCl
         Confirmed appointments remain valid; closing a date with bookings is a separate{' '}
         <a href="#/work/appointments/calendar" onClick={onClose}>appointment workflow</a>.
       </p>
-      <div className="form">
-        <label className="check pu-allday"><input type="checkbox" checked={allDay} onChange={(e) => { setErr(''); setAllDay(e.target.checked); }} /> All day</label>
-        <div className="grid2">
-          <label><span className="req">From Date</span><input type="date" value={start} min={today} onChange={(e) => { setErr(''); setStart(e.target.value); if (end < e.target.value) setEnd(e.target.value); }} /></label>
-          {!allDay && <label><span className="req">From Time</span><input type="time" value={startTime} onChange={edit(setStartTime)} /></label>}
-          <label><span className="req">To Date</span><input type="date" value={end} min={start || today} onChange={edit(setEnd)} /></label>
-          {!allDay && <label><span className="req">To Time</span><input type="time" value={endTime} onChange={edit(setEndTime)} /></label>}
+      <div className="form pu-form">
+        <div className="pu-week">
+          <div className="pu-week__nav">
+            <button type="button" className="pu-week__arr" aria-label="Previous 7 days" disabled={week === 0} onClick={() => setWeek((w) => w - 1)}>‹</button>
+            <strong>{fmt(days[0], { day: 'numeric', month: 'short' })} – {fmt(days[days.length - 1], { day: 'numeric', month: 'short', year: 'numeric' })}</strong>
+            <button type="button" className="pu-week__arr" aria-label="Next 7 days" disabled={week >= lastWeek} onClick={() => setWeek((w) => w + 1)}>›</button>
+          </div>
+          {days.map((d) => {
+            const iso = isoDay(d); const off = picked.has(iso);
+            return (
+              <label key={iso} className={`pu-day${off ? ' is-off' : ''}`}>
+                <input type="checkbox" checked={off} onChange={() => toggle(iso)} />
+                <span className="pu-day__d">{fmt(d, { weekday: 'long' })}<small>{fmt(d, { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
+                <span className="pu-day__s">{off ? 'Unavailable' : 'Available'}</span>
+              </label>
+            );
+          })}
         </div>
+        <span className="pu-week__count">{picked.size} date{picked.size === 1 ? '' : 's'} marked Unavailable</span>
         <span className="muted sm">Maximum length and notice period: <PendingTag id="AP-01-15" /></span>
         <p className="warn-t sm" role="alert">{err}</p>
       </div>
       <div className="actions">
-        {pu?.start && <button type="button" className="btn btn-o danger" onClick={onCancelPeriod}>Cancel period</button>}
+        {puDatesOf(pu).length > 0 && <button type="button" className="btn btn-o danger" onClick={onCancelPeriod}>Cancel period</button>}
         <button type="button" className="btn btn-o" onClick={onClose}>Close</button>
-        <button type="button" className="btn btn-p" onClick={save}>{pu?.start ? 'Save changes' : 'Set period'}</button>
+        <button type="button" className="btn btn-p" onClick={save}>{puDatesOf(pu).length ? 'Save changes' : 'Set period'}</button>
       </div>
     </>
   );

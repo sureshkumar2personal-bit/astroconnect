@@ -1958,3 +1958,35 @@
 @container aupanel (max-width: 300px) {
   .tq .au .au-page-prof .au-facts { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- User Profile v3: header + three sections (Subscription Details | History, Activity below) ---------- */
+.tq .au .au-page-prof .au-prof--v3 { gap: 14px; }
+.tq .au .au-page-prof .au-prof--v3 .au-ph { position: relative; padding: 18px 64px 18px 24px; border-radius: 18px; border-bottom: 1px solid var(--au-hair); gap: 14px 22px; }
+.tq .au .au-page-prof .au-prof--v3 .au-av--lg { width: 72px; height: 72px; font-size: 26px; }
+.tq .au .au-page-prof .au-prof--v3 .au-ph__id { padding-left: 22px; }
+.tq .au .au-page-prof .au-prof--v3 .au-prof__name { font-size: 26px; }
+.tq .au .au-page-prof .au-prof--v3 .au-prof__uid { margin: 2px 0 8px; font-size: 14px; }
+.tq .au .au-kebab { position: absolute; top: 12px; right: 12px; }
+.tq .au .au-kebab__btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--au-hair); background: var(--card); color: var(--heading); display: grid; place-items: center; cursor: pointer; }
+.tq .au .au-kebab__btn:hover, .tq .au .au-kebab__btn[aria-expanded='true'] { border-color: var(--accent-border); }
+.tq .au .au-kebab__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tq .au .au-kebab__menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 140px; padding: 6px; display: flex; flex-direction: column;
+  background: var(--card); border: 1px solid var(--au-hair); border-radius: 12px; box-shadow: 0 10px 26px rgba(0, 0, 0, .18); }
+.tq .au .au-kebab__menu > * { padding: 9px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--heading); text-decoration: none; }
+.tq .au .au-kebab__menu a:hover, .tq .au .au-kebab__menu a:focus-visible { background: var(--chip); outline: none; }
+.tq .au .au-kebab__menu .is-off { opacity: .45; cursor: not-allowed; }
+.tq .au .au-page-prof .au-prof--v3 .au-prof__grid { gap: 14px; }
+.tq .au .au-page-prof .au-prof--v3 .au-prof__side, .tq .au .au-page-prof .au-prof--v3 .au-prof__main { display: contents; }
+.tq .au .au-page-prof .au-prof--v3 .au-ps { padding: 14px 18px 16px; border-radius: 16px; }
+.tq .au .au-page-prof .au-prof--v3 .au-ps h3 { font-size: 17px; }
+@container aupanel (min-width: 900px) {
+  .tq .au .au-page-prof .au-prof--v3 .au-prof__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .tq .au .au-page-prof .au-prof--v3 .au-ps--act { grid-column: 1 / -1; }
+  .tq .au .au-page-prof .au-prof--v3 .au-ps--sub, .tq .au .au-page-prof .au-prof--v3 .au-ps--hist { align-self: stretch; }
+}
+@container aupanel (max-width: 620px) {
+  .tq .au .au-page-prof .au-prof--v3 .au-ph { padding: 14px 56px 14px 14px; border-radius: 16px; }
+  .tq .au .au-page-prof .au-prof--v3 .au-av--lg { width: 56px; height: 56px; font-size: 20px; }
+  .tq .au .au-page-prof .au-prof--v3 .au-ph__id { padding-left: 0; }
+  .tq .au .au-page-prof .au-prof--v3 .au-prof__name { font-size: 21px; }
+}

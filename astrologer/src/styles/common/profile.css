@@ -358,3 +358,89 @@
 .tq .pf-esec .pf-subh { margin: 0; font-size: 16.5px; }
 .tq .pf-esec .pf-form { padding-top: 12px; }
 .tq .pf-esec:has(.pf-field:only-child) .pf-field { grid-column: 1 / -1; }
+
+/* ---------- Profile photo control (My Profile avatar) ---------- */
+.tq .pf-av { overflow: hidden; }
+.tq .pf-av__img, .ac-profile__img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.tq .pf-photo { position: relative; display: flex; justify-content: center; }
+.tq .pf-photo__btn { border: 0; padding: 0; cursor: pointer; overflow: visible; }
+.tq .pf-photo__btn .pf-av__img { position: absolute; inset: 0; }
+.tq .pf-photo__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.tq .pf-photo__cam { position: absolute; right: -2px; bottom: 2px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--pf-bur, #3a0f1f); box-shadow: 0 0 0 3px var(--card); }
+.tq .pf-photo__menu { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 20; min-width: 168px;
+  display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--card); border: 1px solid var(--divider);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
+.tq .pf-photo__menu button { text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--heading); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.tq .pf-photo__menu button:hover:not(:disabled), .tq .pf-photo__menu button:focus-visible { background: var(--chip); outline: none; }
+.tq .pf-photo__menu button:disabled { opacity: .45; cursor: not-allowed; }
+.tq .pf-photo-big { display: block; width: min(360px, 100%); aspect-ratio: 1; object-fit: cover; border-radius: 16px; margin: 0 auto; }
+
+/* ---------- Edit Profile: searchable fields ---------- */
+.tq .pf-combo { position: relative; flex: 1; min-width: 0; }
+.tq .pf-combo input { width: 100%; padding-right: 32px; }
+.tq .pf-combo__ic { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.tq .pf-combo__list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
+  max-height: 232px; overflow: auto; background: var(--card); border: 1px solid var(--divider); border-radius: 10px; box-shadow: 0 10px 24px rgba(0, 0, 0, .16); }
+.tq .pf-combo__list li { padding: 8px 10px; border-radius: 7px; font-size: 14px; color: var(--heading); cursor: pointer; }
+.tq .pf-combo__list li.is-hi, .tq .pf-combo__list li:hover { background: var(--chip); }
+/* Profile Preview: online dot on the avatar (same look as the header avatar) and "+N more" chip */
+.tq .pv-av-w { position: relative; }
+.tq .pv-online { position: absolute; right: 6px; bottom: 6px; width: 18px; height: 18px; border-radius: 50%; background: #22a559; box-shadow: 0 0 0 3px var(--card); z-index: 1; }
+.tq .pv-more { border: 1px dashed var(--accent-border); background: transparent; color: var(--heading); font: inherit; cursor: pointer; }
+.tq .pv-more:hover { background: var(--chip); }
+.tq .pf-vis.is-disabled .pf-switch { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Edit Profile: simplified, even field layout ---------- */
+.tq .pf-uedit .pf-form { gap: 12px 16px; padding-top: 10px; align-items: start; }
+.tq .pf-uedit .pf-esec { padding: 14px 0; }
+.tq .pf-field__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; }
+.tq .pf-vis--sm { margin: 0; gap: 6px; }
+.tq .pf-vis--sm .pf-switch { width: 32px; height: 18px; }
+.tq .pf-vis--sm .pf-switch span { width: 14px; height: 14px; }
+.tq .pf-vis--sm.on .pf-switch span { transform: translateX(14px); }
+.tq .pf-vis--sm .pf-vis__t { font-size: 12px; min-width: 44px; }
+/* Location: three compact dropdowns in one row */
+.tq .pf-loc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .tq .pf-loc { grid-template-columns: 1fr; } }
+/* Tag field (Education, Certifications, Specialization) */
+.tq .pf-tags { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px;
+  border: 1.5px solid var(--gold, var(--accent-border)); border-radius: 12px; background: var(--input-bg, var(--chip)); cursor: text; }
+.tq .pf-tags:focus-within { border-color: var(--accent); }
+.tq .pf-tags input { flex: 1; min-width: 140px; width: auto; border: 0; outline: 0; background: transparent; padding: 4px 2px; height: auto; min-height: 0; box-shadow: none; }
+.tq .pf-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px 3px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--accent-border); color: var(--heading); font-size: 13px; font-weight: 600; line-height: 1.3; }
+.tq .pf-tag button { border: 0; background: transparent; padding: 2px; color: inherit; opacity: .65; cursor: pointer; display: inline-grid; place-items: center; border-radius: 50%; }
+.tq .pf-tag button:hover { opacity: 1; background: var(--chip); }
+.tq .pf-field .pf-tags input, .tq .pf-field .pf-tags input:focus { width: auto; flex: 1; min-width: 120px; height: 30px; min-height: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: 0; padding: 0 2px; }
+/* Edit Profile: one consistent rhythm for labels and fields */
+.tq .pf-uedit .pf-form { gap: 12px 16px; }
+.tq .pf-uedit .pf-field { gap: 6px; }
+.tq .pf-uedit .pf-field__h { min-height: 20px; }
+.tq .pf-uedit .pf-field__h label { line-height: 20px; }
+/* ---------- Edit Profile: one consistent form ----------
+   Root cause of the oversized fields: every section except Personal Information used .pf-field--wide on a grid that
+   spans the whole card (~1126px), so Bio, Experience, Education, Certifications and Specialization were 1126px wide
+   and documents 555px, while Personal Information was capped at 760px — uneven edges and empty space.
+   Fix: the Edit Profile card is narrowed and centred, and every section uses the same two-column grid. */
+.tq .pf-uedit { max-width: none; }
+.tq .pf-uedit .pf-esec { padding: 12px 0; }
+.tq .pf-uedit .pf-esec .pf-subh { font-size: 16px; }
+.tq .pf-uedit .pf-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; max-width: none; padding-top: 8px; }
+.tq .pf-uedit .pf-field { gap: 4px; margin: 0; }
+.tq .pf-uedit .pf-field__h { min-height: 0; height: 18px; }
+.tq .pf-uedit .pf-field__h label { font-size: 12.5px; line-height: 18px; }
+.tq .pf-uedit .pf-vis--sm .pf-vis__t { min-width: 0; }
+/* Inputs, tag fields and file rows share one 38px height and 10px side padding */
+.tq .pf-uedit .pf-field input { height: 38px; min-height: 0; padding: 0 10px; font-size: 14px; border-radius: 10px; }
+.tq .pf-uedit .pf-field .pf-tags { min-height: 38px; padding: 3px 8px; gap: 4px; border-radius: 10px; }
+.tq .pf-uedit .pf-field .pf-tags input { height: 30px; }
+.tq .pf-uedit .pf-tag { padding: 2px 5px 2px 9px; font-size: 12.5px; }
+.tq .pf-uedit .pf-field textarea.short { min-height: 64px; height: 64px; padding: 8px 10px; font-size: 14px; border-radius: 10px; resize: vertical; }
+.tq .pf-uedit .pf-file { min-height: 38px; padding: 2px 3px 2px 10px; gap: 8px; border-radius: 10px; }
+.tq .pf-uedit .pf-file .btn { min-height: 30px; height: 30px; padding: 0 10px; font-size: 12.5px; }
+/* Bio, Education, Experience, Certifications and Specialization span the form width (kept in their set order). */
+@media (max-width: 640px) {
+  .tq .pf-uedit .pf-form { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tq .pf-uedit .pf-field input { height: 40px; }
+}
+
