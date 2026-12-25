@@ -3,7 +3,7 @@
 // reading or clearing a notification never changes this history.
 import { ASTRO } from "../../data/mockData";
 import { HISTORY } from "../Instant/instantHistoryData";
-import { fmtDT, istKey } from "../../data/notifications";
+import { fmtDT, istKey, questionNo, questionLink } from "../../data/notifications";
 import { subStatus } from "../../data/perkStore";
 
 const DAY = 86400000, HOUR = 3600000, MIN = 60000;
@@ -48,17 +48,17 @@ export function buildFeed({ acts, cards, subs, reviews, now }) {
   const add = (e) => out.push({ ...e, search: [e.text, e.rid, e.astroName, e.title || "", e.typeLabel || ""].join(" ").toLowerCase() });
 
   (acts || []).filter((a) => a.type === "Question").forEach((a) => {
-    const st = a.cancelled ? "Cancelled" : a.answeredAt ? "Answered" : "Awaiting answer", qid = "Q-" + a.id;
+    const st = a.cancelled ? "Cancelled" : a.answeredAt ? "Answered" : "Awaiting answer", qid = questionNo(a);
     const cxAt = Math.min(now, a.submittedAt + 30 * DAY); // an unanswered question is cancelled after 30 days (D-18)
     const at = st === "Cancelled" ? cxAt : st === "Answered" ? a.answeredAt : a.submittedAt;
     const text = st === "Cancelled" ? "Your question to " + a.who + " was cancelled" : st === "Answered" ? a.who + " answered your question" : "Question sent to " + a.who;
-    const to = st === "Answered" ? { screen: "answer", patch: { ansId: a.id } } : "/text";
+    const to = st === "Answered" ? questionLink(a) : "/text";
     const sum = [["Submitted", ist(a.submittedAt)]];
     if (st !== "Awaiting answer") sum.push([st, ist(at)]);
     sum.push(["Question ID", qid], ["Status", st]);
     if (a.rating) sum.push(rated(a.rating, a.review));
     add({ id: "n-" + a.id, rid: qid, type: "question", at, text, astroName: a.who, statusKey: st, to, sum });
-    if (a.rating) add({ id: "n-" + a.id + "-rv", rid: qid, type: "review", at: (a.answeredAt || a.submittedAt) + HOUR, text: "You rated " + a.who + "’s answer · ★ " + a.rating, astroName: a.who, statusKey: "Submitted", to: { screen: "answer", patch: { ansId: a.id } }, sum: [["For", "Question " + qid], ["Rating", a.rating + " / 5"], ["Feedback", a.review || "No written feedback"]] });
+    if (a.rating) add({ id: "n-" + a.id + "-rv", rid: qid, type: "review", at: (a.answeredAt || a.submittedAt) + HOUR, text: "You rated " + a.who + "’s answer · ★ " + a.rating, astroName: a.who, statusKey: "Submitted", to: questionLink(a), sum: [["For", "Question " + qid], ["Rating", a.rating + " / 5"], ["Feedback", a.review || "No written feedback"]] });
   });
 
   (acts || []).filter((a) => a.type === "Appointment" && a.start).forEach((a) => {

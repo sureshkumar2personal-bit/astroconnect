@@ -29,6 +29,7 @@ const storeSaved = (s) => {
 // pay: the app's Wallet (see TextQuestion.jsx).
 // shared: answered questions kept in the app's own records (also used by Home); save(id, patch) writes a rating or dispute back.
 // shared.slots: paid slots from the app's records, one question each; useSlot(id) marks one as used.
+// shared.rate: open the rating box of the linked question; complain(id) opens the Platform Complaint window; remedy(id) opens the Remedy Tracker.
 // shared.people: every astrologer of the app (ids x0, x1, ...); shared.astro: the one opened from a profile, first in Ask New and selected.
 export function mountAsk(root,initialTab,openId,onTab,pay,shared){
 const $id=id=>root.querySelector('#'+CSS.escape(id));
@@ -252,12 +253,12 @@ shared.people.forEach(x=>{ if(!EXTRA_ASTROS.some(a=>a.id==='x'+x.id)) EXTRA_ASTR
 if(shared.astro){ const x=shared.astro; ASTROS.unshift({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,langs:x.langs,rating:x.rating,reviews:x.reviews,exp:x.exp,sub:true,subUntil:new Date(x.until),prices:x.prices,offers:{}}); }
 QUESTIONS = QUESTIONS.concat(shared.list.map(x=>{ const d=x.dispute;
   return {id:x.qid,act:x.id,astro:'x'+x.astro,camp:null,cat:'Ask Anything',type:x.kind==='Personal'?'personal':'general',submitted:new Date(x.submittedAt),amount:x.paid||0,benefit:x.benefit?'Benefit question':'',
-    status:d?(d.answeredAt?'dispute_answered':d.admin?'admin_review':'disputed'):x.rating?'completed':'answered',answeredAt:new Date(x.answeredAt),text:x.title,answer:x.answer,refs:(x.attachments||[]).map(f=>({name:f.name})),links:x.links||[],
+    status:d?(d.answeredAt?'dispute_answered':d.admin?'admin_review':'disputed'):x.rating?'completed':'answered',answeredAt:new Date(x.answeredAt),text:x.title,answer:x.answer,refs:(x.attachments||[]).map(f=>({name:f.name})),links:x.links||[],remedyId:x.remedyId,complained:!!x.complaint,rateSkipped:!!x.rateSkipped,
     review:x.rating?{stars:x.rating,text:x.review||'',date:new Date(x.ratedAt||x.answeredAt)}:undefined,dispute:d?{date:new Date(d.raisedAt),reason:d.reason||'',answer:d.answer,answeredAt:d.answeredAt?new Date(d.answeredAt):undefined}:undefined}; }));
 PURCHASES = PURCHASES.concat(shared.slots.map(x=>({id:x.pid,slot:x.id,astro:'x'+x.astro,camp:null,label:x.label||'',type:x.type==='Personal'?'personal':'general',date:new Date(x.boughtAt),expiry:new Date(x.expiresAt),count:1,used:x.used?1:0,txn:'Not recorded',unit:x.price||0,paid:x.price||0}))).sort((a,b)=>b.date-a.date);
 const saveRating = x => { if(x.act) shared.save(x.act,{rating:x.review.stars,review:x.review.text,ratedAt:Date.now()}); };
 const S = {
-  pop:null, rt:null, rtOpen:null,
+  pop:null, rt:null, rtOpen:null, rtAuto:null,
   tab:initialTab||'questions',
   mq:{q:'',status:'',cat:'',date:''}, openQ:new Set(),
   ps:{q:'',status:'',type:''}, openP:new Set(),
@@ -452,11 +453,18 @@ function clipped(x,kind,title,text,prefix){
 /* Star rating inside the right side of the top banner: stars, then a short comment and Submit once a star is chosen. */
 function canRate(x){ return !(x.review||x.auto||!x.answeredAt||!['answered','completed','dispute_answered'].includes(x.status)); }
 function ratingInline(x){
-  if(!canRate(x)) return '';
+  if(!canRate(x)||(S.rtOpen===x.id&&S.rtAuto===x.id)) return '';
   return `<div class="rate-inline"><button class="btn btn-primary" data-action="rt-open" data-id="${x.id}">Share your experience</button></div>`;
 }
+/* Platform Complaint: once per question, within 7 days of the dispute answer; only for questions kept in the app's records. */
+function complaintInline(x){
+  if(!x.act||!x.dispute||!x.dispute.answeredAt) return '';
+  if(x.complained) return '<span class="cp-done">Platform Complaint submitted</span>';
+  const left=7-Math.floor((Date.now()-x.dispute.answeredAt.getTime())/DAY);
+  return left>0?`<button class="btn btn-ghost" data-action="complain" data-id="${x.id}">Raise Platform Complaint</button>`:'';
+}
 function actionBanner(x){
-  const b=actionBannerBase(x), r=ratingInline(x);
+  const b=actionBannerBase(x), c=complaintInline(x), r=ratingInline(x)+(c?`<div class="rate-inline">${c}</div>`:'');
   if(!r) return b;
   if(!b) return `<div class="act-banner warn"><div><b>Rate this answer</b><span>Tell us how helpful the answer was.</span></div>${r}</div>`;
   return b.replace(/<\/div>$/,r+'</div>');
@@ -465,7 +473,7 @@ function ratePopup(x){
   if(S.rtOpen!==x.id) return '';
   const r=(S.rt&&S.rt.id===x.id)?S.rt:{stars:0};
   const stars=[1,2,3,4,5].map(n=>`<button type="button" class="star${n<=r.stars?' on':''}" data-action="rt-star" data-id="${x.id}" data-n="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n<=r.stars}">★</button>`).join('');
-  return `<div class="aa-pop rate-pop" role="dialog" aria-label="Rate this answer"><div class="aa-pop-h"><b>Rate this answer <span class="req" title="Required">*</span></b><button type="button" class="btn-text" data-action="rt-close" aria-label="Close">✕</button></div><div class="star-row" role="group" aria-label="Rating (required)">${stars}</div><label class="rt-fb"><span>Feedback <small>(optional)</small></span><textarea id="rt-text" class="rt-text" rows="3" maxlength="300" data-id="${x.id}" placeholder="Share a few words about this answer">${esc(r.text||'')}</textarea></label><div class="rate-act"><button class="btn btn-primary" data-action="rt-submit" data-id="${x.id}"${r.stars?'':' disabled'}>Submit</button></div></div>`;
+  return `<div class="aa-pop rate-pop${S.rtAuto===x.id?' rate-auto':''}" role="${S.rtAuto===x.id?'group':'dialog'}" aria-label="Rate this answer"><div class="aa-pop-h"><b>Rate this answer <span class="req" title="Required">*</span></b><button type="button" class="btn-text" data-action="rt-close" aria-label="Close">✕</button></div><div class="star-row" role="group" aria-label="Rating (required)">${stars}</div><label class="rt-fb"><span>Feedback <small>(optional)</small></span><textarea id="rt-text" class="rt-text" rows="3" maxlength="300" data-id="${x.id}" placeholder="Share a few words about this answer">${esc(r.text||'')}</textarea></label><div class="rate-act"><button class="btn btn-primary" data-action="rt-submit" data-id="${x.id}"${r.stars?'':' disabled'}>Submit</button></div></div>`;
 }
 function popup(x){
   if(S.rtOpen===x.id) return ratePopup(x);
@@ -480,7 +488,7 @@ function qDetail(x){
   let h=`<div class="detail">
     <section class="sec"><h4>Question timeline</h4>${timeline(x)}</section>
     <section class="sec"><h4>Your question</h4><p>${esc(x.text)}</p>${meta}</section>`;
-  if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}${x.status==='answered'?' has-disp':''}"><div class="ans-head"><h4>Astrologer’s answer</h4>${x.status==='answered'?`<button class="btn btn-danger btn-sm" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="answer">${esc(x.answer)}</p>${(x.links||[]).map(l=>`<p><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></p>`).join('')}</section>`;
+  if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}${x.status==='answered'?' has-disp':''}"><div class="ans-head"><h4>Astrologer’s answer</h4>${x.status==='answered'?`<button class="btn btn-danger btn-sm" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="answer">${esc(x.answer)}</p>${(x.links||[]).map(l=>`<p><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></p>`).join('')}${x.remedyId?`<p><button type="button" class="btn-text" data-action="remedy" data-id="${x.id}">View remedy →</button></p>`:''}</section>`;
   if(mine.length||theirs.length) h+=`<section class="sec"><h4>Attachments and references</h4>${theirs.length?attGroup('From the astrologer',theirs):''}${mine.length?attGroup('From you',mine):''}</section>`;
   if(x.dispute){
     h+=`<section class="sec"><h4>Your dispute</h4>${x.dispute.reason?clipped(x,'reason','Your reason',x.dispute.reason,'Your reason: '):'<p class="muted">No reason was recorded for this dispute.</p>'}</section>`;
@@ -1129,8 +1137,11 @@ const act = {
   'form-submit':()=>{ S.confirm=true; renderOverlay(); },
   'confirm-no':()=>{ S.confirm=false; renderOverlay(); },
   'confirm-yes':()=>submitQuestion(),
-  'rt-open':t=>{ S.pop=null; S.rtOpen=t.dataset.id; S.rt={id:t.dataset.id,stars:0,text:''}; renderPanel(); },
-  'rt-close':()=>{ S.rtOpen=null; S.rt=null; renderPanel(); },
+  'complain':t=>{ const x=QUESTIONS.find(q=>q.id===t.dataset.id); if(x&&x.act) shared.complain(x.act); },
+  'remedy':t=>{ const x=QUESTIONS.find(q=>q.id===t.dataset.id); if(x&&x.remedyId) shared.remedy(x.remedyId); },
+  'rt-open':t=>{ S.pop=null; S.rtAuto=null; S.rtOpen=t.dataset.id; S.rt={id:t.dataset.id,stars:0,text:''}; renderPanel(); },
+  /* closing the box that opened by itself counts as Skip: it does not open by itself again */
+  'rt-close':()=>{ if(S.rtAuto){ const x=QUESTIONS.find(q=>q.id===S.rtAuto); if(x&&x.act){ x.rateSkipped=true; shared.save(x.act,{rateSkipped:true}); } } S.rtAuto=null; S.rtOpen=null; S.rt=null; renderPanel(); },
   'rt-star':t=>{ const id=t.dataset.id; S.rt={id,stars:+t.dataset.n,text:S.rt&&S.rt.id===id?S.rt.text:''}; renderPanel(); },
   'rt-submit':t=>{ const x=QUESTIONS.find(q=>q.id===t.dataset.id); if(!x||!S.rt||S.rt.id!==x.id||!S.rt.stars) return;
     x.review={stars:S.rt.stars,text:(S.rt.text||'').trim(),date:new Date()}; saveRating(x); const wasAnswered=x.status==='answered'; if(wasAnswered) x.status='completed'; S.rt=null; S.rtOpen=null; renderPanel();
@@ -1266,7 +1277,9 @@ const kept=takeChoices('text');
 if(kept) Object.assign(S,kept);
 if(openId && QUESTIONS.some(q=>q.id===openId)){ S.tab='questions'; S.openQ.add(openId);
   /* the list shows 5 a page, newest first: go to the page that has this question */
-  S.mq.page=Math.floor(QUESTIONS.slice().sort((a,b)=>b.submitted-a.submitted).findIndex(q=>q.id===openId)/5)+1; }
+  S.mq.page=Math.floor(QUESTIONS.slice().sort((a,b)=>b.submitted-a.submitted).findIndex(q=>q.id===openId)/5)+1;
+  const x=QUESTIONS.find(q=>q.id===openId);
+  if(shared.rate && canRate(x) && !x.rateSkipped){ S.rtOpen=S.rtAuto=openId; S.rt={id:openId,stars:0,text:''}; } }
 /* ?open=P-80123: show Purchased Slots with that slot expanded. */
 if(openId && P(openId)){ S.tab='slots'; S.openP.add(openId); }
 renderPanel();
@@ -1276,6 +1289,8 @@ if(openId){ setTimeout(()=>{ const el=root.querySelector(`.row[data-id="${openId
 const stop=()=>{ S.pay=null; /* leaving during "Processing" charges nothing */ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('no-scroll'); };
 /* The Wallet balance changed while the payment window is open. */
 stop.payChanged=()=>{ if(S.pay && S.pay.status!=='success') renderOverlay(); };
+/* Platform Complaints sent from the window: update the opened question. */
+stop.complained=ids=>{ let ch=false; QUESTIONS.forEach(x=>{ if(x.act && !x.complained && ids.includes(x.act)){ x.complained=true; ch=true; } }); if(ch) renderPanel(); };
 /* Show a tab when the browser history moves (Back / Forward); the page passes the tab of that step. */
 stop.setTab=k=>{ if(k && k!==S.tab){ S.tab=k; renderPanel(); window.scrollTo({top:0,behavior:'smooth'}); } };
 return stop;

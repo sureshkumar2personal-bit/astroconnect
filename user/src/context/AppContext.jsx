@@ -7,7 +7,7 @@ import { useBlocked } from "../data/blockStore";
 import { signOutToGateway } from "../auth/session.js";
 import { rateOf, minTotal, offersService } from "../data/instantRates";
 import { dayStart, remedyView, remedyGroup } from "../data/remedyModel";
-import { buildNotifications, makeSeeds } from "../data/notifications";
+import { buildNotifications, makeSeeds, questionNo } from "../data/notifications";
 import { GR, ASTRO, CATS, CAMPS, ACTS0, SAMPLE_ACT, ICON, APPT_PRICE, PKGS, REQ_BEHAVIOR, REVIEWS, TIERS, POSTS, ASTRO_META } from "../data/mockData";
 
 // Converts an inline-style string ("a:b;c:d") into a React style object.
@@ -503,7 +503,7 @@ const lockWhy=p=>{const tr=tierOf(p.astro);if(p.kind==='General'||(tr&&p.tiers.i
 const fp=(()=>{
 const tr=tierOf(cur.id),inf=s.subInfo[cur.id];
 const rawLives=s.lives.filter(l=>l.astro===cur.id);
-const effectiveLives=rawLives.length?rawLives:[
+const effectiveLives=rawLives.length||!cur.online?rawLives:[ // sample lives, not for an offline astrologer
 {id:'mock-live-1-'+cur.id,astro:cur.id,title:'Live Q&A with '+cur.name,audience:'Public'},
 {id:'mock-live-2-'+cur.id,astro:cur.id,title:'Subscriber Circle: Monthly Rashi & Remedies',audience:'Subscribers'}
 ];
@@ -632,8 +632,8 @@ notes:rel.filter(r=>(r.type||'Remedy')!=='Remedy').map(r=>({kind:r.type,title:r.
 manage:()=>navTo('activity',{focusId:x.id,actTab:'Appointments'})};});
 // Needs Your Attention on Home: facts and actions only; Home.jsx decides the order and the wording.
 // Answered questions are listed in My Questions (pages/TextQuestion); a rating or a dispute given there is saved on the same record.
-const qidOf=x=>'QTN-'+new Date(x.submittedAt||nowT).getFullYear()+'-'+String(x.id%1000000).padStart(6,'0');
-const textAnswers=s.acts.filter(x=>x.type==='Question'&&x.answeredAt&&!x.cancelled).map(x=>({...x,qid:qidOf(x)}));
+const textAnswers=s.acts.filter(x=>x.type==='Question'&&x.answeredAt&&!x.cancelled).map(x=>({...x,qid:questionNo(x),remedyId:(s.remedies.find(r=>r.actId===x.id&&(r.type||'Remedy')==='Remedy'&&r.days)||{}).id}));
+const textComplain=id=>openDlg('complaint',{id})();
 const textSave=(id,patch)=>setState({acts:ref.current.acts.map(x=>x.id===id?{...x,...patch}:x)});
 // Paid slots, listed in Purchased Slots (pages/TextQuestion). The purchase ID is worked out from the slot, so it never changes.
 const pidOf=x=>'P-'+(80000+[...String(x.id)].reduce((h,c)=>(h*31+c.charCodeAt(0))%1000,7));
@@ -687,7 +687,7 @@ const instantExtend=mins=>{const sx0=s.sess;if(!sx0||sx0.status!=='live')return;
 const CHAT_REPLIES=['Thank you for the details. I have your chart open now.','I see a supportive period ahead. Let me look at the timing more closely.','That is a good question. Give me a moment while I check your chart.','Based on your chart, steady effort will pay off. Would you like specific dates?','Understood. I will explain the reason behind this in simple terms.'];
 const instantChatSend=(text,att)=>{const c0=ref.current.sess;if(!c0||c0.status!=='live'||!(text||att))return;const t=Date.now()+(ref.current.skew||0);setState({sess:{...c0,msgs:c0.msgs.concat([{me:true,t:text||'',at:t,att:att||null}])}});
 setTimeout(()=>{const c2=ref.current.sess;if(c2&&c2.status==='live'){const n=c2.msgs.filter(m=>!m.me&&!m.sys).length;setState({sess:{...c2,msgs:c2.msgs.concat([{me:false,t:CHAT_REPLIES[n%CHAT_REPLIES.length],at:Date.now()+(ref.current.skew||0)}])}});}},1600);};
-const txVals={textPeople,textAstroOf,textAnswers,textSave,textSlots,textUseSlot,walletTxn,holdDlg,subscribeAstro:id=>openSub(id)(),planInfo:s.subInfo,subIds:s.subs,walletLog:s.txns,instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeRemedies,homeToast:showToast,goKundli:go('kundli'),homeActions,apptAstroInfo:Object.fromEntries(ASTRO.filter(a=>APPT_IDS.includes(a.id)).map(a=>{const x=xcard(a);return[a.id,{avg:x.ratingAvg,n:x.ratingN,yrs:x.yearsN,langs:a.langs}];})),apptActs:s.acts.filter(x=>x.type==='Appointment'),apptRatings:Object.fromEntries(s.acts.filter(x=>x.type==='Appointment').map(x=>[x.id,x.rating||0])),apptRate:id=>openDlg('qrate',{id})(),homeRel:{follows:s.follows,subs:Object.fromEntries(ASTRO.filter(a=>isSub(a.id)&&s.subInfo[a.id]).map(a=>[a.id,s.subInfo[a.id]]))},homeAvail:ASTRO.filter(a=>a.online&&vis(a)&&(REQ_BEHAVIOR[a.id]||'')!=='busy').slice(0,3).map(xcard),homeFollow:id=>{const c=ref.current.follows||[];if(c.indexOf(id)<0){setState({follows:c.concat(id)});showToast('Following '+(ASTRO[id]?ASTRO[id].name:'astrologer'));}},homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
+const txVals={textComplain,textPeople,textAstroOf,textAnswers,textSave,textSlots,textUseSlot,walletTxn,holdDlg,subscribeAstro:id=>openSub(id)(),planInfo:s.subInfo,subIds:s.subs,walletLog:s.txns,instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeRemedies,homeToast:showToast,goKundli:go('kundli'),homeActions,apptAstroInfo:Object.fromEntries(ASTRO.filter(a=>APPT_IDS.includes(a.id)).map(a=>{const x=xcard(a);return[a.id,{avg:x.ratingAvg,n:x.ratingN,yrs:x.yearsN,langs:a.langs}];})),apptActs:s.acts.filter(x=>x.type==='Appointment'),apptRatings:Object.fromEntries(s.acts.filter(x=>x.type==='Appointment').map(x=>[x.id,x.rating||0])),apptRate:id=>openDlg('qrate',{id})(),homeRel:{follows:s.follows,subs:Object.fromEntries(ASTRO.filter(a=>isSub(a.id)&&s.subInfo[a.id]).map(a=>[a.id,s.subInfo[a.id]]))},homeAvail:ASTRO.filter(a=>a.online&&vis(a)&&(REQ_BEHAVIOR[a.id]||'')!=='busy').slice(0,3).map(xcard),homeFollow:id=>{const c=ref.current.follows||[];if(c.indexOf(id)<0){setState({follows:c.concat(id)});showToast('Following '+(ASTRO[id]?ASTRO[id].name:'astrologer'));}},homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
 txSub:ASTRO.filter(a=>isSub(a.id)&&notDnd(a)).map(a=>{const inf=s.subInfo[a.id];return{...xcard(a),days:inf?Math.max(0,Math.ceil((inf.expiresAt-nowT)/DAY)):0,tier:inf?inf.tier:'',susp:!!s.tqSusp[a.id],pick:()=>setState({astro:a.id,txStep:'buy',preview:false})};}),
 txRec:ASTRO.filter(a=>!isSub(a.id)&&vis(a)).map(a=>({...xcard(a),susp:!!s.tqSusp[a.id],subscribe:openSub(a.id)})),
 txCounts:{q:s.acts.filter(x=>x.type==='Question').length,slots:liveSlots.length}};
