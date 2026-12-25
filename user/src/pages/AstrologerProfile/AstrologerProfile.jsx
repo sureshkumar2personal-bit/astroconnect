@@ -4,7 +4,7 @@ import { useApp } from "../../context/AppContext";
 import { useInstant } from "../Instant/InstantContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
-import { LiveCoverflow } from "../../components/ui/LiveCoverflow";
+import LiveBadge from "./LiveBadge";
 import ProfileMenu from "./ProfileMenu";
 import { useBlocked, unblock } from "../../data/blockStore";
 import "./AstrologerProfile.css";
@@ -69,6 +69,7 @@ function AstrologerProfile() {
         fromAstro: true,
         live: {
           id: live.id || "mi-live",
+          photo: app.cur.id,
           initials: app.cur.ini,
           name: app.cur.name,
           spec: app.cur.spec,
@@ -137,6 +138,7 @@ function AstrologerProfile() {
                   <div className="ap-hero-info">
                     <div className="ap-name-row">
                       <h1 className="ap-name">{app.cur.name}</h1>
+                      <LiveBadge key={app.cur.id} lives={app.fp.lives} onJoin={handleJoinLive} onAll={() => navigate("/services/live")} />
                       {app.fp.subStatus ? (
                         <span className="tag ap-sub-badge">{app.fp.subStatus}</span>
                       ) : null}
@@ -199,29 +201,6 @@ function AstrologerProfile() {
                 );
               })}
             </div>
-          </section>
-
-          {/* Live sessions */}
-          <section aria-labelledby="live-heading" className="ap-section">
-              <h2 id="live-heading" className="ap-section-title">Live sessions</h2>
-              {app.fp.hasLive ? (
-                <LiveCoverflow items={app.fp.lives} onJoin={handleJoinLive} />
-              ) : (
-                <div className="card ap-live-empty">
-                  <div className="ap-live-empty-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M2 2l20 20" />
-                      <path d="M8.5 16.5a5 5 0 0 1 0-9" />
-                      <path d="M15.5 7.5a5 5 0 0 1 1.3 6.7" />
-                      <circle cx="12" cy="12" r="1" />
-                    </svg>
-                  </div>
-                  <p className="ap-live-empty-title">No live session right now.</p>
-                  <p className="ap-live-empty-desc">
-                    Only the audience the astrologer selects gets a Live notification.
-                  </p>
-                </div>
-              )}
           </section>
 
           {/* Posts Band */}

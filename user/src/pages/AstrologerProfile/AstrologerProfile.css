@@ -302,107 +302,6 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* Live Sessions */
-:root .astrologer-profile-page .ap-live-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-:root .astrologer-profile-page .ap-live-arrow {
-  min-width: 32px;
-  min-height: 32px;
-  padding: 0;
-}
-
-:root .astrologer-profile-page .ap-live-counter {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-:root .astrologer-profile-page .ap-live {
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  flex: 1 1 auto;
-}
-
-:root .astrologer-profile-page .ap-live-content {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-:root .astrologer-profile-page .ap-live-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-:root .astrologer-profile-page .ap-live-join-btn {
-  min-height: 36px;
-  padding: 6px 16px;
-  font-size: 14px;
-}
-
-:root .astrologer-profile-page .ap-live-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-:root .astrologer-profile-page .ap-live-pill {
-  background: color-mix(in srgb, rgb(var(--gn)) 15%, var(--glass-base));
-  color: var(--green);
-}
-
-:root .astrologer-profile-page .ap-live-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-:root .astrologer-profile-page .ap-live-empty {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1 1 auto;
-}
-
-:root .astrologer-profile-page .ap-live-empty-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: color-mix(in srgb, rgb(var(--gl)) 14%, var(--glass-base));
-  border: 1px solid rgba(var(--ln), 0.25);
-  color: var(--em);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-:root .astrologer-profile-page .ap-live-empty-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-:root .astrologer-profile-page .ap-live-empty-desc {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
 /* 2-Column Grids (Posts & Reviews) */
 :root .astrologer-profile-page .ap-two-col-grid {
   display: grid;
@@ -601,3 +500,19 @@
 :root .astrologer-profile-page .ap-banner-actions { margin-left:auto; }
 :root .astrologer-profile-page :is(.ap-langs, .ap-facts) { margin: 2px 0 0; font-size: 14px; }
 :root .astrologer-profile-page .ap-facts { color: var(--ink); }
+/* Live now: small icon with the number of lives beside the name, and its list */
+:root .lb-btn { flex:none; min-height:32px; padding:0 10px; display:inline-flex; align-items:center; gap:5px; border:0; border-radius:999px; background:#c62828; color:#fff; font:700 14px/1 var(--font-body); font-variant-numeric:lining-nums; cursor:pointer; position:relative; }
+:root .lb-btn::after { content:""; position:absolute; inset:-6px; } /* 44px touch area */
+:root .lb-btn:hover { background:#a81f1f; }
+:root .lb-btn:focus-visible { outline:2px solid var(--acc2); outline-offset:2px; }
+:root .lb-win { margin:auto; }
+:root .lb-win::backdrop { background:rgba(8,5,26,.6); }
+:root .lb-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+:root .lb-row { width:100%; min-height:56px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid rgba(var(--ln),.35); border-radius:12px; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
+:root .lb-row:hover:not(:disabled) { background:rgba(var(--gl),.15); }
+:root .lb-row:disabled { opacity:.65; cursor:not-allowed; }
+:root .lb-row svg { flex:none; }
+:root .lb-txt { min-width:0; display:flex; flex-direction:column; gap:2px; }
+:root .lb-txt b { font-size:15px; font-weight:600; line-height:1.3; }
+:root .lb-txt small { font-size:13px; color:var(--muted); }
+:root .lb-all { align-self:center; min-height:44px; padding:0 12px; border:0; background:none; color:var(--acc); font:600 15px var(--font-body); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }

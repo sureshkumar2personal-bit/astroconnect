@@ -15,6 +15,10 @@ const ist = (t) => new Date(t + IST);
 // Appointment times use IST throughout, e.g. "Mon, 23 Nov, 4:00 PM".
 export const fmtDT = (t) => { const d = ist(t), h = d.getUTCHours(); return DOW[d.getUTCDay()] + ", " + d.getUTCDate() + " " + MON[d.getUTCMonth()] + ", " + ((h % 12) || 12) + ":" + String(d.getUTCMinutes()).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM"); };
 export const istKey = (t) => ist(t).toISOString().slice(0, 10);
+// Question number shown to the user, and the link that opens this question in Text Questions > My Questions.
+// rate: also open the optional rating box when the answer is not rated yet (D-17).
+export const questionNo = (a) => "QTN-" + new Date(a.submittedAt || Date.now()).getFullYear() + "-" + String(a.id % 1000000).padStart(6, "0");
+export const questionLink = (a, rate) => "/text?open=" + questionNo(a) + (rate ? "&rate=1" : "") + "&focus=" + questionNo(a);
 const nm = (id) => (ASTRO[id] || { name: "Astrologer" }).name;
 const cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 
@@ -67,6 +71,7 @@ export function buildNotifications({ log, acts, cards, seed, now }) {
     const title = l.title || titleOf(l.text, cat);
     let to = l.go ? LEGACY_GO[l.go] : null;
     if (!to || l.go === "activity") to = catPath[cat];
+    if (title === "Question slot expiring") to = "/text/purchased";
     const sum = l.kind === "apptRem"
       ? [["Appointment", fmtDT(l.start) + " IST"], ["With", l.who], ["Reminder", l.lb + " before"], ["Sent", fmtDT(l.at) + " IST"]]
       : [["Received", fmtDT(l.at) + " IST"], ["Category", cat]];
@@ -96,9 +101,9 @@ export function buildNotifications({ log, acts, cards, seed, now }) {
 
   // 2b. Questions answered (and disputes answered).
   (acts || []).filter((a) => a.type === "Question").forEach((a) => {
-    const rows = [["Question", cut(a.title || "", 60)], ["Astrologer", a.who], ["Question ID", "Q-" + a.id]];
-    if (a.answeredAt && !a.cancelled) add(norm({ id: "q-" + a.id + "-a", cat: "Questions", title: "Question answered", text: a.who + " answered your question: “" + cut(a.title || "", 48) + "”", at: a.answeredAt, to: { screen: "answer", patch: { ansId: a.id } }, sum: rows.concat([["Answered", fmtDT(a.answeredAt) + " IST"]]) }));
-    if (a.dispute && a.dispute.answeredAt) add(norm({ id: "q-" + a.id + "-d", cat: "Questions", title: "Dispute answered", text: a.who + " sent more detail on your question.", at: a.dispute.answeredAt, to: { screen: "answer", patch: { ansId: a.id } }, sum: rows }));
+    const rows = [["Question", cut(a.title || "", 60)], ["Astrologer", a.who], ["Question ID", questionNo(a)]];
+    if (a.answeredAt && !a.cancelled) add(norm({ id: "q-" + a.id + "-a", cat: "Questions", title: "Question answered", text: a.who + " answered your question: “" + cut(a.title || "", 48) + "”", at: a.answeredAt, to: questionLink(a, true), sum: rows.concat([["Answered", fmtDT(a.answeredAt) + " IST"]]) }));
+    if (a.dispute && a.dispute.answeredAt) add(norm({ id: "q-" + a.id + "-d", cat: "Questions", title: "Dispute answered", text: a.who + " sent more detail on your question.", at: a.dispute.answeredAt, to: questionLink(a), sum: rows }));
   });
 
   // 2c. Instant calls and chats: only the things you may need to know (not connected, refunds, transcript window).
