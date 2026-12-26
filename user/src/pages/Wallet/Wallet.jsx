@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine, fromLog, SETTLE_MS } from "./walletData";
+import { SEED_TXNS, SEED_BANK, MIN_BALANCE, ICON, ST, PARTY_LABEL, inr, fmt, fmtD, rangeOf, inRange, txLine, fromLog, isReceipt, SETTLE_MS } from "./walletData";
 import { useLocation, useNavigate } from "react-router-dom";
 import { focusKeys, focusIndex } from "../../components/FocusRow/focusRow";
 import { useApp } from "../../context/AppContext";
@@ -16,7 +16,7 @@ const TITLES = { add: "Add Money", withdraw: "Withdraw", txn: "Transaction detai
 
 // Wallet: balance, add money, withdraw, payout methods, transaction history and statement download. Prototype data only: nothing is charged or sent.
 function Wallet() {
-  const { walletNow: balance, walletTxn, walletLog, openCard, modal } = useApp(); // the same balance the navbar and payments use
+  const { walletNow: balance, walletTxn, walletLog, openCard, modal, openReceipt } = useApp(); // the same balance the navbar and payments use
   // Opened by "Recharge now" on a payment screen: Add Money opens with the missing amount, and Back to payment returns there.
   const navigate = useNavigate();
   const { search, state: cameWith } = useLocation();
@@ -251,6 +251,7 @@ function Wallet() {
             <section aria-label="Wallet actions" className="wx-actions">
               <button className="wx-btn wx-pri wx-bigbtn" onClick={openAdd}><Svg size={22} d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM4 7l2-3h10M15 14h2" />Add Money</button>
               <button className="wx-btn wx-sec wx-bigbtn" onClick={openWd}><Svg size={22} d={ICON.withdraw} />Withdraw</button>
+              <button className="wx-btn wx-sec wx-bigbtn" onClick={() => navigate("/wallet/receipts")}><Svg size={22} d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />Receipts</button>
             </section>
             </div>
           </header>
@@ -474,6 +475,7 @@ function Wallet() {
                       selTxn.refOf ? ["Refund for", selTxn.refOf] : null,
                     ].filter((r) => r && r[1]).map((r) => (<div key={r[0]} className="wx-kvrow"><dt>{r[0]}</dt><dd className={r[0] === "Reference" || r[0] === "Refund for" ? "wx-num" : ""}>{r[1]}</dd></div>))}
                   </dl>
+                  {isReceipt(selTxn) ? <button className="wx-btn wx-sec" onClick={() => openReceipt(selTxn.ref)}>View receipt</button> : null}
                   <button className="wx-btn wx-pri" onClick={() => setView(null)}>Close</button>
                 </>
               ) : null}

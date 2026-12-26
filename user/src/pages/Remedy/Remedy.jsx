@@ -24,7 +24,7 @@ function Card({ c, onDone }) {
   const v = c.v;
   const needProof = v.proofReq && v.dueI === v.last && !v.proofOk; // the final day is completed on the details page, with a photo
   return (
-    <article className="card rm-card">
+    <article className="card rm-card" data-focus={"rem-" + c.id}>
       <div className="rm-ctop">
         <AstroAvatar id={c.astro} size={40} name={c.who} />
         <div className="rm-cwho"><strong>{c.who}</strong><span className="rm-cmeta"><span className="pill rm-kind">{c.sourceLabel}</span><span className="pill rm-kind">{c.daysN + "-Day"}</span></span></div>
@@ -167,7 +167,7 @@ function Detail({ id }) {
   return (
     <div className="remedy-page page">
       <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
-      <section className="card rm-hero">
+      <section className="card rm-hero" data-focus="remedy">
         <div className="rm-hwho"><AstroAvatar id={d.astro} size={56} name={d.who} /><div><div className="u-13">{d.who}</div><div className="rm-hpills"><span className="pill rm-kind">{d.sourceLabel}</span><span className="pill rm-kind">{d.daysN + "-Day"}</span><span className={"pill " + TONE[v.status]}>{v.status}</span></div></div></div>
         <h1 className="rm-detail-title">{d.title}</h1>
         <dl className="rm-kv"><div><dt>Start date</dt><dd>{fDate(v.startDate)}</dd></div><div><dt>Expected end</dt><dd>{fDate(v.endDate)}</dd></div><div><dt>Progress</dt><dd>{v.doneN + " of " + v.n + " days · " + v.pct + "%"}</dd></div></dl>
@@ -182,7 +182,7 @@ function Detail({ id }) {
           return (
             <li key={x.i} className={"rm-tli st-" + x.state.replace(" ", "")}>
               <span className="rm-node" aria-hidden="true">{x.state === "Completed" ? "✓" : x.state === "Skipped" ? "!" : x.state === "Due Today" ? "●" : ""}</span>
-              <div className="rm-tcard">
+              <div className="rm-tcard" data-focus={"day-" + x.n}>
                 <div className="rm-thead"><h2 className="rm-tday">{"Day " + x.n}<span className="rm-tdate">{" · " + fDate(x.dt)}</span></h2><span className={"pill " + TONE[x.state]}>{x.state}</span></div>
                 <p className="rm-task">{d.instruction}</p>
                 {x.state === "Completed" ? <div className="rm-tmeta">{"Completed" + (x.doneAt ? " on " + fDate(x.doneAt) + ", " + fTime(x.doneAt) : "")}</div> : null}

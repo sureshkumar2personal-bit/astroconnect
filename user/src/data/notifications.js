@@ -7,6 +7,7 @@
 // Notifications are alerts. They never replace or delete the activity history they refer to.
 import { ASTRO } from "./mockData";
 import { HISTORY } from "../pages/Instant/instantHistoryData";
+import { SEED_TXNS } from "../pages/Wallet/walletData";
 
 const MIN = 60000, HOUR = 3600000, DAY = 86400000, IST = 19800000;
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -58,9 +59,20 @@ export const makeSeeds = (base) => [
   { id: "seed-gen-2", cat: "General", title: "Instant Call and Chat prices", text: "Each astrologer now shows their own price per minute.", at: base - 5 * DAY, to: "/services/call", sum: [["What changed", "Individual per-minute prices"], ["Minimum", "5 minutes prepaid"]] },
 ];
 
+// Fixes laid over the stored samples, so saved demo data follows too: the page and row to highlight, and wallet alerts that match a real Wallet record.
+const txn = (ref) => SEED_TXNS.find((t) => t.ref === ref), CREDIT = txn("AC47352M"), REFUND = txn("AC47190R");
+const rs = (n) => "₹" + n.toLocaleString("en-IN");
+const SEED_FIX = {
+  "seed-sec-1": { to: "/profile/security?focus=sec-login" },
+  "seed-sec-2": { to: "/profile/security?focus=sec-mobile" },
+  "seed-pay-1": { text: rs(CREDIT.amt) + " was added to your wallet.", at: CREDIT.ts, to: "/wallet?focus=" + CREDIT.ref, sum: [["Amount", rs(CREDIT.amt)], ["Type", "Wallet recharge"], ["Status", "Successful"]] },
+  "seed-pay-3": { text: rs(REFUND.amt) + " was refunded to your wallet for a cancelled appointment with " + REFUND.party + ".", at: REFUND.ts, to: "/wallet?focus=" + REFUND.ref, sum: [["Amount", rs(REFUND.amt)], ["Reason", "Appointment cancelled"], ["Credited to", "Wallet"]] },
+  "seed-gen-2": { to: "/services/call?focus=call-prices" },
+};
+
 const REM_LABEL = { [3 * DAY]: "3 days", [2 * DAY]: "2 days", [DAY]: "1 day", [HOUR]: "1 hour", [15 * MIN]: "15 minutes" };
 
-export function buildNotifications({ log, acts, cards, seed, now }) {
+export function buildNotifications({ log, acts, slots, cards, seed, now }) {
   const out = [];
   const add = (n) => { if (n.at <= now + MIN && !out.some((x) => x.id === n.id)) out.push(n); };
   const norm = (n) => ({ pri: priOf(n.cat, n.title), to: catPath[n.cat] || "/activity", sum: [], ...n, title: n.title, pri: n.pri || priOf(n.cat, n.title) });
@@ -71,11 +83,26 @@ export function buildNotifications({ log, acts, cards, seed, now }) {
     const title = l.title || titleOf(l.text, cat);
     let to = l.go ? LEGACY_GO[l.go] : null;
     if (!to || l.go === "activity") to = catPath[cat];
-    if (title === "Question slot expiring") to = "/text/purchased";
+    if (title === "Question slot expiring") {
+      // The id ends with "-sr-astrologer|campaign|expiry|interval": open and highlight that slot.
+      const k = String(l.id).split("-sr-")[1] || "", [astro, camp, exp] = k.split("|");
+      const all = (slots || []).filter((x) => String(x.astro) === astro && String(x.campId) === camp);
+      const sl = all.find((x) => String(x.expiresAt) === exp) || all[0];
+      to = sl ? "/text/purchased?open=" + sl.pid + "&focus=" + sl.pid : "/text/purchased";
+    }
+    if (cat === "Subscriptions") {
+      const a = ASTRO.find((x) => l.text.includes(x.name));
+      if (a) to = withFocus(to, ["gold", "silver", "platinum"].filter((x) => !/\((\w+)\)/.test(l.text) || l.text.toLowerCase().includes("(" + x + ")")).map((x) => "sub-" + a.id + "-" + x));
+    }
     const sum = l.kind === "apptRem"
       ? [["Appointment", fmtDT(l.start) + " IST"], ["With", l.who], ["Reminder", l.lb + " before"], ["Sent", fmtDT(l.at) + " IST"]]
       : [["Received", fmtDT(l.at) + " IST"], ["Category", cat]];
-    if (cat === "Appointments" && to === catPath[cat]) to = withFocus(to, [l.kind === "apptRem" ? "act-" + parseInt(l.id, 10) : null, l.start ? tKey(l.start) : null]);
+    if (cat === "Appointments" && to === catPath[cat]) {
+      // Older alerts have no appointment id: use the one with this astrologer, first by the time in the text.
+      const mine = (acts || []).filter((a) => a.type === "Appointment" && a.start && l.text.includes(a.who));
+      const ap = l.kind === "apptRem" ? null : (acts || []).find((a) => a.id === l.act) || mine.find((a) => l.text.toLowerCase().includes(fmtDT(a.start).toLowerCase())) || mine[0];
+      to = withFocus(to, [l.kind === "apptRem" ? "act-" + parseInt(l.id, 10) : ap ? "act-" + ap.id : null, l.start ? tKey(l.start) : null]);
+    }
     add(norm({ id: "log-" + l.id, cat, title, text: l.text, at: l.at, to, sum }));
   });
 
@@ -119,12 +146,12 @@ export function buildNotifications({ log, acts, cards, seed, now }) {
   // 2d. Remedies: new remedy, today's reminder, completion. Day-by-day actions stay on the remedy page.
   (cards || []).forEach((c) => {
     const v = c.v, rows = [["Remedy", cut(c.title, 60)], ["Astrologer", c.who], ["Duration", v.n + (v.n === 1 ? " day" : " days")], ["Progress", v.doneN + " of " + v.n + " days"]];
-    add(norm({ id: "rm-" + c.id + "-new", cat: "Remedies", title: "New remedy assigned", text: c.who + " assigned you a " + v.n + "-day remedy.", at: v.startDate + 8 * HOUR, to: "/remedy/" + c.id, sum: rows }));
-    if (v.dueI >= 0 && v.status !== "Successfully Completed") add(norm({ id: "rm-" + c.id + "-due-" + v.dueI, cat: "Remedies", title: "Remedy reminder", text: "Day " + (v.dueI + 1) + " of your remedy is due today: " + cut(c.title, 44), at: v.days[v.dueI].dt + 7.5 * HOUR, to: "/remedy/" + c.id, sum: rows.concat([["Today", "Day " + (v.dueI + 1) + " · Due Today"]]) }));
-    if (v.status === "Successfully Completed") { const last = Math.max(...v.days.map((d) => d.doneAt || 0), v.endDate + 12 * HOUR); add(norm({ id: "rm-" + c.id + "-done", cat: "Remedies", title: "Remedy completed", text: "You completed your " + v.n + "-day remedy from " + c.who + ".", at: last, to: "/remedy/" + c.id, sum: rows })); }
+    add(norm({ id: "rm-" + c.id + "-new", cat: "Remedies", title: "New remedy assigned", text: c.who + " assigned you a " + v.n + "-day remedy.", at: v.startDate + 8 * HOUR, to: "/remedy/" + c.id + "?focus=remedy", sum: rows }));
+    if (v.dueI >= 0 && v.status !== "Successfully Completed") add(norm({ id: "rm-" + c.id + "-due-" + v.dueI, cat: "Remedies", title: "Remedy reminder", text: "Day " + (v.dueI + 1) + " of your remedy is due today: " + cut(c.title, 44), at: v.days[v.dueI].dt + 7.5 * HOUR, to: withFocus("/remedy/" + c.id, ["day-" + (v.dueI + 1)]), sum: rows.concat([["Today", "Day " + (v.dueI + 1) + " · Due Today"]]) }));
+    if (v.status === "Successfully Completed") { const last = Math.max(...v.days.map((d) => d.doneAt || 0), v.endDate + 12 * HOUR); add(norm({ id: "rm-" + c.id + "-done", cat: "Remedies", title: "Remedy completed", text: "You completed your " + v.n + "-day remedy from " + c.who + ".", at: last, to: "/remedy/" + c.id + "?focus=remedy", sum: rows })); }
   });
 
   // 3. Stored sample notifications.
-  (seed || []).forEach((s) => add(norm({ ...s, sum: s.sum.map((r) => (Array.isArray(r) ? r : [r.k, r.v])) })));
+  (seed || []).forEach((s) => add(norm({ ...s, ...SEED_FIX[s.id], sum: ((SEED_FIX[s.id] || {}).sum || s.sum).map((r) => (Array.isArray(r) ? r : [r.k, r.v])) })));
   return out.sort((a, b) => b.at - a.at);
 }

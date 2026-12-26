@@ -3,21 +3,12 @@ import { getPerkQuestions } from "../../data/perkStore";
 import { totalErr, sumBytes, limitText } from "../../data/uploadLimits";
 import { planBadgeHtml } from "../../components/AstroRibbons/AstroRibbons";
 import { photoOf } from "../../components/AstroAvatar/AstroAvatar";
-import drRani from "../../assets/astrologers/dr-rani.png";
-import arjunSharma from "../../assets/astrologers/arjun-sharma.png";
-import acharyaMeena from "../../assets/astrologers/acharya-meena.png";
-import ishitaSen from "../../assets/astrologers/ishita-sen.png";
-import priyaSharma from "../../assets/astrologers/priya-sharma.png";
-import devMalhotra from "../../assets/astrologers/dev-malhotra.png";
-
-// Profile pictures are re-used from the app's existing astrologer photos, matched by gender.
-const PHOTO = { x0:drRani, x1:arjunSharma, x3:acharyaMeena, a1:devMalhotra, a2:drRani, a3:arjunSharma, a4:ishitaSen, a5:priyaSharma, a6:acharyaMeena };
-/* Ported from the approved "Ask an Astrologer" prototype. Sample data is local to this screen. */
-// Bought slots, asked questions and new subscriptions are saved in the browser, like the Wallet balance that pays for them.
+/* Ported from the approved "Ask an Astrologer" prototype. The sample questions, slots and campaigns are local to this screen; the astrologers are the app's own. */
+// Bought slots and asked questions are saved in the browser, like the Wallet balance that pays for them.
 const KEY = "ac-tq-v1";
 const loadSaved = () => {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.purs) && Array.isArray(s.qs)) return { used: {}, subs: {}, ...s }; } catch (e) { /* unreadable storage */ }
-  return { purs: [], qs: [], used: {}, subs: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.purs) && Array.isArray(s.qs)) return { used: {}, ...s }; } catch (e) { /* unreadable storage */ }
+  return { purs: [], qs: [], used: {} };
 };
 const storeSaved = (s) => {
   try { localStorage.setItem(KEY, JSON.stringify(s)); }
@@ -30,7 +21,8 @@ const storeSaved = (s) => {
 // shared: answered questions kept in the app's own records (also used by Home); save(id, patch) writes a rating or dispute back.
 // shared.slots: paid slots from the app's records, one question each; useSlot(id) marks one as used.
 // shared.rate: open the rating box of the linked question; complain(id) opens the Platform Complaint window; remedy(id) opens the Remedy Tracker.
-// shared.people: every astrologer of the app (ids x0, x1, ...); shared.astro: the one opened from a profile, first in Ask New and selected.
+// shared.astros: every astrologer of the app with the user's subscription; shared.pick: the one opened from a profile, selected in Ask New;
+// shared.subFrom: the lowest plan price; subscribe(id) opens the app's Subscribe window. stop.sync updates the astrologers and slots.
 export function mountAsk(root,initialTab,openId,onTab,pay,shared){
 const $id=id=>root.querySelector('#'+CSS.escape(id));
 const cleanups=[];
@@ -49,7 +41,6 @@ const fDT = d => fD(d)+', '+fT(d);
 const inr = n => '₹'+Math.round(n).toLocaleString('en-IN');
 const disc = (b,p)=> Math.round(b*(1-(p||0)/100));
 const rnd = n => Math.floor(Math.random()*Math.pow(10,n)).toString().padStart(n,'0');
-const txnId = ()=> 'TXN'+NOW.toISOString().slice(2,10).replace(/-/g,'')+rnd(6);
 /* Question types: General and Personal only. Regular / Special is a campaign type, not a question type. */
 const TYPE = {
   general:{name:'General question', d:'One focused question on any part of life.'},
@@ -82,43 +73,47 @@ const birthLine = h => `${fDob(h.dob)}, ${fTime24(h.time)}, ${h.place}`;
 const snap = h => ({name:h.name,rel:h.rel,dob:h.dob,time:h.time,place:h.place,gender:h.gender});
 
 /* ---------- Astrologers & campaigns ---------- */
-const ASTROS = [
- {id:'a1',name:'Pandit Raghavan Iyer',ini:'RI',color:'#7A5C2E',spec:'Vedic astrology, marriage matching',langs:'Tamil, English',rating:4.9,reviews:1240,exp:22,sub:true,subUntil:ahead(18),subPrice:299,prices:{general:199,personal:349},offers:{}},
- {id:'a2',name:'Dr. Meera Krishnan',ini:'MK',color:'#2E5E6B',spec:'Career and numerology',langs:'Telugu, English',rating:4.8,reviews:986,exp:15,sub:true,subUntil:ahead(4),subPrice:349,prices:{general:249,personal:449},offers:{personal:15}},
- {id:'a3',name:'Acharya Vikram Sharma',ini:'VS',color:'#5B3B5E',spec:'KP astrology, wealth and property',langs:'Hindi, English',rating:4.7,reviews:712,exp:18,sub:false,subPrice:399,prices:{general:299,personal:499},offers:{}},
- {id:'a4',name:'Lakshmi Narayanan',ini:'LN',color:'#3E6B4A',spec:'Medical astrology, wellbeing',langs:'Tamil, English',rating:4.6,reviews:431,exp:11,sub:false,subPrice:249,prices:{general:179,personal:299},offers:{general:10}},
- {id:'a5',name:'Sanjana Rao',ini:'SR',color:'#8A4A3C',spec:'Tarot, family and relationships',langs:'Kannada, English',rating:4.8,reviews:854,exp:9,sub:true,subUntil:ahead(23),subPrice:199,prices:{general:149,personal:279},offers:{}},
- {id:'a6',name:'Guru Arvind Desai',ini:'AD',color:'#3A4E7A',spec:'Education and career guidance',langs:'Gujarati, Hindi, English',rating:4.5,reviews:388,exp:14,sub:false,subPrice:299,prices:{general:199,personal:329},offers:{}}
-];
-/* Astrologers behind questions sent from Perks & Benefits. They are not offered in Ask New, only shown on their questions. */
-const EXTRA_ASTROS = [
- {id:'x0',name:'Meenakshi Iyer',ini:'MI',color:'#7A3B5E',spec:'Vedic, marriage and family',rating:4.4,reviews:7,exp:12,sub:false,prices:{},offers:{}},
- {id:'x1',name:'Arvind Nair',ini:'AN',color:'#2E5E6B',spec:'KP, career and finance',rating:4.5,reviews:4,exp:10,sub:false,prices:{},offers:{}},
- {id:'x3',name:'Karthik Subramanian',ini:'KS',color:'#3E6B4A',spec:'Numerology',rating:4.0,reviews:2,exp:8,sub:false,prices:{},offers:{}}
-];
-const A = id => ASTROS.find(a=>a.id===id) || EXTRA_ASTROS.find(a=>a.id===id);
+// Everyone comes from the app (shared.astros), ids x0, x1, ...: name, photo, rating and subscription are the same as on the other pages.
+// The six below have campaigns and their own question prices; anyone else the user subscribes to has the app's open question prices.
+const PRICES = {
+ x0:{prices:{general:199,personal:349},offers:{}},
+ x1:{prices:{general:249,personal:449},offers:{personal:15}},
+ x15:{prices:{general:299,personal:499},offers:{}},
+ x6:{prices:{general:179,personal:299},offers:{general:10}},
+ x12:{prices:{general:149,personal:279},offers:{}},
+ x13:{prices:{general:199,personal:329},offers:{}}
+};
+const toAstro = x => ({id:'x'+x.id,name:x.name,color:'#5B3B5E',spec:x.spec,langs:x.langs,rating:x.rating,reviews:x.reviews,exp:x.exp,listed:x.listed,sub:x.sub,tier:x.tier,subUntil:new Date(x.until),prices:x.prices,offers:{},...PRICES['x'+x.id]});
+let PEOPLE = shared.astros.map(toAstro);
+const A = id => PEOPLE.find(a=>a.id===id);
+/* Ask New: subscribed astrologers first, then the others of the six. Blocked, Do Not Disturb and suspended ones are not listed. */
+const listed = () => PEOPLE.filter(a=>a.listed&&a.sub).concat(Object.keys(PRICES).map(A).filter(a=>a&&a.listed&&!a.sub));
+/* Records saved before 2026-12-26 use the old sample ids. */
+const OLD_IDS = {a1:'x0',a2:'x1',a3:'x15',a4:'x6',a5:'x12',a6:'x13'};
+const newId = x => ({...x,astro:OLD_IDS[x.astro]||x.astro});
 const shortName = a => a.name.startsWith('Dr.') ? a.name.split(' ').slice(0,2).join(' ') : a.name.split(' ').slice(0,2).join(' ');
 
 /* kind: 'regular' | 'special' (campaign type). Each campaign sets its own General and Personal prices and offers. */
 const CAMPS = [
- {id:'c1',astro:'a1',kind:'special',cat:'Marriage',name:'Marriage Timing 2027',short:'When is the right window to marry? A dasha-based look at the year ahead.',long:'Pandit Raghavan studies your 7th house, Venus and current dasha periods to identify favourable marriage windows through 2027, and flags periods to avoid for engagement or wedding dates.',from:ago(6),to:ahead(24),total:100,left:40,prices:{general:249,personal:449},offers:{general:20,personal:20},offer:'New-year offer'},
- {id:'c2',astro:'a1',kind:'regular',cat:'Marriage',name:'Kundli Matching Clarity',short:'Already have a match in mind? Get a clear compatibility reading.',long:'Share both birth details and get a guna-milan score explained in plain words, along with manglik considerations and what to discuss with family.',from:ago(10),to:ahead(40),total:60,left:25,prices:{general:299,personal:499},offers:{}},
- {id:'c11',astro:'a1',kind:'regular',cat:'Marriage',name:'Manglik Dosha Guidance',short:'Understand what your Mars placement really means for marriage.',long:'A clear, calm explanation of manglik dosha in your chart, whether it is cancelled by other factors, and practical remedies if needed.',from:ago(7),to:ahead(33),total:50,left:31,prices:{general:199,personal:379},offers:{personal:10},offer:'Personal reading offer'},
- {id:'c15',astro:'a1',kind:'regular',cat:'Marriage',name:'Second Marriage Prospects',short:'A sensitive, private reading on remarriage and timing.',long:'Pandit Raghavan reviews the 7th and 2nd houses, current dasha and transits to guide you on remarriage prospects and favourable periods.',from:ago(9),to:ahead(26),total:30,left:19,prices:{general:299,personal:499},offers:{general:10,personal:10},offer:'Festive offer'},
- {id:'c12',astro:'a1',kind:'special',cat:'Family',name:'Child Birth Timing',short:'Planning a family? A focused look at the 5th house and timing.',long:'A careful reading of the 5th house, Jupiter and dasha periods for couples planning a child, with suitable periods and simple remedies.',from:ago(4),to:ahead(38),total:40,left:22,prices:{general:349,personal:599},offers:{}},
- {id:'c13',astro:'a1',kind:'regular',cat:'Wealth',name:'Griha Pravesam Muhurtham',short:'Find auspicious dates for moving into your new home.',long:'Share your family’s birth details and preferred months, and get a short list of suitable griha pravesam dates and times.',from:ago(3),to:ahead(21),total:60,left:44,prices:{general:179,personal:329},offers:{general:15},offer:'Home-move offer'},
- {id:'c14',astro:'a1',kind:'regular',cat:'Career',name:'Foreign Settlement Prospects',short:'Is settling abroad in your chart? When could it happen?',long:'Looks at the 9th and 12th houses and Rahu’s influence to assess the likelihood and timing of moving abroad for work or study.',from:ago(11),to:ahead(29),total:45,left:27,prices:{general:249,personal:449},offers:{}},
- {id:'c16',astro:'a5',kind:'regular',cat:'Marriage',name:'Love or Arranged?',short:'A tarot reading on where your relationship path is heading.',long:'Sanjana draws a relationship spread to explore whether a love or arranged path suits you now, and what to keep in mind either way.',from:ago(5),to:ahead(19),total:50,left:37,prices:{general:179,personal:329},offers:{}},
- {id:'c3',astro:'a2',kind:'special',cat:'Career',name:'Career Shift Window',short:'Thinking of switching jobs or fields? Find the timing that works for you.',long:'Dr. Meera combines your 10th house and personal-year number to point out strong months for a job change, a promotion push or starting something of your own.',from:ago(3),to:ahead(15),total:50,left:18,prices:{general:299,personal:449},offers:{general:10,personal:10},offer:'Launch offer'},
- {id:'c4',astro:'a2',kind:'regular',cat:'Career',name:'Job Offer or Stay?',short:'Weighing an offer against your current role? Ask for a focused reading.',long:'Describe both options and get a reading on growth, stability and timing for each, so you can decide with more confidence.',from:ago(8),to:ahead(30),total:80,left:60,prices:{general:199,personal:399},offers:{}},
- {id:'c5',astro:'a4',kind:'regular',cat:'Health',name:'Wellness Through the Year',short:'A planetary view of energy, rest and wellbeing across the coming months.',long:'Lakshmi looks at your 6th house and transits to suggest periods to slow down, routines to build and simple remedies. This complements, never replaces, medical advice.',from:ago(5),to:ahead(20),total:40,left:30,prices:{general:199,personal:349},offers:{general:15,personal:15},offer:'Wellness week'},
- {id:'c6',astro:'a3',kind:'special',cat:'Wealth',name:'Wealth Yoga Reading',short:'Discover the wealth combinations in your chart and how to make the most of them.',long:'Acharya Vikram identifies dhana yogas, the 2nd and 11th house strength, and the dasha periods most supportive for savings and growth.',from:ago(2),to:ahead(12),total:30,left:12,prices:{general:349,personal:599},offers:{general:25,personal:20},offer:'Limited slots'},
- {id:'c7',astro:'a5',kind:'regular',cat:'Family',name:'Family Harmony Check-in',short:'Tension at home? A gentle tarot reading on what each person needs.',long:'Sanjana draws a family spread to explore the dynamics at home and suggests small, practical steps to ease communication.',from:ago(12),to:ahead(35),total:70,left:50,prices:{general:179,personal:329},offers:{}},
- {id:'c8',astro:'a6',kind:'regular',cat:'Education',name:'Board Exams and Higher Studies',short:'For students and parents planning exams, entrance tests or studies abroad.',long:'Guru Arvind reads the 4th, 5th and 9th houses to guide subject choices, exam-period focus and the best timing for applications.',from:ago(4),to:ahead(45),total:120,left:80,prices:{general:149,personal:279},offers:{general:20,personal:20},offer:'Exam season'},
- {id:'c9',astro:'a3',kind:'regular',cat:'Wealth',name:'Property and Investment Timing',short:'Buying a home or land? Check the timing before you commit.',long:'A focused reading on the 4th house and current transits for property purchases, registrations and large investments.',from:ago(9),to:ahead(28),total:40,left:20,prices:{general:399,personal:649},offers:{}},
- {id:'c10',astro:'a5',kind:'special',cat:'Family',name:'Sibling and Parent Bonds',short:'Understand and repair relationships with siblings or parents.',long:'A tarot and intuitive reading focused on one relationship, what is blocking it and what could help bring you closer again.',from:ago(15),to:ahead(10),total:30,left:6,prices:{general:149,personal:279},offers:{general:10,personal:10},offer:'Last few slots'}
+ {id:'c1',astro:'x0',kind:'special',cat:'Marriage',name:'Marriage Timing 2027',short:'When is the right window to marry? A dasha-based look at the year ahead.',long:'Meenakshi studies your 7th house, Venus and current dasha periods to identify favourable marriage windows through 2027, and flags periods to avoid for engagement or wedding dates.',from:ago(6),to:ahead(24),total:100,left:40,prices:{general:249,personal:449},offers:{general:20,personal:20},offer:'New-year offer'},
+ {id:'c2',astro:'x0',kind:'regular',cat:'Marriage',name:'Kundli Matching Clarity',short:'Already have a match in mind? Get a clear compatibility reading.',long:'Share both birth details and get a guna-milan score explained in plain words, along with manglik considerations and what to discuss with family.',from:ago(10),to:ahead(40),total:60,left:25,prices:{general:299,personal:499},offers:{}},
+ {id:'c11',astro:'x0',kind:'regular',cat:'Marriage',name:'Manglik Dosha Guidance',short:'Understand what your Mars placement really means for marriage.',long:'A clear, calm explanation of manglik dosha in your chart, whether it is cancelled by other factors, and practical remedies if needed.',from:ago(7),to:ahead(33),total:50,left:31,prices:{general:199,personal:379},offers:{personal:10},offer:'Personal reading offer'},
+ {id:'c15',astro:'x0',kind:'regular',cat:'Marriage',name:'Second Marriage Prospects',short:'A sensitive, private reading on remarriage and timing.',long:'Meenakshi reviews the 7th and 2nd houses, current dasha and transits to guide you on remarriage prospects and favourable periods.',from:ago(9),to:ahead(26),total:30,left:19,prices:{general:299,personal:499},offers:{general:10,personal:10},offer:'Festive offer'},
+ {id:'c12',astro:'x0',kind:'special',cat:'Family',name:'Child Birth Timing',short:'Planning a family? A focused look at the 5th house and timing.',long:'A careful reading of the 5th house, Jupiter and dasha periods for couples planning a child, with suitable periods and simple remedies.',from:ago(4),to:ahead(38),total:40,left:22,prices:{general:349,personal:599},offers:{}},
+ {id:'c13',astro:'x0',kind:'regular',cat:'Wealth',name:'Griha Pravesam Muhurtham',short:'Find auspicious dates for moving into your new home.',long:'Share your family’s birth details and preferred months, and get a short list of suitable griha pravesam dates and times.',from:ago(3),to:ahead(21),total:60,left:44,prices:{general:179,personal:329},offers:{general:15},offer:'Home-move offer'},
+ {id:'c14',astro:'x0',kind:'regular',cat:'Career',name:'Foreign Settlement Prospects',short:'Is settling abroad in your chart? When could it happen?',long:'Looks at the 9th and 12th houses and Rahu’s influence to assess the likelihood and timing of moving abroad for work or study.',from:ago(11),to:ahead(29),total:45,left:27,prices:{general:249,personal:449},offers:{}},
+ {id:'c16',astro:'x12',kind:'regular',cat:'Marriage',name:'Love or Arranged?',short:'A tarot reading on where your relationship path is heading.',long:'Deepa draws a relationship spread to explore whether a love or arranged path suits you now, and what to keep in mind either way.',from:ago(5),to:ahead(19),total:50,left:37,prices:{general:179,personal:329},offers:{}},
+ {id:'c3',astro:'x1',kind:'special',cat:'Career',name:'Career Shift Window',short:'Thinking of switching jobs or fields? Find the timing that works for you.',long:'Arvind combines your 10th house and current dasha to point out strong months for a job change, a promotion push or starting something of your own.',from:ago(3),to:ahead(15),total:50,left:18,prices:{general:299,personal:449},offers:{general:10,personal:10},offer:'Launch offer'},
+ {id:'c4',astro:'x1',kind:'regular',cat:'Career',name:'Job Offer or Stay?',short:'Weighing an offer against your current role? Ask for a focused reading.',long:'Describe both options and get a reading on growth, stability and timing for each, so you can decide with more confidence.',from:ago(8),to:ahead(30),total:80,left:60,prices:{general:199,personal:399},offers:{}},
+ {id:'c5',astro:'x6',kind:'regular',cat:'Health',name:'Wellness Through the Year',short:'A planetary view of energy, rest and wellbeing across the coming months.',long:'Vasanthi looks at your 6th house and transits to suggest periods to slow down, routines to build and simple remedies. This complements, never replaces, medical advice.',from:ago(5),to:ahead(20),total:40,left:30,prices:{general:199,personal:349},offers:{general:15,personal:15},offer:'Wellness week'},
+ {id:'c6',astro:'x15',kind:'special',cat:'Wealth',name:'Wealth Yoga Reading',short:'Discover the wealth combinations in your chart and how to make the most of them.',long:'Pranav identifies dhana yogas, the 2nd and 11th house strength, and the dasha periods most supportive for savings and growth.',from:ago(2),to:ahead(12),total:30,left:12,prices:{general:349,personal:599},offers:{general:25,personal:20},offer:'Limited slots'},
+ {id:'c7',astro:'x12',kind:'regular',cat:'Family',name:'Family Harmony Check-in',short:'Tension at home? A gentle tarot reading on what each person needs.',long:'Deepa draws a family spread to explore the dynamics at home and suggests small, practical steps to ease communication.',from:ago(12),to:ahead(35),total:70,left:50,prices:{general:179,personal:329},offers:{}},
+ {id:'c8',astro:'x13',kind:'regular',cat:'Education',name:'Board Exams and Higher Studies',short:'For students and parents planning exams, entrance tests or studies abroad.',long:'Harish reads the 4th, 5th and 9th houses to guide subject choices, exam-period focus and the best timing for applications.',from:ago(4),to:ahead(45),total:120,left:80,prices:{general:149,personal:279},offers:{general:20,personal:20},offer:'Exam season'},
+ {id:'c9',astro:'x15',kind:'regular',cat:'Wealth',name:'Property and Investment Timing',short:'Buying a home or land? Check the timing before you commit.',long:'A focused reading on the 4th house and current transits for property purchases, registrations and large investments.',from:ago(9),to:ahead(28),total:40,left:20,prices:{general:399,personal:649},offers:{}},
+ {id:'c10',astro:'x12',kind:'special',cat:'Family',name:'Sibling and Parent Bonds',short:'Understand and repair relationships with siblings or parents.',long:'A tarot and intuitive reading focused on one relationship, what is blocking it and what could help bring you closer again.',from:ago(15),to:ahead(10),total:30,left:6,prices:{general:149,personal:279},offers:{general:10,personal:10},offer:'Last few slots'}
 ];
 const C = id => CAMPS.find(c=>c.id===id);
+const openCamps = () => CAMPS.filter(c=>A(c.astro).listed);
 const cPct = (c,t) => (c.offers&&c.offers[t])||0;
 const cFrom = c => Math.min(...Object.keys(TYPE).filter(t=>c.prices[t]).map(t=>disc(c.prices[t],cPct(c,t))));
 const cFromOrig = c => { const t=Object.keys(TYPE).filter(t=>c.prices[t]).sort((x,y)=>disc(c.prices[x],cPct(c,x))-disc(c.prices[y],cPct(c,y)))[0]; return {orig:c.prices[t],pct:cPct(c,t)}; };
@@ -127,135 +122,132 @@ const offBadge = c => { const vals=Object.keys(TYPE).filter(t=>c.prices[t]).map(
 const spc = c => c.kind==='special'?'<span class="spc">✦ Special Campaign</span>':'';
 
 let QUESTIONS = [
- {id:'Q-24140',astro:'a5',camp:null,cat:'Ask Anything',type:'personal',submitted:at(1,21,40),amount:279,status:'waiting',lang:'Tamil',who:snap(ME),
+ {id:'Q-24140',astro:'x12',camp:null,cat:'Ask Anything',type:'personal',submitted:at(1,21,40),amount:279,status:'waiting',lang:'Tamil',who:snap(ME),
   text:'I have been offered a chance to move to Bengaluru with my husband’s family business, but my parents here in Coimbatore are getting older. Will this move bring peace to our family, or should we wait another year?',
   files:[{linked:true,name:'Horoscope of Priya Sundaram'}]},
- {id:'Q-24118',astro:'a1',camp:'c1',cat:'Marriage',type:'personal',submitted:at(3,10,15),amount:359,status:'waiting',lang:'English',who:snap(ME),
+ {id:'Q-24118',astro:'x0',camp:'c1',cat:'Marriage',type:'personal',submitted:at(3,10,15),amount:359,status:'waiting',lang:'English',who:snap(ME),
   text:'My family is looking for alliances for me this year. Based on my chart, which months in 2027 are favourable for marriage, and is there any dosha I should be aware of before finalising?',
   files:[{linked:true,name:'Horoscope of Priya Sundaram'},{name:'Horoscope_scan.jpg',size:'1.2 MB',src:IMG_CHART}]},
- {id:'Q-24160',astro:'a1',camp:null,cat:'Ask Anything',type:'general',submitted:at(3,10,20),amount:199,status:'answered',answeredAt:at(0,9,0),lang:'English',who:snap(ME),
+ {id:'Q-24160',astro:'x0',camp:null,cat:'Ask Anything',type:'general',submitted:at(3,10,20),amount:199,status:'answered',answeredAt:at(0,9,0),lang:'English',who:snap(ME),
   text:'My promotion review is next month. Is this a good period to ask for a raise?',
   answer:'The coming fortnight is supportive for conversations about pay. Jupiter aspects your 10th house, so present your achievements clearly and ask in the second week. Avoid raising it during Rahu Kalam.'},
- {id:'Q-24097',astro:'a2',camp:null,cat:'Ask Anything',type:'general',submitted:at(12,18,5),amount:249,status:'answered',answeredAt:at(2,11,30),lang:'English',who:snap(ME),
+ {id:'Q-24097',astro:'x1',camp:null,cat:'Ask Anything',type:'general',submitted:at(12,18,5),amount:249,status:'answered',answeredAt:at(2,11,30),lang:'English',who:snap(ME),
   text:'I am a software tester with 6 years’ experience. Is 2027 a good time to move into product management?',
-  answer:'Your personal year number for 2027 is 1, which is a strong year for new beginnings. Saturn moving out of your 10th house in April 2027 removes much of the delay you have felt in your career. I suggest preparing through the first quarter and applying for product roles from May onwards. June and September look especially supportive for interviews and offers.',
+  answer:'Your 10th house is well supported in 2027, which makes it a strong year for new beginnings. Saturn moving out of your 10th house in April 2027 removes much of the delay you have felt in your career. I suggest preparing through the first quarter and applying for product roles from May onwards. June and September look especially supportive for interviews and offers.',
   refs:[{name:'Navamsa_career_notes.png',size:'320 KB',src:IMG_NAVAMSA}]},
- {id:'Q-24130',astro:'a4',camp:'c5',cat:'Health',type:'general',submitted:at(32,9,20),amount:169,status:'refund_processing',lang:'Tanglish',who:snap(ME),
+ {id:'Q-24130',astro:'x6',camp:'c5',cat:'Health',type:'general',submitted:at(32,9,20),amount:169,status:'refund_processing',lang:'Tanglish',who:snap(ME),
   text:'I feel low on energy every winter. Which months next year should I be extra careful with my routine?'},
- {id:'Q-24005',astro:'a1',camp:null,cat:'Ask Anything',type:'general',submitted:at(20,16,45),amount:199,status:'answered',answeredAt:at(5,9,10),lang:'Tamil',who:snap(SAVED[1]),
+ {id:'Q-24005',astro:'x0',camp:null,cat:'Ask Anything',type:'general',submitted:at(20,16,45),amount:199,status:'answered',answeredAt:at(5,9,10),lang:'Tamil',who:snap(SAVED[1]),
   text:'Is the coming Panguni month good for a griha pravesam for our new flat?',
   answer:'Yes, Panguni works well for your family. The most suitable dates fall in the bright fortnight; avoid the days around Ashtami. Please confirm the exact muhurtham time with your family priest using the dates I have marked in the attached note.',
   refs:[{name:'Muhurtham_dates.pdf',size:'240 KB'}]},
- {id:'Q-23950',astro:'a5',camp:'c7',cat:'Family',type:'general',submitted:at(40,20,0),amount:179,status:'completed',answeredAt:at(31,12,0),lang:'English',who:snap(ME),
+ {id:'Q-23950',astro:'x12',camp:'c7',cat:'Family',type:'general',submitted:at(40,20,0),amount:179,status:'completed',answeredAt:at(31,12,0),lang:'English',who:snap(ME),
   text:'My brother and I have stopped talking after a property disagreement. Will things improve between us?',
   answer:'The cards show the Six of Cups and Temperance, which point to old affection that is still there beneath the hurt. The Five of Pentacles suggests the disagreement is more about feeling unsupported than about money. A calm, private conversation after mid-January is likely to go much better than a family meeting.',
   refs:[{name:'Family_spread.jpg',size:'860 KB',src:IMG_TAROT}],
   review:{stars:5,text:'Very thoughtful and practical. We spoke last week and it went well.',date:at(28,19,30)}},
- {id:'Q-23881',astro:'a3',camp:null,cat:'Ask Anything',type:'personal',submitted:at(46,11,0),amount:499,status:'refunded',refund:{id:'RF-60912',date:at(14,15,20)},lang:'English',who:snap(ME),
+ {id:'Q-23881',astro:'x15',camp:null,cat:'Ask Anything',type:'personal',submitted:at(46,11,0),amount:499,status:'refunded',refund:{id:'RF-60912',date:at(14,15,20)},lang:'English',who:snap(ME),
   text:'Should I invest in a plot near Pollachi this year or wait until my Rahu dasha ends?',
   files:[{linked:true,name:'Horoscope of Priya Sundaram'}]},
- {id:'Q-23488',astro:'a3',camp:null,cat:'Wealth',type:'general',submitted:at(18,11,0),amount:299,status:'completed',answeredAt:at(12,16,30),lang:'English',who:snap(ME),
+ {id:'Q-23488',astro:'x15',camp:null,cat:'Wealth',type:'general',submitted:at(18,11,0),amount:299,status:'completed',answeredAt:at(12,16,30),lang:'English',who:snap(ME),
   text:'Is this a good year to invest in property, and which area is more favourable?',
   answer:'This year supports property decisions in the second half. Choose a north-east facing property and complete registration in a bright fortnight.'},
- {id:'Q-23570',astro:'a2',camp:null,cat:'Career',type:'general',submitted:at(6,9,40),amount:249,status:'disputed',answeredAt:at(3,15,0),dispute:{date:at(1,10,15),reason:'The answer did not cover the second half of my question about changing cities.'},lang:'English',who:snap(ME),
+ {id:'Q-23570',astro:'x1',camp:null,cat:'Career',type:'general',submitted:at(6,9,40),amount:249,status:'disputed',answeredAt:at(3,15,0),dispute:{date:at(1,10,15),reason:'The answer did not cover the second half of my question about changing cities.'},lang:'English',who:snap(ME),
   text:'Should I change cities for a new job, and which direction is more favourable for me?',
   answer:'The job change looks favourable this year. Prepare your documents early and decide before the end of the quarter.'},
- {id:'Q-23540',astro:'a1',camp:null,cat:'Marriage',type:'personal',submitted:at(34,10,10),amount:349,status:'dispute_answered',answeredAt:at(28,11,0),dispute:{date:at(26,9,45),reason:'The answer discussed career but I had asked about the timing of my marriage.',answeredAt:at(24,17,30),answer:'Apologies for the confusion. On marriage timing: the strongest window in your chart is between the second and third quarter of next year, supported by Jupiter’s movement through your 7th house. Plan introductions from early in that period and avoid finalising dates during the retrograde weeks.'},lang:'English',who:snap(ME),files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
+ {id:'Q-23540',astro:'x0',camp:null,cat:'Marriage',type:'personal',submitted:at(34,10,10),amount:349,status:'dispute_answered',answeredAt:at(28,11,0),dispute:{date:at(26,9,45),reason:'The answer discussed career but I had asked about the timing of my marriage.',answeredAt:at(24,17,30),answer:'Apologies for the confusion. On marriage timing: the strongest window in your chart is between the second and third quarter of next year, supported by Jupiter’s movement through your 7th house. Plan introductions from early in that period and avoid finalising dates during the retrograde weeks.'},lang:'English',who:snap(ME),files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
   text:'When is the most suitable time for my marriage, and are there any periods I should avoid?',
   answer:'Your chart shows a steady career phase. Focus on stability and savings this year.'},
- {id:'Q-23530',astro:'a5',camp:null,cat:'Family',type:'general',submitted:at(44,15,20),amount:149,status:'dispute_answered',answeredAt:at(39,10,0),dispute:{date:at(37,12,10),reason:'The answer was one line and did not explain the reason.',answeredAt:at(35,9,15),answer:'Thank you for raising this. In more detail: Saturn’s influence on the fourth house makes the first half of the year slower for family decisions, which is why I advised waiting. The months after that are supportive for moving ahead together.'},lang:'Tamil',who:snap(ME),
+ {id:'Q-23530',astro:'x12',camp:null,cat:'Family',type:'general',submitted:at(44,15,20),amount:149,status:'dispute_answered',answeredAt:at(39,10,0),dispute:{date:at(37,12,10),reason:'The answer was one line and did not explain the reason.',answeredAt:at(35,9,15),answer:'Thank you for raising this. In more detail: Saturn’s influence on the fourth house makes the first half of the year slower for family decisions, which is why I advised waiting. The months after that are supportive for moving ahead together.'},lang:'Tamil',who:snap(ME),
   text:'Is this the right time to move to a new home with my parents?',
   answer:'Please wait a few months before moving.'},
- {id:'Q-23580',astro:'a4',camp:null,cat:'Health',type:'general',submitted:at(70,9,0),amount:179,status:'dispute_answered',answeredAt:at(62,12,0),dispute:{date:at(60,10,30),reason:'The answer did not match the question I asked about recovery time.',answeredAt:at(58,14,20),answer:'Thank you for pointing this out. On recovery time: expect steady improvement over about three months. The first month needs the most rest, so plan lighter commitments then. The bright fortnight remains the better window for the procedure.'},lang:'English',who:snap(ME),
+ {id:'Q-23580',astro:'x6',camp:null,cat:'Health',type:'general',submitted:at(70,9,0),amount:179,status:'dispute_answered',answeredAt:at(62,12,0),dispute:{date:at(60,10,30),reason:'The answer did not match the question I asked about recovery time.',answeredAt:at(58,14,20),answer:'Thank you for pointing this out. On recovery time: expect steady improvement over about three months. The first month needs the most rest, so plan lighter commitments then. The bright fortnight remains the better window for the procedure.'},lang:'English',who:snap(ME),
   text:'How long will my recovery take after the planned procedure, and is the timing suitable?',
   answer:'Recovery looks steady over the coming months. Plan the procedure in the bright fortnight and allow extra rest in the first month.'},
- {id:'Q-23720',astro:'a6',camp:'c8',cat:'Education',type:'personal',submitted:at(60,8,30),amount:223,status:'admin_review',answeredAt:at(52,17,0),dispute:{date:at(49,10,0),reason:'The answer was too general and did not address the question about his chart.'},lang:'English',who:snap(SAVED[3]),
+ {id:'Q-23720',astro:'x13',camp:'c8',cat:'Education',type:'personal',submitted:at(60,8,30),amount:223,status:'admin_review',answeredAt:at(52,17,0),dispute:{date:at(49,10,0),reason:'The answer was too general and did not address the question about his chart.'},lang:'English',who:snap(SAVED[3]),
   text:'My brother is choosing between engineering and medicine after Class 12. Which field suits his chart better?',
   answer:'Both fields show potential. He should pick the one he is more interested in.',
   files:[{linked:true,name:'Horoscope of Vignesh Ramesh'},{name:'Vignesh_marksheet.pdf',size:'410 KB'}]},
- {id:'Q-23610',astro:'a2',camp:'c3',cat:'Career',type:'personal',submitted:at(70,13,0),amount:404,status:'completed',answeredAt:at(55,10,0),lang:'Tanglish',who:snap(ME),
+ {id:'Q-23610',astro:'x1',camp:'c3',cat:'Career',type:'personal',submitted:at(70,13,0),amount:404,status:'completed',answeredAt:at(55,10,0),lang:'Tanglish',who:snap(ME),
   text:'I want to start my own consulting firm. Which year gives the best chance of success, and what should I avoid?',
   answer:'Your chart favours partnership-based ventures. Late 2027 is the strongest window to register the firm. Avoid signing long-term leases during Mercury retrograde periods, and keep finances separate from friends for the first two years. I have attached a detailed month-by-month plan.',
   files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
   refs:[{name:'Business_timing_plan.pdf',size:'1.8 MB'}],
   review:{stars:4,text:'Detailed and useful. Would have liked a bit more on remedies.',date:at(50,9,0)}},
- {id:'Q-24090',astro:'a2',camp:null,cat:'Career',type:'general',submitted:at(16,6,10),amount:249,status:'answered',answeredAt:at(9,11,0),lang:'English',who:snap(ME),
+ {id:'Q-24090',astro:'x1',camp:null,cat:'Career',type:'general',submitted:at(16,6,10),amount:249,status:'answered',answeredAt:at(9,11,0),lang:'English',who:snap(ME),
   text:'Is it a good time to ask for a salary revision this quarter?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.'},
- {id:'Q-24060',astro:'a5',camp:null,cat:'Family',type:'general',submitted:at(8,15,30),amount:149,status:'completed',answeredAt:at(5,11,0),lang:'Tamil',who:snap(ME),
+ {id:'Q-24060',astro:'x12',camp:null,cat:'Family',type:'general',submitted:at(8,15,30),amount:149,status:'completed',answeredAt:at(5,11,0),lang:'Tamil',who:snap(ME),
   text:'Will my cousin’s wedding date clash with any bad period for our family?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',
   review:{stars:5,text:'Clear and helpful answer.',date:at(4,20,0)}},
- {id:'Q-24041',astro:'a1',camp:null,cat:'Marriage',type:'personal',submitted:at(9,11,0),amount:349,status:'completed',answeredAt:at(6,11,0),lang:'Tanglish',who:snap(ME),
+ {id:'Q-24041',astro:'x0',camp:null,cat:'Marriage',type:'personal',submitted:at(9,11,0),amount:349,status:'completed',answeredAt:at(6,11,0),lang:'Tanglish',who:snap(ME),
   text:'Are there any doshas I should check before my engagement?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
   review:{stars:5,text:'Clear and helpful answer.',date:at(5,20,0)}},
- {id:'Q-23990',astro:'a3',camp:null,cat:'Wealth',type:'general',submitted:at(22,17,20),amount:299,status:'completed',answeredAt:at(19,11,0),lang:'English',who:snap(ME),
+ {id:'Q-23990',astro:'x15',camp:null,cat:'Wealth',type:'general',submitted:at(22,17,20),amount:299,status:'completed',answeredAt:at(19,11,0),lang:'English',who:snap(ME),
   text:'Is it wise to book a flat now or wait for the next financial year?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',
   review:{stars:5,text:'Clear and helpful answer.',date:at(18,20,0)}},
- {id:'Q-23900',astro:'a4',camp:null,cat:'Health',type:'general',submitted:at(35,9,45),amount:179,status:'completed',answeredAt:at(32,11,0),lang:'English',who:snap(ME),
+ {id:'Q-23900',astro:'x6',camp:null,cat:'Health',type:'general',submitted:at(35,9,45),amount:179,status:'completed',answeredAt:at(32,11,0),lang:'English',who:snap(ME),
   text:'Which months need extra care for my father’s health?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',
   review:{stars:5,text:'Clear and helpful answer.',date:at(31,20,0)}},
- {id:'Q-23860',astro:'a6',camp:null,cat:'Education',type:'general',submitted:at(38,12,10),amount:199,status:'completed',answeredAt:at(35,11,0),lang:'Tamil',who:snap(ME),
+ {id:'Q-23860',astro:'x13',camp:null,cat:'Education',type:'general',submitted:at(38,12,10),amount:199,status:'completed',answeredAt:at(35,11,0),lang:'Tamil',who:snap(ME),
   text:'Will my daughter get her preferred college seat this year?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',
   review:{stars:5,text:'Clear and helpful answer.',date:at(34,20,0)}},
- {id:'Q-23820',astro:'a2',camp:null,cat:'Career',type:'personal',submitted:at(42,10,0),amount:449,status:'completed',answeredAt:at(39,11,0),lang:'English',who:snap(ME),
+ {id:'Q-23820',astro:'x1',camp:null,cat:'Career',type:'personal',submitted:at(42,10,0),amount:449,status:'completed',answeredAt:at(39,11,0),lang:'English',who:snap(ME),
   text:'Should I accept a transfer to Chennai or stay in my current city?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
   review:{stars:5,text:'Clear and helpful answer.',date:at(38,20,0)}},
- {id:'Q-23780',astro:'a5',camp:null,cat:'Family',type:'personal',submitted:at(47,19,30),amount:279,status:'completed',answeredAt:at(44,11,0),lang:'English',who:snap(ME),
+ {id:'Q-23780',astro:'x12',camp:null,cat:'Family',type:'personal',submitted:at(47,19,30),amount:279,status:'completed',answeredAt:at(44,11,0),lang:'English',who:snap(ME),
   text:'Will a family dispute over our ancestral house be settled soon?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
   review:{stars:5,text:'Clear and helpful answer.',date:at(43,20,0)}},
- {id:'Q-23690',astro:'a1',camp:null,cat:'Marriage',type:'general',submitted:at(63,14,0),amount:199,status:'completed',answeredAt:at(60,11,0),lang:'Tamil',who:snap(ME),
+ {id:'Q-23690',astro:'x0',camp:null,cat:'Marriage',type:'general',submitted:at(63,14,0),amount:199,status:'completed',answeredAt:at(60,11,0),lang:'Tamil',who:snap(ME),
   text:'Is the match proposed for my sister suitable in terms of horoscope?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',
   review:{stars:5,text:'Clear and helpful answer.',date:at(59,20,0)}},
- {id:'Q-23650',astro:'a3',camp:null,cat:'Wealth',type:'general',submitted:at(68,8,15),amount:299,status:'completed',answeredAt:at(65,11,0),lang:'Tanglish',who:snap(ME),
+ {id:'Q-23650',astro:'x15',camp:null,cat:'Wealth',type:'general',submitted:at(68,8,15),amount:299,status:'completed',answeredAt:at(65,11,0),lang:'Tanglish',who:snap(ME),
   text:'Which period is favourable to invest in gold?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',
   review:{stars:5,text:'Clear and helpful answer.',date:at(64,20,0)}},
- {id:'Q-23560',astro:'a4',camp:null,cat:'Health',type:'personal',submitted:at(78,16,40),amount:299,status:'completed',answeredAt:at(75,11,0),lang:'English',who:snap(ME),
+ {id:'Q-23560',astro:'x6',camp:null,cat:'Health',type:'personal',submitted:at(78,16,40),amount:299,status:'completed',answeredAt:at(75,11,0),lang:'English',who:snap(ME),
   text:'Do my planets suggest any long-term health concern to plan for?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',files:[{linked:true,name:'Horoscope of Priya Sundaram'}],
   review:{stars:5,text:'Clear and helpful answer.',date:at(74,20,0)}},
- {id:'Q-23510',astro:'a6',camp:null,cat:'Education',type:'general',submitted:at(92,11,5),amount:199,status:'completed',answeredAt:at(89,11,0),lang:'English',who:snap(ME),
+ {id:'Q-23510',astro:'x13',camp:null,cat:'Education',type:'general',submitted:at(92,11,5),amount:199,status:'completed',answeredAt:at(89,11,0),lang:'English',who:snap(ME),
   text:'Is it better to pursue a master’s abroad or in India?',
   answer:'Thank you for your question. Based on your chart, the coming months look supportive, and I suggest you proceed after the first fortnight while keeping your plans flexible. Please review again if circumstances change.',
   review:{stars:5,text:'Clear and helpful answer.',date:at(88,20,0)}}
 ];
 
 let PURCHASES = [
- {id:'P-81260',astro:'a2',camp:null,type:'general',date:ago(0,4),count:3,used:0,txn:'TXN261126482913',unit:249,paid:747},
- {id:'P-81233',astro:'a5',camp:'c7',type:'general',date:ago(3,2),count:4,used:1,txn:'TXN261123391057',unit:179,paid:716},
- {id:'P-81204',astro:'a1',camp:'c1',type:'personal',date:ago(5,14),count:2,used:1,txn:'TXN261120773402',unit:359,paid:718},
- {id:'P-81177',astro:'a5',camp:null,type:'personal',date:ago(2,1),count:1,used:1,txn:'TXN261124118830',unit:279,paid:279},
- {id:'P-81102',astro:'a2',camp:'c3',type:'personal',date:ago(12),count:2,used:1,txn:'TXN261114550291',unit:404,paid:808},
- {id:'P-81050',astro:'a1',camp:null,type:'general',date:ago(25),count:1,used:1,txn:'TXN261101902277',unit:199,paid:199}
+ {id:'P-81260',astro:'x1',camp:null,type:'general',date:ago(0,4),count:3,used:0,txn:'TXN261126482913',unit:249,paid:747},
+ {id:'P-81233',astro:'x12',camp:'c7',type:'general',date:ago(3,2),count:4,used:1,txn:'TXN261123391057',unit:179,paid:716},
+ {id:'P-81204',astro:'x0',camp:'c1',type:'personal',date:ago(5,14),count:2,used:1,txn:'TXN261120773402',unit:359,paid:718},
+ {id:'P-81177',astro:'x12',camp:null,type:'personal',date:ago(2,1),count:1,used:1,txn:'TXN261124118830',unit:279,paid:279},
+ {id:'P-81102',astro:'x1',camp:'c3',type:'personal',date:ago(12),count:2,used:1,txn:'TXN261114550291',unit:404,paid:808},
+ {id:'P-81050',astro:'x0',camp:null,type:'general',date:ago(25),count:1,used:1,txn:'TXN261101902277',unit:199,paid:199}
 ];
 PURCHASES.forEach(p=>p.expiry=new Date(p.date.getTime()+7*DAY));
 const P = id => PURCHASES.find(p=>p.id===id);
 const saved = loadSaved();
-PURCHASES = saved.purs.map(p=>({...p,date:new Date(p.date),expiry:new Date(p.expiry)})).concat(PURCHASES);
+PURCHASES = saved.purs.map(newId).map(p=>({...p,date:new Date(p.date),expiry:new Date(p.expiry)})).concat(PURCHASES);
 PURCHASES.forEach(p=>{ if(saved.used[p.id]) p.used=saved.used[p.id]; if(p.camp && C(p.camp) && saved.purs.some(x=>x.id===p.id)) C(p.camp).left-=p.count; });
-QUESTIONS = saved.qs.map(q=>({...q,submitted:new Date(q.submitted)})).concat(QUESTIONS);
-Object.keys(saved.subs).forEach(id=>{ const until=new Date(saved.subs[id]); if(until>NOW){ A(id).sub=true; A(id).subUntil=until; } });
+QUESTIONS = saved.qs.map(newId).map(q=>({...q,submitted:new Date(q.submitted)})).concat(QUESTIONS);
 let qSeq = 24141+saved.qs.length, pSeq = 81261+saved.purs.length;
 
 /* ---------- State ---------- */
 /* Questions sent from My Benefits are listed with the others (waiting for an answer). */
 QUESTIONS = QUESTIONS.concat(getPerkQuestions().map(r=>({id:r.id,astro:'x'+r.astro,camp:null,cat:r.cat||'Benefit question',benefit:r.benefit,type:'general',submitted:new Date(r.at),amount:0,status:'waiting',lang:r.lang||'English',who:r.who||snap(ME),text:r.text,files:(r.files||[]).map(f=>({name:f.name}))})));
-const iniOf = n => n.split(' ').map(w=>w[0]).join('').slice(0,2);
-shared.people.forEach(x=>{ if(!EXTRA_ASTROS.some(a=>a.id==='x'+x.id)) EXTRA_ASTROS.push({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,prices:{},offers:{}}); });
-if(shared.astro){ const x=shared.astro; ASTROS.unshift({id:'x'+x.id,name:x.name,ini:iniOf(x.name),color:'#5B3B5E',spec:x.spec,langs:x.langs,rating:x.rating,reviews:x.reviews,exp:x.exp,sub:true,subUntil:new Date(x.until),prices:x.prices,offers:{}}); }
 QUESTIONS = QUESTIONS.concat(shared.list.map(x=>{ const d=x.dispute;
   return {id:x.qid,act:x.id,astro:'x'+x.astro,camp:null,cat:'Ask Anything',type:x.kind==='Personal'?'personal':'general',submitted:new Date(x.submittedAt),amount:x.paid||0,benefit:x.benefit?'Benefit question':'',
     status:d?(d.answeredAt?'dispute_answered':d.admin?'admin_review':'disputed'):x.rating?'completed':'answered',answeredAt:new Date(x.answeredAt),text:x.title,answer:x.answer,refs:(x.attachments||[]).map(f=>({name:f.name})),links:x.links||[],remedyId:x.remedyId,complained:!!x.complaint,rateSkipped:!!x.rateSkipped,
     review:x.rating?{stars:x.rating,text:x.review||'',date:new Date(x.ratedAt||x.answeredAt)}:undefined,dispute:d?{date:new Date(d.raisedAt),reason:d.reason||'',answer:d.answer,answeredAt:d.answeredAt?new Date(d.answeredAt):undefined}:undefined}; }));
-PURCHASES = PURCHASES.concat(shared.slots.map(x=>({id:x.pid,slot:x.id,astro:'x'+x.astro,camp:null,label:x.label||'',type:x.type==='Personal'?'personal':'general',date:new Date(x.boughtAt),expiry:new Date(x.expiresAt),count:1,used:x.used?1:0,txn:'Not recorded',unit:x.price||0,paid:x.price||0}))).sort((a,b)=>b.date-a.date);
+const toSlot = x => ({id:x.pid,slot:x.id,astro:'x'+x.astro,camp:null,label:x.label||'',type:x.type==='Personal'?'personal':'general',date:new Date(x.boughtAt),expiry:new Date(x.expiresAt),count:1,used:x.used?1:0,txn:'Not recorded',unit:x.price||0,paid:x.price||0});
+PURCHASES = PURCHASES.concat(shared.slots.map(toSlot)).sort((a,b)=>b.date-a.date);
 const saveRating = x => { if(x.act) shared.save(x.act,{rating:x.review.stars,review:x.review.text,ratedAt:Date.now()}); };
 const S = {
   pop:null, rt:null, rtOpen:null, rtAuto:null,
@@ -285,7 +277,7 @@ const ic = {
   upload:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
   warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg>'
 };
-const av = (a,s='sm') => `<span class="av av-${s}" style="--av:${a.color}" aria-hidden="true"><img src="${PHOTO[a.id]||photoOf(String(a.id).slice(1))}" alt=""></span>`;
+const av = (a,s='sm') => `<span class="av av-${s}" style="--av:${a.color}" aria-hidden="true"><img src="${photoOf(String(a.id).slice(1))}" alt=""></span>`;
 const isImg = n => /\.(jpe?g|png|gif|webp|heic)$/i.test(n);
 function left(ms){ if(ms<=0) return 'Expired'; const d=Math.floor(ms/DAY), h=Math.floor((ms%DAY)/HR); if(d>0) return `${d} day${d>1?'s':''} ${h} hr left`; const m=Math.max(1,Math.floor((ms%HR)/6e4)); return `${h} hr ${m} min left`; }
 
@@ -586,7 +578,7 @@ function pDetail(p){
 const constellation = `<svg class="constellation" viewBox="0 0 240 150" aria-hidden="true"><g stroke="#C9A55A" stroke-width=".8" opacity=".55" fill="none"><path d="M30 110 L78 76 L120 92 L162 48 L208 64 L190 118 L120 92"/></g><g fill="#E7C77F"><circle cx="30" cy="110" r="2.2"/><circle cx="78" cy="76" r="3"/><circle cx="120" cy="92" r="2.4"/><circle cx="162" cy="48" r="3.4"/><circle cx="208" cy="64" r="2.2"/><circle cx="190" cy="118" r="2.6"/><circle cx="60" cy="30" r="1.2"/><circle cx="140" cy="20" r="1"/><circle cx="226" cy="24" r="1.4"/><circle cx="100" cy="132" r="1"/></g></svg>`;
 const BROWSE_LIMIT = 4;
 function renderAN(){
-  const counts={}; CAMPS.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
+  const counts={}; openCamps().forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
   return `<section class="aa" aria-labelledby="aa-h">
     <div class="aa-hero">${constellation}
       <h2 id="aa-h">Ask Anything</h2>
@@ -594,7 +586,7 @@ function renderAN(){
     </div>
     <div class="aa-body">
       <div class="step-h"><span class="n">1</span><h3>Choose an astrologer</h3></div>
-      <div class="astro-grid">${ASTROS.map(astroCard).join('')}</div>
+      <div class="astro-grid">${listed().map(astroCard).join('')}</div>
       <div id="ap">${S.selAstro?astroPanel(A(S.selAstro)):''}</div>
     </div>
   </section>
@@ -605,11 +597,11 @@ function renderAN(){
   </section>`;
 }
 function chipsHtml(){
-  const counts={}; CAMPS.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
+  const counts={}; openCamps().forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
   return CATS.map(c=>`<option value="${c}"${S.cat===c?' selected':''}>${c} (${counts[c]||0})</option>`).join('');
 }
 function campList(){
-  const list=CAMPS.filter(c=>c.cat===S.cat);
+  const list=openCamps().filter(c=>c.cat===S.cat);
   if(!list.length) return `<div class="empty">No active ${S.cat} campaigns right now. Try Ask Anything instead.</div>`;
   const all=!!S.browseAll[S.cat];
   const shown = all? list : list.slice(0,BROWSE_LIMIT);
@@ -630,7 +622,7 @@ function astroCard(a){
   return `<button class="astro-card" aria-pressed="${sel}" data-action="pick-astro" data-id="${a.id}">
     <span class="tick" aria-hidden="true"></span>
     <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span><span class="spec">${esc(a.langs)}</span></span></span>
-    ${a.sub?planBadgeHtml("Subscribed"):`<span class="ac-flag"><small>${inr(a.subPrice)}/month</small></span>`}
+    ${a.sub?planBadgeHtml(a.tier||"Subscribed"):`<span class="ac-flag"><small>From ${inr(shared.subFrom)}/month</small></span>`}
     <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small>${slotsChip(a)}</span>
     <span class="ac-price">${pr('general')}${pr('personal')}</span>
   </button>`;
@@ -638,9 +630,9 @@ function astroCard(a){
 function subGate(a, compact){
   return `<div class="gate">
     <div><h4>Subscribe to ${esc(a.name)} first</h4></div>
-    <div class="gate-price">${inr(a.subPrice)} <small>per month, renews monthly</small></div>
+    <div class="gate-price">From ${inr(shared.subFrom)} <small>for 30 days: Silver, Gold or Platinum</small></div>
     ${compact?'':`<ul class="ticks"><li>Buy Ask Anything and campaign question slots</li><li>Weekly forecasts and posts from ${esc(shortName(a))}</li><li>Early access to new campaigns and live sessions</li></ul>`}
-    <div><button class="btn btn-gold" data-action="subscribe" data-id="${a.id}">Subscribe for ${inr(a.subPrice)}</button></div>
+    <div><button class="btn btn-gold" data-action="subscribe" data-id="${a.id}">Subscribe</button></div>
   </div>`;
 }
 function astroPanel(a){
@@ -802,10 +794,6 @@ function openPay(o){ S.pay={status:'review',fail:false,...o}; renderOverlay(); }
 function payBody(){
   const p=S.pay, a=A(p.astro);
   if(p.status==='success'){
-    if(p.kind==='sub') return {title:'Subscription active',body:`
-      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>You’re subscribed to ${esc(a.name)}</h4><p style="color:var(--muted);font-size:14px">You can now buy question slots from this astrologer.</p></div>
-      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Plan</dt><dd>Monthly subscription</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Paid with</dt><dd>${esc(p.via)}</dd><dt>Valid until</dt><dd>${fD(a.subUntil)}</dd></dl>`,
-      foot:`<button class="btn btn-primary btn-block" data-action="pay-close">Continue to question slots</button>`};
     const purs=p.purs.map(P), sameDay=purs.every(x=>+x.expiry===+purs[0].expiry);
     const useBy=sameDay?`Use your slot${linesQty(p.lines)>1?'s':''} by <b>${fDT(purs[0].expiry)}</b>.`:purs.map((x,i)=>`${lineName(p.lines[i])}: use by <b>${fDT(x.expiry)}</b>.`).join('<br>');
     return {title:'Payment successful',body:`
@@ -815,17 +803,11 @@ function payBody(){
       foot:`<div class="row2"><button class="btn btn-ghost" data-action="pay-later">Ask later</button><button class="btn btn-primary" data-action="pay-now">Ask now</button></div>`};
   }
   const proc=p.status==='processing';
-  const failBox=p.status==='failed'?`<div class="callout co-red" role="alert">${ic.warn}<span><b>Payment failed.</b> You weren’t charged and ${p.kind==='sub'?'your subscription wasn’t activated':'no slots were added'}. Please try again.</span></div>`:'';
+  const failBox=p.status==='failed'?`<div class="callout co-red" role="alert">${ic.warn}<span><b>Payment failed.</b> You weren’t charged and no slots were added. Please try again.</span></div>`:'';
   const low=pay.balance()<p.final;
   const methods=`<div><div class="fl" style="font-weight:600;font-size:14px">Pay with</div><div class="wp"><div class="wp-box${low?' low':''}"><b>AstroConnect Wallet</b><span>${balanceText(pay.balance())}</span></div>
     ${low&&!proc?`<p class="wp-low" role="status">${shortText(pay.balance(),p.final)} <button type="button" class="wp-link" data-action="pay-recharge">Recharge now</button></p>`:''}</div></div>`;
   const btn=`<button class="btn btn-primary btn-block" data-action="pay-go" ${proc||low?'disabled':''}>${proc?'<span class="spin"></span> Processing payment…':(p.status==='failed'?`Try again, pay ${inr(p.final)}`:`Pay ${inr(p.final)}`)}</button>`;
-  if(p.kind==='sub') return {title:'Subscribe',body:`${failBox}
-    <div style="display:flex;gap:12px;align-items:center">${av(a,'md')}<div><b>${esc(a.name)}</b><br><small>${esc(a.spec)}</small></div></div>
-    <dl class="kv"><dt>Plan</dt><dd>Monthly subscription</dd><dt>Valid for</dt><dd>30 days from payment</dd><dt>Subscription price</dt><dd><b>${inr(p.final)}</b></dd></dl>
-    ${methods}
-    <div class="callout co-gold">${ic.info}<span>This payment covers only the subscription. Question slots are paid separately, with their own transaction ID.</span></div>`,
-    foot:btn};
   return {title:'Purchase summary',body:`${failBox}
     <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd></dl>
     ${summaryMulti(p.lines)}
@@ -841,10 +823,10 @@ function doPay(){
     if(p.fail){ p.status='failed'; renderOverlay(); return; }
     if(!p.txn){
       const a=A(p.astro);
-      if(!pay.charge(p.final,`${p.kind==='sub'?'Subscription':'Text question slots'} · ${a.name}`)){ p.status='review'; renderOverlay(); return; }
-      p.via='AstroConnect Wallet'; p.txn=txnId();
-      if(p.kind==='sub'){ a.sub=true; a.subUntil=ahead(30); saved.subs[a.id]=a.subUntil; }
-      else {
+      const paidRef=pay.charge(p.final,`Text question slots · ${a.name}`,p.lines.map(l=>({n:`${l.camp?C(l.camp).name:'Ask Anything'}: ${TYPE[l.type].name}`,q:l.qty,p:disc(l.unit,l.pct)})));
+      if(!paidRef){ p.status='review'; renderOverlay(); return; }
+      p.via='AstroConnect Wallet'; p.txn=paidRef; // the Wallet's reference, also on the receipt
+      {
         // One payment, one transaction ID, and one purchase record per question type and source.
         const purs=p.lines.map(l=>{ const pur={id:'P-'+(pSeq++),astro:p.astro,camp:l.camp,type:l.type,date:new Date(),count:l.qty,used:0,txn:p.txn,unit:disc(l.unit,l.pct),paid:l.final}; // D-07: 7 days from purchase, or the campaign's end if that is earlier
           pur.expiry=new Date(Math.min(pur.date.getTime()+7*DAY,l.camp?C(l.camp).to.getTime():Infinity)); return pur; });
@@ -861,7 +843,7 @@ function doPay(){
 function closePay(){
   const p=S.pay; S.pay=null; renderOverlay();
   if(p && p.status==='success'){
-    if(S.tab==='new'){ renderPanel(); if(p.kind==='sub'){ const el=$id(p.camp?`camp-b-${p.camp}`:'ap-box'); el&&el.scrollIntoView({behavior:'smooth',block:'start'}); } }
+    if(S.tab==='new'){ renderPanel(); }
   }
 }
 
@@ -1115,7 +1097,7 @@ const act = {
     if(t.dataset.scope==='aa'){ const st=S.aa[t.dataset.id]; st.q[ty]=Math.max(0,Math.min(MAX_PER_TYPE,(st.q[ty]||0)+d)); $id('aa-config').innerHTML=aaConfig(A(t.dataset.id)); refreshTotal(t.dataset.id); focusSame(`#aa-config [data-t="${ty}"][data-d="${d}"]`); }
     else { const c=C(t.dataset.id), st=S.cs[c.id]; st.q[ty]=Math.max(0,Math.min(campCap(c,st.q)(ty),(st.q[ty]||0)+d)); afterCampChange(c.id,t.dataset.ctx,`[data-t="${ty}"][data-d="${d}"]`); }
   },
-  subscribe:t=>{ const a=A(t.dataset.id); const campEl=t.closest('.camp'); openPay({kind:'sub',astro:a.id,final:a.subPrice,camp:campEl?campEl.id.split('-').pop():null}); },
+  subscribe:t=>shared.subscribe(Number(t.dataset.id.slice(1))), // the app's Silver / Gold / Platinum window
   'buy-all':t=>{ const L=cartLines(A(t.dataset.id)); if(L.length) openPay({kind:'slots',astro:t.dataset.id,cart:true,lines:L,final:linesTotal(L)}); },
   'buy-camp':t=>{ const c=C(t.dataset.id), L=buyLines(c.prices,c.offers,S.cs[c.id].q,c.id); if(L.length) openPay({kind:'slots',astro:c.astro,lines:L,final:linesTotal(L)}); },
   // Kept while the user recharges the Wallet; put back when they return to this page.
@@ -1272,7 +1254,7 @@ onDoc('keydown',e=>{
 });
 
 /* Opened from a link such as /text?open=BQ-123456: show My Questions with that question expanded. */
-if(shared.astro){ S.selAstro='x'+shared.astro.id; }
+if(shared.pick!=null && listed().some(a=>a.id==='x'+shared.pick)) S.selAstro='x'+shared.pick;
 const kept=takeChoices('text');
 if(kept) Object.assign(S,kept);
 if(openId && QUESTIONS.some(q=>q.id===openId)){ S.tab='questions'; S.openQ.add(openId);
@@ -1286,7 +1268,10 @@ renderPanel();
 if(kept) renderOverlay();
 if(openId){ setTimeout(()=>{ const el=root.querySelector(`.row[data-id="${openId}"]`); if(el) el.scrollIntoView({block:'start'}); },80); }
 
+/* The app's subscriptions or slots changed while this page is open, for example after subscribing here. */
+const sync=(astros,slots)=>{ PEOPLE=astros.map(toAstro); PURCHASES=slots.filter(x=>!P(x.pid)).map(toSlot).concat(PURCHASES).sort((a,b)=>b.date-a.date); renderPanel(); renderTabs(); };
 const stop=()=>{ S.pay=null; /* leaving during "Processing" charges nothing */ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('no-scroll'); };
+stop.sync=sync;
 /* The Wallet balance changed while the payment window is open. */
 stop.payChanged=()=>{ if(S.pay && S.pay.status!=='success') renderOverlay(); };
 /* Platform Complaints sent from the window: update the opened question. */

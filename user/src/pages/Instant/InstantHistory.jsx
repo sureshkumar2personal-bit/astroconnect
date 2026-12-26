@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { ASTRO } from "../../data/mockData";
-import { HISTORY, transcriptOf, transcriptLeft, useInstantReviews, submitInstantReview } from "./instantHistoryData";
+import { HISTORY, sharedHistory, transcriptOf, transcriptLeft, useInstantReviews, submitInstantReview } from "./instantHistoryData";
 import { MIN_PREPAID } from "../../data/instantRates";
 import { inr } from "./instantUtils";
 import { focusKeys, focusIndex } from "../../components/FocusRow/focusRow";
@@ -61,14 +61,15 @@ export default function InstantHistory() {
     return true;
   };
   const ql = q.trim().toLowerCase();
-  const rows = HISTORY.filter((r) => r.kind === sub && (st === "All" || r.status === st) && inDate(r) && (!ql || nameOf(r.astro).toLowerCase().includes(ql) || r.id.toLowerCase().includes(ql))).sort((x, y) => y.bookedAt - x.bookedAt);
+  const records = HISTORY.concat(sharedHistory(app.instantActs));
+  const rows = records.filter((r) => r.kind === sub && (st === "All" || r.status === st) && inDate(r) && (!ql || nameOf(r.astro).toLowerCase().includes(ql) || r.id.toLowerCase().includes(ql))).sort((x, y) => y.bookedAt - x.bookedAt);
   // Five records per page; a new tab, filter or search always starts again at page 1.
   const PAGE = 5;
   useEffect(() => { setPg(1); setOpenId(""); }, [sub, st, dk, from, to, q]);
-  // Opened from a notification (?focus=h-<id>): jump to the page holding that record and open it.
+  // Opened from a notification or a remedy (?focus=h-<id> or act-<id>): jump to the page holding that record and open it.
   const focusQ = params.get("focus") || "";
   useEffect(() => {
-    const i = focusIndex(rows, (r) => ["h-" + r.id], focusKeys());
+    const i = focusIndex(rows, (r) => ["h-" + r.id, "act-" + r.act], focusKeys());
     if (i >= 0) { setPg(Math.floor(i / PAGE) + 1); setOpenId(rows[i].id); }
   }, [focusQ, sub]); // eslint-disable-line react-hooks/exhaustive-deps
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
@@ -77,7 +78,7 @@ export default function InstantHistory() {
   const active = st !== "All" || dk !== "all" || q;
   const clear = () => { setSt("All"); setDk("all"); setFrom(""); setTo(""); setQ(""); };
   const reviewOf = (r) => r.review || reviews[r.id] || null;
-  const trRec = tr ? HISTORY.find((r) => r.id === tr) : null;
+  const trRec = tr ? records.find((r) => r.id === tr) : null;
   const download = (r) => {
     const lines = transcriptOf(r).map((m) => "[" + fDate(m.at) + " " + fTime(m.at) + "] " + (m.sys ? "" : (m.me ? "You" : nameOf(r.astro)) + ": ") + m.t);
     const url = URL.createObjectURL(new Blob([nameOf(r.astro) + " · " + r.id + "\n\n" + lines.join("\n")], { type: "text/plain" }));
@@ -85,7 +86,7 @@ export default function InstantHistory() {
     flash("Transcript downloaded");
   };
   const openReview = (r) => { setRv({ id: r.id, view: !!reviewOf(r) }); setRating(0); setText(""); };
-  const rvRec = rv ? HISTORY.find((r) => r.id === rv.id) : null;
+  const rvRec = rv ? records.find((r) => r.id === rv.id) : null;
 
   const detail = (r) => {
     const word = r.kind === "call" ? "Call" : "Chat";
@@ -100,7 +101,7 @@ export default function InstantHistory() {
       ["Minimum prepaid", MIN_PREPAID + " min = " + inr(r.rate * MIN_PREPAID)],
       ["Prepaid package", r.pkg + " min"],
       ["Final amount charged", inr(r.amount)],
-      ["Payment", r.paid ? r.payVia + " · " + r.payRef : "No payment taken"],
+      ["Payment", r.paid ? [r.payVia, r.payRef].filter(Boolean).join(" · ") : "No payment taken"],
       ["Status", r.status],
       ["Refund", r.refund ? inr(r.refund.amt) + " " + r.refund.status.toLowerCase() + " to " + r.refund.to + " on " + fDate(r.refund.on) : "No refund applicable"],
       ["Attachments", r.files.length ? r.files.map((f) => f.name + " (" + f.size + ")").join(", ") : "None"],
@@ -145,7 +146,7 @@ export default function InstantHistory() {
         {shown.map((r) => {
           const open = openId === r.id;
           return (
-            <article key={r.id} data-focus={"h-" + r.id} className={"ih-rec" + (open ? " open" : "")}>
+            <article key={r.id} data-focus={"h-" + r.id + (r.act ? " act-" + r.act : "")} className={"ih-rec" + (open ? " open" : "")}>
               <button className="ih-head" aria-expanded={open} onClick={() => setOpenId(open ? "" : r.id)}>
                 <AstroAvatar id={r.astro} size={40} name={nameOf(r.astro)} />
                 <span className="ih-id"><b>{nameOf(r.astro)}</b><small>{r.id + " · " + fDate(r.bookedAt) + " · " + fTime(r.startAt || r.bookedAt)}</small></span>
@@ -192,7 +193,7 @@ export default function InstantHistory() {
               <>
                 <Stars value={rating} onPick={setRating} />
                 <label className="ih-f">Written feedback <small>(optional)</small><textarea className="inp" rows={3} value={text} onChange={(e) => setText(e.target.value)} /></label>
-                <button className="btn-p" disabled={!rating} onClick={() => { submitInstantReview(rvRec.id, rating, text); setRv(null); flash("Review submitted"); }}>Submit Review</button>
+                <button className="btn-p" disabled={!rating} onClick={() => { if (rvRec.act) app.textSave(rvRec.act, { rating, review: text.trim(), ratedAt: Date.now() }); else submitInstantReview(rvRec.id, rating, text); setRv(null); flash("Review submitted"); }}>Submit Review</button>
               </>
             )}
           </div>

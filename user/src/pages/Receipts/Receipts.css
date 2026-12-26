@@ -1,0 +1,15 @@
+/* Receipts: small cards for the services, then for one service's receipts. */
+.receipts-page { display:flex; flex-direction:column; gap:18px; align-items:flex-start; }
+.rcp-head h1 { margin:0; font-family:var(--font-head); font-weight:700; font-size:32px; line-height:1.15; color:var(--ink); }
+.rcp-head p { margin:6px 0 0; font-size:14px; color:var(--muted); }
+.rcp-grid { list-style:none; margin:0; padding:0; width:100%; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+.rcp-card { box-sizing:border-box; width:100%; height:100%; min-height:68px; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px; border:1px solid rgba(var(--ln),.25); background:color-mix(in srgb, rgb(var(--gl)) 8%, var(--glass-base)); color:var(--ink); font:inherit; text-align:left; text-decoration:none; cursor:pointer; }
+.rcp-card:hover { border-color:var(--acc2); }
+.rcp-card:focus-visible { outline:2px solid var(--acc2); outline-offset:2px; }
+.rcp-ico { flex:none; width:40px; height:40px; display:grid; place-items:center; border-radius:10px; color:var(--acc2); background:rgba(var(--ln),.14); }
+.rcp-txt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.rcp-txt b { font-size:14.5px; font-weight:600; }
+.rcp-card small { font-size:12.5px; font-weight:400; color:var(--muted); }
+.rcp-amt { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:14.5px; font-weight:600; font-variant-numeric:tabular-nums; }
+.rcp-none { margin:0; font-size:14px; color:var(--muted); }
+@media (max-width:560px) { .rcp-grid { grid-template-columns:minmax(0,1fr); gap:10px; } }

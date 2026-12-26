@@ -8,14 +8,17 @@ import NotifDropdown from "./components/NotifDropdown/NotifDropdown";
 import TopUpModal from "./components/TopUpModal/TopUpModal";
 import Dialog from "./components/Dialog/Dialog";
 import Toast from "./components/Toast/Toast";
+import ReceiptWindow from "./components/ReceiptPrinter/ReceiptWindow";
 
 import Home from "./pages/Home/Home";
 import Explore from "./pages/Explore/Explore";
 import AstrologerProfile from "./pages/AstrologerProfile/AstrologerProfile";
+import PostPage from "./pages/AstrologerProfile/PostPage";
 import Services from "./pages/Services/Services";
 import TextQuestion from "./pages/TextQuestion/TextQuestion";
 import Activity from "./pages/Activity/Activity";
 import Wallet from "./pages/Wallet/Wallet";
+import Receipts from "./pages/Receipts/Receipts";
 import Profile from "./pages/Profile/Profile";
 import Appointment from "./pages/Appointment/Appointment";
 import Live from "./pages/Live/Live";
@@ -40,7 +43,7 @@ import { useFocusRow } from "./components/FocusRow/focusRow";
 function Shell() {
   const { pathname } = useLocation();
   const mainRef = useRef(null);
-  useFocusRow(); // ?focus=… from a notification scrolls to and highlights the matching row
+  const linkKey = useFocusRow(); // ?focus=… from a notification scrolls to and highlights the matching row
 
   // The original scrolled back to the top whenever the screen changed.
   useEffect(() => {
@@ -54,11 +57,12 @@ function Shell() {
       <main className="scr app-main" ref={mainRef}>
         <div className="app-content">
           <InstantProvider>
-          <Routes>
+          <Routes key={linkKey}>
             <Route path="/" element={<Home />} />
             <Route path="/explore" element={<Explore />} />
             <Route path="/explore/:section" element={<Explore />} />
             <Route path="/astro" element={<AstrologerProfile />} />
+            <Route path="/astro/post" element={<PostPage />} />
             <Route path="/services" element={<Services />} />
             <Route path="/services/instant/details" element={<InstantDetails />} />
             <Route path="/services/instant/request" element={<InstantRequest />} />
@@ -71,6 +75,8 @@ function Shell() {
             <Route path="/text/:tab" element={<TextQuestion />} />
             <Route path="/activity" element={<Activity />} />
             <Route path="/wallet" element={<Wallet />} />
+            <Route path="/wallet/receipts" element={<Receipts />} />
+            <Route path="/wallet/receipts/:svc" element={<Receipts />} />
             <Route path="/profile/*" element={<Profile />} />
             <Route path="/appt" element={<Appointment />} />
             <Route path="/appt/:tab" element={<Appointment />} />
@@ -95,6 +101,7 @@ function Shell() {
       <TopUpModal />
       <Dialog />
       <Toast />
+      <ReceiptWindow />
     </div>
   );
 }

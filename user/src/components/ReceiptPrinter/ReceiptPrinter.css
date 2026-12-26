@@ -1,0 +1,47 @@
+/* Receipt window (rw-), printer (rp-) and paper (rc-). The paper and printer keep their own colours in dark and light. */
+.rw { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden auto; }
+.rw::backdrop { background:rgba(8,5,24,.72); backdrop-filter:blur(3px); }
+.rw p { margin:0; }
+.rw button { font:inherit; cursor:pointer; }
+.rw button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.rw-in { width:min(340px, calc(100% - 24px)); margin:0 auto; padding:20px 0 60px; font-family:var(--font-body); }
+.rw-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; color:#fff; font-size:14px; }
+.rw-link { min-height:32px; padding:0 6px; border:0; background:none; color:#fff; font-weight:600; text-decoration:underline; }
+.rw-x { width:40px; height:40px; border-radius:10px; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.12); color:#fff; }
+
+.rp { position:relative; user-select:none; }
+.rp-box { position:relative; padding:16px 16px 36px; border-radius:22px; color:#eaf5ee; background:linear-gradient(180deg,#2f6b52,#1d4a38 46%,#143427); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.34), inset 0 -3px 6px rgba(0,0,0,.45), 0 30px 46px -22px #000; }
+.rp-screen { display:flex; align-items:center; justify-content:space-between; height:74px; padding:0 16px; border-radius:14px; background:#0c1712; box-shadow:inset 0 2px 7px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.16); }
+.rp-dim { font-size:13px; color:#a9cdb8; }
+.rp-total { font-size:26px; line-height:32px; font-weight:600; letter-spacing:-.03em; font-variant-numeric:tabular-nums; color:#d6fbe4; }
+.rp-status { display:flex; align-items:center; gap:8px; }
+.rp-lamp { width:8px; height:8px; border-radius:50%; background:#53e08d; box-shadow:0 0 8px #53e08d; }
+.rp-lamp.on { background:#ffc14d; box-shadow:0 0 8px #ffc14d; }
+.rp-btn { position:relative; display:block; width:100%; height:50px; margin-top:12px; overflow:hidden; border:0; border-radius:12px; font-size:15.5px !important; font-weight:600 !important; color:#1d3a2d; background:linear-gradient(180deg,#fff8e8,#efe2c4); box-shadow:inset 0 1px 0 #fff, 0 3px 0 #0e271c; }
+.rp-btn:active { transform:translateY(2px); box-shadow:inset 0 1px 0 #fff, 0 1px 0 #0e271c; }
+.rp-btn[aria-disabled="true"] { cursor:default; }
+.rp-word { position:absolute; inset:0; display:grid; place-items:center; }
+.rp-word.busy { color:rgba(29,58,45,.75); }
+.rp-slot { position:absolute; left:24px; right:24px; bottom:13px; height:11px; border-radius:99px; background:#050b08; box-shadow:inset 0 2px 4px #000, 0 1px 0 rgba(255,255,255,.22); }
+.rp-out { position:relative; margin-top:-19px; padding:0 34px; clip-path:inset(0 -80px -400px -80px); }
+.rp-pull { will-change:transform; touch-action:pan-y; }
+.rp-pull.hold { touch-action:none; }
+.rp-pull.ready { cursor:grab; }
+.rp-pull.ready:active { cursor:grabbing; }
+.rp-roll { position:absolute; left:0; right:0; top:-48px; height:49px; background:#f3eee2; }
+.rp-shade { position:absolute; left:34px; right:34px; top:0; height:18px; pointer-events:none; background:linear-gradient(180deg,rgba(40,32,16,.42),rgba(40,32,16,0)); transition:opacity .15s; }
+.rp-shade.off { opacity:0; }
+
+.rw { --rc-down:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg); --rc-up:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg); }
+.rp-stub { position:absolute; left:10px; right:10px; top:5px; height:8px; background:#e9e3d4; -webkit-mask:var(--rc-down) 50%/9px 100%; mask:var(--rc-down) 50%/9px 100%; }
+.rc-shadow { filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)) drop-shadow(0 14px 16px rgba(0,0,0,.28)); }
+.rc { padding:28px 18px 32px; background:linear-gradient(180deg,#f3eee2,#fffdf8 40%,#f7f3e8); color:#2a2926; font:12px/19px ui-monospace,"SF Mono",Menlo,Consolas,monospace; -webkit-mask:var(--rc-down) 50%/9px 100%; mask:var(--rc-down) 50%/9px 100%; }
+.rc.cut { -webkit-mask:var(--rc-up) top/9px 51% repeat-x, var(--rc-down) bottom/9px 51% repeat-x; mask:var(--rc-up) top/9px 51% repeat-x, var(--rc-down) bottom/9px 51% repeat-x; }
+.rc hr { margin:12px 0; border:0; border-top:1px dashed rgba(42,41,38,.4); }
+.rc .rc-name { text-align:center; font:700 19px/24px var(--font-body); letter-spacing:-.02em; }
+.rc-mid { text-align:center; }
+.rc-line { display:flex; justify-content:space-between; gap:14px; }
+.rc-line > span:first-child { min-width:0; overflow-wrap:anywhere; }
+.rc-line > span:last-child { flex:none; max-width:62%; text-align:right; font-variant-numeric:tabular-nums; }
+.rc-total { font-size:16px; line-height:24px; font-weight:700; }
+.rc-bars { display:block; width:100%; height:34px; margin:16px 0 8px; }

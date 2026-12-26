@@ -28,18 +28,22 @@ function TextQuestionPage() {
   live.current = { app, recharge, navigate };
   const pay = useRef({
     balance: () => live.current.app.walletNow,
-    charge: (amount, label) => live.current.app.instantPay(amount, label, "wallet"),
+    charge: (amount, label, items) => live.current.app.instantPay(amount, label, "wallet", items),
     recharge: (price) => live.current.recharge(price),
   });
   const setTabRef = useRef(setTabStep);
   setTabRef.current = setTabStep;
   useEffect(() => {
-    const stop = mountAsk(ref.current, first, open, (k) => setTabRef.current(k), pay.current, { list: app.textAnswers, save: (id, patch) => live.current.app.textSave(id, patch), slots: app.textSlots, people: app.textPeople, astro: astroId ? app.textAstroOf(Number(astroId)) : null, useSlot: (id) => live.current.app.textUseSlot(id), rate, complain: (id) => live.current.app.textComplain(id), remedy: (id) => live.current.navigate("/remedy/" + id) });
+    const stop = mountAsk(ref.current, first, open, (k) => setTabRef.current(k), pay.current, { list: app.textAnswers, save: (id, patch) => live.current.app.textSave(id, patch), slots: app.textSlots, astros: app.textAstros, pick: astroId === null ? null : Number(astroId), subFrom: app.textSubFrom, subscribe: (id) => live.current.app.subscribeAstro(id), useSlot: (id) => live.current.app.textUseSlot(id), rate, complain: (id) => live.current.app.textComplain(id), remedy: (id) => live.current.navigate("/remedy/" + id) });
     api.current = stop;
     return () => { api.current = null; stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (api.current) api.current.setTab(tabStep); }, [tabStep]);
   useEffect(() => { if (api.current) api.current.payChanged(); }, [app.walletNow]);
+  // Subscribed here, or got new slots: show it at once.
+  const subsKey = app.textAstros.filter((a) => a.sub).map((a) => a.id + a.tier).join() + "|" + app.textSlots.map((x) => x.id).join();
+  const lastSubs = useRef(subsKey);
+  useEffect(() => { if (api.current && lastSubs.current !== subsKey) { lastSubs.current = subsKey; api.current.sync(app.textAstros, app.textSlots); } }, [subsKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const complained = app.textAnswers.filter((x) => x.complaint).map((x) => x.id).join();
   useEffect(() => { if (api.current) api.current.complained(complained ? complained.split(",").map(Number) : []); }, [complained]);
   return (

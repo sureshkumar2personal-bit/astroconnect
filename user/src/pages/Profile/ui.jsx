@@ -51,7 +51,7 @@ export const Switch = ({ on, label, onClick, locked }) => (
   <button className={"pf-sw" + (on ? " on" : "") + (locked ? " locked" : "")} role="switch" aria-checked={on} aria-label={label} onClick={onClick}><span /></button>
 );
 // Row: icon | text (label + sub) | right slot, optionally a button
-export function Row({ icon, tone, label, sub, right, onClick, chev, expanded, children }) {
+export function Row({ icon, tone, label, sub, right, onClick, chev, expanded, children, focus }) {
   const inner = (
     <>
       {icon ? <span className={"pf-ico" + (tone ? " " + tone : "")}>{icon === "google" ? <GoogleLogo /> : <Ic n={icon} />}</span> : null}
@@ -60,7 +60,7 @@ export function Row({ icon, tone, label, sub, right, onClick, chev, expanded, ch
       {chev ? <span className={"pf-chev" + (expanded ? " open" : "")}><Ic n="chev" size={18} /></span> : null}
     </>
   );
-  return onClick ? <button className="pf-row" onClick={onClick} aria-expanded={expanded}>{inner}</button> : <div className="pf-row">{inner}{children}</div>;
+  return onClick ? <button className="pf-row" data-focus={focus} onClick={onClick} aria-expanded={expanded}>{inner}</button> : <div className="pf-row" data-focus={focus}>{inner}{children}</div>;
 }
 export const Field = ({ id, label, children }) => (<div className="pf-fld"><label className="pf-lbl" htmlFor={id}>{label}</label>{children}</div>);
 export function Sheet({ title, onClose, children, label, action }) {

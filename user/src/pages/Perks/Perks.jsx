@@ -7,7 +7,7 @@ import {
   RASI, RASI_GLYPH, TIER_ORDER, TIER_PRICE, TIER_QUESTIONS, TIER_RANK, PLAN_DAYS, fmtDate, rasiLines,
 } from "./perksData";
 import { usePerkStore, addPurchase, sendQuestion, subscribeTo, renewSub, cancelSub, toggleAuto, togglePlatAuto, isLive, subStatus } from "../../data/perkStore";
-import { ASTRO } from "../../data/mockData";
+import { ASTRO, POSTS as PROFILE_POSTS } from "../../data/mockData";
 import { totalErr, limitText } from "../../data/uploadLimits";
 import { useSavedJournals, toggleJournal } from "../../data/journalStore";
 import { useProfiles, placeText } from "../../data/savedProfiles";
@@ -114,7 +114,8 @@ function Perks() {
   const [liked, setLiked] = useState({});
   const savedJ = useSavedJournals();
   const [savedOnly, setSavedOnly] = useState(false); // Contents: the save icon shows only the saved posts
-  const savedPosts = savedJ.map((id) => POSTS.find((p) => p.id === id)).filter(Boolean);
+  // Saved posts: from Contents, and from astrologer profiles (saved as "ap-<id>", opened on their own page).
+  const savedPosts = savedJ.map((id) => POSTS.find((p) => p.id === id) || PROFILE_POSTS.find((p) => "ap-" + p.id === id)).filter(Boolean);
   const [cms, setCms] = useState({});
   const [hf, setHf] = useState("All");
   const subs = perk.subs, plat = perk.plat;
@@ -176,7 +177,7 @@ function Perks() {
       <AstroAvatar id={p.by} size={40} name={nm(p.by)} />
       <div className="pk-who"><b>{nm(p.by)}</b><small>{p.d}</small></div>
       <span className="pk-sp" />
-      <span className={"pk-tag pk-v-" + p.vis.split(" ")[0].toLowerCase()}>{VIS_ICON[p.vis]} {p.vis}</span>
+      {p.vis ? <span className={"pk-tag pk-v-" + p.vis.split(" ")[0].toLowerCase()}>{VIS_ICON[p.vis]} {p.vis}</span> : null}
       {(() => {
         const on = savedJ.includes(p.id);
         return (
@@ -230,6 +231,22 @@ function Perks() {
             ? <button className="btn-p pk-sm" onClick={() => (x.act === "follow" ? doFollow(p.by) : goPlans(p.by))}>{x.act === "follow" ? "Follow" : "View plans"}</button>
             : <button className="btn-p pk-sm" aria-label={"Read more: " + p.t} onClick={openIt}>Read more</button>}
         </div>
+      </article>
+    );
+  };
+  // A saved post from an astrologer's profile. Its page checks who may read it, so a Subscriber post shows no text here.
+  const profileCard = (p) => {
+    const openIt = () => navigate("/astro/post?id=" + p.astro + "&post=" + p.id);
+    const kind = p.kind === "General" ? "General post" : "Subscriber post";
+    return (
+      <article key={"ap-" + p.id} className="card pk-post pk-mini">
+        {postHead({ id: "ap-" + p.id, by: p.astro, d: kind })}
+        <div className="pk-mid"><div className="pk-mtx">
+          <button className="pk-title" onClick={openIt}>{p.title}</button>
+          {p.kind === "General" ? <p className="pk-pv">{p.text}</p> : null}
+          <small className="pk-mcat">{p.cat}</small>
+        </div></div>
+        <div className="pk-ft"><span className="pk-sp" /><button className="btn-p pk-sm" aria-label={"Read more: " + p.title} onClick={openIt}>Read more</button></div>
       </article>
     );
   };
@@ -300,7 +317,7 @@ function Perks() {
         <>
           <h2 className="pk-sec first">Saved posts</h2>
           <div className="pk-feed">
-            {savedPosts.length ? savedPosts.map(postCard) : <div className="card pk-empty"><b>No saved posts yet</b><p>Tap the save icon on a post to keep it here.</p></div>}
+            {savedPosts.length ? savedPosts.map((p) => (p.astro === undefined ? postCard(p) : profileCard(p))) : <div className="card pk-empty"><b>No saved posts yet</b><p>Tap the save icon on a post to keep it here.</p></div>}
           </div>
         </>
       );

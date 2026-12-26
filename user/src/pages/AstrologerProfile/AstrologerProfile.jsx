@@ -1,4 +1,4 @@
-import React, { Fragment, useLayoutEffect } from "react";
+import React, { useLayoutEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import { useInstant } from "../Instant/InstantContext";
@@ -6,6 +6,8 @@ import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import LiveBadge from "./LiveBadge";
 import ProfileMenu from "./ProfileMenu";
+import ProfilePosts from "./ProfilePosts";
+import ProfileReviews from "./ProfileReviews";
 import { useBlocked, unblock } from "../../data/blockStore";
 import "./AstrologerProfile.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
@@ -203,101 +205,8 @@ function AstrologerProfile() {
             </div>
           </section>
 
-          {/* Posts Band */}
-          <section aria-labelledby="posts-heading" className="ap-section">
-            <h2 id="posts-heading" className="ap-section-title">Posts</h2>
-            <div className="ap-two-col-grid">
-              {app.fp.posts.map((p, i1) => (
-                <article key={i1} className={`card ap-post-card ${!p.general ? "ap-post-sub" : ""}`}>
-                  <div className="ap-post-body">
-                    <span className="pill ap-post-kind">{p.kind}</span>
-                    <h3 className="ap-post-title">{p.title}</h3>
-                    {p.locked ? (
-                      <p className="ap-lock">
-                        {"🔒 "}
-                        {p.why}
-                      </p>
-                    ) : (
-                      <p className="ap-post-text">{p.text}</p>
-                    )}
-                  </div>
-                  {p.general ? (
-                    <div className="ap-post-actions">
-                      <div className="ap-row">
-                        <button
-                          className={p.liked ? "chip on" : "chip"}
-                          onClick={p.like}
-                        >
-                          {p.liked ? "♥ Liked" : "♡ Like"}
-                          {" · "}
-                          {p.likes}
-                        </button>
-                      </div>
-                      {p.comments.map((c, i2) => (
-                        <Fragment key={i2}>
-                          <div className="ap-cm">{c}</div>
-                        </Fragment>
-                      ))}
-                      <div className="ap-row">
-                        <input
-                          className="inp"
-                          aria-label={"Comment on " + p.title}
-                          placeholder="Write a comment"
-                          value={p.draft}
-                          onChange={p.onDraft}
-                        />
-                        <button className="btn-g" onClick={p.comment}>
-                          Comment
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
-                </article>
-              ))}
-            </div>
-          </section>
-
-          {/* Reviews Grid (2-Column) */}
-          <section aria-labelledby="reviews-heading" className="ap-section">
-            <div className="ap-section-header">
-              <h2 id="reviews-heading" className="ap-section-title">Reviews</h2>
-              {!app.pf.noReviews ? (
-                <span className="ap-reviews-count">
-                  {app.pf.reviews.length} {app.pf.reviews.length === 1 ? "review" : "reviews"}
-                </span>
-              ) : null}
-            </div>
-            <div className="ap-two-col-grid">
-              {app.pf.reviews.map((r, i1) => {
-                const isMine = String(r.src || "").toLowerCase().includes("your review");
-                const isNoFeedback = r.text === "No written feedback";
-                return (
-                  <article key={i1} className={`card ap-review-card ${isMine ? "ap-review-mine" : ""}`}>
-                    <div className="ap-review-head">
-                      <div className="ap-stars" aria-label={r.stars}>
-                        {String(r.stars || "").split("").map((ch, sIdx) => (
-                          <span key={sIdx} className={ch === "☆" ? "ap-star-empty" : "ap-star-filled"} aria-hidden="true">
-                            {ch === "☆" ? "★" : ch}
-                          </span>
-                        ))}
-                      </div>
-                      <span className={`ap-review-src ${isMine ? "ap-review-src-mine" : ""}`}>{r.src}</span>
-                    </div>
-                    <p className={`ap-review-text ${isNoFeedback ? "ap-review-empty" : ""}`}>
-                      {"“"}
-                      {r.text}
-                      {"”"}
-                    </p>
-                  </article>
-                );
-              })}
-              {app.pf.noReviews ? (
-                <div className="card ap-review-card">
-                  <p className="u-30">No reviews yet.</p>
-                </div>
-              ) : null}
-            </div>
-          </section>
+          <ProfilePosts key={"p" + app.cur.id} posts={app.fp.posts} />
+          <ProfileReviews key={"r" + app.cur.id} reviews={app.pf.reviews} me={app.pini} />
         </>
       )}
       </div>

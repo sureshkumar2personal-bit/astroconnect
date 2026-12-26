@@ -2,7 +2,7 @@
 // remedies and reviews). Times are epoch milliseconds shown in IST. Notifications are a separate list (data/notifications.js):
 // reading or clearing a notification never changes this history.
 import { ASTRO } from "../../data/mockData";
-import { HISTORY } from "../Instant/instantHistoryData";
+import { HISTORY, sharedHistory } from "../Instant/instantHistoryData";
 import { fmtDT, istKey, questionNo, questionLink } from "../../data/notifications";
 import { subStatus } from "../../data/perkStore";
 
@@ -43,7 +43,7 @@ const rated = (rating, text) => ["Your rating", "★ " + rating + (text ? " · "
 
 // One row per service, showing its latest step; the earlier steps and the rating are inside the row.
 // Reviews are also added as type "review": the list shows them only when the Reviews type is chosen (see MyActivityTab.jsx).
-export function buildFeed({ acts, cards, subs, reviews, now }) {
+export function buildFeed({ acts, instant, cards, subs, reviews, now }) {
   const out = [];
   const add = (e) => out.push({ ...e, search: [e.text, e.rid, e.astroName, e.title || "", e.typeLabel || ""].join(" ").toLowerCase() });
 
@@ -72,11 +72,11 @@ export function buildFeed({ acts, cards, subs, reviews, now }) {
     if (a.rating) add({ id: "n-ap-" + a.id + "-rv", rid: bid, type: "review", at: end + HOUR, text: "You rated " + a.who + "’s appointment · ★ " + a.rating, astroName: a.who, statusKey: "Submitted", to: "/appt/my", sum: [["For", "Appointment " + bid], ["Rating", a.rating + " / 5"]] });
   });
 
-  HISTORY.forEach((r) => {
+  HISTORY.concat(sharedHistory(instant)).forEach((r) => {
     const who = nm(r.astro), word = r.kind === "call" ? "call" : "chat", Word = r.kind === "call" ? "Call" : "Chat";
     const ok = r.status === "Completed", st = ok ? "Completed" : r.kind === "call" ? "Not connected" : "Not accepted";
     const text = ok ? "Your " + word + " with " + who + " was completed" : "Your " + word + " with " + who + (r.kind === "call" ? " was not connected" : " was not accepted");
-    const rv = r.review || (reviews || {})[r.id], to = "/services/history?h=" + r.kind;
+    const rv = r.review || (reviews || {})[r.id], to = "/services/history?h=" + r.kind + "&focus=h-" + r.id;
     const sum = [["Date & time", ist(r.startAt || r.bookedAt)], [Word + " ID", r.id], ["Duration", r.mins ? r.mins + " min" : "—"], ["Status", st]];
     if (rv) sum.push(rated(rv.rating, rv.text));
     add({ id: "n-" + r.id, rid: r.id, type: r.kind, at: r.startAt || r.bookedAt, text, astroName: who, statusKey: st, to, sum });
