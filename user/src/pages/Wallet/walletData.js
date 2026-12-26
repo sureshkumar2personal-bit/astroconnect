@@ -31,7 +31,7 @@ export const ST = { Successful: "ok", Pending: "pend", Failed: "fail", Refunded:
 // Seed transactions are written for 28 Nov 2026 and shifted so the newest one is yesterday, never later than a real transaction made now.
 const DELTA = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(2026, 10, 29)) / 86400000);
 // Each record says who the money went to or came from (party), what it was for (purpose) and how it was paid (method).
-const T = (ref, kind, title, amt, status, mo, d, h, mi, x) => ({ ref, kind, title, amt, status, ts: new Date(2026, mo, d + DELTA, h, mi).getTime(), ...x });
+const T = (ref, kind, title, amt, status, mo, d, h, mi, x) => ({ ref, kind, svc: kind, title, amt, status, ts: new Date(2026, mo, d + DELTA, h, mi).getTime(), ...x });
 const UPI = { party: "Your UPI ID", method: "UPI" };
 const NETB = { party: "HDFC Bank account •••• 4821", method: "Net banking" };
 const W = "Wallet balance";
@@ -60,16 +60,24 @@ const KINDS = [
   [/subscription/i, "plan", "Subscription Payment"], [/^Offer/, "plan", "Offer Payment"], [/question/i, "question", "Text Question Payment"],
 ];
 const PURPOSE = { recharge: "Wallet recharge", withdraw: "Withdrawal to your account" };
+// svc: the service it belongs to on the Receipts page. An offer looks like a plan here but has its own place there.
+const svcOf = (kind, title) => (title === "Offer Payment" ? "offer" : kind);
 export const fromLog = (log, now) => log.filter((x) => x.at && x.sign && x.amt > 0).map((x) => {
   const [, kind, title] = KINDS.find((k) => k[0].test(x.label)) || [null, "plan", "Wallet Payment"];
   const parts = x.label.split(" · ");
   const who = x.party || (parts.length > 1 && !/^\d+ min$/.test(parts[parts.length - 1]) ? parts.pop() : "");
   return {
-    ref: x.ref, kind, title, amt: x.amt * x.sign, ts: x.at, party: who, purpose: PURPOSE[kind] || parts.join(" · "),
+    ref: x.ref, kind, svc: svcOf(kind, title), items: x.items, title, amt: x.amt * x.sign, ts: x.at, party: who, purpose: PURPOSE[kind] || parts.join(" · "),
     method: x.method || (kind === "refund" ? "Back to wallet balance" : W),
     status: kind === "refund" ? "Refunded" : kind === "withdraw" && now - x.at < SETTLE_MS ? "Pending" : "Successful",
   };
 });
+// Services on the Receipts page. Refunds, withdrawals and failed payments have no receipt.
+export const SERVICES = [
+  { k: "question", name: "Text Questions" }, { k: "appointment", name: "Appointments" }, { k: "call", name: "Instant Call" }, { k: "chat", name: "Instant Chat" },
+  { k: "plan", name: "Subscriptions" }, { k: "offer", name: "Offers", icon: "plan" }, { k: "recharge", name: "Add Money" },
+];
+export const isReceipt = (t) => t.status !== "Failed" && SERVICES.some((s) => s.k === t.svc);
 // "To Arvind Nair · Instant Chat session" / "From Your UPI ID · Wallet recharge"
 export const txWho = (t) => (t.party ? (t.amt > 0 ? "From " : "To ") + t.party : "");
 export const txLine = (t) => [txWho(t), t.purpose].filter(Boolean).join(" · ");

@@ -23,7 +23,7 @@ export default function MyActivityTab() {
   const [openId, setOpenId] = useState("");
   const [pageBy, setPageBy] = useState({});
   const now = Date.now(), today = istKey(now);
-  const all = useMemo(() => buildFeed({ acts: app.actsAll, cards: app.atoneAll, subs: perk.subs, reviews, now: Date.now() }), [app.actsAll, app.atoneAll, perk.subs, reviews]);
+  const all = useMemo(() => buildFeed({ acts: app.actsAll, instant: app.instantActs, cards: app.atoneAll, subs: perk.subs, reviews, now: Date.now() }), [app.actsAll, app.atoneAll, perk.subs, reviews]);
 
   const inRange = (k) => {
     if (range === "today") return k === today;

@@ -4,7 +4,7 @@
 |-------|-------|
 | Application | User App |
 | Status | Draft |
-| Owned decisions | D-32, D-33 |
+| Owned decisions | D-32, D-33, D-54 |
 | Review list | [`00_USER_APP_REVIEW_LIST.md`](00_USER_APP_REVIEW_LIST.md) |
 | Shared context | [`CONTEXT.md`](../../CONTEXT.md) |
 
@@ -39,6 +39,7 @@ refunds.
 |----|----------|
 | D-32 | **Refunds and withdrawals:** all user refunds go to the user's in-app **Wallet**. Users may withdraw wallet funds to their bank account, but the wallet must keep a minimum balance of **₹500** after withdrawal: only the amount above ₹500 can be withdrawn, and a withdrawal that would leave less than ₹500 is not allowed. |
 | D-33 | **Payment methods:** every service is paid only from the user's **Wallet**. UPI, saved cards and bank payment are used only on the Wallet page, to recharge the Wallet. If the balance is not enough, the payment screen shows how much is missing and a **"Recharge now"** link to the Wallet page. *(Amended 2026-12-23; before, users could also pay a service directly by UPI or bank.)* |
+| D-54 | **Payment receipts:** every payment made from the Wallet, and every Wallet recharge, gets a receipt. It is shown right after the payment, except for Instant Call, Instant Chat, and their extensions, where the paid time is already running. All receipts are stored in one place, **Receipts** on the Wallet page: the user chooses a service, sees its receipts, and opens one. A receipt can also be opened from Transaction details. It shows the reference, date and time, astrologer, what was bought, the total, and the payment method. Refunds and withdrawals have no receipt; they stay in Transaction History. Tax and tips are not shown (tax is open in P-10-08). |
 
 **Referenced decisions**
 
@@ -59,6 +60,7 @@ refunds.
 
 - Pay for a service from the Wallet (D-33).
 - Balance not enough: "Recharge now" opens the Wallet page; the user recharges by UPI, saved card or bank and returns to the payment (D-33).
+- See the receipt after a payment, and open any earlier receipt from Receipts: choose a service, then a receipt (D-54).
 - Receive a refund: all refunds go to the Wallet (D-32).
 - Withdraw to a bank account: only the amount above a ₹500 minimum balance (D-32).
 
@@ -68,11 +70,13 @@ refunds.
 
 ## 6. Screens and content
 
-`PENDING DISCUSSION` (P-10-01, P-10-07, P-10-08, P-10-09).
+- Receipts: the services with their number of receipts, then the receipts of one service, newest first (D-54).
+
+`PENDING DISCUSSION` (P-10-01, P-10-08, P-10-09).
 
 ## 7. Business rules and validations
 
-Owned rules: D-32 and D-33 (listed below).
+Owned rules: D-32, D-33 and D-54 (listed below).
 
 Referenced rules that affect payments:
 - Refund for an unanswered Text Question: D-18 → [06](06_TEXT_QUESTION_SERVICE.md).
@@ -126,7 +130,7 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | P-10-04 | Paying without the wallet — **Resolved** (D-33) |
 | P-10-05 | Refund destination — **Resolved** (D-32) |
 | P-10-06 | Withdrawal — **Resolved** (D-32) |
-| P-10-07 | Invoices and receipts |
+| P-10-07 | Invoices and receipts — **Resolved** (D-54) |
 | P-10-08 | Tax handling |
 | P-10-09 | Wallet transaction history |
 
@@ -149,6 +153,8 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 - [ ] All refunds are credited to the Wallet; withdrawals leave at least ₹500 in the Wallet (D-32).
 - [ ] Every service payment uses only the Wallet; UPI, cards and bank appear only on the Wallet page (D-33).
 - [ ] When the balance is not enough, "Recharge now" opens the Wallet page (D-33).
+- [ ] Every payment has one receipt under its service in Receipts, with the same reference and amount as Transaction History (D-54).
+- [ ] Refunds, withdrawals, and failed payments have no receipt (D-54).
 
 ## 13. Change log
 
@@ -159,3 +165,4 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 | 2026-11-19 | D-32 (refunds to Wallet; withdrawal above ₹500) and D-33 (Wallet or direct payment) added. P-10-04, P-10-05, P-10-06 Resolved. |
 | 2026-11-20 | Referenced D-21 (amended), D-30 (amended), D-41, D-45 (Astrologer App alignment). |
 | 2026-12-23 | D-33 amended — services are paid only from the Wallet; UPI, cards and bank only recharge it. |
+| 2026-12-26 | D-54 (payment receipts) added; P-10-07 Resolved. |

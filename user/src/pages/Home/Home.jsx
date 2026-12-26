@@ -113,7 +113,7 @@ function Home() {
 
   const remRow = { key: "rm", icon: "rm", n: rem.length, badge: "Due today",
     ...(rem.length === 1 ? { label: "Today's remedy", summary: rem[0].who + " · Day " + rem[0].dayN + " of " + rem[0].daysN, rem: rem[0] }
-      : rem.length ? { label: rem.length + " remedies due today", summary: names(rem.map((m) => m.who)), direct: () => navigate("/remedy?due=today") }
+      : rem.length ? { label: rem.length + " remedies due today", summary: names(rem.map((m) => m.who)), direct: () => navigate("/remedy?due=today&focus=" + rem.map((m) => "rem-" + m.id).join("|") + "&all=1") }
       : { label: "No remedies due today", summary: "See all your remedies", badge: "", direct: () => navigate("/remedy") }) };
 
   // A plan with auto-renew on renews by itself, so it is never due.
@@ -122,7 +122,7 @@ function Home() {
   const planName = (x) => x.tier + " · " + (PERK_NAMES[x.a] || "Astrologer");
   const renews = (t) => { const d = inDays(t); return d <= 0 ? "Renews today" : "Renews in " + d + (d === 1 ? " day" : " days"); };
   const subRow = { key: "sub", icon: "cal", n: ending.length,
-    ...(ending.length > 1 ? { label: ending.length + " subscriptions to renew", summary: ending.map(planName).join(", "), badge: left(plan.e), direct: () => navigate("/perks/plans") }
+    ...(ending.length > 1 ? { label: ending.length + " subscriptions to renew", summary: ending.map(planName).join(", "), badge: left(plan.e), direct: () => navigate("/perks/plans?focus=" + ending.map((x) => x.id).join("|") + "&all=1") }
       : ending.length ? { label: "Renew subscription", summary: planName(plan), badge: left(plan.e), rows: [["Ends on", dateOf(plan.e)]], cta: "View my plans", go: () => navigate("/perks/plans?focus=" + plan.id) }
       : plan ? { label: "Subscription", summary: planName(plan), badge: plan.auto ? renews(plan.e) : left(plan.e), direct: () => navigate("/perks/plans?focus=" + plan.id) }
       : { label: "No active subscription", summary: "Find an astrologer", badge: "", direct: () => navigate("/explore") }) };
@@ -131,7 +131,7 @@ function Home() {
   const packs = perks.bought.filter((x) => x.kind === "q" && x.exp > now && x.tot - x.used > 0).sort((x, y) => x.exp - y.exp);
   const slots = act.slots.slice().sort((x, y) => x.expiresAt - y.expiresAt), duePacks = packs.filter((x) => endsSoon(x.exp));
   const qN = slots.length + duePacks.reduce((n, x) => n + x.tot - x.used, 0), pack = packs[0];
-  const goSlots = () => navigate("/text/purchased"), goPacks = () => navigate("/perks/benefits");
+  const goSlots = () => navigate("/text/purchased?focus=" + slots.map((x) => x.pid).join("|") + "&all=1"), goPacks = () => navigate("/perks/benefits?focus=" + duePacks.map((x) => x.id).join("|") + "&all=1");
   const qRow = { key: "q", icon: "q", n: qN,
     ...(slots.length === 1 && !duePacks.length ? { label: "Submit your question", summary: "Paid Text Question · " + slots[0].who, badge: left(slots[0].expiresAt), direct: slots[0].go } // opens Purchased Slots with this slot expanded
       : !slots.length && packs.length && duePacks.length < 2 ? { label: "Use your benefit", summary: pack.n + " · " + pack.link, badge: left(pack.exp), rows: [["Questions left", pack.tot - pack.used], ["Expires", dateOf(pack.exp)]], cta: "Ask your question", go: () => navigate("/perks/benefits?focus=" + pack.id) }

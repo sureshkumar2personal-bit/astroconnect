@@ -131,7 +131,7 @@
 .wx-top { width:100%; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px 24px; background:var(--wx-glass); border:1px solid var(--wx-line); border-radius:20px; padding:20px 24px; }
 .wx-top .wx-actions { display:flex; gap:12px; flex:none; }
 .wx-top .wx-bigbtn { min-height:48px; flex-direction:row; gap:8px; font-size:15px; padding:0 22px; }
-@media (max-width:560px) { .wx-top .wx-actions { width:100%; } .wx-top .wx-bigbtn { flex:1; } }
+@media (max-width:560px) { .wx-top .wx-actions { width:100%; gap:8px; } .wx-top .wx-bigbtn { flex:1 1 0; min-width:0; min-height:60px; flex-direction:column; gap:4px; font-size:14px; padding:0 6px; white-space:nowrap; } }
 
 /* Balance box */
 .wx-top .wx-bal { gap:4px; min-width:min(100%, 280px); }

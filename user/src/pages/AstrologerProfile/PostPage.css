@@ -1,0 +1,42 @@
+/* One post on its own page (po-): one centred card, like a post in Perks > Contents. The picture comes from AstrologerProfile.css (ps-pic) */
+:root .post-page { color:var(--ink); }
+:root .po-top { display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
+:root .po-top h1 { margin:0; font:600 40px var(--font-head); }
+:root .po-card { box-sizing:border-box; width:100%; max-width:640px; margin:20px auto 0; padding:16px; display:flex; flex-direction:column; }
+:root .po-head { display:flex; align-items:center; gap:10px; }
+:root .po-by { flex:1; min-width:0; display:flex; align-items:center; gap:12px; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:root .po-by b, :root .po-by small { display:block; }
+:root .po-by b { font-size:16px; }
+:root .po-by:hover b { color:var(--acc); }
+:root .po-by small { font-size:14px; color:var(--subtle); }
+:root .po-tag { flex:none; padding:3px 10px; border:1px solid rgba(var(--ln),.4); border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
+:root .po-tag.gen { color:var(--green); border-color:var(--green); }
+:root .po-tag.sub { color:var(--gold); border-color:var(--gold); }
+:root .po-tag.po-cat { align-self:flex-start; margin:4px 0 8px; color:var(--subtle); }
+:root .po-save { flex:none; width:44px; height:44px; display:grid; place-items:center; padding:0; border:0; border-radius:10px; background:none; color:var(--muted); cursor:pointer; }
+:root .po-save:hover, :root .po-acts button:hover { background:rgba(var(--gl),.15); }
+:root .po-save.on { color:var(--acc); }
+:root :is(.po-by,.po-save,.po-acts button):focus-visible { outline:2px solid var(--acc2); outline-offset:2px; }
+:root .po-card h2 { margin:10px 0 6px; font:600 26px/1.25 var(--font-head); }
+:root .po-card h3 { margin:10px 0 4px; font:600 21px var(--font-head); }
+:root .po-card p { margin:0 0 10px; line-height:1.5; }
+:root .po-card .ps-pic { height:auto; aspect-ratio:16 / 9; margin:10px 0 12px; border-radius:14px; background-size:auto 150%; background-position:86% 42%; }
+:root .po-card .ps-pic.sub { background-size:auto 170%; background-position:53% 30%; }
+:root .po-card .po-mut { font-size:14.5px; color:var(--subtle); }
+:root .po-rasi { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+:root .po-rasi div { padding:9px 11px; border-radius:12px; background:rgba(var(--gl),.12); font-size:14px; line-height:1.45; }
+:root .po-rasi b { display:block; color:var(--em); }
+:root .po-acts { display:flex; flex-wrap:wrap; align-items:center; gap:2px; padding-top:8px; border-top:1px solid rgba(var(--ln),.25); }
+:root .po-acts span { margin-right:auto; font-size:14px; color:var(--subtle); }
+:root .po-acts button { min-height:44px; padding:8px 10px; border:0; border-radius:10px; background:none; color:var(--muted); font:500 14px var(--font-body); cursor:pointer; }
+:root .po-acts button.on { color:var(--acc); font-weight:600; }
+:root .po-cms { list-style:none; margin:0; padding:0; }
+:root .po-cms li { padding:10px 0; border-top:1px solid rgba(var(--ln),.25); font-size:15px; overflow-wrap:anywhere; }
+:root .po-cms b { display:block; }
+:root .po-form { display:flex; gap:8px; margin-top:10px; }
+:root .po-form .inp { flex:1; min-width:0; }
+:root .po-form .btn-p { flex:none; }
+:root .po-form .btn-p:disabled { opacity:.5; cursor:not-allowed; }
+:root .po-need { padding:16px; border-radius:12px; background:rgba(var(--gl),.12); }
+:root .po-need .pm-acts > * { flex:0 1 auto; }
+@media (max-width:640px) { :root .po-top h1 { font-size:32px; } :root .po-tag { font-size:12px; padding:3px 8px; } :root .po-head { gap:6px; } :root .po-rasi { grid-template-columns:1fr; } }

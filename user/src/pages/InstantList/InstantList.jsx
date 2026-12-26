@@ -85,7 +85,7 @@ function InstantList() {
             <button className="xp-filterbtn" onClick={() => { setDraft(filters); setDrawer(true); }}>{fCount ? "Filters (" + fCount + ")" : "Filters"}</button>
             <select className="inp il-sort" aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>{SORTS.map((s) => (<option key={s[0]} value={s[0]}>{s[1]}</option>))}</select>
           </div>
-          <section aria-label="Available astrologers">
+          <section aria-label="Available astrologers" data-focus="call-prices">
             <h2 className="il-sec">Available Astrologers</h2>
             {available.length ? (
               <div className="ir-list">{available.map((a) => (<InstantRow key={a.id} a={a} inst={inst} onStatus={status} onBegin={begin} />))}</div>

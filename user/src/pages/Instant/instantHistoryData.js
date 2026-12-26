@@ -49,12 +49,32 @@ export const HISTORY = [
   mk("CH-59801", "chat", 5, at(56, 18, 40), 0, 0, 5, "Missed", { payVia: "—", payRef: "", note: "The astrologer did not accept within 30 seconds. You were not charged." }),
 ];
 
+// Calls and chats kept in the shared app state: the ones the user finished here, and the two samples that have remedies.
+// A sample has no saved start time, so it is placed on the morning its remedy starts.
+const SAMPLE_ID = { 3: "CL-90211", 4: "CH-60402" };
+export const sharedHistory = (acts) => (acts || []).map((a) => {
+  const rem = a.rem || {}, astro = a.astro != null ? a.astro : rem.astro;
+  const startAt = a.startedAt || (rem.startDate ? rem.startDate + 6.5 * HOUR : 0);
+  if (astro == null || !startAt) return null;
+  const kind = a.type === "Chat" ? "chat" : "call", said = Number((/(\d+) min/.exec(a.title || "") || [])[1]) || 5;
+  const mins = a.endedAt ? Math.max(1, Math.ceil((a.endedAt - startAt) / MIN)) : said;
+  const pkg = a.mins || Math.ceil(said / 5) * 5;
+  const paid = a.price != null ? a.price : rateOf(astro, kind) * pkg;
+  return {
+    ...mk(SAMPLE_ID[a.id] || (kind === "chat" ? "CH-" : "CL-") + String(a.id).slice(-6), kind, astro, startAt, startAt, mins, pkg, "Completed", {}),
+    act: a.id, endAt: a.endedAt || startAt + mins * MIN, amount: paid, paid, msgs: a.msgs || null,
+    files: (a.msgs || []).filter((m) => m.att).map((m) => ({ name: m.att.name, size: m.att.size })),
+    review: a.rating ? { rating: a.rating, text: a.review || "", at: a.ratedAt || a.endedAt || startAt } : null,
+  };
+}).filter(Boolean);
+
 // Short sample conversation for a completed chat.
 const TALK = [
   ["Namaste! I have your birth details. What would you like to know today?", "I am worried about a possible job change this year.", "Your chart shows a supportive period after the coming month. Avoid signing anything in haste before then.", "Is there any remedy I should follow?", "Light a lamp on Thursdays and keep a steady routine. I have also added this to your notes.", "Thank you, that really helps."],
   ["Hello! Please tell me your question.", "When is a good time for family discussions about marriage?", "The next two months look favourable. Plan the first meeting in the bright half of the month.", "Thank you. Anything to avoid?", "Avoid starting talks on days of heavy stress. Keep the first conversation simple.", "Understood, thank you."],
 ];
 export const transcriptOf = (r) => {
+  if (r.msgs) return r.msgs.map((m) => ({ ...m, t: [m.att ? "Attachment: " + m.att.name : "", m.t].filter(Boolean).join(" · ") })).concat([{ sys: true, t: "Chat ended.", at: r.endAt }]);
   const t = TALK[r.astro % TALK.length], start = r.startAt || r.bookedAt;
   return [{ sys: true, t: "Chat started. " + r.pkg + " min prepaid.", at: start }].concat(t.map((x, i) => ({ me: i % 2 === 1, t: x, at: start + (i + 1) * Math.max(1, Math.floor((r.mins * MIN) / 8)) }))).concat([{ sys: true, t: "Chat ended.", at: r.endAt }]);
 };

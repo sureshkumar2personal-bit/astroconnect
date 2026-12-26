@@ -15,7 +15,7 @@ export default function Security({ s, set, toast }) {
     <>
       <H>Contact information</H>
       <Group>
-        <Row icon="phone" label={<span className="pf-mut">Mobile number</span>} sub={s.mobile ? mobM(s.mobile) : "Not added"} right={<button className="pf-btn2" onClick={() => startVerify("mobile")}>{s.mobile ? "Change" : "Add"}</button>} />
+        <Row focus="sec-mobile" icon="phone" label={<span className="pf-mut">Mobile number</span>} sub={s.mobile ? mobM(s.mobile) : "Not added"} right={<button className="pf-btn2" onClick={() => startVerify("mobile")}>{s.mobile ? "Change" : "Add"}</button>} />
         <Row icon="mail" label={<span className="pf-mut">Email address</span>} sub={s.email ? emM(s.email) : "Not added"} right={<button className="pf-btn2" onClick={() => startVerify("email")}>{s.email ? "Change" : "Add"}</button>} />
         <Row label="Lost access to your mobile or email?" onClick={() => set({ modal: "recover" })} chev />
       </Group>
@@ -42,7 +42,7 @@ export default function Security({ s, set, toast }) {
       <H>Login activity</H>
       <Group>
         {active.map((x) => (
-          <Row key={x.id} icon={x.kind} label={x.device} sub={x.loc + " · " + x.last} right={x.cur ? <Badge tone="ok">This device</Badge> : <button className="pf-btn2" aria-label={"Log out " + x.device} onClick={() => set({ modal: "sessionOut", outId: x.id })}>Log out</button>} />
+          <Row key={x.id} focus={x.cur ? "sec-login" : undefined} icon={x.kind} label={x.device} sub={x.loc + " · " + x.last} right={x.cur ? <Badge tone="ok">This device</Badge> : <button className="pf-btn2" aria-label={"Log out " + x.device} onClick={() => set({ modal: "sessionOut", outId: x.id })}>Log out</button>} />
         ))}
         {s.outTip ? <div className="pf-pad pf-act pf-mut" role="status"><span>Was it not you?</span><button className="pf-link" onClick={() => openPassword(set)}>Change your password</button></div> : null}
         {others > 0 ? <div className="pf-pad"><button className="pf-btn2" onClick={() => set({ modal: "sessionOut", outId: 0 })}>Log out from other sessions</button></div> : <div className="pf-pad pf-mut">No other active sessions.</div>}

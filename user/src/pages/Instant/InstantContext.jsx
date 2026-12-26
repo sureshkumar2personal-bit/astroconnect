@@ -83,9 +83,11 @@ export function InstantProvider({ children }) {
     setModal({ type: "processing", text: "Confirming payment…" });
     later(() => {
       paying.current = false;
-      const a = astroById(b.astroId), price = priceOf(b.kind, b.mins, b.astroId), payRef = rid("AC-PAY");
+      const a = astroById(b.astroId), price = priceOf(b.kind, b.mins, b.astroId);
       if (outcome === "fail") { setModal(null); setPayErr({ t: "Payment failed", d: " No money was taken. Your " + KIND[b.kind].name.toLowerCase() + " hasn’t started. Try again or choose another method." }); return; }
-      if (!appRef.current.instantPay(price, KIND[b.kind].label + " · " + b.mins + " min · " + a.name, b.method)) { setModal(null); return; }
+      const paid = appRef.current.instantPay(price, KIND[b.kind].label + " · " + b.mins + " min · " + a.name, b.method);
+      const payRef = typeof paid === "string" ? paid : rid("AC-PAY"); // the Wallet's reference, also on the receipt
+      if (!paid) { setModal(null); return; }
       setModal(null);
       toast("Payment successful. Connecting you to " + a.name + "…");
       appRef.current.instantStartSess({ astro: a.id, kind: KIND[b.kind].name, mins: b.mins, price, info: { ...det, file: det.file ? { ...det.file } : null, payRef } }, "/services/" + b.kind);
