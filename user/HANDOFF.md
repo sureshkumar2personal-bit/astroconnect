@@ -3,16 +3,16 @@
 Last updated: 2026-12-27 · Branch: `user-side`
 
 ## Where things stand
-- `main` is at `0a5db1b` (PR #117) and `user-side` was synced with it on 2026-12-27. The Text Questions rework of 2026-12-27 below may still be uncommitted: check with `git status` and `git log origin/main..user-side`.
+- `main` is at `3f013ee` (PR #118, 2026-12-27) and `user-side` is synced with it (same commit, nothing uncommitted when this note was written). Check with `git log origin/main..user-side`.
 - **The record of finished work is `corrections/CORRECTION_TRACKER.md`**, with a note per item. `AstroConnect_User_Side_Correction_Tracker.xlsx` is not updated any more, at the user's request.
 - **Open items (left for now; the user asked for new corrections first):**
-  - US-38 (Text Questions packages and campaigns flow) is built and tested but waiting for the user's approval to commit; see below.
   - US-34 in progress: "Ask Now" on a profile opens Ask New with that astrologer; see the tracker for what is left.
   - Not started: US-27 Services redesign, US-33 Posts and reviews design.
   - Left at the user's request: US-12 and US-13 privacy items.
   - Waiting for a decision: US-23 (Deepak Sir), US-28 (new) about showing four services in Explore (ma'am).
 
 ## Done on 2026-12-27
+- **Shipped:** the work below is in `main` through PR #118 (merge `3f013ee`, commit `cd8444c`).
 - **Earlier today (committed `5c00d6b`, merged into `main`):** 2 MB total upload limit, 7-day question offers (D-07), a details-only Subscription details window, and Home, Instant and Navbar corrections.
 - **US-38, Text Questions follows the user's HTML flow ("Astro Converse Question Flow"):** Ask New lists astrologer cards with a **View campaigns** button; it opens a **separate page** for that astrologer with tabs Campaigns and Ask anything, campaign cards (one price, one +/- stepper, capped at the slots left), and one cart bar (campaigns and Ask anything mixed) with "Review and pay". **No General / Personal wording anywhere in the flow** (not in buying, the write step, preview, Purchased Slots or My Questions); new slots are always bought as General at the astrologer's usual price, old slots keep their type. The receipt shows each purchase ID; **Ask later** opens Purchased Slots; Purchased Slots rows have a used/bought progress bar. No voice note, voice answer or PDF; My Questions keeps its old layout. Everything below the buying step (write, preview, confirm, rating, dispute, complaint, benefit questions, attachments, Wallet-only payment, alert links `/text?open=`) is unchanged. Code: `src/pages/TextQuestion/askEngine.js` (`apcInner`, `cartLines`, `astroPanel`, `renderAN`) and `AskAstrologer.css`. Note: `corrections/text-questions/packages-campaigns-flow-correction.md`.
 - **Same round, small changes:** Ask New cards show experience, rating and slots on one line (no review count; "slots left" is hidden on narrow cards); a subscribed astrologer's card shows "From ₹199/month" beside the plan medal; the campaign cards have the same layout and aligned rows; the "Astrologers" back button is on the right of the astrologer page.
