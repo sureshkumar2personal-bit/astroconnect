@@ -1,0 +1,43 @@
+# Text Questions: packages, campaigns and slots flow (US-38)
+
+**Date:** 2026-12-27 · **Source:** the user's HTML flow "Astro Converse Question Flow - Packages, campaigns and my slots". The user asked to implement it end to end in place of the current Text Questions flow.
+
+## Decisions
+1. Replace the buying screens with the flow, keep the rules and data underneath (rating, dispute, complaint, benefit questions, attachments, Wallet payment, answer-alert links), so the other files that use the engine keep working.
+2. The flow's layout in the app's own theme.
+3. No voice note, voice answer or PDF (the service is written answers; the question box already has speech-to-text).
+4. No question status bar (the app has no Read or In process stages); My Questions keeps its old layout. The Purchased Slots progress bar stays.
+5. **No General / Personal split in buying** (the user: "what is in the html file"). Every slot is one question at the astrologer's standard (General) price; the offer on it is kept. Old purchases keep their type.
+6. **Campaigns and Ask anything open on the next page**, not inside the Ask New list.
+
+## What changed (`user/src/pages/TextQuestion/askEngine.js`, `AskAstrologer.css`)
+- **Ask New (list page):** the heading and chips, then the astrologer cards, each with a **View campaigns** button. The General and Personal prices on the cards and the "Browse campaigns by category" section are removed.
+- **Next page (one astrologer):** a back button ("Astrologers"), the astrologer's name, the subscription line, the tabs **Campaigns** and **Ask anything**, campaign cards (name, category, valid until, "N slots available" or "Sold out", one price with the old price struck out, offer text, Details, one +/− stepper capped at the slots left) and the Ask anything row (one price, stepper up to 20).
+- **One cart across campaigns and Ask anything:** the bar at the bottom lists "name × n, ..." with "Slots expire 7 days after purchase" and **Review and pay ₹total**. For an astrologer the user has not subscribed to, the cards show locked behind the subscribe gate.
+- **Review and pay, receipt:** the summary has one line per campaign or "Ask anything"; the receipt shows each line's purchase ID (for example "2 · P-81262") and the use-by date. **Ask later** opens Purchased Slots; **Ask now** opens the question form.
+- **Purchased Slots:** a progress bar of used against bought slots in each row.
+- **Unchanged because they already matched the flow:** write (for whom, birth details, 1,000 characters, language), preview, "Submit this question?" confirmation, "Question submitted" with View My Questions, My Questions.
+- For the cart bar to stick, the screen's outer shell uses `overflow: clip` instead of `hidden`, only on this screen (`:has(.aa-root)`).
+- A link from a profile (Ask now on an astrologer) opens that astrologer's page directly.
+
+## No General / Personal wording anywhere in the flow (user: the HTML flow has none)
+Removed from: the "Question type" rows in the write step, the preview and Purchased Slots details; the Type column and the "All question types" filter in Purchased Slots (the table and the filter row have one column less); the type text under the astrologer name in My Questions (it now shows the campaign name or "Ask anything"); the hint under Ask now. Old slots keep their type in the data (a Personal slot still shows the attachments section in the form), only the wording is gone. The unused browse and type-row code is still in `askEngine.js` but nothing opens it.
+
+## Astrologer card: one line for experience, rating and slots
+On the Ask New cards, "8 yrs exp", the rating and "205/385 slots left" now sit on one line, also with three-digit counts. The row no longer wraps, the gaps are tighter and the slots chip is slimmer. When the card is narrow (about 250 px or less, for example three columns on a tablet) the words "slots left" are hidden and only "205/385" shows (the tooltip still says "Question slots remaining"). Measured on all six cards: fits from 274 px down to 220 px; below 220 px it would overflow, which no layout of the app uses. Real phone and tablet widths were simulated by setting the card width, not by resizing the browser (it would not resize). Files: `AskAstrologer.css`.
+
+## Campaign cards: same layout, aligned rows
+Every campaign card has the same rows in the same place: badges and slots chip (one line), name, category and date, price, offer line (kept as an empty line when there is none), and a bottom row with Details on the left and the stepper on the right. Cards in a row are the same height (measured on 7 cards: 224 px each; each row starts at the same offset). The name is kept to one line. Files: `askEngine.js`, `AskAstrologer.css`. Not tested: narrow phone width, expanded Details text.
+
+## Smaller changes in the same round
+- Ask New cards: the review count "(7)" is removed; a subscribed astrologer's card shows "From ₹199/month" beside the plan medal (same card size).
+- Astrologer page: the "Astrologers" back button is on the right of the header.
+- Selected chips and the selected tab are one solid purple layer (no pale halo or outline ring): `.chip.on` in `user/src/styles/global.css` (light mode, so it also fixes Remedy, Perks and Edit Profile chips), the Campaigns / Ask anything chips and the selected tab in `AskAstrologer.css`. Not tested: dark mode, Perks and Edit Profile chips, phone width.
+
+## History
+The first version put the panel inside the Ask New list and kept General and Personal rows; the user rejected it (the flow has neither). It was reverted once, then rebuilt following the file.
+
+## Tested (browser on port 5173 with its own storage, cleared afterwards)
+Build passes. List: 6 astrologer cards, each with View campaigns, no General or Personal text, no browse section. Next page for Meenakshi Iyer: the list is hidden, the tabs and 7 campaign cards each with one stepper. A mixed cart (Ask anything + two campaigns, 4 questions, ₹896) paid from the Wallet; the receipt listed three purchase IDs. Ask later opened Purchased Slots. Ask now opened the form; question, English and Myself, preview, final submit, confirm: "Question submitted" and Q-24141 listed as Waiting for answer. A not-subscribed astrologer (Arvind Nair) shows the gate and two locked cards with no steppers; Back returns to the list. Earlier on the same screen: Pay is disabled when the balance is too low, and the cart bar sticks.
+Also checked read-only on port 5170: My Questions rows and Purchased Slots (header, filter, details), the write step and the preview show no General or Personal text.
+**Not tested:** a real phone width (the browser would not resize), Sold out cards, dark and light modes of the new cards, Family and Others as the question's subject, benefit questions and attachments after the change, recharging from the pay dialog and coming back to the cart.

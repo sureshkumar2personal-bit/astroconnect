@@ -1,16 +1,16 @@
 # User Side Correction Tracker
 
-## Progress: 31 of 38 completed (82%)
+## Progress: 32 of 39 completed (82%)
 
-🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜⬜⬜⬜⬜⬜
+🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟨⬜⬜⬜⬜⬜⬜
 
 | | Status | Count |
 | :-: | --- | --: |
-| ✅ | Completed | 31 |
+| ✅ | Completed | 32 |
 | 🟡 | In progress | 1 |
 | ❓ | Pending: needs a decision | 2 |
 | ⬜ | Pending: not started | 4 |
-| | **Total** | **38** |
+| | **Total** | **39** |
 
 ## All items at a glance
 
@@ -54,6 +54,7 @@
 | ✅ | US-35 | Explore Astrologers | Service Navigation: Appointment, Call, and Chat options should navigate directly to the respective service request flow within the selected astrologer's profile instead of the common Services page. | ⬜ |
 | ✅ | US-36 | Explore Astrologers | Explore by Category & Filters: Replace the large category boxes and filter lists with searchable dropdowns/autocomplete suggestions that display relevant categories and filter options as users type (e.g., typing "V" should suggest "Vedic Astrology"). | ⬜ |
 | ✅ | US-37 | Astrologers Profile Card | Show only per-minute Call and Chat pricing on Astrologer Profile Cards; keep prepaid minimum and package details inside the service flow. | ⬜ |
+| ✅ | US-38 | Text Questions | Implement the user's HTML flow (packages, campaigns and my slots) in place of the current Text Questions buying screens; keep write, preview and confirm. | ⬜ |
 
 ## ✅ Completed (31)
 
@@ -90,6 +91,7 @@
 | US-35 | Service Navigation: Appointment, Call, and Chat options should navigate directly to the respective service request flow within the selected astrologer's profile instead of the common Services page. | 2026-12-23 | Book Now, Call Now and Chat Now open this astrologer's own steps. **Reason:** they opened general pages | [Note](profile/astrologer-services-correction.md) |
 | US-36 | Explore by Category & Filters: Replace the large category boxes and filter lists with searchable dropdowns/autocomplete suggestions that display relevant categories and filter options as users type (e.g., typing "V" should suggest "Vedic Astrology"). | 2026-12-23 | One search bar with suggestions while typing; the category boxes are removed. **Reason:** a cleaner page | [Note](explore/search-suggestions-correction.md) |
 | US-37 | Show only per-minute Call and Chat pricing on Astrologer Profile Cards; keep prepaid minimum and package details inside the service flow. | 2026-12-23 | The price per minute is inside the Call and Chat buttons; "min 5 min" shows only in the service steps. **Reason:** less text on the cards | [Note](explore/card-price-correction.md) |
+| US-38 | Implement the user's HTML flow (packages, campaigns and my slots) in place of the current Text Questions buying screens; keep write, preview and confirm. | 2026-12-27 | View campaigns on each astrologer card opens a next page with Campaigns and Ask anything tabs, one price and one stepper per card (no General or Personal split), one cart, purchase IDs on the receipt, Ask later opens Purchased Slots, progress bar on Purchased Slots. No voice or PDF; no question status bar; My Questions keeps its old layout. **Reason:** the user's flow | [Note](text-questions/packages-campaigns-flow-correction.md) |
 
 ## ➕ Extra changes (not in the numbered items when they were made)
 
@@ -187,5 +189,5 @@
 - This file is the up-to-date tracker. `AstroConnect_User_Side_Correction_Tracker.xlsx` is not updated any more, at the user's request; it stops at US-28 (2026-12-22) and does not show US-26.
 - **Completed** means the developer says the work is done. **Team verified** means the team has checked it: replace ⬜ with ✅ and the name.
 - When a status changes: change the tick, move the item to its new section, and update the counts and the progress bar.
-- US-01 to US-27 and the first US-28 have Medium priority. No priority is set yet for US-28 (new) to US-37.
+- US-01 to US-27 and the first US-28 have Medium priority. No priority is set yet for US-28 (new) to US-38.
 - The number US-28 was used twice: first for the My Activity option in More (done), then in the team's sheet for the Astrologers Available section. The second one is called **US-28 (new)** here.

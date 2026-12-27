@@ -255,7 +255,7 @@ const S = {
   mq:{q:'',status:'',cat:'',date:''}, openQ:new Set(),
   ps:{q:'',status:'',type:''}, openP:new Set(),
   selAstro:null, cat:'Marriage', openCamp:new Set(), browseAll:{},
-  aa:{}, cs:{}, apc:{},
+  aa:{}, cs:{}, apc:{}, pc:{},
   pay:null, form:null, confirm:false, lb:null, rev:null, catMore:false
 };
 
@@ -377,7 +377,7 @@ function qRow(x){
   const a=A(x.astro), c=x.camp?C(x.camp):null, open=S.openQ.has(x.id);
   return `<article class="row q-row${open?' open':''}" data-id="${x.id}" data-focus="${x.id}">
     <button class="row-main q-cols" data-action="toggle-q" data-id="${x.id}" aria-expanded="${open}">
-      <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${TYPE[x.type].name}${c?', '+esc(c.name):''}${x.benefit?', '+esc(x.benefit):''}</small></span></span>
+      <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${c?esc(c.name):'Ask anything'}${x.benefit?', '+esc(x.benefit):''}</small></span></span>
       <span class="cell gid"><span class="lbl">Question ID</span><span class="mono">${x.id}</span></span>
       <span class="cell gcat"><span class="lbl">Category</span>${x.cat}</span>
       <span class="cell gdt"><span class="lbl">Submitted</span>${fD(x.submitted)}<small>${fT(x.submitted)}</small></span>
@@ -496,10 +496,9 @@ function qDetail(x){
 /* ---------- Purchased Slots ---------- */
 function renderPS(){
   const f=S.ps, opt=(v,l,cur)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
-  return `<div class="filters f3">
+  return `<div class="filters f2">
     <label class="search">${ic.search}<span class="sr">Search</span><input id="ps-q" type="search" placeholder="Search by astrologer or purchase ID" value="${esc(f.q)}"></label>
     <select class="sel" id="ps-status" aria-label="Filter by status">${opt('','All statuses',f.status)}${Object.entries(PS).map(([k,v])=>opt(k,v.l,f.status)).join('')}</select>
-    <select class="sel" id="ps-type" aria-label="Filter by question type">${opt('','All question types',f.type)}${Object.entries(TYPE).map(([k,v])=>opt(k,v.name,f.type)).join('')}</select>
   </div>
   <div id="ps-list"></div>`;
 }
@@ -519,7 +518,7 @@ function renderPSList(){
   }
   el.innerHTML=`<div class="result-line"><span>${rows.length} purchase${rows.length>1?'s':''}</span>${(f.q||f.status||f.type)?'<button class="btn-text" data-action="clear-ps">Clear filters</button>':''}</div>
   <div class="list">
-    <div class="lh p-cols"><span>Astrologer</span><span>Purchase ID</span><span>Purchased</span><span>Type</span><span>Available</span><span>Expires</span><span>Status</span><span></span></div>
+    <div class="lh p-cols"><span>Astrologer</span><span>Purchase ID</span><span>Purchased</span><span>Available</span><span>Expires</span><span>Status</span><span></span></div>
     ${rows.map(pRow).join('')}
   </div>`;
 }
@@ -531,8 +530,7 @@ function pRow(p){
       <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${c?esc(c.name):esc(p.label||'Ask Anything')}</small></span></span>
       <span class="cell gid"><span class="lbl">Purchase ID</span><span class="mono">${p.id}</span></span>
       <span class="cell gdt"><span class="lbl">Purchased</span>${fD(p.date)}<small>${fT(p.date)}</small></span>
-      <span class="cell gty"><span class="lbl">Type</span>${TYPE[p.type].name.replace(' question','')}</span>
-      <span class="cell gsl"><span class="lbl">Available</span><span class="mono"><b>${av_}</b> of ${p.count}</span></span>
+      <span class="cell gsl"><span class="lbl">Available</span><span class="mono"><b>${av_}</b> of ${p.count}</span><span class="bar p-bar" aria-hidden="true"><i style="width:${Math.round(p.used/p.count*100)}%"></i></span></span>
       <span class="cell gex"><span class="lbl">Expires</span>${st==='used'?'<small style="display:inline">Not applicable</small>':fD(p.expiry)}${(st==='active'||st==='expiring')?`<small style="color:${st==='expiring'?'var(--amber)':'var(--muted)'}">${left(p.expiry-NOW)}</small>`:''}</span>
       <span class="gs">${pill(st,PS)}</span>
       <span class="chev gch">${ic.chev}</span>
@@ -553,7 +551,6 @@ function pDetail(p){
       <dt>Astrologer</dt><dd>${esc(a.name)}</dd>
       <dt>Campaign</dt><dd>${c?esc(c.name)+(c.kind==='special'?' '+spc(c):''):esc(p.label||'Ask Anything (no campaign)')}</dd>
       <dt>Purchased</dt><dd>${fDT(p.date)}</dd>
-      <dt>Question type</dt><dd>${TYPE[p.type].name}</dd>
       <dt>Expiry</dt><dd>${fDT(p.expiry)}</dd>
     </dl></section>
     <section class="sec"><h4>Slots</h4><dl class="kv">
@@ -569,7 +566,7 @@ function pDetail(p){
       <dt>Amount paid</dt><dd>${inr(p.paid)}</dd>
     </dl></section>
     <div class="full" style="display:grid;gap:10px">${note}
-      ${availNow(p)?`<div class="detail-actions"><button class="btn btn-primary" data-action="ask-now" data-id="${p.id}">Ask now</button><small>Opens the question form for ${esc(a.name)}, ${TYPE[p.type].name.toLowerCase()}${c?', '+esc(c.name):''}.</small></div>`:''}
+      ${availNow(p)?`<div class="detail-actions"><button class="btn btn-primary" data-action="ask-now" data-id="${p.id}">Ask now</button><small>Opens the question form for ${esc(a.name)}${c?', '+esc(c.name):''}.</small></div>`:''}
     </div>
   </div>`;
 }
@@ -578,7 +575,9 @@ function pDetail(p){
 const constellation = `<svg class="constellation" viewBox="0 0 240 150" aria-hidden="true"><g stroke="#C9A55A" stroke-width=".8" opacity=".55" fill="none"><path d="M30 110 L78 76 L120 92 L162 48 L208 64 L190 118 L120 92"/></g><g fill="#E7C77F"><circle cx="30" cy="110" r="2.2"/><circle cx="78" cy="76" r="3"/><circle cx="120" cy="92" r="2.4"/><circle cx="162" cy="48" r="3.4"/><circle cx="208" cy="64" r="2.2"/><circle cx="190" cy="118" r="2.6"/><circle cx="60" cy="30" r="1.2"/><circle cx="140" cy="20" r="1"/><circle cx="226" cy="24" r="1.4"/><circle cx="100" cy="132" r="1"/></g></svg>`;
 const BROWSE_LIMIT = 4;
 function renderAN(){
-  const counts={}; openCamps().forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
+  if(S.selAstro){ // next page: this astrologer's campaigns and Ask anything
+    return `<section class="aa buy-page" aria-label="Buy question slots"><div class="aa-body"><div id="ap">${astroPanel(A(S.selAstro))}</div></div></section>`;
+  }
   return `<section class="aa" aria-labelledby="aa-h">
     <div class="aa-hero">${constellation}
       <h2 id="aa-h">Ask Anything</h2>
@@ -587,13 +586,7 @@ function renderAN(){
     <div class="aa-body">
       <div class="step-h"><span class="n">1</span><h3>Choose an astrologer</h3></div>
       <div class="astro-grid">${listed().map(astroCard).join('')}</div>
-      <div id="ap">${S.selAstro?astroPanel(A(S.selAstro)):''}</div>
     </div>
-  </section>
-  <section aria-labelledby="bc-h">
-    <div class="browse-head"><div><h2 id="bc-h">Browse campaigns by category</h2></div>
-      <select id="bc-cat" class="bc-sel" aria-label="Campaign category">${chipsHtml()}</select></div>
-    <div id="camp-list">${campList()}</div>
   </section>`;
 }
 function chipsHtml(){
@@ -617,14 +610,12 @@ function slotChip(sl,bare){
   return `<span class="slots slots-${tone}" title="Question slots remaining">${sl.left}/${sl.total}${bare?'':'<small>slots left</small>'}</span>`;
 }
 function astroCard(a){
-  const sel=S.selAstro===a.id;
-  const pr=t=>{const p=disc(a.prices[t],a.offers[t]);return `<span>${t==='general'?'General':'Personal'}<strong>${inr(p)}</strong>${a.offers[t]?`<s>${inr(a.prices[t])}</s>`:''}</span>`;};
-  return `<button class="astro-card" aria-pressed="${sel}" data-action="pick-astro" data-id="${a.id}">
+  return `<button class="astro-card" data-action="pick-astro" data-id="${a.id}">
     <span class="tick" aria-hidden="true"></span>
     <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span><span class="spec">${esc(a.langs)}</span></span></span>
-    ${a.sub?planBadgeHtml(a.tier||"Subscribed"):`<span class="ac-flag"><small>From ${inr(shared.subFrom)}/month</small></span>`}
-    <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span><small>(${a.reviews.toLocaleString('en-IN')})</small>${slotsChip(a)}</span>
-    <span class="ac-price">${pr('general')}${pr('personal')}</span>
+    ${a.sub?planBadgeHtml(a.tier||"Subscribed")+`<span class="ac-valid"><small>From ${inr(shared.subFrom)}/month</small></span>`:`<span class="ac-flag"><small>From ${inr(shared.subFrom)}/month</small></span>`}
+    <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span>${slotsChip(a)}</span>
+    <span class="ac-cta">View campaigns</span>
   </button>`;
 }
 function subGate(a, compact){
@@ -638,11 +629,12 @@ function subGate(a, compact){
 function astroPanel(a){
   return `<div class="ap" id="ap-box">
     <div class="ap-head">${av(a,'md')}<div><h3>${esc(a.name)}</h3><small>${esc(a.spec)}</small></div>
-      <button class="icon-btn x" data-action="close-astro" aria-label="Clear selection">${ic.x}</button></div>
+      <button class="btn btn-ghost btn-sm" data-action="close-astro">${ic.back} Astrologers</button></div>
     ${a.sub?`<div class="sub-line"><span class="pill p-teal">Subscription active</span><small>Valid until ${fD(a.subUntil)}</small></div>
-      <div class="ap-grid">
-        <div class="box opt" id="aa-config">${aaConfig(a)}</div>
-        <div class="box opt" id="apc-box">${apcInner(a,false)}</div>
+      <div class="cat-chips ap-tabs" role="group" aria-label="What to buy">${['camps','aa'].map(k=>`<button class="chip" aria-pressed="${apTab(a)===k}" data-action="ap-tab" data-a="${a.id}" data-k="${k}">${k==='camps'?'Campaigns':'Ask anything'}</button>`).join('')}</div>
+      <div class="ap-body">
+        <div class="box opt" id="apc-box"${apTab(a)==='camps'?'':' hidden'}>${apcInner(a,false)}</div>
+        <div class="box opt" id="aa-config"${apTab(a)==='aa'?'':' hidden'}>${aaConfig(a)}</div>
       </div>
       <div class="box ap-total" id="ap-total" role="group" aria-label="Your payment">${totalInner(a)}</div>`
     :`<div class="box" style="margin-bottom:14px">${subGate(a)}</div>
@@ -672,13 +664,16 @@ function summaryBlock(unit,pct,qty){
 }
 /* A purchase can mix question types: every type has its own quantity (General and Personal can be bought together). */
 const MAX_PER_TYPE = 5;
+const AA_MAX = 20;
+/* Buying has no General / Personal split: every slot is one question at the astrologer's standard (General) price. */
+const UT = prices => prices.general?'general':Object.keys(prices)[0];
 function initQ(prices){ const q={}; let first=true; Object.keys(TYPE).forEach(t=>{ if(prices[t]){ q[t]=first?1:0; first=false; } }); return q; }
 function buyLines(prices,offers,q,camp){
   return Object.keys(TYPE).filter(t=>prices[t]&&(q[t]||0)>0).map(t=>{ const pct=(offers&&offers[t])||0; return {type:t,camp:camp||null,qty:q[t],unit:prices[t],pct,final:disc(prices[t],pct)*q[t]}; });
 }
 const linesTotal = L => L.reduce((x,l)=>x+l.final,0);
 const linesQty = L => L.reduce((x,l)=>x+l.qty,0);
-const lineName = l => `${l.camp?esc(C(l.camp).name):'Ask Anything'}: ${TYPE[l.type].name}`;
+const lineName = l => l.camp?esc(C(l.camp).name):'Ask anything';
 /* A campaign's remaining slots are shared by all types. */
 const campCap = (c,q) => t => { const others=Object.keys(q).filter(k=>k!==t).reduce((x,k)=>x+(q[k]||0),0); return Math.max(q[t]||0,Math.min(MAX_PER_TYPE,c.left-others)); };
 function summaryMulti(L){
@@ -699,58 +694,57 @@ function typeRows(prices,offers,q,capOf,scope){
       <span class="stepper"><button data-action="qty" data-t="${t}" data-d="-1" ${scope} aria-label="Fewer ${TYPE[t].name}s" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-t="${t}" data-d="1" ${scope} aria-label="More ${TYPE[t].name}s" ${n>=max?'disabled':''}>+</button></span>
     </div>`;}).join('')}</div>`;
 }
+function oneRow(prices,offers,q,max,scope,label,desc){
+  const t=UT(prices), pct=(offers&&offers[t])||0, base=prices[t], now=disc(base,pct), n=q[t]||0;
+  return `<div class="type-row${n?' has':''}">
+    <div class="tr-main"><b>${label}</b>${desc?`<span class="td">${desc}</span>`:''}
+      <span class="tr-price"><span class="now">${inr(now)}</span>${pct?` <s>${inr(base)}</s> <span class="off">${pct}% off</span>`:''}<small> per question</small></span></div>
+    <span class="stepper"><button data-action="qty" data-t="${t}" data-d="-1" ${scope} aria-label="Fewer questions" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-t="${t}" data-d="1" ${scope} aria-label="More questions" ${n>=max?'disabled':''}>+</button></span>
+  </div>`;
+}
 function buyButton(L,action,id){
   return `<button class="btn btn-primary btn-block" data-action="${action}" data-id="${id}" ${L.length?'':'disabled'}>${L.length?`Review and pay ${inr(linesTotal(L))}`:'Choose at least one question'}</button>`;
 }
 function aaConfig(a,locked){
   const st=S.aa[a.id]||(S.aa[a.id]={q:{}});
   const scope=`data-scope="aa" data-id="${a.id}"`;
-  if(locked) return `<div class="opt-h"><h4>Ask Anything</h4></div>${typeOptions(a.prices,a.offers,null,null,true)}`;
-  return `<div class="opt-h"><h4>Ask Anything</h4></div>
-    ${typeRows(a.prices,a.offers,st.q,()=>MAX_PER_TYPE,scope)}`;
+  const t=UT(a.prices), pct=(a.offers&&a.offers[t])||0, now=disc(a.prices[t],pct);
+  if(locked) return `<div class="opt-h"><h4>Ask anything</h4></div><p class="td" style="margin-top:8px">Any question, no fixed topic.</p><p class="tr-price"><span class="now">${inr(now)}</span>${pct?` <s>${inr(a.prices[t])}</s>`:''}<small> per question</small></p>`;
+  return `<div class="opt-h"><h4>Ask anything</h4></div>
+    ${oneRow(a.prices,a.offers,st.q,AA_MAX,scope,'Ask anything','Any question, no fixed topic')}`;
 }
 /* One payment for this astrologer: Ask Anything questions and the picked campaign together. */
 function cartLines(a){
-  const aa=S.aa[a.id], sel=S.apc[a.id]&&S.apc[a.id].sel, c=sel?C(sel):null;
-  return buyLines(a.prices,a.offers,aa?aa.q:{}).concat(c?buyLines(c.prices,c.offers,S.cs[c.id].q,c.id):[]);
+  const aa=S.aa[a.id];
+  const camps=CAMPS.filter(c=>c.astro===a.id).flatMap(c=>S.pc[c.id]?buyLines(c.prices,c.offers,S.pc[c.id].q,c.id):[]);
+  return buyLines(a.prices,a.offers,aa?aa.q:{}).concat(camps);
 }
-const totalInner = a => { const L=cartLines(a); return summaryMulti(L)+buyButton(L,'buy-all',a.id); };
+const apTab = a => (S.apc[a.id]&&S.apc[a.id].tab) || (CAMPS.some(c=>c.astro===a.id)?'camps':'aa');
+const totalInner = a => {
+  const L=cartLines(a);
+  const txt=L.length?L.map(l=>`${lineName(l)} × ${l.qty}`).join(', '):'Nothing selected yet';
+  return `<p class="ap-cart">${txt}</p><p class="fine ap-note">Slots expire 7 days after purchase.</p>`+buyButton(L,'buy-all',a.id);
+};
 function refreshTotal(aid){ const el=$id('ap-total'); if(el) el.innerHTML=totalInner(A(aid)); }
-/* Selected astrologer's campaigns: compact rows, first 3, View all, category chips at 6+, single purchase area */
-const APC_LIMIT = 3;
+/* Selected astrologer's campaigns: one card each, with its own quantity steppers. One order can mix several campaigns and Ask Anything. */
 function apcInner(a,locked){
-  const st=S.apc[a.id]||(S.apc[a.id]={sel:null,all:false,cat:'',info:new Set()});
+  const st=S.apc[a.id]||(S.apc[a.id]={info:new Set()}); if(!st.info) st.info=new Set();
   const all=CAMPS.filter(c=>c.astro===a.id);
-  const head=`<div class="opt-h"><h4>Add a campaign</h4></div>`;
-  if(!all.length) return head+`<p style="margin-top:12px;font-size:14px;color:var(--muted)">No active campaigns from this astrologer right now. Ask Anything is always available.</p>`;
-  const cats=[...new Set(all.map(c=>c.cat))];
-  const chips = st.all && all.length>=6 && cats.length>1;
-  let list = chips && st.cat ? all.filter(c=>c.cat===st.cat) : all;
-  let shown = st.all ? list : list.slice(0,APC_LIMIT);
-  if(!st.all && st.sel && !shown.some(c=>c.id===st.sel)) shown=[...shown,C(st.sel)];
-  const rows=shown.map(c=>{
-    const on=st.sel===c.id, fo=cFromOrig(c), from=cFrom(c), info=st.info.has(c.id);
-    return `<div class="crow${on?' on':''}">
-      <button class="crow-main" role="radio" aria-checked="${on}" data-action="pick-camp" data-a="${a.id}" data-id="${c.id}">
-        <span class="radio"></span>
-        <span class="crow-t"><b>${esc(c.name)}</b><small>${c.cat}, valid until ${fD(c.to)}</small></span>
-        <span class="crow-p">from<b>${inr(from)}</b>${fo.pct?`<s>${inr(fo.orig)}</s>`:''}</span>
-      </button>
-      <div class="crow-f">${spc(c)}${offBadge(c)}<span>${c.left} slots left</span><button class="btn-text" data-action="camp-info" data-a="${a.id}" data-id="${c.id}" aria-expanded="${info}">${info?'Hide details':'Details'}</button></div>
-      ${info?`<p class="crow-d">${esc(c.long)}</p>`:''}
+  const head=`<div class="opt-h"><h4>Campaigns</h4></div>`;
+  if(!all.length) return head+`<p style="margin-top:12px;font-size:14px;color:var(--muted)">No active campaigns from this astrologer right now. Ask anything is always available.</p>`;
+  const cards=all.map(c=>{
+    const pc=(S.pc[c.id]&&S.pc[c.id].q)||{}, t=UT(c.prices), n=pc[t]||0, pct=(c.offers&&c.offers[t])||0, now=disc(c.prices[t],pct);
+    const info=st.info.has(c.id), sold=c.left<=0;
+    return `<div class="cbuy${n?' on':''}${sold?' sold':''}">
+      <div class="cb-top">${spc(c)}${offBadge(c)}<span class="cb-left ${sold?'out':''}">${sold?'Sold out':c.left+' slots available'}</span></div>
+      <b class="cb-n">${esc(c.name)}</b>
+      <small>${c.cat}, valid until ${fD(c.to)}</small>
+      <span class="cb-p"><b>${inr(now)}</b>${pct?`<s>${inr(c.prices[t])}</s>`:''}<small> per question</small></span>
+      <small class="cb-o">${maxOff(c)?esc(c.offer||'Offer price'):'&nbsp;'}</small>
+      ${info?`<p class="crow-d" style="padding:0">${esc(c.long)}</p>`:''}
+      <div class="cb-foot"><button class="btn-text" data-action="camp-info" data-a="${a.id}" data-id="${c.id}" aria-expanded="${info}">${info?'Hide details':'Details'}</button>${locked||sold?'':`<span class="stepper cb-step"><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="-1" aria-label="Decrease quantity" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="1" aria-label="Increase quantity" ${n>=c.left?'disabled':''}>+</button></span>`}</div>
     </div>`;}).join('');
-  const chipHTML = chips?`<div class="cat-chips" role="group" aria-label="Filter campaigns">${['',...cats].map(k=>`<button class="chip" aria-pressed="${st.cat===k}" data-action="apc-cat" data-a="${a.id}" data-k="${k}">${k||'All'}<span>${k?all.filter(c=>c.cat===k).length:all.length}</span></button>`).join('')}</div>`:'';
-  const more = all.length>APC_LIMIT?`<button class="btn btn-ghost btn-sm more" data-action="apc-all" data-a="${a.id}" aria-expanded="${st.all}">${st.all?'Show fewer':`View all ${all.length} campaigns`}</button>`:'';
-  let buy='';
-  if(st.sel && !locked){
-    const c=C(st.sel), cs=S.cs[c.id]||(S.cs[c.id]={q:initQ(c.prices)});
-    const scope=`data-scope="camp" data-id="${c.id}" data-ctx="p"`;
-    buy=`<div class="buy-area" id="apc-buy"><h5>${esc(c.name)} ${spc(c)}</h5>
-      ${typeRows(c.prices,c.offers,cs.q,campCap(c,cs.q),scope)}</div>`;
-  } else if(!locked){
-    buy='';
-  }
-  return head+chipHTML+`<div class="crows" role="radiogroup" aria-label="Campaigns">${rows}</div>`+more+buy;
+  return head+`<div class="cbuys">${cards}</div>`;
 }
 function refreshApc(aid){ const el=$id('apc-box'); if(el) el.innerHTML=apcInner(A(aid),false); refreshTotal(aid); }
 function campCard(c,ctx){
@@ -798,7 +792,7 @@ function payBody(){
     const useBy=sameDay?`Use your slot${linesQty(p.lines)>1?'s':''} by <b>${fDT(purs[0].expiry)}</b>.`:purs.map((x,i)=>`${lineName(p.lines[i])}: use by <b>${fDT(x.expiry)}</b>.`).join('<br>');
     return {title:'Payment successful',body:`
       <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>Payment successful</h4><p style="color:var(--muted);font-size:14px">Your slots are ready to use.</p></div>
-      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${p.lines.map(l=>`<dt>${lineName(l)}</dt><dd>${l.qty}</dd>`).join('')}<dt>Total slots</dt><dd>${linesQty(p.lines)}</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Paid with</dt><dd>${esc(p.via)}</dd></dl>
+      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${p.lines.map((l,i)=>`<dt>${lineName(l)}</dt><dd>${l.qty} · <span class="mono">${purs[i].id}</span></dd>`).join('')}<dt>Total slots</dt><dd>${linesQty(p.lines)}</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Paid with</dt><dd>${esc(p.via)}</dd></dl>
       <div class="callout co-gold">${ic.clock}<span>${useBy} Unused slots expire and aren’t refunded.</span></div>`,
       foot:`<div class="row2"><button class="btn btn-ghost" data-action="pay-later">Ask later</button><button class="btn btn-primary" data-action="pay-now">Ask now</button></div>`};
   }
@@ -823,7 +817,7 @@ function doPay(){
     if(p.fail){ p.status='failed'; renderOverlay(); return; }
     if(!p.txn){
       const a=A(p.astro);
-      const paidRef=pay.charge(p.final,`Text question slots · ${a.name}`,p.lines.map(l=>({n:`${l.camp?C(l.camp).name:'Ask Anything'}: ${TYPE[l.type].name}`,q:l.qty,p:disc(l.unit,l.pct)})));
+      const paidRef=pay.charge(p.final,`Text question slots · ${a.name}`,p.lines.map(l=>({n:l.camp?C(l.camp).name:'Ask anything',q:l.qty,p:disc(l.unit,l.pct)})));
       if(!paidRef){ p.status='review'; renderOverlay(); return; }
       p.via='AstroConnect Wallet'; p.txn=paidRef; // the Wallet's reference, also on the receipt
       {
@@ -833,7 +827,7 @@ function doPay(){
         PURCHASES.unshift(...purs); p.purchaseId=purs[0].id; p.purs=purs.map(x=>x.id);
         p.lines.forEach(l=>{ if(l.camp) C(l.camp).left-=l.qty; });
         saved.purs=purs.map(x=>({...x})).concat(saved.purs);
-        if(p.cart){ S.aa[a.id].q={}; const sel=S.apc[a.id].sel; if(sel){ delete S.cs[sel]; S.apc[a.id].sel=null; } } // paid, so the same questions are not left selected
+        if(p.cart){ S.aa[a.id].q={}; CAMPS.filter(c=>c.astro===a.id).forEach(c=>{ delete S.pc[c.id]; }); } // paid, so the same questions are not left selected
       }
       storeSaved(saved);
     }
@@ -868,7 +862,6 @@ function prefill(f){
   const p=P(f.pid), a=A(p.astro), c=p.camp?C(p.camp):null;
   return `<div class="prefill"><dl class="kv">
     <dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)} ${spc(c)}</dd>`:''}
-    <dt>Question type</dt><dd>${TYPE[p.type].name}</dd>
     <dt>Slot</dt><dd>${p.id}, ${availNow(p)} of ${p.count} available, use by ${fD(p.expiry)}</dd>
   </dl></div>`;
 }
@@ -941,7 +934,7 @@ function formBody(){
   if(f.step==='preview'){
     const atts = personal ? [{linked:true,name:'Horoscope of '+person.name},...f.files.map(x=>x.saved?{saved:true,name:x.name}:{name:x.name,size:x.size,src:x.src})] : [];
     return {title:'Preview your question',steps,body:`
-      <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)} ${spc(c)}</dd>`:''}<dt>Question type</dt><dd>${TYPE[p.type].name}</dd><dt>Answer language</dt><dd>${f.lang}</dd></dl>
+      <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)} ${spc(c)}</dd>`:''}<dt>Answer language</dt><dd>${f.lang}</dd></dl>
       <div class="field"><span class="fl">Your question</span><div class="pv-q">${esc(f.text.trim())}</div></div>
       <div class="field"><span class="fl">Question for</span><dl class="kv"><dt>Name</dt><dd>${esc(person.name)} (${esc(person.rel)})</dd><dt>Date of birth</dt><dd>${fDob(person.dob)}</dd><dt>Birth time</dt><dd>${person.time?fTime24(person.time):'Unknown'}</dd><dt>Birth place</dt><dd>${esc(person.place)}</dd><dt>Gender</dt><dd>${esc(person.gender)}</dd></dl></div>
       ${personal?`<div class="field"><span class="fl">Attachments</span><div class="thumbs">${atts.filter(x=>x.src).map(attView).join('')}</div><div class="files">${atts.filter(x=>!x.src).map(attView).join('')}</div></div>`:''}
@@ -1074,11 +1067,9 @@ const act = {
   'clear-mq':()=>{ S.mq={q:'',status:'',cat:'',date:''}; renderPanel(); },
   'clear-ps':()=>{ S.ps={q:'',status:'',type:''}; renderPanel(); },
   'pick-astro':t=>{
-    const id=t.dataset.id; S.selAstro = S.selAstro===id?null:id;
-    renderPanel();
-    if(S.selAstro){ const el=$id('ap-box'); el&&el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    S.selAstro=t.dataset.id; renderPanel(); window.scrollTo({top:0});
   },
-  'close-astro':()=>{ S.selAstro=null; renderPanel(); },
+  'close-astro':()=>{ S.selAstro=null; renderPanel(); window.scrollTo({top:0}); },
   cat:t=>{ S.cat=t.dataset.k; $id('cat-chips').innerHTML=chipsHtml(); $id('camp-list').innerHTML=campList(); focusSame(`#cat-chips [data-k="${S.cat}"]`); },
   'cat-more':()=>{ S.catMore=true; $id('cat-chips').innerHTML=chipsHtml(); focusSame('#cat-chips [data-action="cat-hide"]'); },
   'cat-hide':()=>{ S.catMore=false; $id('cat-chips').innerHTML=chipsHtml(); focusSame('#cat-chips [data-action="cat-more"]'); },
@@ -1088,24 +1079,27 @@ const act = {
     const open=!S.openCamp.has(key); open?S.openCamp.add(key):S.openCamp.delete(key);
     card.classList.toggle('open',open); t.setAttribute('aria-expanded',open); t.textContent=open?'Hide details':'View campaign';
   },
-  'pick-camp':t=>{ const st=S.apc[t.dataset.a]; st.sel = st.sel===t.dataset.id?null:t.dataset.id; refreshApc(t.dataset.a); focusSame(`#apc-box [data-action="pick-camp"][data-id="${t.dataset.id}"]`); if(st.sel){ const b=$id('apc-buy'); b&&b.scrollIntoView({behavior:'smooth',block:'nearest'}); } },
   'camp-info':t=>{ const st=S.apc[t.dataset.a]; st.info.has(t.dataset.id)?st.info.delete(t.dataset.id):st.info.add(t.dataset.id); refreshApc(t.dataset.a); focusSame(`#apc-box [data-action="camp-info"][data-id="${t.dataset.id}"]`); },
-  'apc-all':t=>{ const st=S.apc[t.dataset.a]; st.all=!st.all; if(!st.all) st.cat=''; refreshApc(t.dataset.a); focusSame('#apc-box [data-action="apc-all"]'); },
-  'apc-cat':t=>{ S.apc[t.dataset.a].cat=t.dataset.k; refreshApc(t.dataset.a); focusSame(`#apc-box [data-action="apc-cat"][data-k="${t.dataset.k}"]`); },
+  'ap-tab':t=>{
+    const a=t.dataset.a, st=S.apc[a]||(S.apc[a]={info:new Set()}); st.tab=t.dataset.k;
+    const b1=$id('apc-box'), b2=$id('aa-config'); if(b1) b1.hidden=st.tab!=='camps'; if(b2) b2.hidden=st.tab!=='aa';
+    root.querySelectorAll('[data-action="ap-tab"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.tab));
+  },
   qty:t=>{
     const d=+t.dataset.d, ty=t.dataset.t;
-    if(t.dataset.scope==='aa'){ const st=S.aa[t.dataset.id]; st.q[ty]=Math.max(0,Math.min(MAX_PER_TYPE,(st.q[ty]||0)+d)); $id('aa-config').innerHTML=aaConfig(A(t.dataset.id)); refreshTotal(t.dataset.id); focusSame(`#aa-config [data-t="${ty}"][data-d="${d}"]`); }
+    if(t.dataset.scope==='pc'){ const c=C(t.dataset.id), st=S.pc[c.id]||(S.pc[c.id]={q:{}}); st.q[ty]=Math.max(0,Math.min(c.left,(st.q[ty]||0)+d)); refreshApc(c.astro); focusSame(`#apc-box [data-scope="pc"][data-id="${c.id}"][data-t="${ty}"][data-d="${d}"]`); return; }
+    if(t.dataset.scope==='aa'){ const st=S.aa[t.dataset.id]; st.q[ty]=Math.max(0,Math.min(AA_MAX,(st.q[ty]||0)+d)); $id('aa-config').innerHTML=aaConfig(A(t.dataset.id)); refreshTotal(t.dataset.id); focusSame(`#aa-config [data-t="${ty}"][data-d="${d}"]`); }
     else { const c=C(t.dataset.id), st=S.cs[c.id]; st.q[ty]=Math.max(0,Math.min(campCap(c,st.q)(ty),(st.q[ty]||0)+d)); afterCampChange(c.id,t.dataset.ctx,`[data-t="${ty}"][data-d="${d}"]`); }
   },
   subscribe:t=>shared.subscribe(Number(t.dataset.id.slice(1))), // the app's Silver / Gold / Platinum window
   'buy-all':t=>{ const L=cartLines(A(t.dataset.id)); if(L.length) openPay({kind:'slots',astro:t.dataset.id,cart:true,lines:L,final:linesTotal(L)}); },
   'buy-camp':t=>{ const c=C(t.dataset.id), L=buyLines(c.prices,c.offers,S.cs[c.id].q,c.id); if(L.length) openPay({kind:'slots',astro:c.astro,lines:L,final:linesTotal(L)}); },
   // Kept while the user recharges the Wallet; put back when they return to this page.
-  'pay-recharge':()=>{ const {tab,selAstro,cat,openCamp,browseAll,aa,cs,apc}=S, p=S.pay; holdChoices('text',{tab,selAstro,cat,openCamp,browseAll,aa,cs,apc,pay:{...p,status:'review'}}); pay.recharge(p.final); },
+  'pay-recharge':()=>{ const {tab,selAstro,cat,openCamp,browseAll,aa,cs,apc,pc}=S, p=S.pay; holdChoices('text',{tab,selAstro,cat,openCamp,browseAll,aa,cs,apc,pc,pay:{...p,status:'review'}}); pay.recharge(p.final); },
   'pay-go':()=>doPay(),
   'pay-close':()=>{ if(S.pay&&S.pay.status==='processing') return; closePay(); },
-  'pay-later':()=>{ const n=linesQty(S.pay.lines), pur=S.pay.purs.map(P).sort((x,y)=>x.expiry-y.expiry)[0]; closePay(); toast(`Saved to Purchased Slots. Use ${n>1?'them':'it'} by ${fD(pur.expiry)}.`); },
-  'pay-now':()=>{ const id=S.pay.purchaseId; S.pay=null; if(S.tab==='new') renderPanel(); openForm(id); },
+  'pay-later':()=>{ const n=linesQty(S.pay.lines), pur=S.pay.purs.map(P).sort((x,y)=>x.expiry-y.expiry)[0]; S.selAstro=null; closePay(); toast(`Saved to Purchased Slots. Use ${n>1?'them':'it'} by ${fD(pur.expiry)}.`); act.tab({dataset:{k:'slots'}}); },
+  'pay-now':()=>{ const id=S.pay.purchaseId; S.pay=null; S.selAstro=null; if(S.tab==='new') renderPanel(); openForm(id); },
   'ask-now':t=>openForm(t.dataset.id),
   'voice-toggle':()=>{ rec?stopVoice():startVoice(); },
   'form-close':()=>{
