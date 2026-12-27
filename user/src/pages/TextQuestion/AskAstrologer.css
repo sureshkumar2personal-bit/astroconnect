@@ -90,6 +90,7 @@ body.no-scroll{overflow:hidden}
 @media (min-width:760px){
   .aa-root .filters{grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr))}
   .aa-root .filters.f3{grid-template-columns:minmax(220px,2fr) repeat(2,minmax(150px,1fr))}
+  .aa-root .filters.f2{grid-template-columns:minmax(220px,2fr) minmax(150px,1fr)}
   .aa-root .search{grid-column:auto}
 }
 .aa-root .result-line{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin:0 2px 8px}
@@ -120,14 +121,14 @@ body.no-scroll{overflow:hidden}
 .aa-root .sec h4{font-size:16px;margin-bottom:8px}
 .aa-root .sec p{max-width:72ch;line-height:1.6}
 .aa-root .q-row .row-main{grid-template-columns:1fr 1fr auto;grid-template-areas:"a a s" "id cat amt" "dt dt ch"}
-.aa-root .p-row .row-main{grid-template-columns:1fr 1fr auto;grid-template-areas:"a a s" "id ty sl" "dt ex ch"}
+.aa-root .p-row .row-main{grid-template-columns:1fr 1fr auto;grid-template-areas:"a a s" "id dt sl" "ex ex ch"}
 .aa-root .ga{grid-area:a}.aa-root .gs{grid-area:s;justify-self:end}.aa-root .gid{grid-area:id}.aa-root .gcat{grid-area:cat}.aa-root .gamt{grid-area:amt;justify-self:end;text-align:right}.aa-root .gdt{grid-area:dt}.aa-root .gch{grid-area:ch;justify-self:end}
-.aa-root .gty{grid-area:ty}.aa-root .gsl{grid-area:sl;justify-self:end;text-align:right}.aa-root .gex{grid-area:ex}
+.aa-root .gsl{grid-area:sl;justify-self:end;text-align:right}.aa-root .gex{grid-area:ex}
 @media (min-width:860px){
   .aa-root .lbl{display:none}
   .aa-root .lh{display:grid;padding:10px 14px;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line);gap:12px}
   .aa-root .q-cols{grid-template-columns:minmax(210px,1.7fr) .85fr .9fr 1.15fr .7fr 1.35fr 28px !important;grid-template-areas:"a id cat dt amt s ch" !important}
-  .aa-root .p-cols{grid-template-columns:minmax(220px,1.8fr) .8fr .95fr .85fr .8fr 1.05fr 1fr 28px !important;grid-template-areas:"a id dt ty sl ex s ch" !important}
+  .aa-root .p-cols{grid-template-columns:minmax(220px,1.8fr) .8fr .95fr .8fr 1.05fr 1fr 28px !important;grid-template-areas:"a id dt sl ex s ch" !important}
   .aa-root .q-row .row-main,.aa-root .p-row .row-main{gap:12px;padding:12px 14px}
   .aa-root .gs{justify-self:start}.aa-root .gamt,.aa-root .gsl{justify-self:start;text-align:left}
   .aa-root .detail{padding:4px 18px 18px 58px;grid-template-columns:1fr 1fr}
@@ -168,7 +169,7 @@ body.no-scroll{overflow:hidden}
 .aa-root .detail-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 /* Ask New */
-.aa-root .aa{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:28px}
+.aa-root .aa{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:clip;margin-bottom:28px}
 .aa-root .aa-hero{position:relative;background:var(--hero);color:var(--on-hero);padding:22px 20px 20px;overflow:hidden}
 .aa-root .aa-hero h2{color:var(--on-hero);font-size:28px;margin-bottom:4px}
 .aa-root .aa-hero p{color:var(--hero-muted);max-width:52ch;font-size:14.5px}
@@ -588,3 +589,68 @@ body.no-scroll{overflow:hidden}
 .aa-root .row.focus-flash::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:4px;box-shadow:inset 0 0 0 3px #f6c244,inset 0 0 24px rgba(246,194,68,.45);animation:aa-flash 3.2s ease-out 1}
 @keyframes aa-flash{0%,55%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.aa-root .row.focus-flash::after{animation:none}}
+
+/* Purchased slots progress bar */
+.aa-root .p-bar{display:block;margin-top:6px;min-width:70px}
+
+/* Buy panel: Campaigns / Ask anything tabs, campaign cards with steppers, sticky cart */
+.aa-root .ap-tabs{margin:0 0 12px}
+.aa-root .ap-body [hidden]{display:none}
+.aa-root .cbuys{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.aa-root .cbuy{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--surface);min-width:0}
+.aa-root .cbuy.on{border-color:var(--teal)}
+.aa-root .cbuy.sold{opacity:.65}
+.aa-root .cb-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aa-root .cb-left{margin-left:auto;font-size:12px;font-weight:600;border-radius:12px;padding:3px 10px;background:var(--teal-soft);color:var(--navy)}
+.aa-root .cb-left.out{background:var(--red-soft);color:var(--red)}
+.aa-root .cb-n{font-size:17px;color:var(--navy)}
+.aa-root .cb-p{font-size:13px;color:var(--muted)}
+.aa-root .cb-p b{font-size:20px;color:var(--navy);margin:0 4px}
+.aa-root .cb-o{color:var(--muted)}
+.aa-root .cbuy .qtypes{margin:6px 0 0}
+.aa-root .ap-total{position:sticky;bottom:10px;z-index:3;box-shadow:0 8px 24px rgba(15,62,58,.18)}
+.aa-root .ap-note{margin:8px 0;font-size:13px;color:var(--muted)}
+/* clip instead of hidden so the cart bar can stick; scoped to this screen */
+.app-shell:has(.aa-root){overflow:clip}
+
+/* Astrologer card: View campaigns button; campaign card stepper */
+.aa-root .ac-cta{display:block;margin-top:10px;text-align:center;font-weight:600;border-radius:12px;padding:10px 12px;background:var(--teal);color:#fff}
+.aa-root .cb-step{align-self:flex-start;margin-top:8px}
+.aa-root .cb-p b{margin:0 6px 0 0}
+.aa-root .buy-page .ap{margin-top:0}
+.aa-root .ap-cart{margin:0;font-size:14px;line-height:1.4}
+.aa-root .ap-total .ap-note{margin:6px 0}
+.aa-root .ap-head .btn svg{width:16px;height:16px;flex:none}
+
+/* Astrologer card: experience, rating and slots stay on one line (also with three-digit slot counts) */
+.aa-root .astro-card .ac-meta{flex-wrap:nowrap;gap:6px;font-size:12px;white-space:nowrap}
+.aa-root .astro-card .ac-meta .slots{margin-left:auto;flex:none;gap:3px;padding:2px 8px;font-size:12px}
+.aa-root .astro-card .ac-meta .slots small{font-size:10.5px}
+/* narrow cards (tablet): keep one line by dropping the words "slots left"; the numbers and the tooltip stay */
+.aa-root .astro-card{container-type:inline-size}
+@container (max-width: 234px){ .aa-root .astro-card .ac-meta .slots small{display:none} }
+
+/* Campaign cards: same layout and aligned rows on every card */
+.aa-root .cbuy{gap:6px}
+.aa-root .cb-top{min-height:28px;flex-wrap:nowrap}
+.aa-root .cb-top .spc:empty{display:none}
+.aa-root .cb-n{min-height:2.6em;line-height:1.3;display:flex;align-items:flex-start}
+.aa-root .cb-p{min-height:30px;display:flex;align-items:baseline}
+.aa-root .cb-o{min-height:1.3em}
+.aa-root .cb-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aa-root .cb-foot .cb-step{margin:0;align-self:auto;margin-left:auto}
+.aa-root .cb-top{flex-wrap:nowrap;gap:5px;white-space:nowrap;min-height:26px}
+.aa-root .cb-top>*{flex:none;white-space:nowrap;font-size:11.5px}
+.aa-root .cb-top .cb-left{margin-left:auto;padding:3px 8px;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.aa-root .cb-n{min-height:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa-root .cb-p s{margin:0 4px}
+.aa-root .cb-p small{margin-left:2px}
+
+/* Selected chip: one solid layer (no ring from the 1px border or the glass shadow) */
+.aa-root .chip[aria-pressed="true"]{background-origin:border-box;background-clip:border-box;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.aa-root .ap-head [data-action="close-astro"]{margin-left:auto;flex:none}
+.aa-root .astro-card .ac-valid{position:absolute;top:12px;right:70px;pointer-events:none}
+.aa-root .astro-card .ac-valid small{font-size:12px;white-space:nowrap;color:var(--muted)}
+
+/* Selected tab: one solid layer like the selected chips (no outline ring over a see-through fill) */
+.aa-root .tab[aria-selected="true"]{background:#5a3cc0;color:#fff;box-shadow:none}
