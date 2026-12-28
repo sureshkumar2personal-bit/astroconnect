@@ -196,9 +196,6 @@ body.no-scroll{overflow:hidden}
 .aa-root .ac-price{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);padding-top:7px;border-top:1px solid var(--line)}
 .aa-root .ac-price strong{color:var(--ink);font-size:13.5px;margin-left:3px}
 .aa-root .ac-price s{font-size:11.5px;margin-left:3px}
-.aa-root .astro-card .tick{position:absolute;top:11px;right:11px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-2)}
-.aa-root .astro-card[aria-pressed="true"] .tick{background:var(--gold);border-color:var(--gold)}
-.aa-root .astro-card[aria-pressed="true"] .tick::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .aa-root .rate{color:var(--gold-ink);font-weight:600}
 .aa-root .hint{margin-top:12px;font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
 
@@ -462,10 +459,7 @@ body.no-scroll{overflow:hidden}
 /* ---- Profile pictures and the subscription tag in the top right ---- */
 .aa-root .av{overflow:hidden}
 .aa-root .av img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
-.aa-root .astro-card .ac-flag{position:absolute;top:10px;right:38px}
 .aa-root .astro-card .ac-head{padding-right:0}
-.aa-root .astro-card .ac-flag{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.aa-root .astro-card .ac-flag small{font-size:12px;white-space:nowrap}
 .aa-root .astro-card .ac-id b{white-space:normal;overflow:visible;line-height:1.25}
 .aa-root .camp .spc-row{display:flex;justify-content:flex-end;margin:-4px 0 6px}
 .aa-root .camps{align-items:stretch}
@@ -580,8 +574,10 @@ body.no-scroll{overflow:hidden}
 /* One payment for Ask Anything and the picked campaign */
 .aa-root .ap-total{margin-top:14px}
 .aa-root .ap-total .summary{border-top:0;padding-top:0}
-/* The plan medal or "From ₹…/month" has its own line above the name, so the cards line up */
-.aa-root .astro-card{padding-top:36px !important}
+/* The plan medal sits beside the name, so the cards need no extra room at the top */
+.aa-root .astro-card{padding-top:12px !important}
+.aa-root .astro-card:has(> .ar) .ac-head{padding-right:32px}
+.aa-root .astro-card > .ar.ar-plan{top:10px}
 /* A question or slot opened from a link stops below the fixed top bar */
 .aa-root .row{scroll-margin-top:110px}
 /* Row opened from Home: the list clips an outer glow, so it is drawn inside the row */
@@ -596,6 +592,10 @@ body.no-scroll{overflow:hidden}
 /* Buy panel: Campaigns / Ask anything tabs, campaign cards with steppers, sticky cart */
 .aa-root .ap-tabs{margin:0 0 12px}
 .aa-root .ap-body [hidden]{display:none}
+/* The content under the tabs flips like a card; clipped only while it turns */
+.aa-root .ap-flip{perspective:2400px}
+.aa-root .ap-flip.flipping{overflow:clip}
+.aa-root .ap-flip .cbuys{margin-top:0}
 .aa-root .cbuys{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .aa-root .cbuy{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--surface);min-width:0}
 .aa-root .cbuy.on{border-color:var(--teal)}
@@ -614,7 +614,12 @@ body.no-scroll{overflow:hidden}
 .app-shell:has(.aa-root){overflow:clip}
 
 /* Astrologer card: View campaigns button; campaign card stepper */
-.aa-root .ac-cta{display:block;margin-top:10px;text-align:center;font-weight:600;border-radius:12px;padding:10px 12px;background:var(--teal);color:#fff}
+.aa-root .ac-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:4px}
+.aa-root .ac-from{font-size:12.5px;line-height:1.3;color:var(--muted);min-width:0}
+.aa-root .ac-from span{white-space:nowrap;font-weight:600;color:var(--ink)}
+.aa-root .ac-cta{display:block;flex:none;white-space:nowrap;text-align:center;font-weight:600;border-radius:12px;padding:10px 12px;background:var(--teal);color:#fff}
+/* Dark mode: the green is light, so the button text is dark */
+:root:not([data-theme="light"]) .aa-root .ac-cta{color:#0c2a1a}
 .aa-root .cb-step{align-self:flex-start;margin-top:8px}
 .aa-root .cb-p b{margin:0 6px 0 0}
 .aa-root .buy-page .ap{margin-top:0}
@@ -646,11 +651,39 @@ body.no-scroll{overflow:hidden}
 .aa-root .cb-p s{margin:0 4px}
 .aa-root .cb-p small{margin-left:2px}
 
+/* Narrow campaign cards (phone, tablet): "38 left" instead of a cut-off "38 slots available" */
+.aa-root .cbuy{container-type:inline-size}
+.aa-root .cb-short{display:none}
+@container (max-width: 314px){ .aa-root .cb-long{display:none} .aa-root .cb-short{display:inline} }
+@container (max-width: 262px){ .aa-root .cb-word{display:none} }
+/* Payment bar: solid, so the cards behind it do not show through its text */
+.aa-root .ap-total{background:var(--solid);backdrop-filter:none;-webkit-backdrop-filter:none}
+
 /* Selected chip: one solid layer (no ring from the 1px border or the glass shadow) */
 .aa-root .chip[aria-pressed="true"]{background-origin:border-box;background-clip:border-box;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .aa-root .ap-head [data-action="close-astro"]{margin-left:auto;flex:none}
-.aa-root .astro-card .ac-valid{position:absolute;top:12px;right:70px;pointer-events:none}
-.aa-root .astro-card .ac-valid small{font-size:12px;white-space:nowrap;color:var(--muted)}
 
 /* Selected tab: one solid layer like the selected chips (no outline ring over a see-through fill) */
 .aa-root .tab[aria-selected="true"]{background:#5a3cc0;color:#fff;box-shadow:none}
+
+/* Ask now with several slots: choose the slots, then switch between the questions */
+.aa-root .sp-lead{font-size:14px;color:var(--muted)}
+.aa-root .sp-list{display:grid;gap:8px}
+.aa-root .sp-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.aa-root .sp-row.on{border-color:var(--teal)}
+.aa-root .sp-main{all:unset;box-sizing:border-box;flex:1;min-width:0;min-height:40px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.aa-root .sp-main:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.aa-root .sp-main b{display:block;font-size:14.5px;font-weight:600}
+.aa-root .sp-main small{display:block;font-size:12.5px;color:var(--muted)}
+.aa-root .sp-tick{flex:none;width:20px;height:20px;border-radius:5px;border:1.5px solid var(--line-2);display:grid;place-items:center}
+.aa-root .sp-tick svg{width:14px;height:14px}
+.aa-root .sp-main[aria-checked="true"] .sp-tick{background:var(--teal);border-color:var(--teal);color:#fff}
+:root:not([data-theme="light"]) .aa-root .sp-main[aria-checked="true"] .sp-tick{color:#0c2a1a}
+.aa-root .sp-row .stepper{flex:none}
+.aa-root .q-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 2px;max-height:96px;overflow:auto;flex:none}
+.aa-root .q-tab{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;min-height:36px;font-size:12.5px;max-width:100%}
+.aa-root .q-tab>span:not(.sr-only){overflow:hidden;text-overflow:ellipsis}
+.aa-root .q-tab svg{width:14px;height:14px;flex:none}
+.aa-root .q-tab.ok:not([aria-pressed="true"]) svg{color:var(--teal)}
+.aa-root .q-tab:disabled{opacity:.7;cursor:default}
+.aa-root .still .scrim:not(.dialog-scrim),.aa-root .still .sheet{animation:none}
