@@ -34,6 +34,40 @@ Every campaign card has the same rows in the same place: badges and slots chip (
 - Astrologer page: the "Astrologers" back button is on the right of the header.
 - Selected chips and the selected tab are one solid purple layer (no pale halo or outline ring): `.chip.on` in `user/src/styles/global.css` (light mode, so it also fixes Remedy, Perks and Edit Profile chips), the Campaigns / Ask anything chips and the selected tab in `AskAstrologer.css`. Not tested: dark mode, Perks and Edit Profile chips, phone width.
 
+## Tabs inside the box, with a flip (2026-12-28)
+The user asked to move the Campaigns / Ask anything buttons inside the section, remove the two headings, and flip when a tab is chosen ("only content flip not that the buttons").
+- The two buttons sit at the top of the box. The "Campaigns" and "Ask anything" headings under them are gone; the Ask anything row keeps its name. The locked view (not subscribed) has no buttons, so it keeps its headings.
+- Choosing a tab turns only the content over like a card (about half a second): Ask anything one way, Campaigns back the other way. The box height changes smoothly with it. With reduced motion set on the device, the content changes at once.
+- Files: `askEngine.js` (`astroPanel`, `flipAp`), `AskAstrologer.css`.
+- Tested in headless Firefox (light, dark, 390 px, reduced motion): both flips, fast repeated clicks, Enter key with focus kept on the button, quantities and cart kept, buttons do not move, no sideways scroll, locked view, no console errors. Not tested: a real phone, other browsers.
+
+## Solid payment bar, slots label not cut off (2026-12-28)
+- The payment bar at the bottom has a solid background (white in light mode, dark purple in dark mode), so the campaign cards no longer show through its text.
+- On narrow campaign cards the label is "38 left" instead of a cut-off "38 slots available"; on the narrowest cards "Special Campaign" is shortened to "Special" so all three labels fit. It depends on the card's width, so it also applies on tablets and small laptops. Wide cards keep the full words.
+- Files: `askEngine.js` (`apcInner`), `AskAstrologer.css`.
+- Tested in headless Firefox at 360, 390, 600, 768, 1024, 1096 and 1240 px in light and dark, for both subscribed astrologers. Not tested: a real phone, Sold out cards.
+
+## Select circle removed from the astrologer cards (2026-12-28)
+The empty circle at the top right of each Ask New card is removed, because a click opens the astrologer's page and nothing stays selected. The plan medal and "From ₹199/month" move into its place at the right edge. Files: `askEngine.js` (`astroCard`), `AskAstrologer.css`, `components/AstroRibbons/AstroRibbons.css`.
+
+## Amount moved to the bottom of the astrologer cards (2026-12-28)
+The user: ma'am said the amount at the top disturbs the cards. "From ₹199/month" is now in the bottom row on the left, with a shorter **View campaigns** button on the right. The plan medal stays at the top right beside the name, and the empty line kept for the amount is removed, so the cards are shorter. On narrow cards the amount takes two lines.
+Files: `askEngine.js` (`astroCard`), `AskAstrologer.css`. Tested in headless Firefox from 340 to 1240 px in light and dark: all six cards the same height, nothing cut off or overlapping, a click opens the astrologer's page. Not tested: a real phone.
+
+## View campaigns button readable in dark mode (2026-12-28)
+In dark mode the button is light green, so its text is now dark instead of white. Light mode is unchanged (white on deep green). File: `AskAstrologer.css`.
+
+## Ask now with several slots (2026-12-28)
+Before: Ask now opened the form for the first campaign only, and after submitting only View My Questions was shown, so the other paid slots were easy to forget. The user asked to choose many slots, switch between their questions, and submit them one after another.
+- **Choose:** Ask now (after payment, or in Purchased Slots) opens "Choose the slots to use now": a tick box per campaign or Ask anything, and a stepper where more than one slot is available (each starts at 1). Slots not chosen stay in Purchased Slots. With only one slot available the form opens directly.
+- **Write:** a button per question at the top; the user can switch at any time and nothing written is lost. Each question starts empty. The order in the form is now: who it is for, answer language, question (also for a single question). A tick marks a complete question. "Next question" goes to the next incomplete one; complete ones can be previewed before the rest are written.
+- **Preview queue:** "Preview question 1 of 3" with Edit and Final submit. After a submit the next complete question comes up in the same preview with a "submitted" message; if only incomplete ones are left, the next one opens for writing.
+- **End:** the submitted screen with all question IDs and View My Questions opens only after the last one. It also says how many slots are left.
+- **Closing:** with unsent text a warning asks first (also for a single question). A slot is used only when its own question is submitted.
+- Also fixed: spoken words that arrive after switching go to the question they were spoken for; the window no longer fades in again on every change.
+- Files: `askEngine.js` (`startAsk`, `pickBody`, `batchTabs`, `batchFoot`, `submitQuestion`, `closeForm`), `AskAstrologer.css`.
+- Tested in headless Firefox (1096 px light, 390 px dark): four campaigns bought and three asked, three slots of one campaign, partly complete questions, edit from the preview, closing halfway, Ask now from Purchased Slots, one slot only. Slots used and left were correct. Not tested: a real phone, voice input, attachments on old Personal slots, Family and Others.
+
 ## History
 The first version put the panel inside the Ask New list and kept General and Personal rows; the user rejected it (the flow has neither). It was reverted once, then rebuilt following the file.
 

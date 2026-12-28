@@ -15,8 +15,6 @@
 .ar-gold { --ar-seal:#eeb021; --ar-face:#ffdf7a; --ar-line:#8f5f00; --ar-tail:#6a2c91; }
 .ar-platinum { --ar-seal:#858b99; --ar-face:#c4c9d3; --ar-line:#3b4152; --ar-tail:#d3202f; }
 .ar-subscribed { --ar-seal:#0f8a7e; --ar-face:#8ee0d4; --ar-line:#0b5a53; --ar-tail:#0f766e; }
-/* Text Questions has its selection circle in the corner */
-.astro-card > .ar.ar-plan { right:38px; }
 
 /* Room for the ribbon or medal, so it never covers the photo; the same on cards without one, so rows line up (wins over each page's own card padding) */
 :has(> .ar) { position:relative; padding-top:32px !important; }

@@ -611,11 +611,10 @@ function slotChip(sl,bare){
 }
 function astroCard(a){
   return `<button class="astro-card" data-action="pick-astro" data-id="${a.id}">
-    <span class="tick" aria-hidden="true"></span>
     <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span><span class="spec">${esc(a.langs)}</span></span></span>
-    ${a.sub?planBadgeHtml(a.tier||"Subscribed")+`<span class="ac-valid"><small>From ${inr(shared.subFrom)}/month</small></span>`:`<span class="ac-flag"><small>From ${inr(shared.subFrom)}/month</small></span>`}
+    ${a.sub?planBadgeHtml(a.tier||"Subscribed"):''}
     <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span>${slotsChip(a)}</span>
-    <span class="ac-cta">View campaigns</span>
+    <span class="ac-foot"><span class="ac-from">From <span>${inr(shared.subFrom)}/month</span></span><span class="ac-cta">View campaigns</span></span>
   </button>`;
 }
 function subGate(a, compact){
@@ -631,10 +630,12 @@ function astroPanel(a){
     <div class="ap-head">${av(a,'md')}<div><h3>${esc(a.name)}</h3><small>${esc(a.spec)}</small></div>
       <button class="btn btn-ghost btn-sm" data-action="close-astro">${ic.back} Astrologers</button></div>
     ${a.sub?`<div class="sub-line"><span class="pill p-teal">Subscription active</span><small>Valid until ${fD(a.subUntil)}</small></div>
-      <div class="cat-chips ap-tabs" role="group" aria-label="What to buy">${['camps','aa'].map(k=>`<button class="chip" aria-pressed="${apTab(a)===k}" data-action="ap-tab" data-a="${a.id}" data-k="${k}">${k==='camps'?'Campaigns':'Ask anything'}</button>`).join('')}</div>
-      <div class="ap-body">
-        <div class="box opt" id="apc-box"${apTab(a)==='camps'?'':' hidden'}>${apcInner(a,false)}</div>
-        <div class="box opt" id="aa-config"${apTab(a)==='aa'?'':' hidden'}>${aaConfig(a)}</div>
+      <div class="box opt ap-body">
+        <div class="cat-chips ap-tabs" role="group" aria-label="What to buy">${['camps','aa'].map(k=>`<button class="chip" aria-pressed="${apTab(a)===k}" data-action="ap-tab" data-a="${a.id}" data-k="${k}">${k==='camps'?'Campaigns':'Ask anything'}</button>`).join('')}</div>
+        <div class="ap-flip" id="ap-flip"><div class="ap-card">
+          <div id="apc-box" role="group" aria-label="Campaigns"${apTab(a)==='camps'?'':' hidden'}>${apcInner(a,false)}</div>
+          <div id="aa-config" role="group" aria-label="Ask anything"${apTab(a)==='aa'?'':' hidden'}>${aaConfig(a)}</div>
+        </div></div>
       </div>
       <div class="box ap-total" id="ap-total" role="group" aria-label="Your payment">${totalInner(a)}</div>`
     :`<div class="box" style="margin-bottom:14px">${subGate(a)}</div>
@@ -710,8 +711,7 @@ function aaConfig(a,locked){
   const scope=`data-scope="aa" data-id="${a.id}"`;
   const t=UT(a.prices), pct=(a.offers&&a.offers[t])||0, now=disc(a.prices[t],pct);
   if(locked) return `<div class="opt-h"><h4>Ask anything</h4></div><p class="td" style="margin-top:8px">Any question, no fixed topic.</p><p class="tr-price"><span class="now">${inr(now)}</span>${pct?` <s>${inr(a.prices[t])}</s>`:''}<small> per question</small></p>`;
-  return `<div class="opt-h"><h4>Ask anything</h4></div>
-    ${oneRow(a.prices,a.offers,st.q,AA_MAX,scope,'Ask anything','Any question, no fixed topic')}`;
+  return `${oneRow(a.prices,a.offers,st.q,AA_MAX,scope,'Ask anything','Any question, no fixed topic')}`;
 }
 /* One payment for this astrologer: Ask Anything questions and the picked campaign together. */
 function cartLines(a){
@@ -730,13 +730,13 @@ function refreshTotal(aid){ const el=$id('ap-total'); if(el) el.innerHTML=totalI
 function apcInner(a,locked){
   const st=S.apc[a.id]||(S.apc[a.id]={info:new Set()}); if(!st.info) st.info=new Set();
   const all=CAMPS.filter(c=>c.astro===a.id);
-  const head=`<div class="opt-h"><h4>Campaigns</h4></div>`;
-  if(!all.length) return head+`<p style="margin-top:12px;font-size:14px;color:var(--muted)">No active campaigns from this astrologer right now. Ask anything is always available.</p>`;
+  const head=locked?`<div class="opt-h"><h4>Campaigns</h4></div>`:''; // when open, the tab above already names it
+  if(!all.length) return head+`<p style="margin-top:${locked?12:0}px;font-size:14px;color:var(--muted)">No active campaigns from this astrologer right now. Ask anything is always available.</p>`;
   const cards=all.map(c=>{
     const pc=(S.pc[c.id]&&S.pc[c.id].q)||{}, t=UT(c.prices), n=pc[t]||0, pct=(c.offers&&c.offers[t])||0, now=disc(c.prices[t],pct);
     const info=st.info.has(c.id), sold=c.left<=0;
     return `<div class="cbuy${n?' on':''}${sold?' sold':''}">
-      <div class="cb-top">${spc(c)}${offBadge(c)}<span class="cb-left ${sold?'out':''}">${sold?'Sold out':c.left+' slots available'}</span></div>
+      <div class="cb-top">${spc(c).replace(' Campaign','<span class="cb-word"> Campaign</span>')}${offBadge(c)}<span class="cb-left ${sold?'out':''}">${sold?'Sold out':`${c.left} <span class="cb-long">slots available</span><span class="cb-short">left</span>`}</span></div>
       <b class="cb-n">${esc(c.name)}</b>
       <small>${c.cat}, valid until ${fD(c.to)}</small>
       <span class="cb-p"><b>${inr(now)}</b>${pct?`<s>${inr(c.prices[t])}</s>`:''}<small> per question</small></span>
@@ -745,6 +745,26 @@ function apcInner(a,locked){
       <div class="cb-foot"><button class="btn-text" data-action="camp-info" data-a="${a.id}" data-id="${c.id}" aria-expanded="${info}">${info?'Hide details':'Details'}</button>${locked||sold?'':`<span class="stepper cb-step"><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="-1" aria-label="Decrease quantity" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="1" aria-label="Increase quantity" ${n>=c.left?'disabled':''}>+</button></span>`}</div>
     </div>`;}).join('');
   return head+`<div class="cbuys">${cards}</div>`;
+}
+/* Tab change: the content turns over like a card (Ask anything one way, Campaigns back the other way); the tabs stay still. */
+const FLIP_MS=520;
+function flipAp(k){
+  const wrap=$id('ap-flip'), camps=$id('apc-box'), aa=$id('aa-config'); if(!wrap||!camps||!aa) return;
+  const card=wrap.firstElementChild, show=x=>{ camps.hidden=x!=='camps'; aa.hidden=x!=='aa'; };
+  const from=camps.hidden?'aa':'camps', h0=wrap.offsetHeight;
+  [wrap,card].forEach(el=>el.getAnimations().forEach(x=>x.cancel())); // a quick second click starts again from what is on screen
+  wrap.classList.remove('flipping');
+  if(from===k||matchMedia('(prefers-reduced-motion:reduce)').matches){ show(k); return; }
+  show(k); const h1=wrap.offsetHeight; show(from);
+  const way=k==='aa'?-1:1, half=FLIP_MS/2;
+  wrap.classList.add('flipping');
+  const size=wrap.animate([{height:h0+'px'},{height:h1+'px'}],{duration:FLIP_MS,easing:'ease-in-out'});
+  size.onfinish=()=>wrap.classList.remove('flipping');
+  card.animate([{transform:'rotateY(0deg)'},{transform:`rotateY(${90*way}deg)`}],{duration:half,easing:'ease-in',fill:'forwards'}).onfinish=e=>{
+    show(k);
+    card.animate([{transform:`rotateY(${-90*way}deg)`},{transform:'rotateY(0deg)'}],{duration:half,easing:'ease-out'});
+    e.target.cancel();
+  };
 }
 function refreshApc(aid){ const el=$id('apc-box'); if(el) el.innerHTML=apcInner(A(aid),false); refreshTotal(aid); }
 function campCard(c,ctx){
@@ -843,18 +863,60 @@ function closePay(){
 
 /* ---------- Question form ---------- */
 const blankNP = () => ({name:'',rel:'',dob:'',time:'',unknown:false,place:'',gender:'',save:true});
-function openForm(pid){
-  S.form={pid,step:'form',text:'',lang:'',who:'',personId:null,adding:false,np:blankNP(),npErr:'',temp:[],files:[],picker:null,replaceIdx:null,qid:null};
-  renderOverlay();
+const newForm = pid => ({pid,step:'form',text:'',lang:'',who:'',personId:null,adding:false,np:blankNP(),npErr:'',temp:[],files:[],picker:null,replaceIdx:null,qid:null});
+function openForm(pid){ S.batch=null; S.form=newForm(pid); renderOverlay(); }
+/* Several questions in one go. S.pick: choosing which slots to use now. S.batch: the chosen questions; S.form is always the one on screen.
+   A slot is used only when its own question is submitted, so everything else stays in Purchased Slots. */
+const slotName = p => { const c=p.camp?C(p.camp):null; return c?c.name:(p.label||'Ask anything'); };
+function startAsk(pids){
+  const items=pids.map(P).filter(p=>p&&availNow(p)>0).map(p=>({pid:p.id,max:availNow(p),n:1}));
+  if(!items.length){ toast('This slot is no longer available.'); return; }
+  if(items.length===1&&items[0].max===1){ openForm(items[0].pid); return; }
+  S.pick={items}; renderOverlay();
 }
+const pickCount = () => S.pick.items.reduce((x,i)=>x+i.n,0);
+function pickBody(){
+  const n=pickCount(), a=A(P(S.pick.items[0].pid).astro);
+  return {title:'Choose the slots to use now',body:`<p class="sp-lead">${esc(a.name)}. You write one question for each slot.</p>
+    <div class="sp-list">${S.pick.items.map((it,i)=>{ const p=P(it.pid), name=esc(slotName(p)); return `<div class="sp-row${it.n?' on':''}">
+      <button class="sp-main" role="checkbox" aria-checked="${it.n>0}" data-action="pick-toggle" data-i="${i}"><span class="sp-tick" aria-hidden="true">${it.n?ic.check:''}</span><span><b>${name}</b><small>${it.max} slot${it.max>1?'s':''} available, use by ${fD(p.expiry)}</small></span></button>
+      ${it.max>1?`<span class="stepper"><button data-action="pick-qty" data-i="${i}" data-d="-1" aria-label="Fewer questions for ${name}" ${it.n<=0?'disabled':''}>−</button><output aria-live="polite">${it.n}</output><button data-action="pick-qty" data-i="${i}" data-d="1" aria-label="More questions for ${name}" ${it.n>=it.max?'disabled':''}>+</button></span>`:''}
+    </div>`; }).join('')}</div>`,
+    foot:`<small style="text-align:center">Slots you don’t choose stay in Purchased Slots.</small>
+      <button class="btn btn-primary btn-block" data-action="pick-go" ${n?'':'disabled'}>${n?`Write ${n} question${n>1?'s':''}`:'Choose at least one slot'}</button>`};
+}
+const isReady = f => !f.qid && formValid(f);
+const openForms = () => S.batch?S.batch.forms.filter(f=>!f.qid):(S.form&&!S.form.qid?[S.form]:[]);
+const hasText = () => openForms().some(f=>f.text.trim());
+const previewList = () => S.batch.forms.filter(f=>f.qid||formValid(f));
+function formLabel(f){
+  const same=S.batch.forms.filter(x=>x.pid===f.pid), name=slotName(P(f.pid));
+  return esc(same.length>1?`${name} (${same.indexOf(f)+1})`:name);
+}
+/* The chosen questions as buttons: a tick for complete (writing) or submitted (preview). */
+function batchTabs(){
+  const pv=S.form.step==='preview';
+  return (pv?previewList():S.batch.forms).map(f=>{ const cur=f===S.form, ok=pv?!!f.qid:!!(f.qid||formValid(f)), st=f.qid?'submitted':pv?'waiting':ok?'complete':'not complete';
+    return `<button class="chip q-tab${ok?' ok':''}" aria-pressed="${cur}" data-action="batch-tab" data-i="${S.batch.forms.indexOf(f)}"${f.qid?' disabled':''}>${ok?ic.check:''}<span>${formLabel(f)}</span><span class="sr-only">, ${st}</span></button>`; }).join('');
+}
+function batchFoot(){
+  const f=S.form, miss=missing(f), left=openForms(), ready=left.filter(isReady).length, others=left.filter(x=>x!==f&&!isReady(x)).length;
+  const all=`<button class="btn btn-primary btn-block" id="qf-preview" data-action="form-preview" ${miss?'disabled':''}>Preview ${left.length>1?`${left.length} questions`:'question'}</button>`;
+  const some=n=>`<button class="btn btn-ghost" data-action="form-preview">Preview ${n} complete</button>`;
+  const next=`<button class="btn btn-primary" data-action="batch-next" ${miss?'disabled':''}>Next question</button>`;
+  return `<p class="lockline">${ic.lock} Once submitted, a question cannot be edited.</p>
+    ${others?`<div class="row2">${ready?some(ready):''}${next}</div>`:miss&&ready?`<div class="row2">${some(ready)}${all}</div>`:all}
+    <small id="qf-hint" style="text-align:center">${miss}</small>`;
+}
+function showForm(f,step){ stopVoice(); f.step=step; S.form=f; renderOverlay(); }
 const people = f => SAVED.concat(f.temp);
 const personById = (f,id) => people(f).find(h=>h.id===id);
 const isPersonal = f => P(f.pid).type==='personal';
 function missing(f){
-  if(!f.text.trim()) return 'Write your question to continue.';
-  if(!f.lang) return 'Choose a preferred answer language to continue.';
   if(!f.who) return 'Choose who this question is for to continue.';
   if(!f.personId) return 'Select or add a horoscope to continue.';
+  if(!f.lang) return 'Choose a preferred answer language to continue.';
+  if(!f.text.trim()) return 'Write your question to continue.';
   return '';
 }
 const formValid = f => !missing(f);
@@ -921,7 +983,18 @@ function attSection(f){
 }
 function formBody(){
   const f=S.form, p=P(f.pid), a=A(p.astro), c=p.camp?C(p.camp):null, personal=isPersonal(f);
-  const steps=`<div class="steps"><span class="${f.step==='form'?'on':''}">1. Write</span><span class="${f.step==='preview'?'on':''}">2. Preview</span><span class="${f.step==='done'?'on':''}">3. Submitted</span></div>`;
+  const steps=`<div class="steps"><span class="${f.step==='form'?'on':''}">1. Write</span><span class="${f.step==='preview'?'on':''}">2. Preview</span><span class="${f.step==='done'?'on':''}">3. Submitted</span></div>`
+    +(S.batch&&f.step!=='done'?`<div class="q-tabs" id="qf-tabs" role="group" aria-label="Your questions">${batchTabs()}</div>`:'');
+  if(f.step==='done'&&S.batch){
+    const qs=S.batch.forms.map(x=>QUESTIONS.find(q=>q.id===x.qid)), left=S.batch.pids.reduce((x,id)=>x+availNow(P(id)),0);
+    const dl=new Date(Math.max(...qs.map(q=>+q.submitted))+30*DAY);
+    return {title:'Questions submitted',steps,body:`
+      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>All ${qs.length} questions submitted</h4><p style="color:var(--muted);font-size:14px">${esc(a.name)} will answer within 30 days.</p></div>
+      <dl class="kv">${S.batch.forms.map((x,i)=>`<dt>${formLabel(x)}</dt><dd><span class="mono">${qs[i].id}</span> · ${esc(qs[i].who.name)}, ${qs[i].lang}</dd>`).join('')}<dt>Answers expected by</dt><dd>${fDT(dl)}</dd></dl>
+      ${left?`<div class="callout co-gold">${ic.clock}<span>${left} slot${left>1?'s':''} from this purchase ${left>1?'are':'is'} still in Purchased Slots.</span></div>`:''}
+      <div class="callout co-teal">${ic.refund}<span>If a question has no answer in 30 days, it is cancelled and its amount is refunded automatically.</span></div>`,
+      foot:`<button class="btn btn-primary btn-block" data-action="view-q">View My Questions</button>`};
+  }
   if(f.step==='done'){
     const q=QUESTIONS.find(x=>x.id===f.qid), dl=new Date(q.submitted.getTime()+30*DAY);
     return {title:'Question submitted',steps,body:`
@@ -933,7 +1006,9 @@ function formBody(){
   const person=f.personId?personById(f,f.personId):null;
   if(f.step==='preview'){
     const atts = personal ? [{linked:true,name:'Horoscope of '+person.name},...f.files.map(x=>x.saved?{saved:true,name:x.name}:{name:x.name,size:x.size,src:x.src})] : [];
-    return {title:'Preview your question',steps,body:`
+    const list=S.batch?previewList():null;
+    return {title:list&&list.length>1?`Preview question ${list.indexOf(f)+1} of ${list.length}`:'Preview your question',steps,body:`${S.batch&&S.batch.msg?`
+      <div class="callout co-teal" role="status">${ic.check}<span>${S.batch.msg}</span></div>`:''}
       <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)} ${spc(c)}</dd>`:''}<dt>Answer language</dt><dd>${f.lang}</dd></dl>
       <div class="field"><span class="fl">Your question</span><div class="pv-q">${esc(f.text.trim())}</div></div>
       <div class="field"><span class="fl">Question for</span><dl class="kv"><dt>Name</dt><dd>${esc(person.name)} (${esc(person.rel)})</dd><dt>Date of birth</dt><dd>${fDob(person.dob)}</dd><dt>Birth time</dt><dd>${person.time?fTime24(person.time):'Unknown'}</dd><dt>Birth place</dt><dd>${esc(person.place)}</dd><dt>Gender</dt><dd>${esc(person.gender)}</dd></dl></div>
@@ -942,17 +1017,18 @@ function formBody(){
       foot:`<div class="row2"><button class="btn btn-ghost" data-action="form-edit">Edit question</button><button class="btn btn-primary" data-action="form-submit">Final submit</button></div>`};
   }
   const n=f.text.length, miss=missing(f);
-  return {title:'Ask your question',steps,body:`
+  return {title:S.batch?`Question ${S.batch.forms.indexOf(f)+1} of ${S.batch.forms.length}`:'Ask your question',steps,body:`${S.batch&&S.batch.msg?`
+    <div class="callout co-teal" role="status">${ic.check}<span>${S.batch.msg}</span></div>`:''}
     ${prefill(f)}
-    <div class="field"><label for="qf-text">Your question <span class="counter ${n>=1000?'full':n>=900?'near':''}" id="qf-count">${n.toLocaleString('en-IN')} / 1,000</span></label>
-      <textarea id="qf-text" maxlength="1000" placeholder="Describe your situation and what you’d like to know. Include any dates or details that matter.">${esc(f.text)}</textarea>${voiceBtn()}</div>
-    <div class="field"><span class="fl">Preferred answer language</span>${seg(LANGS.map(l=>[l,l]),f.lang,'set-lang','Preferred answer language')}</div>
     <div class="field"><span class="fl">Who is this question for?</span>${seg([['self','Myself'],['family','Family'],['others','Others']],f.who,'set-who','Who is this question for')}
       <div id="qf-people">${personArea(f)}</div></div>
+    <div class="field"><span class="fl">Preferred answer language</span>${seg(LANGS.map(l=>[l,l]),f.lang,'set-lang','Preferred answer language')}</div>
+    <div class="field"><label for="qf-text">Your question <span class="counter ${n>=1000?'full':n>=900?'near':''}" id="qf-count">${n.toLocaleString('en-IN')} / 1,000</span></label>
+      <textarea id="qf-text" maxlength="1000" placeholder="Describe your situation and what you’d like to know. Include any dates or details that matter.">${esc(f.text)}</textarea>${voiceBtn()}</div>
     ${personal?`<div class="field"><span class="fl">Attachments <small>Optional, up to 2 images or saved horoscopes. ${limitText}</small></span><div id="qf-att" style="display:grid;gap:8px">${attSection(f)}</div>
       <input type="file" id="qf-file" accept="image/jpeg,image/png,image/webp" hidden></div>`:''}
     <div class="callout co-teal">${ic.clock}<span>Your astrologer will answer within 30 days.</span></div>`,
-    foot:`<p class="lockline">${ic.lock} Once submitted, this question cannot be edited.</p>
+    foot:S.batch?batchFoot():`<p class="lockline">${ic.lock} Once submitted, this question cannot be edited.</p>
       <button class="btn btn-primary btn-block" id="qf-preview" data-action="form-preview" ${miss?'disabled':''}>Preview question</button>
       <small id="qf-hint" style="text-align:center">${miss}</small>`};
 }
@@ -977,13 +1053,15 @@ function updateCounter(){
 }
 function startVoice(){
   if(!S.form||!SR) return;
+  const f=S.form; // words that arrive after switching still go to the question they were spoken for
   const r=new SR(); r.lang=VOICE_LANG[S.form.lang]||'en-IN'; r.continuous=true; r.interimResults=false;
   r.onresult=ev=>{
     let add=''; for(let i=ev.resultIndex;i<ev.results.length;i++){ if(ev.results[i].isFinal) add+=ev.results[i][0].transcript; }
-    add=add.trim(); if(!add||!S.form) return;
-    const cur=S.form.text, sep=cur&&!/\s$/.test(cur)?' ':'';
-    S.form.text=(cur+sep+add).slice(0,1000);
-    const ta=$id('qf-text'); if(ta) ta.value=S.form.text;
+    add=add.trim(); if(!add||!S.form||f.qid) return;
+    const cur=f.text, sep=cur&&!/\s$/.test(cur)?' ':'';
+    f.text=(cur+sep+add).slice(0,1000);
+    if(S.form!==f){ updateFormState(); return; }
+    const ta=$id('qf-text'); if(ta) ta.value=f.text;
     updateCounter(); updateFormState();
   };
   r.onerror=ev=>{
@@ -997,6 +1075,13 @@ function startVoice(){
 cleanups.push(()=>stopVoice());
 function updateFormState(){
   const f=S.form, b=$id('qf-preview'), h=$id('qf-hint');
+  if(S.batch){
+    if(!f||f.step!=='form') return;
+    const foot=root.querySelector('#overlay .sh-foot'), tabs=$id('qf-tabs');
+    if(foot) foot.innerHTML=batchFoot();
+    if(tabs) tabs.innerHTML=batchTabs();
+    return;
+  }
   if(!b) return;
   const m=missing(f); b.disabled=!!m; h.textContent=m;
 }
@@ -1009,7 +1094,13 @@ function submitQuestion(){
   const c=p.camp?C(p.camp):null, person=personById(f,f.personId);
   const files = isPersonal(f) ? [{linked:true,name:'Horoscope of '+person.name},...f.files.map(x=>x.saved?{saved:true,name:x.name}:{name:x.name,size:x.size,src:x.src})] : [];
   const q={id:'Q-'+(qSeq++),astro:p.astro,camp:p.camp,cat:c?c.cat:'Ask Anything',type:p.type,submitted:new Date(),amount:p.unit,status:'waiting',text:f.text.trim(),lang:f.lang,who:snap(person),files};
-  QUESTIONS.unshift(q); saved.qs.unshift({...q}); storeSaved(saved); f.qid=q.id; f.step='done'; S.confirm=false;
+  QUESTIONS.unshift(q); saved.qs.unshift({...q}); storeSaved(saved); f.qid=q.id; S.confirm=false;
+  if(S.batch){
+    /* the next complete question comes up in the same preview; an incomplete one opens for writing; the last screen only after all */
+    const forms=S.batch.forms, at=forms.indexOf(f), rest=forms.slice(at+1).concat(forms.slice(0,at)).filter(x=>!x.qid), next=rest.find(isReady)||rest[0];
+    S.batch.msg=`${formLabel(f)}: question ${q.id} submitted.`;
+    if(next){ next.step=isReady(next)?'preview':'form'; S.form=next; } else f.step='done';
+  } else f.step='done';
   renderOverlay(); renderTabs();
   if(S.tab!=='new') renderPanel();
 }
@@ -1027,10 +1118,12 @@ let lastKey='';
 function renderOverlay(){
   const host=$id('overlay'); let h='';
   const prevBody=host.querySelector('.sh-body'), prevScroll=prevBody?prevBody.scrollTop:0;
-  const key = S.pay?'pay':(S.form?'form-'+S.form.step:(S.rev?'rev-'+S.rev.mode:''));
+  const key = S.pay?'pay':S.pick?'pick':(S.form?'form-'+S.form.step+(S.batch?S.batch.forms.indexOf(S.form):''):(S.rev?'rev-'+S.rev.mode:''));
   if(S.pay){
     const proc=S.pay.status==='processing', succ=S.pay.status==='success';
     h=sheet(payBody(),false,succ&&S.pay.kind==='slots'?'pay-later':'pay-close',proc);
+  } else if(S.pick){
+    h=sheet(pickBody(),false,'pick-close');
   } else if(S.form){
     h=sheet(formBody(),true,'form-close',false,S.form.step==='preview'?'form-edit':null);
   }
@@ -1046,14 +1139,22 @@ function renderOverlay(){
       <h3 id="cf-t">Submit this question?</h3><p id="cf-d">Are you sure you want to submit? You won’t be able to edit this question after submission.</p>
       <div class="row2"><button class="btn btn-ghost" data-action="confirm-no">Cancel</button><button class="btn btn-primary" data-action="confirm-yes">Yes, submit</button></div></div></div>`;
   }
+  if(S.leave){
+    const n=openForms().filter(f=>f.text.trim()).length;
+    h+=`<div class="scrim dialog-scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="lv-t" aria-describedby="lv-d">
+      <h3 id="lv-t">Close without submitting?</h3><p id="lv-d">The text of ${n>1?`${n} questions`:'your question'} will be lost. The unused slot${openForms().length>1?'s stay':' stays'} in Purchased Slots.</p>
+      <div class="row2"><button class="btn btn-ghost" data-action="leave-yes">Close</button><button class="btn btn-primary" data-action="leave-no">Keep writing</button></div></div></div>`;
+  }
   if(S.lb){
     h+=`<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(S.lb.name)}"><button class="icon-btn" data-action="lb-close" aria-label="Close">${ic.x}</button><figure><img src="${IMGS[S.lb.i]}" alt="${esc(S.lb.name)}"><figcaption>${esc(S.lb.name)}</figcaption></figure></div>`;
   }
+  host.classList.toggle('still',!!prevBody); // the window is already open: change its content without fading in again
   host.innerHTML=h;
   document.body.classList.toggle('no-scroll',!!h);
   const nb=host.querySelector('.sh-body'); if(nb && key===lastKey) nb.scrollTop=prevScroll;
   const changed = key!==lastKey; lastKey=key;
   if(S.lb){ const b=host.querySelector('.lb .icon-btn'); b&&b.focus({preventScroll:true}); return; }
+  if(S.leave){ const b=host.querySelector('[data-action="leave-no"]'); b&&b.focus({preventScroll:true}); return; }
   if(S.confirm){ const b=host.querySelector('[data-action="confirm-yes"]'); b&&b.focus({preventScroll:true}); return; }
   if(changed && !(S.form&&S.form.step==='form')){ const b=host.querySelector('.sh-foot .btn-primary:not([disabled])'); b&&b.focus({preventScroll:true}); }
 }
@@ -1082,7 +1183,7 @@ const act = {
   'camp-info':t=>{ const st=S.apc[t.dataset.a]; st.info.has(t.dataset.id)?st.info.delete(t.dataset.id):st.info.add(t.dataset.id); refreshApc(t.dataset.a); focusSame(`#apc-box [data-action="camp-info"][data-id="${t.dataset.id}"]`); },
   'ap-tab':t=>{
     const a=t.dataset.a, st=S.apc[a]||(S.apc[a]={info:new Set()}); st.tab=t.dataset.k;
-    const b1=$id('apc-box'), b2=$id('aa-config'); if(b1) b1.hidden=st.tab!=='camps'; if(b2) b2.hidden=st.tab!=='aa';
+    flipAp(st.tab);
     root.querySelectorAll('[data-action="ap-tab"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.tab));
   },
   qty:t=>{
@@ -1099,17 +1200,25 @@ const act = {
   'pay-go':()=>doPay(),
   'pay-close':()=>{ if(S.pay&&S.pay.status==='processing') return; closePay(); },
   'pay-later':()=>{ const n=linesQty(S.pay.lines), pur=S.pay.purs.map(P).sort((x,y)=>x.expiry-y.expiry)[0]; S.selAstro=null; closePay(); toast(`Saved to Purchased Slots. Use ${n>1?'them':'it'} by ${fD(pur.expiry)}.`); act.tab({dataset:{k:'slots'}}); },
-  'pay-now':()=>{ const id=S.pay.purchaseId; S.pay=null; S.selAstro=null; if(S.tab==='new') renderPanel(); openForm(id); },
-  'ask-now':t=>openForm(t.dataset.id),
+  'pay-now':()=>{ const ids=S.pay.purs; S.pay=null; S.selAstro=null; if(S.tab==='new') renderPanel(); startAsk(ids); },
+  'ask-now':t=>startAsk([t.dataset.id]),
+  'pick-toggle':t=>{ const it=S.pick.items[+t.dataset.i]; it.n=it.n?0:1; renderOverlay(); focusSame(`[data-action="pick-toggle"][data-i="${t.dataset.i}"]`); },
+  'pick-qty':t=>{ const it=S.pick.items[+t.dataset.i]; it.n=Math.max(0,Math.min(it.max,it.n+ +t.dataset.d)); renderOverlay(); focusSame(`[data-action="pick-qty"][data-i="${t.dataset.i}"][data-d="${t.dataset.d}"]`); },
+  'pick-close':()=>{ S.pick=null; renderOverlay(); toast('Your slots are saved in Purchased Slots.'); },
+  'pick-go':()=>{ const items=S.pick.items, forms=items.flatMap(i=>Array.from({length:i.n},()=>newForm(i.pid))); if(!forms.length) return;
+    S.pick=null; S.batch=forms.length>1?{forms,pids:items.map(i=>i.pid),msg:''}:null; S.form=forms[0]; renderOverlay(); },
+  'batch-tab':t=>{ const f=S.batch.forms[+t.dataset.i]; if(!f||f.qid||f===S.form) return; S.batch.msg=''; showForm(f,S.form.step); focusSame('#qf-tabs [aria-pressed="true"]'); },
+  'batch-next':()=>{ const b=S.batch.forms, at=b.indexOf(S.form), f=b.slice(at+1).concat(b.slice(0,at)).find(x=>!x.qid&&!isReady(x)); if(!f) return; S.batch.msg=''; showForm(f,'form'); focusSame('#qf-tabs [aria-pressed="true"]'); },
+  'leave-no':()=>{ S.leave=false; renderOverlay(); },
+  'leave-yes':()=>{ S.leave=false; closeForm(); },
   'voice-toggle':()=>{ rec?stopVoice():startVoice(); },
   'form-close':()=>{
     stopVoice();
-    const f=S.form; S.form=null; renderOverlay();
-    if(f.step==='done') return;
-    if(f.text.trim()) toast('Question not submitted. Your slot is still available in Purchased Slots.');
+    if(S.form.step!=='done' && hasText()){ S.leave=true; renderOverlay(); return; }
+    closeForm();
   },
-  'form-preview':()=>{ if(!formValid(S.form)) return; stopVoice(); S.form.step='preview'; renderOverlay(); },
-  'form-edit':()=>{ S.form.step='form'; renderOverlay(); const ta=$id('qf-text'); ta&&ta.focus({preventScroll:true}); },
+  'form-preview':()=>{ const f=S.batch?S.batch.forms.find(isReady):S.form; if(!f||!formValid(f)) return; if(S.batch) S.batch.msg=''; showForm(f,'preview'); },
+  'form-edit':()=>{ if(S.batch) S.batch.msg=''; S.form.step='form'; renderOverlay(); const ta=$id('qf-text'); ta&&ta.focus({preventScroll:true}); },
   'form-submit':()=>{ S.confirm=true; renderOverlay(); },
   'confirm-no':()=>{ S.confirm=false; renderOverlay(); },
   'confirm-yes':()=>submitQuestion(),
@@ -1170,8 +1279,14 @@ const act = {
   'att-remove':t=>{ S.form.files.splice(+t.dataset.i,1); S.form.picker=null; rerenderAtt(); },
   lightbox:t=>{ S.lb={i:+t.dataset.img,name:t.dataset.name}; renderOverlay(); },
   'lb-close':()=>{ S.lb=null; renderOverlay(); },
-  'view-q':()=>{ const id=S.form.qid; S.form=null; renderOverlay(); S.tab='questions'; S.mq={q:'',status:'',cat:'',date:''}; S.openQ.add(id); renderPanel(); const el=root.querySelector(`.q-row[data-id="${id}"]`); el&&el.scrollIntoView({behavior:'smooth',block:'center'}); }
+  'view-q':()=>{ const id=S.form.qid; S.form=null; S.batch=null; renderOverlay(); S.tab='questions'; S.mq={q:'',status:'',cat:'',date:''}; S.openQ.add(id); renderPanel(); const el=root.querySelector(`.q-row[data-id="${id}"]`); el&&el.scrollIntoView({behavior:'smooth',block:'center'}); }
 };
+function closeForm(){
+  const f=S.form, sent=S.batch?S.batch.forms.filter(x=>x.qid).length:0, text=hasText(); S.form=null; S.batch=null; renderOverlay();
+  if(f.step==='done') return;
+  if(sent) toast(`${sent} question${sent>1?'s':''} submitted. The other slots are still in Purchased Slots.`);
+  else if(text) toast('Not submitted. Your slots are still in Purchased Slots.');
+}
 function dropDuplicateAtt(){ const f=S.form; if(f.personId) f.files=f.files.filter(x=>!(x.saved&&x.hid===f.personId)); }
 function afterCampChange(id,ctx,sel){
   if(ctx==='p'){ refreshApc(C(id).astro); focusSame(`#apc-buy ${sel}`); }
@@ -1188,8 +1303,8 @@ on('click',e=>{
   if(t){ if(t.disabled) return; const f=act[t.dataset.action]; if(f){ e.preventDefault(); f(t,e); } return; }
   if(e.target.classList&&e.target.classList.contains('lb')){ act['lb-close'](); return; }
   const scrim=e.target.classList&&e.target.classList.contains('scrim')&&e.target.dataset.scrim;
-  if(scrim && !S.confirm){
-    if(scrim==='form-close' && S.form && S.form.step!=='done' && S.form.text.trim()) return;
+  if(scrim && !S.confirm && !S.leave){
+    if(scrim==='form-close' && S.form && S.form.step!=='done' && hasText()) return;
     const f=act[scrim]; f&&f(e.target);
   }
 });
@@ -1238,13 +1353,15 @@ on('change',e=>{
 });
 onDoc('keydown',e=>{
   if(e.key!=='Escape') return;
+  if(S.leave){ act['leave-no'](); return; }
+  if(S.pick){ act['pick-close'](); return; }
   if(S.rtOpen && !S.lb && !S.rev && !S.form && !S.pay){ act['rt-close'](); return; }
   if(S.pop && !S.lb && !S.rev && !S.form && !S.pay){ act['pop-close'](); return; }
   if(S.lb){ act['lb-close'](); }
   else if(S.rev){ act['rev-close'](); }
   else if(S.confirm){ S.confirm=false; renderOverlay(); }
   else if(S.pay && S.pay.status!=='processing'){ S.pay.status==='success'&&S.pay.kind==='slots'?act['pay-later']():closePay(); }
-  else if(S.form && !(S.form.step==='form'&&S.form.text.trim())){ act['form-close'](); }
+  else if(S.form && !(S.form.step==='form'&&hasText())){ act['form-close'](); }
 });
 
 /* Opened from a link such as /text?open=BQ-123456: show My Questions with that question expanded. */
