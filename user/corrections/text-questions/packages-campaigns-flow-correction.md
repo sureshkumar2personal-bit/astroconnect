@@ -68,6 +68,24 @@ Before: Ask now opened the form for the first campaign only, and after submittin
 - Files: `askEngine.js` (`startAsk`, `pickBody`, `batchTabs`, `batchFoot`, `submitQuestion`, `closeForm`), `AskAstrologer.css`.
 - Tested in headless Firefox (1096 px light, 390 px dark): four campaigns bought and three asked, three slots of one campaign, partly complete questions, edit from the preview, closing halfway, Ask now from Purchased Slots, one slot only. Slots used and left were correct. Not tested: a real phone, voice input, attachments on old Personal slots, Family and Others.
 
+## "Answer within 30 days" line removed from the question form (2026-12-29)
+The user: remove it, because the time is not confirmed. The green line "Your astrologer will answer within 30 days." at the bottom of the question form is gone.
+The user then approved removing the promise from the other places too: the Text Questions page heading, the chip on the Ask New page, the Important Notice in the preview, the submitted screens (also "Answer expected by") and the astrologer's services list. The refund message is now "If there is no answer, your money is refunded."
+Kept until the new time is confirmed: the deadline in My Questions and on the answer page, and the automatic refund after 30 days (D-18).
+Files: `askEngine.js`, `TextQuestion.jsx`, `AppContext.jsx`.
+
+## Astrologer cards: whole card instead of the View campaigns button (2026-12-29)
+The user wants the cards to have a hover effect and be clickable in place of the View campaigns buttons. The button is removed; the whole card opens the astrologer's page. Under the mouse the card lifts with a coloured border and a shadow; on a click or tap it presses in slightly. With reduced motion only the border and shadow change. "From ₹199/month" stays at the bottom.
+Files: `askEngine.js` (`astroCard`), `AskAstrologer.css`.
+
+## Payment bar covers the cards only when it is needed (2026-12-29)
+From the user's screen recording: the large payment box stayed over the campaign cards while scrolling, also with nothing selected, and a strip of the cards showed below it.
+- Nothing selected: the box stays in its place below the last campaign and does not follow the scroll.
+- Something selected: a small bar (about 65 px instead of 122 px) stays at the bottom of the screen while scrolling, with the number of questions, their names and the pay button. It touches the bottom edge, so no cards show below it. At the end of the page it settles below the cards.
+- Phones: the button says "Pay ₹896" instead of "Review and pay ₹896", so the number of questions is not cut off.
+- "Slots expire 7 days after purchase." is now below the bar, at the end of the cards. The payment window also shows the rule.
+Files: `askEngine.js` (`astroPanel`, `totalInner`, `refreshTotal`, `buyButton`), `AskAstrologer.css`. Tested in headless Firefox at 1096 px light and 390 px dark. Not tested: a real phone.
+
 ## History
 The first version put the panel inside the Ask New list and kept General and Personal rows; the user rejected it (the flow has neither). It was reverted once, then rebuilt following the file.
 

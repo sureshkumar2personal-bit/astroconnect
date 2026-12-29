@@ -54,7 +54,7 @@ function TextQuestionPage() {
       <div className="aa-root" ref={ref}>
         <div className="page-head">
           <h1>Text questions</h1>
-          <p>Written answers from astrologers you follow, within 30 days.</p>
+          <p>Written answers from astrologers you follow.</p>
         </div>
         <nav className="tabs" aria-label="Ask an Astrologer sections"><div className="tabs-in" role="tablist" id="tabs"></div></nav>
         <section id="panel" role="tabpanel"></section>

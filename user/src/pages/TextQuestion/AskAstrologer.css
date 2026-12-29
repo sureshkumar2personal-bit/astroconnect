@@ -184,7 +184,11 @@ body.no-scroll{overflow:hidden}
 .aa-root .astro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 @media (max-width:560px){.aa-root .astro-grid{grid-template-columns:1fr}}
 .aa-root .astro-card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0}
-.aa-root .astro-card:hover{border-color:var(--line-2)}
+/* The whole card is the button: it lifts under the mouse and presses in on a click or tap */
+.aa-root .astro-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+@media (hover:hover){ .aa-root .astro-card:hover{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 24px rgba(20,12,60,.22);transform:translateY(-3px)} }
+.aa-root .astro-card:active{border-color:var(--gold);transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){ .aa-root .astro-card{transition:none} .aa-root .astro-card:hover,.aa-root .astro-card:active{transform:none} }
 .aa-root .astro-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .aa-root .astro-card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),var(--shadow);background:color-mix(in srgb,var(--gold-soft) 35%,var(--surface))}
 .aa-root .ac-head{display:flex;align-items:center;gap:10px;min-width:0;padding-right:24px}
@@ -608,23 +612,30 @@ body.no-scroll{overflow:hidden}
 .aa-root .cb-p b{font-size:20px;color:var(--navy);margin:0 4px}
 .aa-root .cb-o{color:var(--muted)}
 .aa-root .cbuy .qtypes{margin:6px 0 0}
-.aa-root .ap-total{position:sticky;bottom:10px;z-index:3;box-shadow:0 8px 24px rgba(15,62,58,.18)}
+/* Payment bar: in its place below the cards; with something selected it becomes a small bar that stays at the bottom of the screen */
+.aa-root .ap-total.on{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(20,12,60,.18);animation:ap-up .25s ease}
+.aa-root .ap-total.on .ap-cart{flex:1;min-width:0}
+.aa-root .ap-total.on .ap-cart b,.aa-root .ap-total.on .ap-cart span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa-root .ap-total.on .ap-cart span{font-size:13px;color:var(--muted)}
+.aa-root .ap-total.on .btn{width:auto;flex:none;white-space:nowrap}
+.aa-root .ap-total:not(.on) .ap-cart{margin-bottom:10px}
+.aa-root .bp-short{display:none}
+@media (max-width:560px){ .aa-root .ap-total.on .bp-long{display:none} .aa-root .ap-total.on .bp-short{display:inline} }
+@keyframes ap-up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){ .aa-root .ap-total.on{animation:none} }
 .aa-root .ap-note{margin:8px 0;font-size:13px;color:var(--muted)}
 /* clip instead of hidden so the cart bar can stick; scoped to this screen */
 .app-shell:has(.aa-root){overflow:clip}
 
-/* Astrologer card: View campaigns button; campaign card stepper */
+/* Astrologer card: amount row; campaign card stepper */
 .aa-root .ac-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:4px}
 .aa-root .ac-from{font-size:12.5px;line-height:1.3;color:var(--muted);min-width:0}
 .aa-root .ac-from span{white-space:nowrap;font-weight:600;color:var(--ink)}
-.aa-root .ac-cta{display:block;flex:none;white-space:nowrap;text-align:center;font-weight:600;border-radius:12px;padding:10px 12px;background:var(--teal);color:#fff}
 /* Dark mode: the green is light, so the button text is dark */
-:root:not([data-theme="light"]) .aa-root .ac-cta{color:#0c2a1a}
 .aa-root .cb-step{align-self:flex-start;margin-top:8px}
 .aa-root .cb-p b{margin:0 6px 0 0}
 .aa-root .buy-page .ap{margin-top:0}
 .aa-root .ap-cart{margin:0;font-size:14px;line-height:1.4}
-.aa-root .ap-total .ap-note{margin:6px 0}
 .aa-root .ap-head .btn svg{width:16px;height:16px;flex:none}
 
 /* Astrologer card: experience, rating and slots stay on one line (also with three-digit slot counts) */

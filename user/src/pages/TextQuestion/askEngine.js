@@ -581,7 +581,7 @@ function renderAN(){
   return `<section class="aa" aria-labelledby="aa-h">
     <div class="aa-hero">${constellation}
       <h2 id="aa-h">Ask Anything</h2>
-      <div class="chips-mini"><span>Answer within 30 days</span><span>Slots valid for 7 days</span><span>Full refund if unanswered</span></div>
+      <div class="chips-mini"><span>Slots valid for 7 days</span><span>Full refund if unanswered</span></div>
     </div>
     <div class="aa-body">
       <div class="step-h"><span class="n">1</span><h3>Choose an astrologer</h3></div>
@@ -614,7 +614,7 @@ function astroCard(a){
     <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span><span class="spec">${esc(a.langs)}</span></span></span>
     ${a.sub?planBadgeHtml(a.tier||"Subscribed"):''}
     <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span>${slotsChip(a)}</span>
-    <span class="ac-foot"><span class="ac-from">From <span>${inr(shared.subFrom)}/month</span></span><span class="ac-cta">View campaigns</span></span>
+    <span class="ac-foot"><span class="ac-from">From <span>${inr(shared.subFrom)}/month</span></span></span>
   </button>`;
 }
 function subGate(a, compact){
@@ -637,7 +637,8 @@ function astroPanel(a){
           <div id="aa-config" role="group" aria-label="Ask anything"${apTab(a)==='aa'?'':' hidden'}>${aaConfig(a)}</div>
         </div></div>
       </div>
-      <div class="box ap-total" id="ap-total" role="group" aria-label="Your payment">${totalInner(a)}</div>`
+      <div class="box ap-total${cartLines(a).length?' on':''}" id="ap-total" role="group" aria-label="Your payment">${totalInner(a)}</div>
+      <p class="fine ap-note">Slots expire 7 days after purchase.</p>`
     :`<div class="box" style="margin-bottom:14px">${subGate(a)}</div>
       <div class="lockline" style="justify-content:flex-start;margin:0 2px 8px">${ic.lock} Unlocks after subscribing</div>
       <div class="ap-grid locked" inert>
@@ -704,7 +705,7 @@ function oneRow(prices,offers,q,max,scope,label,desc){
   </div>`;
 }
 function buyButton(L,action,id){
-  return `<button class="btn btn-primary btn-block" data-action="${action}" data-id="${id}" ${L.length?'':'disabled'}>${L.length?`Review and pay ${inr(linesTotal(L))}`:'Choose at least one question'}</button>`;
+  return `<button class="btn btn-primary btn-block" data-action="${action}" data-id="${id}" ${L.length?'':'disabled'}>${L.length?`<span><span class="bp-long">Review and pay</span><span class="bp-short">Pay</span> ${inr(linesTotal(L))}</span>`:'Choose at least one question'}</button>`;
 }
 function aaConfig(a,locked){
   const st=S.aa[a.id]||(S.aa[a.id]={q:{}});
@@ -722,10 +723,11 @@ function cartLines(a){
 const apTab = a => (S.apc[a.id]&&S.apc[a.id].tab) || (CAMPS.some(c=>c.astro===a.id)?'camps':'aa');
 const totalInner = a => {
   const L=cartLines(a);
-  const txt=L.length?L.map(l=>`${lineName(l)} × ${l.qty}`).join(', '):'Nothing selected yet';
-  return `<p class="ap-cart">${txt}</p><p class="fine ap-note">Slots expire 7 days after purchase.</p>`+buyButton(L,'buy-all',a.id);
+  const n=linesQty(L), list=L.map(l=>`${lineName(l)} × ${l.qty}`).join(', ');
+  return `<p class="ap-cart">${n?`<b>${n} question${n>1?'s':''}</b><span title="${list}">${list}</span>`:'Nothing selected yet'}</p>`+buyButton(L,'buy-all',a.id);
 };
-function refreshTotal(aid){ const el=$id('ap-total'); if(el) el.innerHTML=totalInner(A(aid)); }
+/* The bar follows the scroll only while something is selected (class on) */
+function refreshTotal(aid){ const el=$id('ap-total'); if(el){ el.innerHTML=totalInner(A(aid)); el.classList.toggle('on',cartLines(A(aid)).length>0); } }
 /* Selected astrologer's campaigns: one card each, with its own quantity steppers. One order can mix several campaigns and Ask Anything. */
 function apcInner(a,locked){
   const st=S.apc[a.id]||(S.apc[a.id]={info:new Set()}); if(!st.info) st.info=new Set();
@@ -987,20 +989,19 @@ function formBody(){
     +(S.batch&&f.step!=='done'?`<div class="q-tabs" id="qf-tabs" role="group" aria-label="Your questions">${batchTabs()}</div>`:'');
   if(f.step==='done'&&S.batch){
     const qs=S.batch.forms.map(x=>QUESTIONS.find(q=>q.id===x.qid)), left=S.batch.pids.reduce((x,id)=>x+availNow(P(id)),0);
-    const dl=new Date(Math.max(...qs.map(q=>+q.submitted))+30*DAY);
     return {title:'Questions submitted',steps,body:`
-      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>All ${qs.length} questions submitted</h4><p style="color:var(--muted);font-size:14px">${esc(a.name)} will answer within 30 days.</p></div>
-      <dl class="kv">${S.batch.forms.map((x,i)=>`<dt>${formLabel(x)}</dt><dd><span class="mono">${qs[i].id}</span> · ${esc(qs[i].who.name)}, ${qs[i].lang}</dd>`).join('')}<dt>Answers expected by</dt><dd>${fDT(dl)}</dd></dl>
+      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>All ${qs.length} questions submitted</h4></div>
+      <dl class="kv">${S.batch.forms.map((x,i)=>`<dt>${formLabel(x)}</dt><dd><span class="mono">${qs[i].id}</span> · ${esc(qs[i].who.name)}, ${qs[i].lang}</dd>`).join('')}</dl>
       ${left?`<div class="callout co-gold">${ic.clock}<span>${left} slot${left>1?'s':''} from this purchase ${left>1?'are':'is'} still in Purchased Slots.</span></div>`:''}
-      <div class="callout co-teal">${ic.refund}<span>If a question has no answer in 30 days, it is cancelled and its amount is refunded automatically.</span></div>`,
+      <div class="callout co-teal">${ic.refund}<span>If there is no answer, your money is refunded.</span></div>`,
       foot:`<button class="btn btn-primary btn-block" data-action="view-q">View My Questions</button>`};
   }
   if(f.step==='done'){
-    const q=QUESTIONS.find(x=>x.id===f.qid), dl=new Date(q.submitted.getTime()+30*DAY);
+    const q=QUESTIONS.find(x=>x.id===f.qid);
     return {title:'Question submitted',steps,body:`
-      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>Question submitted successfully</h4><p style="color:var(--muted);font-size:14px">Your astrologer will answer within 30 days.</p></div>
-      <dl class="kv"><dt>Question ID</dt><dd class="mono">${q.id}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd><dt>Question for</dt><dd>${esc(q.who.name)} (${esc(q.who.rel)})</dd><dt>Answer language</dt><dd>${q.lang}</dd><dt>Submitted</dt><dd>${fDT(q.submitted)}</dd><dt>Answer expected by</dt><dd>${fDT(dl)}</dd></dl>
-      <div class="callout co-teal">${ic.refund}<span>If there’s no answer by ${fD(dl)}, the question is cancelled and ${inr(q.amount)} is refunded automatically.</span></div>`,
+      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>Question submitted successfully</h4></div>
+      <dl class="kv"><dt>Question ID</dt><dd class="mono">${q.id}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd><dt>Question for</dt><dd>${esc(q.who.name)} (${esc(q.who.rel)})</dd><dt>Answer language</dt><dd>${q.lang}</dd><dt>Submitted</dt><dd>${fDT(q.submitted)}</dd></dl>
+      <div class="callout co-teal">${ic.refund}<span>If there is no answer, your money is refunded.</span></div>`,
       foot:`<button class="btn btn-primary btn-block" data-action="view-q">View My Questions</button>`};
   }
   const person=f.personId?personById(f,f.personId):null;
@@ -1013,7 +1014,7 @@ function formBody(){
       <div class="field"><span class="fl">Your question</span><div class="pv-q">${esc(f.text.trim())}</div></div>
       <div class="field"><span class="fl">Question for</span><dl class="kv"><dt>Name</dt><dd>${esc(person.name)} (${esc(person.rel)})</dd><dt>Date of birth</dt><dd>${fDob(person.dob)}</dd><dt>Birth time</dt><dd>${person.time?fTime24(person.time):'Unknown'}</dd><dt>Birth place</dt><dd>${esc(person.place)}</dd><dt>Gender</dt><dd>${esc(person.gender)}</dd></dl></div>
       ${personal?`<div class="field"><span class="fl">Attachments</span><div class="thumbs">${atts.filter(x=>x.src).map(attView).join('')}</div><div class="files">${atts.filter(x=>!x.src).map(attView).join('')}</div></div>`:''}
-      <div class="notice"><b>Important Notice</b><p>Please review your question and attachments carefully before submitting.</p><p>Once submitted, your question cannot be edited or modified. The astrologer will provide an answer within 30 days of submission.</p></div>`,
+      <div class="notice"><b>Important Notice</b><p>Please review your question and attachments carefully before submitting.</p><p>Once submitted, your question cannot be edited or modified.</p></div>`,
       foot:`<div class="row2"><button class="btn btn-ghost" data-action="form-edit">Edit question</button><button class="btn btn-primary" data-action="form-submit">Final submit</button></div>`};
   }
   const n=f.text.length, miss=missing(f);
@@ -1026,8 +1027,7 @@ function formBody(){
     <div class="field"><label for="qf-text">Your question <span class="counter ${n>=1000?'full':n>=900?'near':''}" id="qf-count">${n.toLocaleString('en-IN')} / 1,000</span></label>
       <textarea id="qf-text" maxlength="1000" placeholder="Describe your situation and what you’d like to know. Include any dates or details that matter.">${esc(f.text)}</textarea>${voiceBtn()}</div>
     ${personal?`<div class="field"><span class="fl">Attachments <small>Optional, up to 2 images or saved horoscopes. ${limitText}</small></span><div id="qf-att" style="display:grid;gap:8px">${attSection(f)}</div>
-      <input type="file" id="qf-file" accept="image/jpeg,image/png,image/webp" hidden></div>`:''}
-    <div class="callout co-teal">${ic.clock}<span>Your astrologer will answer within 30 days.</span></div>`,
+      <input type="file" id="qf-file" accept="image/jpeg,image/png,image/webp" hidden></div>`:''}`,
     foot:S.batch?batchFoot():`<p class="lockline">${ic.lock} Once submitted, this question cannot be edited.</p>
       <button class="btn btn-primary btn-block" id="qf-preview" data-action="form-preview" ${miss?'disabled':''}>Preview question</button>
       <small id="qf-hint" style="text-align:center">${miss}</small>`};
