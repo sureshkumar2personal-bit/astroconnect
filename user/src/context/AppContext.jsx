@@ -721,7 +721,7 @@ astroSvc:(()=>{const id=cur.id,sub=isSub(id),st=xcard(cur).avail,OPEN=CAMPS.find
 // Text Questions and Appointments need a subscription; Instant Call and Instant Chat do not.
 const inst=(name,kind,label)=>{const takes=offersService(id,kind);return{name,kind,price:'₹'+rateOf(id,kind)+'/min',note:'Minimum 5 min',label:!takes?'Not available':st==='Online'?label:st,off:!takes||st!=='Online'};};
 const appt=APPT_IDS.includes(id);
-return[{name:'Text Question',price:'From ₹'+Math.min(OPEN.general.price,OPEN.personal.price),note:s.tqSusp[id]?'Suspended: new slots cannot be bought. Your valid slots stay usable':'Written answer within 30 days',...(sub?{label:'Ask Now',go:()=>navigate('/text/new?astro='+id)}:lock)},
+return[{name:'Text Question',price:'From ₹'+Math.min(OPEN.general.price,OPEN.personal.price),note:s.tqSusp[id]?'Suspended: new slots cannot be bought. Your valid slots stay usable':'Written answer',...(sub?{label:'Ask Now',go:()=>navigate('/text/new?astro='+id)}:lock)},
 {name:'Appointment',price:appt?'From ₹'+Math.min(...Object.values(APPT_PRICE)):'',note:appt?'Scheduled voice call':'No booking times from this astrologer',...(!appt?{label:'Not available',off:true}:sub?{label:'Book Now',go:()=>navigate('/appt/book?astro='+id)}:lock)},
 inst('Instant Call','call','Call Now'),inst('Instant Chat','chat','Chat Now')];})(),
 pickList:ASTRO.filter(vis).map(a=>({name:a.name,cls:'chip'+(s.astro===a.id?' on':''),go:()=>setState({astro:a.id})})),
