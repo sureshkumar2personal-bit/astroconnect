@@ -1,6 +1,6 @@
 import React from "react";
 import { activeSessions, openPassword, pwOK, mobM, emM, verifyStart } from "./profileData";
-import { Sheet, Field } from "./ui";
+import { Sheet, Field, MUTED, TEXT, BTNS, BTN, BTN2, BTN3, ERROR, INPUT, LINK, CHECK_ROW, segButton } from "./ui";
 import GoogleSheet from "./GoogleSheet";
 
 // Modal sheets for the Profile section. All flows are simulated.
@@ -8,7 +8,7 @@ export default function Sheets({ s, set, toast, onLogout }) {
   const close = () => set({ modal: "" });
   const m = s.modal;
   if (!m) return null;
-  const Btns = ({ children }) => <div className="pf-btns pf-end">{children}</div>;
+  const Btns = ({ children }) => <div className={BTNS + " justify-end"}>{children}</div>;
 
   if (m === "verify") {
     const mob = s.vType === "mobile";
@@ -32,28 +32,28 @@ export default function Sheets({ s, set, toast, onLogout }) {
     const btn = s.vStep === 0 ? "Send code" : s.vStep === 1 ? "Verify" : s.vStep === 2 ? "Send code" : "Verify";
     return (
       <Sheet title={(has ? "Change " : "Add ") + what} onClose={close} label="Verify contact">
-        <div className="pf-mut">{has ? "Step " + stepNo + " of " + stepOf + " · " : ""}{heading}</div>
-        {s.vStep === 0 ? <div className="pf-mut">{"To keep your account safe, we’ll send a code to your current " + what + " (" + (mob ? mobM(s.mobile) : emM(s.email)) + ")."}</div> : null}
-        {s.vStep === 2 ? <Field id="pf-v1" label={mob ? "New mobile number (10 digits)" : "New email address"}><input id="pf-v1" className="pf-inp" value={s.vVal} onChange={(e) => set({ vVal: e.target.value, vErr: "" })} /></Field> : null}
+        <div className={MUTED}>{has ? "Step " + stepNo + " of " + stepOf + " · " : ""}{heading}</div>
+        {s.vStep === 0 ? <div className={MUTED}>{"To keep your account safe, we’ll send a code to your current " + what + " (" + (mob ? mobM(s.mobile) : emM(s.email)) + ")."}</div> : null}
+        {s.vStep === 2 ? <Field id="pf-v1" label={mob ? "New mobile number (10 digits)" : "New email address"}><input id="pf-v1" className={INPUT + " min-h-[48px] w-full"} value={s.vVal} onChange={(e) => set({ vVal: e.target.value, vErr: "" })} /></Field> : null}
         {s.vStep === 1 || s.vStep === 3 ? (
           <>
-            <div className="pf-mut">{s.vStep === 1 ? "Enter the 4–6 digit code sent to your current " + what + "." : "A verification code was sent to the new " + what + ". Enter the 4–6 digit code."}</div>
-            <Field id="pf-v2" label="Verification code"><input id="pf-v2" inputMode="numeric" className="pf-inp" value={s.vCode} onChange={(e) => set({ vCode: e.target.value.replace(/\D/g, ""), vErr: "" })} /></Field>
-            <button className="pf-link" onClick={() => toast("Code resent")}>Resend code</button>
+            <div className={MUTED}>{s.vStep === 1 ? "Enter the 4–6 digit code sent to your current " + what + "." : "A verification code was sent to the new " + what + ". Enter the 4–6 digit code."}</div>
+            <Field id="pf-v2" label="Verification code"><input id="pf-v2" inputMode="numeric" className={INPUT + " min-h-[48px] w-full"} value={s.vCode} onChange={(e) => set({ vCode: e.target.value.replace(/\D/g, ""), vErr: "" })} /></Field>
+            <button className={LINK + " min-h-[36px] px-[6px] text-acc"} onClick={() => toast("Code resent")}>Resend code</button>
           </>
         ) : null}
-        {s.vErr ? <div className="pf-err">{s.vErr}</div> : null}
-        <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={next}>{btn}</button></Btns>
+        {s.vErr ? <div className={ERROR}>{s.vErr}</div> : null}
+        <Btns><button className={BTN2} onClick={close}>Cancel</button><button className={BTN} onClick={next}>{btn}</button></Btns>
       </Sheet>
     );
   }
   if (m === "recover") return (
     <Sheet title="Lost access to a contact?" onClose={close} label="Account recovery">
-      <div className="pf-mut">If you still have another verified contact, use it to confirm it’s you and add a new one. If you have neither, the Platform team can review your request.</div>
-      <div className="pf-btns pf-col">
-        <button className="pf-btn" onClick={() => { close(); toast("Code sent to your other verified contact"); }}>Verify with my other contact</button>
-        <button className="pf-btn2" onClick={() => { close(); toast("Request sent to Platform Support"); }}>Contact Platform Support</button>
-        <button className="pf-btn2" onClick={close}>Close</button>
+      <div className={MUTED}>If you still have another verified contact, use it to confirm it’s you and add a new one. If you have neither, the Platform team can review your request.</div>
+      <div className="flex flex-col flex-wrap items-stretch gap-[10px]">
+        <button className={BTN} onClick={() => { close(); toast("Code sent to your other verified contact"); }}>Verify with my other contact</button>
+        <button className={BTN2} onClick={() => { close(); toast("Request sent to Platform Support"); }}>Contact Platform Support</button>
+        <button className={BTN2} onClick={close}>Close</button>
       </div>
     </Sheet>
   );
@@ -67,25 +67,25 @@ export default function Sheets({ s, set, toast, onLogout }) {
     return (
       <Sheet title="Reset password" onClose={close} label="Reset password">
         {s.rStep === 1 ? (
-          <><div className="pf-mut">We’ll send a reset code to your verified contact.</div>
-            <div className="pf-seg">{["Mobile", "Email"].map((v) => (<button key={v} className={s.rVia === v ? "on" : ""} onClick={() => set({ rVia: v })}>{v}</button>))}</div></>
+          <><div className={MUTED}>We’ll send a reset code to your verified contact.</div>
+            <div className="inline-flex gap-[4px] self-start rounded-[12px] bg-[color-mix(in_srgb,rgb(var(--gl))_12%,var(--glass-base))] p-[4px]">{["Mobile", "Email"].map((v) => (<button key={v} className={segButton(s.rVia === v)} onClick={() => set({ rVia: v })}>{v}</button>))}</div></>
         ) : (
-          <><Field id="pf-r1" label="Code (any 4–6 digits)"><input id="pf-r1" inputMode="numeric" className="pf-inp" value={s.rCode} onChange={(e) => set({ rCode: e.target.value.replace(/\D/g, ""), rErr: "" })} /></Field>
-            <Field id="pf-r2" label="New password"><input id="pf-r2" type="password" className="pf-inp" value={s.rPw} onChange={(e) => set({ rPw: e.target.value, rErr: "" })} /></Field>
-            <Field id="pf-r3" label="Confirm new password"><input id="pf-r3" type="password" className="pf-inp" value={s.rPw2} onChange={(e) => set({ rPw2: e.target.value, rErr: "" })} /></Field></>
+          <><Field id="pf-r1" label="Code (any 4–6 digits)"><input id="pf-r1" inputMode="numeric" className={INPUT + " min-h-[48px] w-full"} value={s.rCode} onChange={(e) => set({ rCode: e.target.value.replace(/\D/g, ""), rErr: "" })} /></Field>
+            <Field id="pf-r2" label="New password"><input id="pf-r2" type="password" className={INPUT + " min-h-[48px] w-full"} value={s.rPw} onChange={(e) => set({ rPw: e.target.value, rErr: "" })} /></Field>
+            <Field id="pf-r3" label="Confirm new password"><input id="pf-r3" type="password" className={INPUT + " min-h-[48px] w-full"} value={s.rPw2} onChange={(e) => set({ rPw2: e.target.value, rErr: "" })} /></Field></>
         )}
-        {s.rErr ? <div className="pf-err">{s.rErr}</div> : null}
-        <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={next}>{s.rStep === 1 ? "Send code" : "Reset password"}</button></Btns>
+        {s.rErr ? <div className={ERROR}>{s.rErr}</div> : null}
+        <Btns><button className={BTN2} onClick={close}>Cancel</button><button className={BTN} onClick={next}>{s.rStep === 1 ? "Send code" : "Reset password"}</button></Btns>
       </Sheet>
     );
   }
   if (m === "mobileLogin") return (
     <Sheet title="Mobile number login" onClose={close} label="Mobile number login">
-      <div><div className="pf-t">{mobM(s.mobile)}</div><div className="pf-mut">You sign in with this number and your password. It always stays on, so you can’t be locked out.</div></div>
-      <div className="pf-btns pf-col">
-        <button className="pf-btn" onClick={() => set(verifyStart(s, "mobile"))}>Change number</button>
-        <button className="pf-btn2" onClick={() => openPassword(set)}>Change password</button>
-        <button className="pf-btn2" onClick={close}>Close</button>
+      <div><div className={TEXT}>{mobM(s.mobile)}</div><div className={MUTED}>You sign in with this number and your password. It always stays on, so you can’t be locked out.</div></div>
+      <div className="flex flex-col flex-wrap items-stretch gap-[10px]">
+        <button className={BTN} onClick={() => set(verifyStart(s, "mobile"))}>Change number</button>
+        <button className={BTN2} onClick={() => openPassword(set)}>Change password</button>
+        <button className={BTN2} onClick={close}>Close</button>
       </div>
     </Sheet>
   );
@@ -98,35 +98,35 @@ export default function Sheets({ s, set, toast, onLogout }) {
     const out = () => { set({ out: [...s.out, ...ids], outTip: true, modal: "" }); toast(one ? one.device + " logged out" : "Logged out from other sessions"); };
     return (
       <Sheet title={one ? "Log out " + one.device + "?" : "Log out from other sessions?"} onClose={close} label="Confirm device logout">
-        <div className="pf-mut">{one ? one.loc + " · " + one.last + ". This device will need to sign in again." : others.map((x) => x.device).join(", ") + " will need to sign in again. You stay logged in here."}</div>
-        <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn3" onClick={out}>Log out</button></Btns>
+        <div className={MUTED}>{one ? one.loc + " · " + one.last + ". This device will need to sign in again." : others.map((x) => x.device).join(", ") + " will need to sign in again. You stay logged in here."}</div>
+        <Btns><button className={BTN2} onClick={close}>Cancel</button><button className={BTN3} onClick={out}>Log out</button></Btns>
       </Sheet>
     );
   }
   if (m === "logout") return (
     <Sheet title="Log out of AstroConnect?" onClose={close} label="Confirm logout">
-      <div className="pf-mut">You’ll need to log in again to access your account.</div>
-      <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={() => { close(); onLogout(); }}>Log out</button></Btns>
+      <div className={MUTED}>You’ll need to log in again to access your account.</div>
+      <Btns><button className={BTN2} onClick={close}>Cancel</button><button className={BTN} onClick={() => { close(); onLogout(); }}>Log out</button></Btns>
     </Sheet>
   );
   if (m === "deact") return (
     <Sheet title="Deactivate your account?" onClose={close} label="Confirm deactivation">
-      <div className="pf-mut">Your profile will be hidden. You can reactivate by logging in again.</div>
-      <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" onClick={() => set({ modal: "", deactivated: true })}>Deactivate</button></Btns>
+      <div className={MUTED}>Your profile will be hidden. You can reactivate by logging in again.</div>
+      <Btns><button className={BTN2} onClick={close}>Cancel</button><button className={BTN} onClick={() => set({ modal: "", deactivated: true })}>Deactivate</button></Btns>
     </Sheet>
   );
   if (m === "delfinal") return (
     <Sheet title="Final confirmation" onClose={close} label="Final confirmation">
-      <div className="pf-mut">Type DELETE to submit your deletion request.</div>
-      <input aria-label="Type DELETE" className="pf-inp" value={s.delType} onChange={(e) => set({ delType: e.target.value })} />
-      <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn3" disabled={s.delType !== "DELETE"} onClick={() => set({ modal: "", delDone: true, dStep: 0, delAck: false })}>Submit request</button></Btns>
+      <div className={MUTED}>Type DELETE to submit your deletion request.</div>
+      <input aria-label="Type DELETE" className={INPUT + " min-h-[48px] w-full"} value={s.delType} onChange={(e) => set({ delType: e.target.value })} />
+      <Btns><button className={BTN2} onClick={close}>Cancel</button><button className={BTN3} disabled={s.delType !== "DELETE"} onClick={() => set({ modal: "", delDone: true, dStep: 0, delAck: false })}>Submit request</button></Btns>
     </Sheet>
   );
   if (m === "consent") return (
     <Sheet title="Share Kundli for selected paid services?" onClose={close} label="Kundli sharing consent">
-      <div className="pf-mut">Your Kundli is shared only with the astrologer you book, and only for that paid service.</div>
-      <label className="pf-ck"><input type="checkbox" checked={s.consentOn} onChange={() => set({ consentOn: !s.consentOn })} /><span className="pf-t">I consent to this.</span></label>
-      <Btns><button className="pf-btn2" onClick={close}>Cancel</button><button className="pf-btn" disabled={!s.consentOn} onClick={() => { set({ kundliPaid: true, modal: "" }); toast("Kundli sharing allowed for selected paid services"); }}>Allow</button></Btns>
+      <div className={MUTED}>Your Kundli is shared only with the astrologer you book, and only for that paid service.</div>
+      <label className={CHECK_ROW}><input type="checkbox" checked={s.consentOn} onChange={() => set({ consentOn: !s.consentOn })} /><span className={TEXT}>I consent to this.</span></label>
+      <Btns><button className={BTN2} onClick={close}>Cancel</button><button className={BTN} disabled={!s.consentOn} onClick={() => { set({ kundliPaid: true, modal: "" }); toast("Kundli sharing allowed for selected paid services"); }}>Allow</button></Btns>
     </Sheet>
   );
   return null;

@@ -4,7 +4,7 @@ import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { REQ_BEHAVIOR } from "../../data/mockData";
 import { minTotal, rateOf } from "../../data/instantRates";
-import { useInstant, REQUEST_SECONDS } from "./InstantContext";
+import { useInstant, REQUEST_SECONDS, PAGE, CARD, WHO, PILL, READY, MODAL_BUTTONS } from "./InstantContext";
 import { KIND, inr } from "./instantUtils";
 
 // Fresh request to an available astrologer. The astrologer has 30 seconds to accept; nothing is charged until they accept and you pay.
@@ -40,23 +40,23 @@ function InstantRequest() {
   const k = KIND[bk.kind];
   const back = () => navigate("/services/" + bk.kind);
   return (
-    <div className="in-page page">
-      <section className="card in-card in-wait">
-        <div className="in-who2"><AstroAvatar id={a.id} size={52} name={a.name} /><div><small>{status === "Waiting" ? "Request sent to" : k.label}</small><b>{a.name}</b></div><span className="in-pill">{k.label}</span></div>
+    <div className={PAGE}>
+      <section className={CARD + " mx-auto my-0 box-border w-full max-w-[640px]"}>
+        <div className={WHO}><AstroAvatar id={a.id} size={52} name={a.name} /><div><small>{status === "Waiting" ? "Request sent to" : k.label}</small><b>{a.name}</b></div><span className={PILL}>{k.label}</span></div>
         {status === "Waiting" ? (
           <>
-            <div className="in-ready"><h1>Waiting for {a.name} to accept</h1><div className="ss-timer" role="timer">{left + "s left to accept"}</div><p>{"If they accept, you pay the prepaid package (minimum 5 min = " + inr(minTotal(a.id, bk.kind)) + ") and the " + k.name.toLowerCase() + " starts. You are not charged yet."}</p></div>
-            <button className="btn-g in-leave" onClick={back}>Cancel request</button>
+            <div className={READY}><h1>Waiting for {a.name} to accept</h1><div role="timer">{left + "s left to accept"}</div><p>{"If they accept, you pay the prepaid package (minimum 5 min = " + inr(minTotal(a.id, bk.kind)) + ") and the " + k.name.toLowerCase() + " starts. You are not charged yet."}</p></div>
+            <button className="btn-g self-start" onClick={back}>Cancel request</button>
           </>
         ) : null}
         {status === "Accepted" ? (
-          <div className="in-ready"><h1>{a.name} accepted your request</h1><p>{"Pay for your prepaid package (" + inr(rateOf(a.id, bk.kind)) + "/min, minimum 5 min) to start."}</p><button className="btn-p" onClick={requestAccepted}>Continue to Payment</button></div>
+          <div className={READY}><h1>{a.name} accepted your request</h1><p>{"Pay for your prepaid package (" + inr(rateOf(a.id, bk.kind)) + "/min, minimum 5 min) to start."}</p><button className="btn-p" onClick={requestAccepted}>Continue to Payment</button></div>
         ) : null}
         {status === "Declined" || status === "Expired" || status === "Busy" ? (
-          <div className="in-ready">
+          <div className={READY}>
             <h1>{status === "Busy" ? a.name + " is busy" : status === "Declined" ? a.name + " declined your request" : a.name + " did not respond"}</h1>
             <p>{(status === "Busy" ? "They are in another call or chat now. " : status === "Expired" ? "There was no reply within 30 seconds, so the request expired. " : "") + "You have not been charged."}</p>
-            <div className="in-modal-acts"><button className="btn-g" onClick={back}>Choose another astrologer</button><button className="btn-p" onClick={() => { t0.current = Date.now(); setLeft(REQUEST_SECONDS); setStatus("Waiting"); }}>Try again</button></div>
+            <div className={MODAL_BUTTONS}><button className="btn-g" onClick={back}>Choose another astrologer</button><button className="btn-p" onClick={() => { t0.current = Date.now(); setLeft(REQUEST_SECONDS); setStatus("Waiting"); }}>Try again</button></div>
           </div>
         ) : null}
       </section>

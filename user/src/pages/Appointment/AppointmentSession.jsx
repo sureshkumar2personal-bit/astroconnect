@@ -1,6 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import InstantSession from "../Instant/InstantSession";
-import "../Instant/Instant.css";
+
+// Tailwind classes also used by Appointment.jsx (its windows and lists look the same)
+const FILL = "bg-[#5a3cc0] text-white";
+export const OVERLAY = "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(10,6,30,.6)] p-[16px]";
+export const DIALOG = "max-h-[90vh] w-full max-w-[460px] overflow-auto rounded-[16px] border border-[rgba(var(--ln),.3)] bg-(--surf) p-[20px] text-ink";
+export const H2 = "m-[0_0_8px] font-heading text-[17px] font-semibold text-em";
+export const DIM = "text-[13px] text-muted";
+export const ROWS = "m-0 p-0 [&_dd]:m-0 [&_dd]:text-right [&_dd]:font-semibold [&_div]:flex [&_div]:justify-between [&_div]:gap-[16px] [&_div]:border-b [&_div]:border-[rgba(var(--ln),.18)] [&_div]:px-0 [&_div]:py-[9px] [&_div:last-child]:border-b-0 [&_dt]:text-muted";
+export const ACTIONS = "flex flex-wrap gap-[8px]";
+export const BTN = "inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-[12px] border border-solid py-0 font-semibold disabled:cursor-not-allowed ";
+export const BTN_OFF = "disabled:border-[rgba(var(--ln),.2)] disabled:bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] disabled:text-muted ";
+export const PRIMARY = BTN + BTN_OFF + "border-transparent " + FILL + " ";
+export const BIG = "px-[18px] text-[14px]";
 
 const MIN = 60000;
 const mmss = (t) => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
@@ -32,17 +44,17 @@ export default function AppointmentSession({ rec, appId, name, startMs, onClose 
   });
   if (ended) {
     return (
-      <div className="overlay">
-        <div className="dialog callbox" role="dialog" aria-modal="true" aria-label="Call ended">
-          <h2 className="h2">Call ended</h2>
-          <p className="muted sm">{ended.why || "You ended the call."}</p>
-          <dl className="rows" style={{ textAlign: "left", width: "100%" }}>
+      <div className={OVERLAY}>
+        <div className={DIALOG + " flex flex-col items-center gap-[8px] text-center"} role="dialog" aria-modal="true" aria-label="Call ended">
+          <h2 className={H2}>Call ended</h2>
+          <p className={DIM}>{ended.why || "You ended the call."}</p>
+          <dl className={ROWS + " w-full text-left"}>
             <div><dt>Astrologer</dt><dd>{name}</dd></div>
             <div><dt>Appointment</dt><dd>{rec.id}</dd></div>
             <div><dt>Time on call</dt><dd>{ended.reached ? mmss(ended.secs) : "0:00 (not started)"}</dd></div>
           </dl>
-          <p className="muted sm">Your astrologer shares notes and guidance after the consultation. The appointment is marked Completed then.</p>
-          <div className="actions" style={{ justifyContent: "center" }}><button className="btn btn-primary" onClick={onClose}>Back to appointments</button></div>
+          <p className={DIM}>Your astrologer shares notes and guidance after the consultation. The appointment is marked Completed then.</p>
+          <div className={ACTIONS + " justify-center"}><button className={PRIMARY + BIG} onClick={onClose}>Back to appointments</button></div>
         </div>
       </div>
     );

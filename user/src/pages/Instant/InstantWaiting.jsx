@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { minTotal, rateOf, MIN_PREPAID } from "../../data/instantRates";
-import { useInstant } from "./InstantContext";
+import { useInstant, PAGE, CARD, WHO, PILL, INFO, FACTS, READY, SCRIM, MODAL, MODAL_BUTTONS, HEADING } from "./InstantContext";
 import { KIND, inr } from "./instantUtils";
 
 // Waiting list: your place in line, leave at any time, and accept or pass when it is your turn. Free to wait; payment only when you start.
@@ -15,9 +15,9 @@ function InstantWaiting() {
   const [ask, setAsk] = useState(false);
   if (!wait) {
     return (
-      <div className="in-page page">
+      <div className={PAGE}>
         <div><button className="btn-g u-16" onClick={() => navigate("/services/call")}>← Instant consultations</button></div>
-        <div className="card in-card in-empty"><h2>Waiting list</h2><p>You are not on a waiting list.</p></div>
+        <div className={CARD + " max-w-[560px] items-start"}><h2 className={HEADING}>Waiting list</h2><p>You are not on a waiting list.</p></div>
       </div>
     );
   }
@@ -26,30 +26,30 @@ function InstantWaiting() {
   const ready = wait.state === "ready";
   const rows = [["Charged so far", inr(0)], ["Rate", inr(rateOf(a.id, wait.kind)) + " / min"], ["Minimum prepaid when you start", MIN_PREPAID + " min = " + inr(minTotal(a.id, wait.kind))], ["Notifications", "On for position changes"]];
   return (
-    <div className="in-page page">
+    <div className={PAGE}>
       <div><button className="btn-g u-16" onClick={() => navigate("/services/" + wait.kind)}>← Instant consultations</button></div>
-      <section className="card in-card in-wait">
-        <div className="in-who2"><AstroAvatar id={a.id} size={52} name={a.name} /><div><small>{ready ? "Your turn with" : "Waiting for"}</small><b>{a.name}</b></div><span className="in-pill">{k.label}</span></div>
+      <section className={CARD + " mx-auto my-0 box-border w-full max-w-[640px]"}>
+        <div className={WHO}><AstroAvatar id={a.id} size={52} name={a.name} /><div><small>{ready ? "Your turn with" : "Waiting for"}</small><b>{a.name}</b></div><span className={PILL}>{k.label}</span></div>
         {ready ? (
-          <div className="in-ready">
+          <div className={READY}>
             <h1>{a.name + " is ready for you"}</h1>
             <p>{"It is your turn. Accept to continue to payment and start your " + k.name.toLowerCase() + ". If you pass, the next person in line is offered the spot."}</p>
-            <div className="in-modal-acts"><button className="btn-g" onClick={() => leaveWait("You passed. The next person in line will be offered the spot. Nothing was charged.")}>Pass</button><button className="btn-p" onClick={startFromWait}>{"Accept & continue"}</button></div>
+            <div className={MODAL_BUTTONS}><button className="btn-g" onClick={() => leaveWait("You passed. The next person in line will be offered the spot. Nothing was charged.")}>Pass</button><button className="btn-p" onClick={startFromWait}>{"Accept & continue"}</button></div>
           </div>
         ) : (
-          <div className="in-pos"><small>Your place in line</small><b>#{myPos}</b><span>The astrologer is with another user. We will offer you the spot when they are free.</span></div>
+          <div className="text-center [&>small]:text-subtle [&>b]:block [&>b]:font-heading [&>b]:text-[54px]/[normal] [&>b]:font-semibold [&>b]:normal-nums"><small>Your place in line</small><b>#{myPos}</b><span>The astrologer is with another user. We will offer you the spot when they are free.</span></div>
         )}
-        <dl className="in-dl">{rows.map((r) => (<div key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>))}</dl>
-        <div className="in-info">Waiting is free. You pay only when your consultation starts. Leave at any time with no charge.</div>
-        {ready ? null : <button className="btn-g in-leave" onClick={() => setAsk(true)}>Leave Waiting List</button>}
+        <dl className={FACTS}>{rows.map((r) => (<div key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>))}</dl>
+        <div className={INFO}>Waiting is free. You pay only when your consultation starts. Leave at any time with no charge.</div>
+        {ready ? null : <button className="btn-g self-start" onClick={() => setAsk(true)}>Leave Waiting List</button>}
       </section>
       {ask ? (
         <>
-          <button className="in-scrim" aria-label="Close" onClick={() => setAsk(false)} />
-          <div className="in-modal" role="alertdialog" aria-modal="true" aria-label="Leave the waiting list">
+          <button className={SCRIM} aria-label="Close" onClick={() => setAsk(false)} />
+          <div className={MODAL} role="alertdialog" aria-modal="true" aria-label="Leave the waiting list">
             <h3>Leave the waiting list?</h3>
             <p>Your place is released. Nothing has been charged.</p>
-            <div className="in-modal-acts"><button className="btn-g" onClick={() => setAsk(false)}>Stay in list</button><button className="btn-p" onClick={() => { setAsk(false); leaveWait(); }}>Leave Waiting List</button></div>
+            <div className={MODAL_BUTTONS}><button className="btn-g" onClick={() => setAsk(false)}>Stay in list</button><button className="btn-p" onClick={() => { setAsk(false); leaveWait(); }}>Leave Waiting List</button></div>
           </div>
         </>
       ) : null}

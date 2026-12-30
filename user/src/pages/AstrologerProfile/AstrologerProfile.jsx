@@ -6,10 +6,9 @@ import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import SaveAstroButton from "../../components/SaveAstroButton/SaveAstroButton";
 import LiveBadge from "./LiveBadge";
 import ProfileMenu from "./ProfileMenu";
-import ProfilePosts from "./ProfilePosts";
+import ProfilePosts, { SECTION } from "./ProfilePosts";
 import ProfileReviews from "./ProfileReviews";
 import { useBlocked, unblock } from "../../data/blockStore";
-import "./AstrologerProfile.css";
 import { useGoBack } from "../../components/BackButton/BackButton";
 
 function ServiceIcon({ name }) {
@@ -86,14 +85,14 @@ function AstrologerProfile() {
   };
 
   return (
-    <div className="astrologer-profile-page page">
+    <div className="page gap-0">
       {/* Top Banner */}
-      <header className="ap-banner">
-        <div className="ap-banner-inner">
-          <div className="ap-banner-left">
+      <header className="mt-[-32px] mr-[calc(50%-50vw)] ml-[calc(50%-50vw)] border-b border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,var(--acc)_18%,var(--surf))] px-[24px] pt-[20px] pb-[80px] to-640:mt-[-16px] to-640:px-[16px] to-640:pt-[14px] to-640:pb-[64px]">
+        <div className="mx-auto my-0 flex max-w-[1024px] flex-wrap items-center justify-between gap-[16px]">
+          <div className="flex items-center gap-[12px]">
             <button
               type="button"
-              className="ico ap-back-btn"
+              className="ico min-h-[40px] min-w-[40px] p-0"
               aria-label="Back"
               onClick={goBack}
             >
@@ -101,27 +100,27 @@ function AstrologerProfile() {
                 <path d="M19 12H5M12 19l-7-7 7-7" />
               </svg>
             </button>
-            <span className="ap-breadcrumb">
-              Astrologers / <strong>{app.cur.name}</strong>
+            <span className="text-[14px] text-muted">
+              Astrologers / <strong className="font-semibold text-ink">{app.cur.name}</strong>
             </span>
           </div>
 
-          <div className="ap-banner-actions">
+          <div className="ml-auto flex flex-wrap items-center gap-[10px]">
             {block ? null : <SaveAstroButton id={app.cur.id} name={app.cur.name} label />}
             {block ? null : <ProfileMenu key={app.cur.id} id={app.cur.id} name={app.cur.name} />}
           </div>
         </div>
       </header>
 
-      <div className="ap-main-stack">
+      <div className="relative z-[1] m-[-56px_auto_0] box-border flex w-full max-w-[1024px] flex-col gap-[40px] px-[24px] pt-0 pb-[64px] to-640:gap-[24px] to-640:px-[4px] to-640:pb-[36px]">
       {block ? (
-        <section className="card ap-unavail">
+        <section className="card flex flex-col gap-[12px] p-[24px]">
           <h2 className="u-28">You blocked {app.cur.name}</h2>
           <p className="u-30">Unblock to see this profile again. What you already paid for continues.</p>
           <div><button type="button" className="btn-p" onClick={() => { unblock(block.id); app.homeToast(app.cur.name + " unblocked"); }}>Unblock</button></div>
         </section>
       ) : app.pf.dnd ? (
-        <section className="card ap-unavail">
+        <section className="card flex flex-col gap-[12px] p-[24px]">
           <h2 className="u-28">This astrologer is unavailable</h2>
           <p className="u-30">
             The profile is hidden while the astrologer is in Do Not Disturb. Nothing can be bought, booked, asked or started right now. Your existing confirmed appointments and valid slots keep their rules.
@@ -131,34 +130,34 @@ function AstrologerProfile() {
         <>
           {/* Hero Profile Card */}
           <section aria-label="Astrologer overview">
-            <article className="card ap-hero">
-              <div className="ap-hero-main">
-                <div className="ap-hero-identity">
-                  <div className="ap-avatar-wrap">
+            <article className="card flex flex-col gap-[22px] p-[28px]">
+              <div className="flex flex-wrap items-center justify-between gap-[24px]">
+                <div className="flex flex-[1_1_320px] items-start gap-[20px]">
+                  <div className="shrink-0">
                     <AstroAvatar id={app.cur.id} size={100} name={app.cur.name} status={(app.exCards.find((a) => a.id === app.cur.id) || {}).avail} />
                   </div>
-                  <div className="ap-hero-info">
-                    <div className="ap-name-row">
-                      <h1 className="ap-name">{app.cur.name}</h1>
+                  <div className="flex flex-col gap-[6px]">
+                    <div className="flex flex-wrap items-center gap-[10px]">
+                      <h1 className="m-0 font-heading text-[28px] font-bold tracking-[-.01em] text-ink">{app.cur.name}</h1>
                       <LiveBadge key={app.cur.id} lives={app.fp.lives} onJoin={handleJoinLive} onAll={() => navigate("/services/live")} />
                       {app.fp.subStatus ? (
-                        <span className="tag ap-sub-badge">{app.fp.subStatus}</span>
+                        <span className="tag text-[12px] font-semibold">{app.fp.subStatus}</span>
                       ) : null}
                     </div>
-                    <p className="ap-spec">
+                    <p className="m-0 text-[15px] font-semibold text-em">
                       {app.cur.spec}
                     </p>
-                    <p className="ap-langs">{app.cur.langs}</p>
-                    <p className="ap-facts">
+                    <p className="m-[2px_0_0] text-[14px] font-normal text-muted">{app.cur.langs}</p>
+                    <p className="m-[2px_0_0] text-[14px] text-ink">
                       {((app.exCards.find((a) => a.id === app.cur.id) || {}).yearsN || 0) + " yrs exp · "}
-                      {app.pf.noReviews ? null : <span className="ap-star-icon" aria-hidden="true">★ </span>}
+                      {app.pf.noReviews ? null : <span className="text-[17px]/[1] text-[color-mix(in_srgb,var(--gold)_78%,#fff3b0)]" aria-hidden="true">★ </span>}
                       <b>{app.pf.rating.replace("★ ", "")}</b>
                     </p>
-                    <p className="ap-bio">{app.pf.bio}</p>
+                    <p className="m-[4px_0_0] max-w-[60ch] text-[14px]/[1.5] text-muted">{app.pf.bio}</p>
                   </div>
                 </div>
 
-                <div className="ap-hero-actions">
+                <div className="flex shrink-0 flex-wrap items-center gap-[10px] to-640:w-full to-640:[&>button]:flex-auto">
                   <button className={app.fp.followCls} onClick={app.fp.toggleFollow}>
                     {app.fp.followLabel}
                   </button>
@@ -173,26 +172,26 @@ function AstrologerProfile() {
           </section>
 
           {/* 4-Column Horizontal Services Strip */}
-          <section aria-labelledby="services-heading" className="ap-section">
-            <h2 id="services-heading" className="ap-section-title">Services</h2>
-            <div className="ap-services-grid">
+          <section aria-labelledby="services-heading" className={SECTION}>
+            <h2 id="services-heading" className="m-0 font-heading text-[22px] font-semibold text-ink">Services</h2>
+            <div className="grid grid-cols-4 items-stretch gap-[16px] to-1024:grid-cols-2 to-560:grid-cols-[1fr]">
               {app.astroSvc.map((v, i1) => {
                 const handleStart = v.kind ? () => instant.begin(app.cur, v.kind, "book") : v.go;
                 return (
-                  <article key={i1} className="card ap-service-card">
-                    <div className="ap-service-top">
-                      <div className="ap-service-icon">
+                  <article key={i1} className="card flex flex-col justify-between gap-[18px] p-[20px]">
+                    <div className="flex flex-col gap-[12px]">
+                      <div className="flex h-[40px] w-[40px] items-center justify-center rounded-[10px] bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] text-em">
                         <ServiceIcon name={v.name} />
                       </div>
-                      <div className="ap-service-text">
-                        <h3 className="ap-service-name">{v.name}</h3>
-                        {v.price ? <p className="ap-service-price">{v.price}</p> : null}
-                        <p className="ap-service-note">{v.note}</p>
+                      <div className="flex flex-col gap-[4px]">
+                        <h3 className="m-0 text-[16px] font-semibold text-ink">{v.name}</h3>
+                        {v.price ? <p className="m-0 text-[20px] font-bold text-ink lining-nums tabular-nums">{v.price}</p> : null}
+                        <p className="m-0 text-[13px]/[1.4] text-muted">{v.note}</p>
                       </div>
                     </div>
                     <button
                       type="button"
-                      className="btn-g ap-service-btn"
+                      className="btn-g w-full px-[10px] text-center whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-55"
                       disabled={v.off}
                       aria-label={v.label + ": " + v.name + " with " + app.cur.name}
                       onClick={handleStart}

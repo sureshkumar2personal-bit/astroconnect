@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
-import "./focusRow.css";
 
 // Opening a page with ?focus=key1|key2 scrolls to the first row whose data-focus contains one of the keys
-// (tried in order) and briefly highlights it. Rows list their keys space-separated: data-focus="act-17 t-2026-12-07-1050".
+// (tried in order) and briefly highlights it (focus-flash in styles/tailwind.css). Rows list their keys space-separated: data-focus="act-17 t-2026-12-07-1050".
 // With &all=1 the row of each key is highlighted (e.g. all remedies due today); the page scrolls to the top one.
 
 export const focusKeys = (search) =>

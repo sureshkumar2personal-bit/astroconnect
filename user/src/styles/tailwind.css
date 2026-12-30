@@ -1,0 +1,113 @@
+/* Tailwind for the pages already moved from plain CSS (list: corrections/styling/tailwind-migration.md).
+   - No preflight: Tailwind's reset would change the pages that still use plain CSS.
+   - Utilities have no layer: styles in a layer always lose to the plain CSS in global.css.
+   - Only the files named under @source are read, so words in other files make no classes. Add each page here when it is moved. */
+@layer theme;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+@source "../pages/Notifications/Notifications.jsx";
+@source "../pages/AnswerDetail/AnswerDetail.jsx";
+@source "../pages/Following/Following.jsx";
+@source "../pages/Services/Services.jsx";
+@source "../pages/Help/*.jsx";
+@source "../pages/Activity/*.jsx";
+@source "../pages/Live/*.jsx";
+@source "../pages/Profile/*.jsx";
+@source "../pages/Kundli/Kundli.jsx";
+@source "../pages/Remedy/Remedy.jsx";
+@source "../pages/Session/Session.jsx";
+@source "../pages/InstantList/InstantList.jsx";
+@source "../pages/Instant/*.jsx";
+@source "../pages/Wallet/Wallet.jsx";
+@source "../pages/Explore/*.jsx";
+@source "../pages/Perks/*.jsx";
+@source "../pages/Home/Home.jsx";
+@source "../pages/Appointment/*.jsx";
+@source "../pages/AstrologerProfile/*.jsx";
+@source "../pages/TextQuestion/*.{jsx,js}";
+@source "../components/AstroAvatar/AstroAvatar.jsx";
+@source "../components/AstroRibbons/AstroRibbons.jsx";
+@source "../components/FocusRow/focusRow.js";
+@source "../components/PlaceField/PlaceField.jsx";
+@source "../components/SaveAstroButton/SaveAstroButton.jsx";
+@source "../components/Toast/Toast.jsx";
+@source "../components/WalletPay/WalletPay.jsx";
+@source "../components/Dialog/Dialog.jsx";
+@source "../components/HeroWheel/HeroWheel.jsx";
+@source "../components/Navbar/Navbar.jsx";
+@source "../components/NotifDropdown/NotifDropdown.jsx";
+@source "../components/TopUpModal/TopUpModal.jsx";
+/* The app has its own .sr-only in global.css */
+@source not inline("sr-only");
+
+/* The app's own colours and font. The values stay in global.css, so light and dark mode work by themselves. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-gold: var(--gold);
+  --color-em: var(--em);
+  --color-acc: var(--acc);
+  --color-acc2: var(--acc2);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --font-heading: var(--font-head);
+  --font-text: var(--font-body);
+}
+
+/* Up to and including the named width, like the plain CSS (Tailwind's own max-[720px] leaves 720 out) */
+@custom-variant to-1100 (@media (max-width: 1100px));
+@custom-variant to-1024 (@media (max-width: 1024px));
+@custom-variant to-1000 (@media (max-width: 1000px));
+@custom-variant to-900 (@media (max-width: 900px));
+@custom-variant to-860 (@media (max-width: 860px));
+@custom-variant to-760 (@media (max-width: 760px));
+@custom-variant to-720 (@media (max-width: 720px));
+@custom-variant to-700 (@media (max-width: 700px));
+@custom-variant to-640 (@media (max-width: 640px));
+@custom-variant to-600 (@media (max-width: 600px));
+@custom-variant to-560 (@media (max-width: 560px));
+@custom-variant to-520 (@media (max-width: 520px));
+@custom-variant to-480 (@media (max-width: 480px));
+@custom-variant to-420 (@media (max-width: 420px));
+@custom-variant to-380 (@media (max-width: 380px));
+@custom-variant to-360 (@media (max-width: 360px));
+
+/* Light theme only */
+@custom-variant light (:root[data-theme="light"] &);
+
+/* The red dot beside LIVE NOW */
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, .55); }
+  70% { box-shadow: 0 0 0 6px rgba(229, 72, 77, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); }
+}
+
+/* The ring while a payment is confirmed */
+@keyframes in-spin { to { transform: rotate(360deg); } }
+
+/* The zodiac wheel on Home */
+@keyframes hw-cw { to { transform: rotate(360deg); } }
+@keyframes hw-ccw { to { transform: rotate(-360deg); } }
+
+/* The filter list opening on Perks */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Text Questions: windows, the payment bar, the row opened from Home, the microphone */
+@keyframes tq-fade { from { opacity: 0; } }
+@keyframes tq-up { from { transform: translateY(24px); opacity: .6; } }
+@keyframes tq-bar { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tq-flash { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tq-mic { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* Row opened from a notification: a soft glow that fades out. focusRow.js adds the class for a moment. */
+@utility focus-flash {
+  position: relative;
+  scroll-margin: 120px;
+  animation: focus-flash 3.2s ease-out 1;
+  @media (prefers-reduced-motion: reduce) { animation: none; box-shadow: 0 0 0 3px #f6c244; }
+}
+@keyframes focus-flash {
+  0%, 55% { box-shadow: 0 0 0 3px #f6c244, 0 0 24px 4px rgba(246, 194, 68, .45); }
+  100% { box-shadow: 0 0 0 0 rgba(246, 194, 68, 0); }
+}

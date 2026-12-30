@@ -1,7 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import "./WalletPay.css";
 
 // Every service is paid from the Wallet (D-33). UPI, cards and banks are used only on the Wallet page, to recharge it.
 
@@ -14,6 +13,16 @@ export const takeChoices = (page) => {
   if (!h || h.step !== stepKey()) return null;
   delete held[page];
   return h.data;
+};
+
+// The Wallet row and "Recharge now"; also used by the Text Questions payment window (askEngine.js)
+const BOX = "flex min-h-[52px] flex-wrap items-center justify-between gap-x-[12px] gap-y-[4px] rounded-[14px] border bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] px-[16px] py-[10px] text-ink ";
+export const PAY = {
+  all: "mx-0 my-[8px] flex flex-col gap-[8px]",
+  box: (low) => BOX + (low ? "border-[rgba(var(--ln),.25)]" : "border-acc2"),
+  balance: "text-[15px] text-muted",
+  low: "m-0 text-[15px] text-red!",
+  link: "min-h-[44px] cursor-pointer border-0 bg-transparent px-[4px] py-0 [font:inherit] font-bold! text-acc underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acc",
 };
 
 const rs = (n) => "₹" + n.toLocaleString("en-IN");
@@ -33,9 +42,9 @@ export default function WalletPay({ price, onLeave }) {
   const recharge = useRecharge();
   const low = walletNow < price;
   return (
-    <div className="wp">
-      <div className={"wp-box" + (low ? " low" : "")}><b>AstroConnect Wallet</b><span>{balanceText(walletNow)}</span></div>
-      {low ? <p className="wp-low" role="status">{shortText(walletNow, price) + " "}<button type="button" className="wp-link" onClick={() => { if (onLeave) onLeave(); recharge(price); }}>Recharge now</button></p> : null}
+    <div className={PAY.all}>
+      <div className={PAY.box(low)}><b>AstroConnect Wallet</b><span className={PAY.balance}>{balanceText(walletNow)}</span></div>
+      {low ? <p className={PAY.low} role="status">{shortText(walletNow, price) + " "}<button type="button" className={PAY.link} onClick={() => { if (onLeave) onLeave(); recharge(price); }}>Recharge now</button></p> : null}
     </div>
   );
 }

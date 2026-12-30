@@ -5,6 +5,7 @@ import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import WalletPay from "../../components/WalletPay/WalletPay";
 import { PKGS } from "../../data/mockData";
 import { inr, showDate, showTime } from "./instantUtils";
+import { ERROR, OPTIONS, option, SCRIM, MODAL, MODAL_BUTTONS } from "./InstantContext";
 
 const P = {
   mic: <><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4" /></>,
@@ -33,6 +34,34 @@ const mmss = (t) => { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) 
 const hhmm = (t) => new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 import { totalErr, sumBytes } from "../../data/uploadLimits";
 const sizeTxt = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+
+// Tailwind classes for the call and chat window
+const PANEL = "fixed z-[55] border border-[rgba(var(--ln),.35)] bg-(--surf) text-ink ";
+const FLOAT = PANEL + "right-[18px] bottom-[18px] flex w-[min(380px,calc(100vw-24px))] flex-col rounded-[20px] shadow-[0_18px_50px_rgba(0,0,0,.45)] ";
+const NAME = "flex min-w-0 flex-1 flex-col [&>span]:flex [&>span]:items-center [&>span]:gap-[6px] [&>span]:text-[13px] [&>span]:text-muted";
+const LIVE_DOT = "size-[8px] rounded-[50%] bg-[#2ec27e] shadow-[0_0_0_3px_rgba(46,194,126,.25)]";
+const ROUND = "inline-flex items-center justify-center rounded-[50%] border-0 ";
+const ICON_BTN = ROUND + "size-[34px] bg-transparent text-muted [&:hover]:bg-[color-mix(in_srgb,rgb(var(--gl))_18%,var(--glass-base))] [&:hover]:text-ink";
+const BIG_BTN = ROUND + "size-[40px] to-760:row-[3] to-760:size-[48px] to-760:justify-self-center ";
+const CALL_BTN = "flex flex-col items-center gap-[5px] border-0 bg-transparent text-[12.5px] text-muted [&>span]:flex [&>span]:size-[44px] [&>span]:items-center [&>span]:justify-center [&>span]:rounded-[50%] ";
+// Button colours: plain, switched off, speaker on, extend, end
+const TONE = { plain: "bg-[color-mix(in_srgb,rgb(var(--gl))_20%,var(--glass-base))] text-ink", off: "bg-white text-[#26175c]", on: "bg-(--cta2) text-[#26175c]", extend: "bg-[#2aa6a0] text-white", end: "bg-[#d6453d] text-white" };
+const TEXT_BTN = "inline-flex min-h-[38px] items-center gap-[6px] rounded-[10px] border-0 px-[14px] py-0 text-[14px] font-semibold to-760:row-[3] to-760:justify-center ";
+const BAR = "overflow-hidden bg-[color-mix(in_srgb,rgb(var(--ln))_25%,var(--glass-base))] ";
+const BAR_FILL = "block h-full bg-green [transition:width_1s_linear]";
+const MESSAGE = "flex max-w-[82%] flex-col gap-[3px] [&_small]:text-[11px] [&_small]:text-subtle ";
+const BUBBLE = "m-0 border px-[14px] py-[10px] text-[14.5px]/[1.4] [overflow-wrap:anywhere] ";
+const BUBBLE_THEM = "rounded-[6px_16px_16px_16px] border-[rgba(var(--ln),.2)] bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] ", BUBBLE_ME = "rounded-[16px_6px_16px_16px] border-transparent bg-[#5a3cc0] text-white";
+const POP = "absolute z-[5] flex flex-col rounded-[14px] border border-[rgba(var(--ln),.35)] bg-(--surf) p-[6px] shadow-[0_12px_30px_rgba(0,0,0,.4)] ";
+const POP_BTN = "flex items-center gap-[10px] rounded-[10px] border-0 bg-transparent px-[10px] py-[9px] text-left text-ink [&:hover]:bg-[color-mix(in_srgb,rgb(var(--gl))_18%,var(--glass-base))] [&>span]:flex [&>span]:flex-col [&_small]:text-[12px] [&_small]:text-subtle";
+const CHIP_BTN = "inline-flex min-h-[36px] items-center gap-[6px] rounded-[10px] border border-[rgba(var(--ln),.3)] bg-[color-mix(in_srgb,rgb(var(--gl))_12%,var(--glass-base))] px-[14px] py-0 text-[13.5px] font-semibold text-ink";
+const SECTION = "border-t border-t-[rgba(var(--ln),.18)] px-[16px] py-[8px]";
+const SECTION_HEAD = "flex w-full items-center gap-[8px] border-0 bg-transparent px-0 py-[6px] text-left text-ink [&>b]:flex-1 [&>b]:text-[14.5px] [&>small]:text-subtle";
+const TEXT = "mx-0 mt-[2px] mb-[6px] text-[13.5px] text-muted";
+const DETAILS = "m-0 [display:grid] [&>div]:flex [&>div]:justify-between [&>div]:gap-[10px] [&>div]:px-0 [&>div]:py-[6px] [&>div]:text-[13.5px] [&_dt]:text-muted [&_dd]:m-0 [&_dd]:text-right [&_dd]:font-semibold [&_dd]:[overflow-wrap:anywhere]";
+const TIME = "flex flex-col items-end text-[12px] text-muted to-760:row-[2] to-760:items-start [&>b]:text-[17px] [&>b]:text-ink ";
+// On phones the expanded header is a grid: name with the two window buttons, then the times, then the action buttons
+const WINDOW_BTN = ICON_BTN + " to-760:col-[4] to-760:row-[1] ";
 
 // Live Instant Call or Chat: a floating panel (compact, minimised or expanded). Calls have mute, speaker, extend and end; chats have messages, attachments, extend and end.
 // With an `apt` prop it shows a booked appointment call instead: voice only, a fixed length, no extending and no charges.
@@ -102,60 +131,60 @@ function InstantSession({ apt }) {
     app.instantChatSend("", { name: file.name, kind, size: sizeTxt(file.size) });
   };
 
-  const callBtns = (cls) => (
-    <div className={cls}>
-      <button className={"is-rb" + (muted ? " off" : "")} aria-pressed={muted} onClick={() => setMuted(!muted)}><span><Ic n={muted ? "micoff" : "mic"} /></span>{muted ? "Unmute" : "Mute"}</button>
-      <button className={"is-rb sp" + (speaker ? "" : " off")} aria-pressed={speaker} onClick={() => setSpeaker(!speaker)}><span><Ic n={speaker ? "vol" : "voloff"} /></span>Speaker</button>
-      {apt ? null : <button className="is-rb ex" onClick={() => setExt(true)}><span><Ic n="plus" /></span>Extend</button>}
-      <button className="is-rb end" onClick={() => setEndAsk(true)}><span><Ic n="end" /></span>End</button>
+  const callBtns = (
+    <div className="[display:grid] grid-cols-4 gap-[6px]">
+      <button className={CALL_BTN} aria-pressed={muted} onClick={() => setMuted(!muted)}><span className={muted ? TONE.off : TONE.plain}><Ic n={muted ? "micoff" : "mic"} /></span>{muted ? "Unmute" : "Mute"}</button>
+      <button className={CALL_BTN} aria-pressed={speaker} onClick={() => setSpeaker(!speaker)}><span className={speaker ? TONE.on : TONE.off}><Ic n={speaker ? "vol" : "voloff"} /></span>Speaker</button>
+      {apt ? null : <button className={CALL_BTN} onClick={() => setExt(true)}><span className={TONE.extend}><Ic n="plus" /></span>Extend</button>}
+      <button className={CALL_BTN} onClick={() => setEndAsk(true)}><span className={TONE.end}><Ic n="end" /></span>End</button>
     </div>
   );
   const msgList = (
-    <div className="is-msgs" ref={msgBox} role="log" aria-live="polite" aria-label="Chat messages">
+    <div className={"flex min-h-0 flex-1 flex-col gap-[10px] overflow-y-auto " + (mode === "expanded" ? "px-[20px] py-[16px]" : "px-[14px] py-[12px]")} ref={msgBox} role="log" aria-live="polite" aria-label="Chat messages">
       {si.msgs.map((m, i) => (
-        m.sys ? (<div key={i} className="is-sys"><span>{m.t}</span></div>) : (
-          <div key={i} className={"is-m" + (m.me ? " me" : "")}>
-            {m.att ? <div className="is-att"><Ic n={m.att.kind === "pdf" ? "file" : "image"} s={18} /><span><b>{m.att.name}</b><small>{(m.att.kind === "pdf" ? "PDF" : "Image") + ", " + m.att.size}</small></span></div> : null}
-            {m.t ? <p>{m.t}</p> : null}
+        m.sys ? (<div key={i} className="text-center"><span className="inline-block rounded-[999px] border border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,rgb(var(--gl))_8%,var(--glass-base))] px-[12px] py-[4px] text-[12px] text-muted">{m.t}</span></div>) : (
+          <div key={i} className={MESSAGE + (m.me ? "items-end self-end" : "self-start")}>
+            {m.att ? <div className="flex items-center gap-[10px] rounded-[12px] border border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] px-[12px] py-[10px] [&>span]:flex [&>span]:min-w-0 [&>span]:flex-col [&_b]:text-[13.5px] [&_b]:[overflow-wrap:anywhere]"><Ic n={m.att.kind === "pdf" ? "file" : "image"} s={18} /><span><b>{m.att.name}</b><small>{(m.att.kind === "pdf" ? "PDF" : "Image") + ", " + m.att.size}</small></span></div> : null}
+            {m.t ? <p className={BUBBLE + (m.me ? BUBBLE_ME : BUBBLE_THEM)}>{m.t}</p> : null}
             <small>{hhmm(m.at)}</small>
           </div>
         )
       ))}
-      {typing ? <div className="is-m"><p className="is-typing" aria-label="Typing">• • •</p></div> : null}
+      {typing ? <div className={MESSAGE + "self-start"}><p className={BUBBLE + BUBBLE_THEM + "tracking-[3px] text-muted"} aria-label="Typing">• • •</p></div> : null}
     </div>
   );
   const composer = (big) => (
-    <div className="is-comp">
+    <div className="flex flex-col gap-[8px] border-t border-t-[rgba(var(--ln),.2)] px-[12px] pt-[10px] pb-[12px]">
       <input ref={imgIn} type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" onChange={onAttach("img")} tabIndex={-1} aria-hidden="true" />
       <input ref={pdfIn} type="file" className="sr-only" accept="application/pdf" onChange={onAttach("pdf")} tabIndex={-1} aria-hidden="true" />
-      {attErr ? <p className="in-err">{attErr}</p> : null}
+      {attErr ? <p className={ERROR}>{attErr}</p> : null}
       {big ? (
-        <div className="is-attrow"><button className="is-chipbtn" onClick={() => imgIn.current && imgIn.current.click()}><Ic n="image" s={16} />Attach image</button><button className="is-chipbtn" onClick={() => pdfIn.current && pdfIn.current.click()}><Ic n="file" s={16} />Attach PDF</button></div>
+        <div className="flex flex-wrap gap-[8px]"><button className={CHIP_BTN} onClick={() => imgIn.current && imgIn.current.click()}><Ic n="image" s={16} />Attach image</button><button className={CHIP_BTN} onClick={() => pdfIn.current && pdfIn.current.click()}><Ic n="file" s={16} />Attach PDF</button></div>
       ) : null}
-      <div className="is-inrow">
+      <div className="flex items-center gap-[8px]">
         {!big ? (
-          <div className="is-attwrap">
-            <button className="is-ib" aria-label="Attach" aria-expanded={menu === "att"} onClick={() => setMenu(menu === "att" ? false : "att")}><Ic n="clip" /></button>
+          <div className="relative">
+            <button className={ICON_BTN} aria-label="Attach" aria-expanded={menu === "att"} onClick={() => setMenu(menu === "att" ? false : "att")}><Ic n="clip" /></button>
             {menu === "att" ? (
-              <div className="is-pop" role="menu">
-                <button role="menuitem" onClick={() => imgIn.current && imgIn.current.click()}><Ic n="image" s={16} /><span><b>Image</b><small>Photo of a chart or document</small></span></button>
-                <button role="menuitem" onClick={() => pdfIn.current && pdfIn.current.click()}><Ic n="file" s={16} /><span><b>PDF</b><small>Horoscope or report</small></span></button>
+              <div className={POP + "bottom-[calc(100%+8px)] left-0 min-w-[220px]"} role="menu">
+                <button role="menuitem" className={POP_BTN} onClick={() => imgIn.current && imgIn.current.click()}><Ic n="image" s={16} /><span><b>Image</b><small>Photo of a chart or document</small></span></button>
+                <button role="menuitem" className={POP_BTN} onClick={() => pdfIn.current && pdfIn.current.click()}><Ic n="file" s={16} /><span><b>PDF</b><small>Horoscope or report</small></span></button>
               </div>
             ) : null}
           </div>
         ) : null}
-        <input className="is-input" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); send(); } }} placeholder="Write a message" aria-label="Write a message" />
-        <button className="is-send" onClick={send} aria-label="Send message" disabled={!draft.trim()}><Ic n="send" s={18} /></button>
+        <input className="min-h-[42px] min-w-0 flex-1 rounded-[12px] border border-[rgba(var(--ln),.3)] bg-[color-mix(in_srgb,rgb(var(--bg0))_60%,var(--glass-base))] px-[14px] py-0 text-[15px] leading-[inherit] text-ink [font-family:inherit] [font-variant-numeric:inherit] [font-weight:inherit]" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); send(); } }} placeholder="Write a message" aria-label="Write a message" />
+        <button className="flex size-[42px] items-center justify-center rounded-[12px] border-0 bg-[#2aa6a0] text-white disabled:cursor-not-allowed disabled:opacity-45" onClick={send} aria-label="Send message" disabled={!draft.trim()}><Ic n="send" s={18} /></button>
       </div>
     </div>
   );
   const side = (
-    <aside className="is-side">
-      <div className="is-who"><AstroAvatar id={si.astro} size={52} name={si.name} /><div><b>{si.name}</b><span>{a ? a.specLabel : ""}</span><em><Ic n={isChat ? "chat" : "phone"} s={13} />{apt ? "Appointment voice call" : "Instant " + si.kind}</em></div></div>
-      <div className="is-sec">
-        <button className="is-sh" aria-expanded={open.booking} onClick={() => toggle("booking")}><b>Booking details</b><Ic n={open.booking ? "down" : "right"} s={16} /></button>
+    <aside className={"flex flex-col overflow-y-auto border-r border-r-[rgba(var(--ln),.2)] " + (isChat ? "to-760:hidden" : "to-760:order-2 to-760:overflow-visible to-760:border-r-0")}>
+      <div className="flex items-center gap-[12px] p-[16px] [&>div]:flex [&>div]:flex-col [&>div]:gap-[2px] [&_span]:text-[13px] [&_span]:text-muted [&_em]:inline-flex [&_em]:w-max [&_em]:items-center [&_em]:gap-[5px] [&_em]:rounded-[999px] [&_em]:bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] [&_em]:px-[10px] [&_em]:py-[2px] [&_em]:text-[12px] [&_em]:text-em [&_em]:not-italic to-760:hidden"><AstroAvatar id={si.astro} size={52} name={si.name} /><div><b>{si.name}</b><span>{a ? a.specLabel : ""}</span><em><Ic n={isChat ? "chat" : "phone"} s={13} />{apt ? "Appointment voice call" : "Instant " + si.kind}</em></div></div>
+      <div className={SECTION}>
+        <button className={SECTION_HEAD} aria-expanded={open.booking} onClick={() => toggle("booking")}><b>Booking details</b><Ic n={open.booking ? "down" : "right"} s={16} /></button>
         {open.booking ? (
-          <dl className="is-dl">
+          <dl className={DETAILS}>
             <div><dt>Service</dt><dd>{apt ? "Appointment · voice call" : "Instant " + si.kind}</dd></div>
             {apt ? <div><dt>Appointment ID</dt><dd>{apt.id}</dd></div> : <div><dt>Amount paid</dt><dd>{inr(si.paid)}</dd></div>}
             <div><dt>{apt ? "Appointment length" : "Prepaid duration"}</dt><dd>{si.mins + " min"}</dd></div>
@@ -164,14 +193,14 @@ function InstantSession({ apt }) {
           </dl>
         ) : null}
       </div>
-      <div className="is-sec">
-        <div className="is-sh static"><b>Horoscope files</b><small>{f ? "1 file" : "None"}</small></div>
-        <p className="is-p">{f ? f.name : "You didn’t upload a horoscope." + (isChat ? " You can attach one in the chat." : "")}</p>
+      <div className={SECTION}>
+        <div className={SECTION_HEAD + " cursor-default"}><b>Horoscope files</b><small>{f ? "1 file" : "None"}</small></div>
+        <p className={TEXT}>{f ? f.name : "You didn’t upload a horoscope." + (isChat ? " You can attach one in the chat." : "")}</p>
       </div>
-      <div className="is-sec">
-        <button className="is-sh" aria-expanded={open.birth} onClick={() => toggle("birth")}><b>Birth details</b><small>Shared</small><Ic n={open.birth ? "down" : "right"} s={16} /></button>
+      <div className={SECTION}>
+        <button className={SECTION_HEAD} aria-expanded={open.birth} onClick={() => toggle("birth")}><b>Birth details</b><small>Shared</small><Ic n={open.birth ? "down" : "right"} s={16} /></button>
         {open.birth ? (
-          <dl className="is-dl">
+          <dl className={DETAILS}>
             <div><dt>Full name</dt><dd>{info.name || "—"}</dd></div>
             <div><dt>Date of birth</dt><dd>{showDate(info.dob)}</dd></div>
             <div><dt>Birth time</dt><dd>{showTime(info.tob)}</dd></div>
@@ -179,9 +208,9 @@ function InstantSession({ apt }) {
           </dl>
         ) : null}
       </div>
-      <div className="is-sec">
-        <button className="is-sh" aria-expanded={open.about} onClick={() => toggle("about")}><b>About the astrologer</b><Ic n={open.about ? "down" : "right"} s={16} /></button>
-        {open.about && a ? <p className="is-p">{a.name + " · " + a.yearsN + " yrs experience · " + a.langList.join(", ")}</p> : null}
+      <div className={SECTION}>
+        <button className={SECTION_HEAD} aria-expanded={open.about} onClick={() => toggle("about")}><b>About the astrologer</b><Ic n={open.about ? "down" : "right"} s={16} /></button>
+        {open.about && a ? <p className={TEXT}>{a.name + " · " + a.yearsN + " yrs experience · " + a.langList.join(", ")}</p> : null}
       </div>
     </aside>
   );
@@ -189,89 +218,89 @@ function InstantSession({ apt }) {
   return (
     <>
       {mode === "min" ? (
-        <button className="is-mini" onClick={() => setMode("compact")} aria-label={"Open the " + word + " panel"}>
+        <button className={PANEL + "right-[18px] bottom-[18px] flex items-center gap-[10px] rounded-[999px] py-[8px] pr-[14px] pl-[8px] shadow-[0_10px_30px_rgba(0,0,0,.4)] [&_span]:flex [&_span]:flex-col [&_span]:text-left [&_small]:text-muted"} onClick={() => setMode("compact")} aria-label={"Open the " + word + " panel"}>
           <AstroAvatar id={si.astro} size={32} name={si.name} /><span><b>{si.name}</b><small>{si.disc ? "Reconnecting…" : si.waiting ? "Waiting to start · " + mmss(rem) : (isChat ? "Chat · " : "On call · ") + mmss(rem) + " left"}</small></span><Ic n="expand" s={16} />
         </button>
       ) : null}
 
       {mode === "compact" && !isChat ? (
-        <section className="is-compact" role="region" aria-label={"Call with " + si.name}>
-          <div className="is-chead">
+        <section className={FLOAT + "box-border gap-[10px] px-[16px] pt-[14px] pb-[16px] to-480:right-[12px] to-480:bottom-[12px] to-480:left-[12px] to-480:w-auto"} role="region" aria-label={"Call with " + si.name}>
+          <div className="flex items-center gap-[10px]">
             <AstroAvatar id={si.astro} size={44} name={si.name} />
-            <div className="is-cname"><b>{si.name}</b><span><i className="is-live" />{status}</span></div>
-            <button className="is-ib" onClick={() => setMode("expanded")} aria-label="Expand call"><Ic n="expand" s={16} /></button>
-            <button className="is-ib" onClick={() => setMode("min")} aria-label="Minimise call"><Ic n="minus" s={16} /></button>
+            <div className={NAME}><b>{si.name}</b><span><i className={LIVE_DOT} />{status}</span></div>
+            <button className={ICON_BTN} onClick={() => setMode("expanded")} aria-label="Expand call"><Ic n="expand" s={16} /></button>
+            <button className={ICON_BTN} onClick={() => setMode("min")} aria-label="Minimise call"><Ic n="minus" s={16} /></button>
           </div>
-          <div className="is-row"><span>{apt ? "Appointment · " + si.mins + " min" : "Prepaid " + si.mins + " min, " + inr(si.paid)}</span><b role="timer">{mmss(rem) + " left"}</b></div>
-          <div className="is-prog" aria-hidden="true"><i style={{ width: pct + "%" }} /></div>
-          {callBtns("is-btns")}
+          <div className="flex justify-between text-[13.5px] text-muted [&>b]:text-ink"><span>{apt ? "Appointment · " + si.mins + " min" : "Prepaid " + si.mins + " min, " + inr(si.paid)}</span><b role="timer">{mmss(rem) + " left"}</b></div>
+          <div className={BAR + "h-[5px] rounded-[999px]"} aria-hidden="true"><i className={BAR_FILL} style={{ width: pct + "%" }} /></div>
+          {callBtns}
         </section>
       ) : null}
 
       {mode === "compact" && isChat ? (
-        <section className="is-chat" role="region" aria-label={"Chat with " + si.name}>
-          <div className="is-chead">
+        <section className={FLOAT + "h-[min(540px,calc(100vh-110px))] to-760:right-[8px] to-760:bottom-[8px]"} role="region" aria-label={"Chat with " + si.name}>
+          <div className="flex items-center gap-[10px] pt-[12px] pr-[12px] pb-[10px] pl-[14px]">
             <AstroAvatar id={si.astro} size={40} name={si.name} />
-            <div className="is-cname"><b>{si.name}</b><span><i className="is-live" />{status}</span></div>
-            <span className="is-left" role="timer">{mmss(rem) + " left"}</span>
-            <button className="is-ib" onClick={() => setMode("expanded")} aria-label="Expand chat"><Ic n="expand" s={16} /></button>
-            <button className="is-ib" onClick={() => setMode("min")} aria-label="Minimise chat"><Ic n="minus" s={16} /></button>
-            <div className="is-attwrap">
-              <button className="is-ib" aria-label="More options" aria-haspopup="menu" aria-expanded={menu === "more"} onClick={() => setMenu(menu === "more" ? false : "more")}><Ic n="more" s={16} /></button>
+            <div className={NAME}><b>{si.name}</b><span><i className={LIVE_DOT} />{status}</span></div>
+            <span className="rounded-[999px] bg-[color-mix(in_srgb,rgb(var(--gl))_20%,var(--glass-base))] px-[10px] py-[4px] text-[12.5px] font-bold whitespace-nowrap" role="timer">{mmss(rem) + " left"}</span>
+            <button className={ICON_BTN} onClick={() => setMode("expanded")} aria-label="Expand chat"><Ic n="expand" s={16} /></button>
+            <button className={ICON_BTN} onClick={() => setMode("min")} aria-label="Minimise chat"><Ic n="minus" s={16} /></button>
+            <div className="relative">
+              <button className={ICON_BTN} aria-label="More options" aria-haspopup="menu" aria-expanded={menu === "more"} onClick={() => setMenu(menu === "more" ? false : "more")}><Ic n="more" s={16} /></button>
               {menu === "more" ? (
-                <div className="is-pop right" role="menu">
-                  <button role="menuitem" onClick={() => { setMenu(false); setExt(true); }}><Ic n="plus" s={16} /><span><b>Extend chat</b></span></button>
-                  <button role="menuitem" onClick={() => { setMenu(false); setMode("expanded"); }}><Ic n="eye" s={16} /><span><b>Open details</b></span></button>
-                  <button role="menuitem" onClick={() => { setMenu(false); setEndAsk(true); }}><Ic n="end" s={16} /><span><b>End chat</b></span></button>
+                <div className={POP + "top-[calc(100%+6px)] right-0 min-w-[180px]"} role="menu">
+                  <button role="menuitem" className={POP_BTN} onClick={() => { setMenu(false); setExt(true); }}><Ic n="plus" s={16} /><span><b>Extend chat</b></span></button>
+                  <button role="menuitem" className={POP_BTN} onClick={() => { setMenu(false); setMode("expanded"); }}><Ic n="eye" s={16} /><span><b>Open details</b></span></button>
+                  <button role="menuitem" className={POP_BTN} onClick={() => { setMenu(false); setEndAsk(true); }}><Ic n="end" s={16} /><span><b>End chat</b></span></button>
                 </div>
               ) : null}
             </div>
           </div>
-          <div className="is-prog flat" aria-hidden="true"><i style={{ width: pct + "%" }} /></div>
+          <div className={BAR + "h-[3px]"} aria-hidden="true"><i className={BAR_FILL} style={{ width: pct + "%" }} /></div>
           {msgList}
           {composer(false)}
         </section>
       ) : null}
 
       {mode === "expanded" ? (
-        <section className="is-full" role="dialog" aria-label={(isChat ? "Chat with " : "Call with ") + si.name}>
+        <section className={PANEL + "top-[76px] right-[14px] bottom-[14px] [display:grid] w-[min(920px,calc(100vw-28px))] grid-cols-[minmax(240px,300px)_minmax(0,1fr)] overflow-hidden rounded-[20px] shadow-[0_24px_70px_rgba(0,0,0,.5)] to-760:top-[70px] " + (isChat ? "to-760:grid-cols-1 to-760:grid-rows-[minmax(0,1fr)]" : "to-760:flex to-760:flex-col to-760:overflow-y-auto")} role="dialog" aria-label={(isChat ? "Chat with " : "Call with ") + si.name}>
           {side}
-          <div className="is-mainp">
-            <div className="is-fhead">
+          <div className={"flex min-w-0 flex-col bg-[color-mix(in_srgb,rgb(var(--bg0))_45%,var(--glass-base))] " + (isChat ? "to-760:min-h-0" : "to-760:order-1 to-760:flex-none")}>
+            <div className="flex flex-wrap items-center gap-[10px] border-b border-b-[rgba(var(--ln),.2)] px-[14px] py-[12px] to-760:grid to-760:grid-cols-4 to-760:gap-x-[8px] to-760:gap-y-[12px] to-760:[&>.astro-avatar]:col-[1] to-760:[&>.astro-avatar]:row-[1]">
               <AstroAvatar id={si.astro} size={40} name={si.name} />
-              <div className="is-cname"><b>{si.name}</b><span><i className="is-live" />{si.disc ? "Reconnecting…" : isChat ? "Active chat, prepaid " + si.mins + " min" : (apt ? "Appointment call, " + si.mins + " min" : "On call, prepaid " + si.mins + " min")}</span></div>
-              <div className="is-time"><small>{isChat ? "Elapsed" : "Duration"}</small><b>{mmss(elapsed)}</b></div>
-              <div className="is-time"><small>Remaining</small><b role="timer">{mmss(rem)}</b></div>
+              <div className={NAME + " to-760:col-[1/4] to-760:row-[1] to-760:pl-[52px] to-760:[&>b]:truncate"}><b>{si.name}</b><span><i className={LIVE_DOT} />{si.disc ? "Reconnecting…" : isChat ? "Active chat, prepaid " + si.mins + " min" : (apt ? "Appointment call, " + si.mins + " min" : "On call, prepaid " + si.mins + " min")}</span></div>
+              <div className={TIME + "to-760:col-[1/3]"}><small>{isChat ? "Elapsed" : "Duration"}</small><b>{mmss(elapsed)}</b></div>
+              <div className={TIME + "to-760:col-[3/5]"}><small>Remaining</small><b role="timer">{mmss(rem)}</b></div>
               {isChat ? (
                 <>
-                  <button className="is-ib" aria-label="Collapse chat" onClick={() => setMode("compact")}><Ic n="shrink" s={16} /></button>
-                  <button className="is-ib" aria-label="Minimise chat" onClick={() => setMode("min")}><Ic n="minus" s={16} /></button>
-                  <button className="is-txtbtn ex" onClick={() => setExt(true)}><Ic n="plus" s={15} />Extend chat</button>
-                  <button className="is-txtbtn end" onClick={() => setEndAsk(true)}>End chat</button>
+                  <button className={WINDOW_BTN + "to-760:justify-self-start"} aria-label="Collapse chat" onClick={() => setMode("compact")}><Ic n="shrink" s={16} /></button>
+                  <button className={WINDOW_BTN + "to-760:justify-self-end"} aria-label="Minimise chat" onClick={() => setMode("min")}><Ic n="minus" s={16} /></button>
+                  <button className={TEXT_BTN + TONE.extend + " to-760:col-[1/3]"} onClick={() => setExt(true)}><Ic n="plus" s={15} />Extend chat</button>
+                  <button className={TEXT_BTN + TONE.end + " to-760:col-[3/5]"} onClick={() => setEndAsk(true)}>End chat</button>
                 </>
               ) : (
                 <>
-                  <button className={"is-ib big" + (muted ? " off" : "")} aria-pressed={muted} aria-label={muted ? "Unmute" : "Mute"} onClick={() => setMuted(!muted)}><Ic n={muted ? "micoff" : "mic"} /></button>
-                  <button className={"is-ib big sp" + (speaker ? "" : " off")} aria-pressed={speaker} aria-label="Speaker" onClick={() => setSpeaker(!speaker)}><Ic n={speaker ? "vol" : "voloff"} /></button>
-                  {apt ? null : <button className="is-ib big ex" aria-label="Extend call" onClick={() => setExt(true)}><Ic n="plus" /></button>}
-                  <button className="is-ib big end" aria-label="End call" onClick={() => setEndAsk(true)}><Ic n="end" /></button>
-                  <button className="is-ib" aria-label="Collapse call" onClick={() => setMode("compact")}><Ic n="shrink" s={16} /></button>
-                  <button className="is-ib" aria-label="Minimise call" onClick={() => setMode("min")}><Ic n="minus" s={16} /></button>
+                  <button className={BIG_BTN + (muted ? TONE.off : TONE.plain)} aria-pressed={muted} aria-label={muted ? "Unmute" : "Mute"} onClick={() => setMuted(!muted)}><Ic n={muted ? "micoff" : "mic"} /></button>
+                  <button className={BIG_BTN + (speaker ? TONE.on : TONE.off)} aria-pressed={speaker} aria-label="Speaker" onClick={() => setSpeaker(!speaker)}><Ic n={speaker ? "vol" : "voloff"} /></button>
+                  {apt ? null : <button className={BIG_BTN + TONE.extend} aria-label="Extend call" onClick={() => setExt(true)}><Ic n="plus" /></button>}
+                  <button className={BIG_BTN + TONE.end} aria-label="End call" onClick={() => setEndAsk(true)}><Ic n="end" /></button>
+                  <button className={WINDOW_BTN + "to-760:justify-self-start"} aria-label="Collapse call" onClick={() => setMode("compact")}><Ic n="shrink" s={16} /></button>
+                  <button className={WINDOW_BTN + "to-760:justify-self-end"} aria-label="Minimise call" onClick={() => setMode("min")}><Ic n="minus" s={16} /></button>
                 </>
               )}
             </div>
             {isChat ? (
               <>
-                <div className="is-prog flat" aria-hidden="true"><i style={{ width: pct + "%" }} /></div>
+                <div className={BAR + "h-[3px]"} aria-hidden="true"><i className={BAR_FILL} style={{ width: pct + "%" }} /></div>
                 {msgList}
                 {composer(true)}
               </>
             ) : (
-              <div className="is-body">
-                <div className="is-card">
+              <div className="flex-1 overflow-y-auto p-[18px] to-760:hidden">
+                <div className="max-w-[520px] rounded-[16px] border border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] px-[20px] py-[18px] [&>h3]:mx-0 [&>h3]:mt-0 [&>h3]:mb-[4px] [&>h3]:font-heading [&>h3]:text-[22px]/[normal] [&>h3]:font-semibold [&>h3]:normal-nums [&>p]:mx-0 [&>p]:mt-0 [&>p]:mb-[10px] [&>p]:text-[14px] [&>p]:text-muted">
                   <h3>Your birth details</h3>
                   <p>{(f ? "Your horoscope was uploaded. " : "No horoscope was uploaded. ") + si.name + " sees these details."}</p>
-                  <dl className="is-dl">
+                  <dl className={DETAILS}>
                     <div><dt>Full name</dt><dd>{info.name || "—"}</dd></div>
                     <div><dt>Date of birth</dt><dd>{showDate(info.dob)}</dd></div>
                     <div><dt>Birth time</dt><dd>{showTime(info.tob)}</dd></div>
@@ -286,28 +315,28 @@ function InstantSession({ apt }) {
 
       {ext ? (
         <>
-          <button className="in-scrim" aria-label="Close" onClick={() => setExt(false)} />
-          <div className="in-modal is-modal" role="dialog" aria-modal="true" aria-label={"Extend " + word}>
+          <button className={SCRIM} aria-label="Close" onClick={() => setExt(false)} />
+          <div className={MODAL + " z-[81]!"} role="dialog" aria-modal="true" aria-label={"Extend " + word}>
             <h3>{"Extend " + word}</h3>
             <p>{"Your " + word + " stays connected while you choose. Time left " + mmss(rem) + "."}</p>
-            <div className="in-opts" role="radiogroup" aria-label="Additional duration">
+            <div className={OPTIONS} role="radiogroup" aria-label="Additional duration">
               {opts.map((p) => (
-                <button key={p.mins} role="radio" aria-checked={extMins === p.mins} className={"in-opt" + (extMins === p.mins ? " on" : "")} onClick={() => setExtMins(p.mins)}><b>{"+" + p.mins} <small>min</small></b><span>{inr(p.price)}</span></button>
+                <button key={p.mins} role="radio" aria-checked={extMins === p.mins} className={option(extMins === p.mins)} onClick={() => setExtMins(p.mins)}><b>{"+" + p.mins} <small>min</small></b><span>{inr(p.price)}</span></button>
               ))}
             </div>
-            <div className="is-total"><span>Total amount</span><b>{inr(pk.price)}</b></div>
+            <div className="flex w-full items-baseline justify-between border-t border-t-[rgba(var(--ln),.2)] px-0 py-[10px] [&>b]:font-heading [&>b]:text-[26px]/[normal] [&>b]:font-semibold [&>b]:normal-nums"><span>Total amount</span><b>{inr(pk.price)}</b></div>
             <WalletPay price={pk.price} onLeave={() => setExt(false)} />
-            <div className="in-modal-acts"><button className="btn-g" onClick={() => setExt(false)}>Not now</button><button className="btn-p" disabled={app.walletNow < pk.price} onClick={() => { if (extended.current) return; extended.current = true; app.instantExtend(extMins); setExt(false); }}>{"Extend " + extMins + " min · " + inr(pk.price)}</button></div>
+            <div className={MODAL_BUTTONS}><button className="btn-g" onClick={() => setExt(false)}>Not now</button><button className="btn-p disabled:cursor-not-allowed disabled:opacity-50" disabled={app.walletNow < pk.price} onClick={() => { if (extended.current) return; extended.current = true; app.instantExtend(extMins); setExt(false); }}>{"Extend " + extMins + " min · " + inr(pk.price)}</button></div>
           </div>
         </>
       ) : null}
       {endAsk ? (
         <>
-          <button className="in-scrim" aria-label="Close" onClick={() => setEndAsk(false)} />
-          <div className="in-modal is-modal" role="alertdialog" aria-modal="true" aria-label={"End " + word}>
+          <button className={SCRIM} aria-label="Close" onClick={() => setEndAsk(false)} />
+          <div className={MODAL + " z-[81]!"} role="alertdialog" aria-modal="true" aria-label={"End " + word}>
             <h3>{apt ? "End this appointment call?" : "Are you sure you want to end this consultation?"}</h3>
             <p>{apt ? mmss(rem) + " of the appointment time is left." : mmss(rem) + " of your prepaid time is left. Ending early is not refunded."}</p>
-            <div className="in-modal-acts"><button className="btn-g" onClick={() => setEndAsk(false)}>Continue Consultation</button><button className="btn-p is-endbtn" onClick={doEnd}>{isChat ? "End Chat" : "End Call"}</button></div>
+            <div className={MODAL_BUTTONS}><button className="btn-g" onClick={() => setEndAsk(false)}>Continue Consultation</button><button className="btn-p bg-[#d6453d] bg-none text-white" onClick={doEnd}>{isChat ? "End Chat" : "End Call"}</button></div>
           </div>
         </>
       ) : null}

@@ -4,7 +4,7 @@ import { useApp } from "../../context/AppContext";
 import { useProfiles } from "../../data/savedProfiles";
 import { placeStr } from "../Kundli/kundliData";
 import { INIT, ini, mobM, langOf, loadPrefs, savePrefs } from "./profileData";
-import { Group, Row, Back } from "./ui";
+import { Group, Row, Back, AVATAR, ROW_TEXT, MUTED, GROUP, NOTE, NOTE_TONE, BTN2, LINK, PHOTO } from "./ui";
 import EditProfileScreen from "./EditProfileScreen";
 import NotifPrefs from "./NotifPrefs";
 import Security from "./Security";
@@ -14,7 +14,6 @@ import ReminderPrefs from "./ReminderPrefs";
 import DeactivateAccount from "./DeactivateAccount";
 import DeleteAccount from "./DeleteAccount";
 import Sheets from "./Sheets";
-import "./Profile.css";
 import BackButton, { useGoBack } from "../../components/BackButton/BackButton";
 
 const TITLES = { edit: "Edit Profile", notifications: "Notification Preferences", security: "Login & Security", privacy: "Privacy & Visibility", language: "Default Language", reminders: "Reminder Preferences", deactivate: "Deactivate Account", delete: "Delete Account" };
@@ -53,31 +52,31 @@ function Profile() {
 
   const ctx = { s, set, toast: showToast, go, later };
   return (
-    <div className="profile-page page">
-      <div className="pfp">
-        <main className="pf-wrap">
+    <div className="page">
+      <div className="font-text text-ink [&_*]:box-border [&_.btn-g]:[font:inherit]">
+        <main className="mx-auto my-0 flex max-w-[760px] flex-col gap-[14px] pb-[40px]">
           {screen !== "hub" && TITLES[screen] ? <Back title={TITLES[screen]} onBack={goBack} /> : null}
 
           {screen === "hub" ? (
             <>
               <BackButton fallback="/" />
-              <section className="pf-hero pf-flat">
-                <div className="pf-av">{s.photoUrl ? <img src={s.photoUrl} alt="Your profile photo" /> : s.photo ? ini(app.pname) : "+"}</div>
-                <div className="pf-rt"><h1 className="pf-name">{app.pname}</h1><div className="pf-mut">{mobM(s.mobile)}</div></div>
-                <button className="pf-btn2" onClick={() => go("/profile/edit")}>Edit Profile</button>
+              <section className="flex items-center gap-[14px] px-[2px] py-[4px]">
+                <div className={AVATAR + "size-[56px] text-[20px]"}>{s.photoUrl ? <img className={PHOTO} src={s.photoUrl} alt="Your profile photo" /> : s.photo ? ini(app.pname) : "+"}</div>
+                <div className={ROW_TEXT}><h1 className="m-0 font-heading text-[24px]/[1.1] font-bold">{app.pname}</h1><div className={MUTED}>{mobM(s.mobile)}</div></div>
+                <button className={BTN2 + " to-560:px-[14px]"} onClick={() => go("/profile/edit")}>Edit Profile</button>
               </section>
-              {cue ? <div className="pf-cue">Birth details incomplete. <button className="pf-link" onClick={() => go(cue.to)}>{cue.t}</button></div> : null}
+              {cue ? <div className="flex flex-wrap items-center gap-[10px] rounded-[12px] bg-[rgba(var(--gd),.16)] px-[14px] py-[8px] text-[14px] text-gold">Birth details incomplete. <button className={LINK + " min-h-[32px] px-[6px] text-inherit"} onClick={() => go(cue.to)}>{cue.t}</button></div> : null}
               <Group>
                 <Row icon="star" label="Birth Profiles & Kundli" onClick={() => go("/kundli")} chev />
                 <Row icon="help" label="Help & Support" onClick={() => go("/help")} chev />
               </Group>
-              <h2 className="pf-hc">Account Settings</h2>
+              <h2 className="m-0 font-text text-[13px] font-bold tracking-[.04em] text-muted uppercase">Account Settings</h2>
               <Group>
                 <Row icon="bell" label="Notification Preferences" onClick={() => go("/profile/notifications")} chev />
                 <Row icon="lock" label="Login & Security" onClick={() => go("/profile/security")} chev />
                 <Row icon="eye" label="Privacy & Visibility" onClick={() => go("/profile/privacy")} chev />
               </Group>
-              <div className="pf-grp pf-danger">
+              <div className={GROUP + "border-[rgba(240,120,120,.4)]"}>
                 <Row icon="pause" tone="d" label="Deactivate Account" onClick={() => go("/profile/deactivate")} chev />
                 <Row icon="trash" tone="d" label="Delete Account" onClick={() => go("/profile/delete")} chev />
               </div>
@@ -94,10 +93,10 @@ function Profile() {
           {screen === "reminders" ? <ReminderPrefs {...ctx} /> : null}
           {screen === "deactivate" ? <DeactivateAccount {...ctx} /> : null}
           {screen === "delete" ? <DeleteAccount {...ctx} /> : null}
-          {!SCREENS.includes(screen) ? <div className="pf-note pf-note-i">This screen was not found.</div> : null}
+          {!SCREENS.includes(screen) ? <div className={NOTE + NOTE_TONE.i}>This screen was not found.</div> : null}
         </main>
         <Sheets s={s} set={set} toast={showToast} onLogout={app.logout} />
-        {toast ? <div role="status" className="pf-toast">{toast}</div> : null}
+        {toast ? <div role="status" className="fixed bottom-[24px] left-[50%] z-[80] max-w-[calc(100%-24px)] rounded-[12px] border border-[rgba(var(--ln),.35)] bg-(--surf) px-[18px] py-[12px] text-[14px] text-ink shadow-[0_8px_24px_rgba(8,4,30,.5)] [transform:translateX(-50%)]">{toast}</div> : null}
       </div>
     </div>
   );

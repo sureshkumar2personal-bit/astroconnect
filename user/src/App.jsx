@@ -28,7 +28,6 @@ import Notifications from "./pages/Notifications/Notifications";
 import Perks from "./pages/Perks/Perks";
 import Remedy from "./pages/Remedy/Remedy";
 import AnswerDetail from "./pages/AnswerDetail/AnswerDetail";
-import EditProfile from "./pages/EditProfile/EditProfile";
 import Help from "./pages/Help/Help";
 import InstantList from "./pages/InstantList/InstantList";
 import { InstantProvider } from "./pages/Instant/InstantContext";

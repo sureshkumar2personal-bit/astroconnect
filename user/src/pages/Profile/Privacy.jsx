@@ -1,12 +1,12 @@
 import React from "react";
 import { DATA_LABELS } from "./profileData";
 import { useBlocked, unblock } from "../../data/blockStore";
-import { Group, Row, H, Note, Switch } from "./ui";
+import { Group, Row, H, Note, Switch, ROW_TEXT, MUTED, TEXT, PAD, BTN2, ROW } from "./ui";
 
 // Privacy & Visibility: controls, blocked accounts, data and Kundli consent (D-37). Prototype only.
 export default function Privacy({ s, set, toast, later }) {
   const blocked = useBlocked();
-  const sw = (on, label, desc, fn) => (<div className="pf-row" key={label}><span className="pf-rt"><span className="pf-t">{label}</span>{desc ? <span className="pf-mut">{desc}</span> : null}</span><Switch on={on} label={label} onClick={fn} /></div>);
+  const sw = (on, label, desc, fn) => (<div className={ROW} key={label}><span className={ROW_TEXT}><span className={TEXT}>{label}</span>{desc ? <span className={MUTED}>{desc}</span> : null}</span><Switch on={on} label={label} onClick={fn} /></div>);
   const reqData = () => {
     if (s.dataStatus === 1 || s.dataStatus === 2) return;
     set({ dataStatus: 1 }); toast("Data request submitted");
@@ -21,8 +21,8 @@ export default function Privacy({ s, set, toast, later }) {
         <Row icon="trash" tone="d" label="Blocked accounts" sub={blocked.length + " blocked"} onClick={() => set({ blkOpen: !s.blkOpen })} chev expanded={s.blkOpen} />
         {s.blkOpen ? (
           <div>
-            {blocked.map((b) => (<div className="pf-row" key={b.id}><span className="pf-rt"><span className="pf-t">{b.name}</span><span className="pf-mut">{b.type}</span></span><button className="pf-btn2" onClick={() => { unblock(b.id); toast(b.name + " unblocked"); }}>Unblock</button></div>))}
-            {blocked.length === 0 ? <div className="pf-pad pf-mut">No blocked accounts.</div> : null}
+            {blocked.map((b) => (<div className={ROW} key={b.id}><span className={ROW_TEXT}><span className={TEXT}>{b.name}</span><span className={MUTED}>{b.type}</span></span><button className={BTN2} onClick={() => { unblock(b.id); toast(b.name + " unblocked"); }}>Unblock</button></div>))}
+            {blocked.length === 0 ? <div className={PAD + "flex-col gap-[12px] " + MUTED}>No blocked accounts.</div> : null}
           </div>
         ) : null}
       </Group>
@@ -32,7 +32,7 @@ export default function Privacy({ s, set, toast, later }) {
         {sw(s.analytics, "Usage analytics", "", () => set({ analytics: !s.analytics }))}
         {sw(s.personalised, "Personalised recommendations", "Use your activity to suggest astrologers and content.", () => set({ personalised: !s.personalised }))}
         {sw(s.marketing, "Marketing communications", "", () => set({ marketing: !s.marketing }))}
-        <div className="pf-row"><span className="pf-rt"><span className="pf-t">Download my data</span>{s.dataStatus > 0 ? <span className="pf-mut">{"Status: " + DATA_LABELS[s.dataStatus]}</span> : null}</span><button className="pf-btn2" disabled={s.dataStatus === 1 || s.dataStatus === 2} onClick={reqData}>Request</button></div>
+        <div className={ROW}><span className={ROW_TEXT}><span className={TEXT}>Download my data</span>{s.dataStatus > 0 ? <span className={MUTED}>{"Status: " + DATA_LABELS[s.dataStatus]}</span> : null}</span><button className={BTN2} disabled={s.dataStatus === 1 || s.dataStatus === 2} onClick={reqData}>Request</button></div>
       </Group>
     </>
   );
