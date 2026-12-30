@@ -4,13 +4,34 @@ import { useApp } from "../../context/AppContext";
 import { PACKAGE_MINS, pkgPrice } from "../../data/instantRates";
 import { KIND, inr, rid, toDate, toTime } from "./instantUtils";
 import InstantSession from "./InstantSession";
-import "./Instant.css";
 
 export const WAIT_LIMIT = 3; // at most 3 people on one astrologer's waiting list, Call and Chat together (the active consultation is not counted)
 export const REQUEST_SECONDS = 30; // a fresh request to an available astrologer expires after 30 seconds (same rule as the Session page)
 // People already waiting for each busy astrologer, kept per service (mock data).
 const WAIT_SEED = { 3: { call: 2, chat: 1 }, 14: { call: 1, chat: 1 }, 15: { call: 0, chat: 1 }, 16: { call: 2, chat: 1 }, 17: { call: 1, chat: 0 }, 18: { call: 0, chat: 0 } };
 export const PACKAGES = PACKAGE_MINS;
+
+// Tailwind classes shared by the Instant pages, the list, the history and the call and chat window
+export const PAGE = "page max-w-[1100px] gap-[18px]";
+export const CARD = "card flex min-w-0 flex-col gap-[14px] px-[22px] py-[20px]";
+export const HEADING = "m-0 font-heading text-[24px]/[normal] font-semibold lining-nums";
+export const NOTE_SMALL = "font-text text-[13px]/[normal] font-normal text-subtle normal-nums";
+export const ROW = "flex items-center justify-between gap-[12px]";
+export const LINK = "border-0 bg-transparent text-[15px] font-semibold text-acc underline";
+export const ERROR = "m-0 text-[14px] text-gold";
+export const FIELD = "flex flex-col gap-[6px] text-[14px] text-muted [&>input]:box-border [&>input]:h-[48px] [&>input]:min-h-[48px] [&>em]:text-[13px] [&>em]:text-gold [&>em]:not-italic";
+export const SMALL_BTN = "btn-g min-h-[38px]! px-[14px]! py-0! text-[14px]!";
+export const WHO = "flex flex-wrap items-center gap-[12px] [&>div]:flex [&>div]:min-w-0 [&>div]:flex-1 [&>div]:flex-col [&_small]:text-subtle";
+export const PILL = "rounded-[999px] border border-[rgba(var(--ln),.3)] bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] px-[12px] py-[4px] text-[13px] font-semibold text-em";
+export const INFO = "rounded-[14px] border border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] px-[14px] py-[12px] text-[14px] text-muted [&>b]:text-ink";
+export const FACTS = "m-0 grid [&>div]:flex [&>div]:justify-between [&>div]:gap-[14px] [&>div]:px-0 [&>div]:py-[9px] [&>div]:text-[14.5px] [&>div+div]:border-t [&>div+div]:border-t-[rgba(var(--ln),.15)] [&_dt]:text-muted [&_dd]:m-0 [&_dd]:text-right [&_dd]:font-semibold [&_dd]:[overflow-wrap:anywhere]";
+export const READY = "flex flex-col items-center gap-[8px] text-center [&>h1]:m-0 [&>h1]:font-heading [&>h1]:text-[30px]/[normal] [&>h1]:font-semibold [&>h1]:normal-nums";
+export const OPTIONS = "grid grid-cols-3 gap-[12px] to-860:grid-cols-1";
+export const option = (on) => "relative flex flex-col items-center gap-[2px] rounded-[16px] border px-[8px] py-[16px] text-ink [&>b]:text-[18px] [&_small]:text-[13px] [&_small]:font-normal [&>span]:font-heading [&>span]:text-[24px]/[normal] [&>span]:font-semibold [&>span]:normal-nums [&>span]:text-em [&>em]:text-[12px] [&>em]:text-subtle [&>em]:not-italic " + (on ? "border-acc2 bg-[color-mix(in_srgb,rgb(var(--gl))_20%,var(--glass-base))] shadow-[0_0_0_2px_rgba(154,124,255,.25)]" : "border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,rgb(var(--gl))_8%,var(--glass-base))]");
+export const SCRIM = "fixed inset-0 z-[60] border-0 bg-[rgba(8,5,26,.65)]";
+export const MODAL = "fixed top-[50%] left-[50%] z-[61] flex w-[min(420px,calc(100vw-24px))] flex-col items-center gap-[10px] rounded-[20px] border border-[rgba(var(--ln),.3)] bg-(--surf) p-[26px] text-center text-ink shadow-[0_30px_80px_rgba(0,0,0,.45)] [transform:translate(-50%,-50%)] [&_h3]:m-0 [&_h3]:font-heading [&_h3]:text-[24px]/[normal] [&_h3]:font-semibold [&_h3]:normal-nums [&_p]:m-0 [&_p]:text-muted [&_small]:text-subtle";
+export const MODAL_BUTTONS = "flex flex-wrap justify-center gap-[10px]";
+const TEST_FIELD = "rounded-[8px] border border-[rgba(255,255,255,.3)] bg-[#2a1f66] px-[8px] py-[4px] text-white";
 
 const Ctx = createContext(null);
 export const useInstant = () => useContext(Ctx);
@@ -86,7 +107,7 @@ export function InstantProvider({ children }) {
       const a = astroById(b.astroId), price = priceOf(b.kind, b.mins, b.astroId);
       if (outcome === "fail") { setModal(null); setPayErr({ t: "Payment failed", d: " No money was taken. Your " + KIND[b.kind].name.toLowerCase() + " hasn’t started. Try again or choose another method." }); return; }
       const paid = appRef.current.instantPay(price, KIND[b.kind].label + " · " + b.mins + " min · " + a.name, b.method);
-      const payRef = typeof paid === "string" ? paid : rid("AC-PAY"); // the Wallet's reference, also on the receipt
+      const payRef = typeof paid === "string" ? paid : rid("AC-PAY"); // the Wallet's reference
       if (!paid) { setModal(null); return; }
       setModal(null);
       toast("Payment successful. Connecting you to " + a.name + "…");
@@ -139,10 +160,10 @@ export function InstantProvider({ children }) {
       <InstantSession />
       {modal ? (
         <>
-          <div className="in-scrim" />
-          <div className="in-modal" role="alertdialog" aria-modal="true" aria-label={modal.type === "full" ? "Waiting list full" : "Processing"}>
+          <div className={SCRIM} />
+          <div className={MODAL} role="alertdialog" aria-modal="true" aria-label={modal.type === "full" ? "Waiting list full" : "Processing"}>
             {modal.type === "processing" ? (
-              <><span className="in-spin" aria-hidden="true" /><p>{modal.text}</p><small>Please don’t close this page.</small></>
+              <><span className="size-[36px] animate-[in-spin_1s_linear_infinite] rounded-[50%] border-[3px] border-[rgba(var(--ln),.3)] border-t-acc2" aria-hidden="true" /><p>{modal.text}</p><small>Please don’t close this page.</small></>
             ) : (
               <>
                 <h3>That waiting list just filled</h3>
@@ -154,10 +175,10 @@ export function InstantProvider({ children }) {
         </>
       ) : null}
       {dev ? (
-        <div className="in-dev" role="group" aria-label="Test controls">
+        <div className="fixed bottom-[12px] left-[12px] z-[70] flex flex-wrap items-center gap-[10px] rounded-[12px] border border-[rgba(255,255,255,.25)] bg-[#1a1240] px-[12px] py-[8px] text-[13px] text-white" role="group" aria-label="Test controls">
           <b>Test controls</b>
-          <label>Next payment<select value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="success">Success</option><option value="fail">Failure</option></select></label>
-          {wait ? <button onClick={qAdvance}>Move queue forward</button> : null}
+          <label>Next payment<select className={TEST_FIELD} value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="success">Success</option><option value="fail">Failure</option></select></label>
+          {wait ? <button className={TEST_FIELD} onClick={qAdvance}>Move queue forward</button> : null}
           <span>{inr(app.walletNow)}</span>
         </div>
       ) : null}

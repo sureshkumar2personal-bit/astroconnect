@@ -8,7 +8,6 @@ import NotifDropdown from "./components/NotifDropdown/NotifDropdown";
 import TopUpModal from "./components/TopUpModal/TopUpModal";
 import Dialog from "./components/Dialog/Dialog";
 import Toast from "./components/Toast/Toast";
-import ReceiptWindow from "./components/ReceiptPrinter/ReceiptWindow";
 
 import Home from "./pages/Home/Home";
 import Explore from "./pages/Explore/Explore";
@@ -18,7 +17,6 @@ import Services from "./pages/Services/Services";
 import TextQuestion from "./pages/TextQuestion/TextQuestion";
 import Activity from "./pages/Activity/Activity";
 import Wallet from "./pages/Wallet/Wallet";
-import Receipts from "./pages/Receipts/Receipts";
 import Profile from "./pages/Profile/Profile";
 import Appointment from "./pages/Appointment/Appointment";
 import Live from "./pages/Live/Live";
@@ -30,7 +28,6 @@ import Notifications from "./pages/Notifications/Notifications";
 import Perks from "./pages/Perks/Perks";
 import Remedy from "./pages/Remedy/Remedy";
 import AnswerDetail from "./pages/AnswerDetail/AnswerDetail";
-import EditProfile from "./pages/EditProfile/EditProfile";
 import Help from "./pages/Help/Help";
 import InstantList from "./pages/InstantList/InstantList";
 import { InstantProvider } from "./pages/Instant/InstantContext";
@@ -75,8 +72,7 @@ function Shell() {
             <Route path="/text/:tab" element={<TextQuestion />} />
             <Route path="/activity" element={<Activity />} />
             <Route path="/wallet" element={<Wallet />} />
-            <Route path="/wallet/receipts" element={<Receipts />} />
-            <Route path="/wallet/receipts/:svc" element={<Receipts />} />
+            <Route path="/wallet/*" element={<Navigate to="/wallet" replace />} />
             <Route path="/profile/*" element={<Profile />} />
             <Route path="/appt" element={<Appointment />} />
             <Route path="/appt/:tab" element={<Appointment />} />
@@ -101,7 +97,6 @@ function Shell() {
       <TopUpModal />
       <Dialog />
       <Toast />
-      <ReceiptWindow />
     </div>
   );
 }

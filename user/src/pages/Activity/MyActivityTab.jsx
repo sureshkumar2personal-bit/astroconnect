@@ -5,6 +5,14 @@ import { usePerkStore } from "../../data/perkStore";
 import { useInstantReviews } from "../Instant/instantHistoryData";
 import { TABS, STATUS, EMPTY, EMPTY_ACT, SEARCH_PH, buildFeed, istKey, dayDiff, weekStartKey, fShort, fTime } from "./activityData";
 import { Svg, KI, Ic, Pager, groupByDay, PAGE } from "./activityUi";
+import { SEARCH, FIELD, HIDDEN, LINK, DAY_TITLE, FEED, ROW, TIME, CHEVRON, CHEVRON_OPEN, SUMMARY, SUM_LIST, SUM_LABEL, SUM_VALUE, EMPTY_BOX, EMPTY_ICON, EMPTY_TEXT, BTN_GHOST, KIND, KIND_COLOR, BTN_PRIMARY } from "./activityUi";
+
+const CHIP = "inline-flex min-h-[40px] flex-none cursor-pointer items-center gap-[8px] rounded-[999px] border px-[14px] py-0 text-[13px] font-medium ";
+const CHIP_OFF = "border-[rgba(var(--ln),.35)] bg-[color-mix(in_srgb,rgb(var(--gl))_8%,var(--glass-base))] text-em";
+const CHIP_ON = "border-acc2 bg-[#5a3cc0] text-white";
+const COUNT = "inline-block min-w-[22px] rounded-[999px] px-[8px] py-0 text-center text-[12px] font-semibold ";
+const COUNT_OFF = "bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] text-gold";
+const COUNT_ON = "bg-[#f6c244] text-[#26175c]";
 
 // My Activity: the user's service history. Short rows with a quick summary; the summary links to the page that owns the details.
 // Nothing here performs a service action, and it is independent of notification read/unread state.
@@ -54,20 +62,20 @@ export default function MyActivityTab() {
   const row = (r) => {
     const open = openId === r.id;
     return (
-      <div key={r.id} className={"ax-nrow" + (open ? " open" : "")}>
-        <button className="ax-nhead" aria-expanded={open} onClick={() => setOpenId(open ? "" : r.id)}>
-          <span className={"ax-ki ax-" + r.type} aria-hidden="true"><Svg size={14} w={2.2} d={KI[r.type]} /></span>
-          <span className="ax-ntext">{r.text}</span>
-          <span className="ax-ntime">{when(r)}</span>
-          <span className="ax-nchev" aria-hidden="true">{Ic.chev}</span>
+      <div key={r.id}>
+        <button className={ROW} aria-expanded={open} onClick={() => setOpenId(open ? "" : r.id)}>
+          <span className={KIND + KIND_COLOR[r.type]} aria-hidden="true"><Svg size={14} w={2.2} d={KI[r.type]} /></span>
+          <span className="min-w-0 flex-1 text-[14px]/[1.35] [overflow-wrap:anywhere]">{r.text}</span>
+          <span className={TIME}>{when(r)}</span>
+          <span className={CHEVRON + (open ? CHEVRON_OPEN : "")} aria-hidden="true">{Ic.chev}</span>
         </button>
         {open ? (
-          <button className="ax-sum" onClick={() => go(r)} aria-label={"Open " + r.text}>
-            <dl>
-              {r.sum.map((x) => (<div key={x[0]}><dt>{x[0]}</dt><dd>{x[1]}</dd></div>))}
-              {r.prog ? (<div className="ax-span2"><span className="ax-bar" role="img" aria-label={r.prog.text}><span style={{ width: r.prog.pct + "%" }} /></span></div>) : null}
+          <button className={SUMMARY} onClick={() => go(r)} aria-label={"Open " + r.text}>
+            <dl className={SUM_LIST}>
+              {r.sum.map((x) => (<div key={x[0]}><dt className={SUM_LABEL}>{x[0]}</dt><dd className={SUM_VALUE}>{x[1]}</dd></div>))}
+              {r.prog ? (<div className="col-[1/-1]"><span className="mt-[4px] h-[8px] overflow-hidden rounded-[999px] bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))]" role="img" aria-label={r.prog.text}><span className="block h-full rounded-[999px] bg-[#f6c244]" style={{ width: r.prog.pct + "%" }} /></span></div>) : null}
             </dl>
-            <span className="ax-go" aria-hidden="true">{Ic.chev}</span>
+            <span className="flex-none text-acc" aria-hidden="true">{Ic.chev}</span>
           </button>
         ) : null}
       </div>
@@ -76,15 +84,15 @@ export default function MyActivityTab() {
 
   return (
     <div>
-      <div className="ax-filterbar">
-        <label className="ax-search">{Ic.search}<span className="ax-vh">Search activity</span><input type="search" placeholder={SEARCH_PH[tab]} value={q} onChange={change(setQ)} /></label>
-        <label className="ax-fld">Date
+      <div className="mb-[10px] flex flex-wrap items-end gap-[10px]">
+        <label className={SEARCH}>{Ic.search}<span className={HIDDEN}>Search activity</span><input type="search" placeholder={SEARCH_PH[tab]} value={q} onChange={change(setQ)} /></label>
+        <label className={FIELD}>Date
           <select value={range} onChange={change(setRange)}>
             <option value="any">All dates</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range…</option>
           </select>
         </label>
         {tab === "all" ? (
-          <label className="ax-fld">Activity type
+          <label className={FIELD}>Activity type
             <select value={typeF} onChange={change(setTypeF)}>
               <option value="all">All types</option>{TABS.slice(1).map((t) => (<option key={t.key} value={t.key}>{t.label}</option>))}
             </select>
@@ -92,22 +100,22 @@ export default function MyActivityTab() {
         ) : null}
       </div>
       {range === "custom" ? (
-        <div className="ax-custom">
-          <label className="ax-fld">From<input type="date" max={today} value={from} onChange={change(setFrom)} /></label>
-          <label className="ax-fld">To<input type="date" max={today} value={to} onChange={change(setTo)} /></label>
+        <div className="mb-[10px] flex flex-wrap gap-[10px]">
+          <label className={FIELD}>From<input type="date" max={today} value={from} onChange={change(setFrom)} /></label>
+          <label className={FIELD}>To<input type="date" max={today} value={to} onChange={change(setTo)} /></label>
         </div>
       ) : null}
       {chips.length ? (
-        <div className="ax-chips" role="group" aria-label={STATUS[tab].label}>
-          {chips.map((f) => (<button key={f.val} className="ax-chip" aria-pressed={curStatus === f.val} onClick={() => { setStatusBy((s) => ({ ...s, [tab]: f.val })); resetPage(); }}>{f.label}<span className="ax-cnt">{f.count}</span></button>))}
+        <div className="mb-[6px] flex gap-[8px] overflow-x-auto px-[2px] pt-[2px] pb-[4px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={STATUS[tab].label}>
+          {chips.map((f) => (<button key={f.val} className={CHIP + (curStatus === f.val ? CHIP_ON : CHIP_OFF)} aria-pressed={curStatus === f.val} onClick={() => { setStatusBy((s) => ({ ...s, [tab]: f.val })); resetPage(); }}>{f.label}<span className={COUNT + (curStatus === f.val ? COUNT_ON : COUNT_OFF)}>{f.count}</span></button>))}
         </div>
       ) : null}
-      <div className="ax-resline"><span className="ax-muted ax-sm" role="status">{list.length + (list.length === 1 ? " record" : " records") + " · newest first"}</span>{anyFilter ? <button className="ax-linkbtn" onClick={clearAll}>Clear filters</button> : null}</div>
-      {sections.map((sec) => (<section key={sec.title} aria-label={sec.title}><h2 className="ax-sec-title">{sec.title}</h2><div className="ax-feed">{sec.items.map(row)}</div></section>))}
+      <div className="mb-[4px] flex min-h-[44px] items-center justify-between gap-[8px]"><span className="text-[13px] text-muted" role="status">{list.length + (list.length === 1 ? " record" : " records") + " · newest first"}</span>{anyFilter ? <button className={LINK + " min-h-[44px]"} onClick={clearAll}>Clear filters</button> : null}</div>
+      {sections.map((sec) => (<section key={sec.title} aria-label={sec.title}><h2 className={DAY_TITLE}>{sec.title}</h2><div className={FEED}>{sec.items.map(row)}</div></section>))}
       {list.length === 0 ? (
-        <div className="ax-empty"><span className="ax-eicon">{Ic.star}</span><p>{emptyIsFilter ? "No activity matches your search or filters." : EMPTY[tab]}</p>
-          {emptyIsFilter ? <button className="ax-btn ax-btn-ghost" onClick={clearAll}>Clear filters</button> : null}
-          {!emptyIsFilter && ea ? <button className="ax-btn ax-btn-primary" onClick={() => navigate(ea.to)}>{ea.label}</button> : null}
+        <div className={EMPTY_BOX}><span className={EMPTY_ICON}>{Ic.star}</span><p className={EMPTY_TEXT}>{emptyIsFilter ? "No activity matches your search or filters." : EMPTY[tab]}</p>
+          {emptyIsFilter ? <button className={BTN_GHOST} onClick={clearAll}>Clear filters</button> : null}
+          {!emptyIsFilter && ea ? <button className={BTN_PRIMARY} onClick={() => navigate(ea.to)}>{ea.label}</button> : null}
         </div>
       ) : null}
       <Pager page={page} pages={pages} total={list.length} word="records" setPage={setPage} />

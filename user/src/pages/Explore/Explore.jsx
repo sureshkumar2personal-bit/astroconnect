@@ -8,8 +8,18 @@ import ExploreSearch from "./ExploreSearch";
 import { useInstant } from "../Instant/InstantContext";
 import { rateOf, offersService } from "../../data/instantRates";
 import { OFFERS } from "../Perks/perksData";
-import "./Explore.css";
 import BackButton from "../../components/BackButton/BackButton";
+
+// Tailwind classes used in more than one place. XP_PAGE is also the page style of the Instant Call & Chat list.
+export const XP_PAGE = "page max-w-[1200px] gap-[36px] [&_h1]:m-0 [&_h1]:font-heading [&_h1]:lining-nums [&_h2]:m-0 [&_h2]:font-heading [&_h2]:lining-nums [&_h3]:m-0 [&_h3]:font-heading [&_h3]:lining-nums";
+const SMALL = "text-[14px] text-subtle";
+const LINE = "text-[13.5px] text-muted";
+const TAG = "box-border max-w-[62%] flex-none truncate rounded-[999px] border border-solid px-[10px] py-[2px] text-[12.5px] last:min-w-[36px] last:flex-[0_1_auto] ";
+const TAG_HIT = "border-[#5a3cc0] bg-[#5a3cc0] font-semibold text-white", TAG_OWN = "border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,rgb(var(--gl))_12%,var(--glass-base))] text-em";
+const CTA = "btn-p flex min-h-[46px] w-full min-w-0 flex-[1_1_0] flex-col items-center justify-center rounded-[12px] pt-[4px] pb-[4px] leading-[1.15] whitespace-nowrap [&_small]:text-[11px] [&_small]:font-semibold";
+const CTA_OFF = " cursor-not-allowed opacity-50 [transform:none]!";
+const OPT = "inline-flex min-h-[36px] items-center gap-[6px] rounded-[999px] border border-solid px-[12px] py-0 text-[14px] [&_span]:text-[12px] ";
+const OPT_ON = "border-acc2 bg-[#5a3cc0] text-white [&_span]:text-[rgba(255,255,255,.8)]", OPT_OFF = "border-[rgba(var(--ln),.3)] bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] text-em [&_span]:text-subtle";
 
 function Icon({ d, size = 16, fill }) {
   return (
@@ -77,28 +87,28 @@ export function ExCard({ a, mode, hits = [] }) {
   // Each button shows its own price per minute; it is greyed out when the astrologer is busy or does not take the service. Offline: no buttons, so the prices are text.
   const kinds = ["call", "chat"].filter((k) => !mode || k === mode).map((k) => ({ k, takes: offersService(a.id, k), name: k === "call" ? "Call" : "Chat", price: "₹" + rateOf(a.id, k) + "/min" }));
   return (
-    <article className="card ic-card" aria-label={a.name}>
+    <article className="card relative flex min-w-0 flex-col gap-[10px] p-[16px]" aria-label={a.name}>
       <AstroRibbons tier={a.sub ? a.planText.split(" ")[0] : ""} following={a.fol} />
-      <div className="ic-top">
-        <button className="ic-who" onClick={a.open} aria-label={"Open " + a.name + " profile, " + a.avail}>
-          <span className="ic-ph"><AstroAvatar id={a.id} size={60} name={a.name} status={a.avail} /></span>
-          <span className="ic-id">
-            <span className="ic-line"><h3 title={a.name}>{a.name}</h3>{a.isNew ? <i className="ic-new" role="img" aria-label="New astrologer" title="New astrologer">N</i> : null}</span>
-            <span className="ic-spec">{a.specLabel}</span>
-            <span className="ic-tags">{tags.map(([t, hit]) => (<span key={t} title={t} className={hit ? "hit" : undefined}>{t}</span>))}</span>
-            <span className="ic-spec">{a.langList.join(", ")}</span>
-            <span className="ic-spec">{a.yearsN + " yrs exp"}</span>
-            <span className="ic-stats"><span><b><Icon d={IC.star} size={14} fill />{a.ratingAvg}</b>{" (" + a.ratingN + ")"}</span><span>{a.followers.replace(" Followers", " followers")}</span></span>
+      <div className="flex items-start gap-[12px] [&_.sa-bm]:mr-[-6px] [&_.sa-bm]:mb-[-8px] [&_.sa-bm]:self-end">
+        <button className="flex min-w-0 flex-1 cursor-pointer items-start gap-[12px] border-0 bg-transparent p-0 text-left text-inherit [font:inherit]" onClick={a.open} aria-label={"Open " + a.name + " profile, " + a.avail}>
+          <span className="block flex-none"><AstroAvatar id={a.id} size={60} name={a.name} status={a.avail} /></span>
+          <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <span className="flex min-w-0 items-center gap-[8px]"><h3 className="min-w-0 truncate text-[19px]/[normal] font-semibold" title={a.name}>{a.name}</h3>{a.isNew ? <i className="box-border grid h-[20px] w-[20px] flex-none place-items-center rounded-[50%] border border-solid border-transparent bg-[color-mix(in_srgb,rgb(var(--gd))_20%,var(--glass-base))] p-0 font-text text-[11px]/[1] font-bold text-gold not-italic" role="img" aria-label="New astrologer" title="New astrologer">N</i> : null}</span>
+            <span className={LINE}>{a.specLabel}</span>
+            <span className="my-[2px] flex gap-x-[6px] gap-y-[4px] overflow-hidden">{tags.map(([t, hit]) => (<span key={t} title={t} className={TAG + (hit ? TAG_HIT : TAG_OWN)}>{t}</span>))}</span>
+            <span className={LINE}>{a.langList.join(", ")}</span>
+            <span className={LINE}>{a.yearsN + " yrs exp"}</span>
+            <span className="flex flex-wrap gap-[12px] text-[13px] text-muted [&_b]:inline-flex [&_b]:items-center [&_b]:gap-[3px] [&_b]:text-ink [&_svg]:text-gold"><span><b><Icon d={IC.star} size={14} fill />{a.ratingAvg}</b>{" (" + a.ratingN + ")"}</span><span>{a.followers.replace(" Followers", " followers")}</span></span>
           </span>
         </button>
         <SaveAstroButton id={a.id} name={a.name} />
       </div>
       {a.canContact ? (
-        <div className="ic-ctas">
-          {kinds.map((s) => (<button key={s.k} className={"btn-p ic-cta" + (s.takes && !busy ? "" : " ic-off")} disabled={!s.takes || busy} onClick={() => inst.begin(a, s.k)} aria-label={(s.k === "call" ? "Call " : "Chat with ") + a.name + ", " + (s.takes ? s.price + (busy ? ", busy" : "") : "not available")}>{s.name + (s.takes ? " " + s.price : "")}{!s.takes ? <small>Not available</small> : busy ? <small>Busy</small> : null}</button>))}
+        <div className="mt-auto flex gap-[8px]">
+          {kinds.map((s) => (<button key={s.k} className={CTA + (s.takes && !busy ? "" : CTA_OFF)} disabled={!s.takes || busy} onClick={() => inst.begin(a, s.k)} aria-label={(s.k === "call" ? "Call " : "Chat with ") + a.name + ", " + (s.takes ? s.price + (busy ? ", busy" : "") : "not available")}>{s.name + (s.takes ? " " + s.price : "")}{!s.takes ? <small>Not available</small> : busy ? <small>Busy</small> : null}</button>))}
         </div>
       ) : (
-        <div className="ic-price">{kinds.map((s) => s.name + " " + (s.takes ? s.price : "–")).join(" · ")}</div>
+        <div className="mt-auto border-t border-t-[rgba(var(--ln),.18)] pt-[10px] text-[15px] font-semibold">{kinds.map((s) => s.name + " " + (s.takes ? s.price : "–")).join(" · ")}</div>
       )}
     </article>
   );
@@ -106,13 +116,13 @@ export function ExCard({ a, mode, hits = [] }) {
 
 function Block({ id, title, count, onFind, children, empty, loadMore, shown }) {
   return (
-    <section className="xp-block" id={id} aria-label={title}>
-      <div className="xp-bhead">
-        <div className="xp-btitle"><div className="xp-hrow"><h1>{title}</h1><button type="button" className="xp-find" onClick={onFind} title="Search" aria-label="Search astrologers" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d={IC.search} /></svg></button></div>{count ? <span className="xp-count">{count}</span> : null}</div>
+    <section className="scroll-mt-[100px]" id={id} aria-label={title}>
+      <div className="mb-[14px] flex flex-wrap items-end justify-between gap-x-[20px] gap-y-[12px]">
+        <div className="flex flex-wrap items-center gap-[12px]"><div className="flex min-w-0 items-center gap-[12px]"><h1 className="text-[30px] font-semibold to-480:text-[25px]">{title}</h1><button type="button" className="ml-[4px] grid h-[44px] w-[44px] flex-none cursor-pointer place-items-center rounded-[50%] border-0 bg-transparent bg-[linear-gradient(90deg,var(--cta1),var(--cta2))] p-0 text-(--ctaink) shadow-[0_4px_12px_rgba(20,10,60,.28)] [transition:filter_.2s,transform_.15s] focus-visible:outline-offset-[3px] active:[transform:scale(.95)] [&:hover]:brightness-[1.12] [&_svg]:h-[21px] [&_svg]:w-[21px]" onClick={onFind} title="Search" aria-label="Search astrologers" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d={IC.search} /></svg></button></div>{count ? <span className={SMALL}>{count}</span> : null}</div>
       </div>
-      {empty ? <div className="card xp-empty"><p className="xp-et">{empty[0]}</p><p>{empty[1]}</p>{empty[2]}</div> : children}
+      {empty ? <div className="card flex flex-col items-center gap-[8px] px-[20px] py-[28px] text-center"><p className="m-0 font-heading text-[22px]/[normal] font-semibold text-ink normal-nums">{empty[0]}</p><p className="m-0 text-muted">{empty[1]}</p>{empty[2]}</div> : children}
       {loadMore}
-      {shown ? <p className="xp-shown">{shown}</p> : null}
+      {shown ? <p className={SMALL + " mx-0 mt-[14px] mb-0 text-center"}>{shown}</p> : null}
     </section>
   );
 }
@@ -128,22 +138,22 @@ export function FiltersDrawer({ cards, draft, setDraft, onClose, onApply, groups
   };
   return (
     <>
-      <button className="xp-scrim" tabIndex={-1} aria-label="Close filters" onClick={onClose} />
-      <aside className="xp-drawer" role="dialog" aria-modal="true" aria-label="Filters">
-        <div className="xp-dhead">
-          <div><h2>Filters</h2><p>{nSel(draft) ? nSel(draft) + " selected" : "No filters selected"}</p></div>
+      <button className="fixed inset-0 z-40 border-0 bg-[rgba(8,5,26,.6)]" tabIndex={-1} aria-label="Close filters" onClick={onClose} />
+      <aside className="fixed top-0 right-0 bottom-0 z-41 flex w-[min(440px,100%)] flex-col border-l border-l-[rgba(var(--ln),.3)] bg-(--surf) text-ink shadow-[-20px_0_50px_rgba(0,0,0,.35)]" role="dialog" aria-modal="true" aria-label="Filters">
+        <div className="flex items-start justify-between gap-[12px] px-[22px] pt-[20px] pb-[12px]">
+          <div><h2 className="text-[28px] font-semibold">Filters</h2><p className={SMALL + " mx-0 mt-[2px] mb-0"}>{nSel(draft) ? nSel(draft) + " selected" : "No filters selected"}</p></div>
           <button className="ico" onClick={onClose} aria-label="Close filters"><Icon d={IC.close} /></button>
         </div>
-        <div className="xp-dbody">
+        <div className="flex flex-1 flex-col gap-[20px] overflow-y-auto px-[22px] pt-0 pb-[16px]">
           {groups.map((g) => (
-            <div key={g.key} role="group" aria-label={g.title} className="xp-group">
-              <div className="xp-ghead"><h3>{g.title}</h3>{draft[g.key].length ? <span>{g.single ? draft[g.key][0] : draft[g.key].length + " selected"}</span> : null}</div>
-              <div className="xp-opts">
+            <div key={g.key} role="group" aria-label={g.title}>
+              <div className="mb-[8px] flex items-baseline justify-between"><h3 className="text-[20px] font-semibold">{g.title}</h3>{draft[g.key].length ? <span className="text-[13px] text-acc">{g.single ? draft[g.key][0] : draft[g.key].length + " selected"}</span> : null}</div>
+              <div className="flex flex-wrap gap-[8px]">
                 {g.opts.map((o) => {
                   const on = draft[g.key].indexOf(o) > -1;
                   const count = cards.filter((a) => matchF(a, { ...EMPTY_F(), [g.key]: [o] })).length;
                   return (
-                    <button key={o} className={"xp-opt" + (on ? " on" : "")} aria-pressed={on} onClick={() => toggle(g, o)}>
+                    <button key={o} className={OPT + (on ? OPT_ON : OPT_OFF)} aria-pressed={on} onClick={() => toggle(g, o)}>
                       {on ? <Icon d={IC.check} size={13} /> : null}{o}<span>{count}</span>
                     </button>
                   );
@@ -152,7 +162,7 @@ export function FiltersDrawer({ cards, draft, setDraft, onClose, onApply, groups
             </div>
           ))}
         </div>
-        <div className="xp-dfoot">
+        <div className="flex justify-between gap-[10px] border-t border-t-[rgba(var(--ln),.2)] px-[22px] py-[14px]">
           <button className="btn-g" onClick={() => setDraft(EMPTY_F())}>Clear all</button>
           <button className="btn-p" onClick={onApply}>{"Show " + total + " astrologer" + (total === 1 ? "" : "s")}</button>
         </div>
@@ -188,7 +198,7 @@ function Explore() {
 
   // What this astrologer matched: the category, then the specialization and topics chosen in Filters.
   const hitsOf = (a) => [...new Set([].concat(catObj ? catObj[0] : [], filters.spec.filter((x) => x === a.specLabel), filters.topic.filter((x) => a.topics.indexOf(x) > -1)))];
-  const grid = (list) => (<div className="xp-grid">{list.map((a) => (<ExCard key={a.id} a={a} hits={hitsOf(a)} />))}</div>);
+  const grid = (list) => (<div className="grid grid-cols-3 gap-[16px] to-1024:grid-cols-2 to-640:grid-cols-1">{list.map((a) => (<ExCard key={a.id} a={a} hits={hitsOf(a)} />))}</div>);
 
   const chips = [];
   if (q.trim()) chips.push(["q", "Search: " + q.trim(), () => app.onQ({ target: { value: "" } })]);
@@ -197,13 +207,13 @@ function Explore() {
   X_GROUPS.slice(1).forEach((g) => filters[g.key].forEach((o) => chips.push([g.key + o, CHIP[o] || o, () => setFilters({ ...filters, [g.key]: filters[g.key].filter((x) => x !== o) })])));
   const clearAll = () => { app.onQ({ target: { value: "" } }); setCat(null); setFilters(EMPTY_F()); setSort(SORTS[0]); setMore(0); };
   const chipRow = chips.length ? (
-    <div className="xp-chips">
-      {chips.map((c) => (<button key={c[0]} className="xp-chip" onClick={c[2]} aria-label={"Remove " + c[1]}>{c[1]}<Icon d={IC.close} size={12} /></button>))}
-      <button className="xp-clear" onClick={clearAll}>Clear all</button>
+    <div className="mb-[14px] flex flex-wrap gap-[8px]">
+      {chips.map((c) => (<button key={c[0]} className="inline-flex min-h-[34px] items-center gap-[6px] rounded-[999px] border border-solid border-[rgba(var(--ln),.3)] bg-[color-mix(in_srgb,rgb(var(--gl))_14%,var(--glass-base))] px-[12px] py-[4px] text-[14px] text-em" onClick={c[2]} aria-label={"Remove " + c[1]}>{c[1]}<Icon d={IC.close} size={12} /></button>))}
+      <button className="border-0 bg-transparent text-[14px] font-semibold text-acc underline" onClick={clearAll}>Clear all</button>
     </div>
   ) : null;
   const loadMore = (list) => (list.length > lim ? (
-    <div className="xp-loadmore"><p>{"Showing " + lim + " of " + list.length + " astrologers"}</p><button className="btn-g" onClick={() => setMore(more + 1)}>Load more astrologers</button></div>
+    <div className="mt-[18px] flex flex-col items-center gap-[10px]"><p className={SMALL + " m-0 text-center"}>{"Showing " + lim + " of " + list.length + " astrologers"}</p><button className="btn-g" onClick={() => setMore(more + 1)}>Load more astrologers</button></div>
   ) : null);
   // Suggestions in the search window. Languages nobody speaks are left out.
   const langs = GROUPS.find((g) => g.key === "lang").opts.filter((l) => cards.some((a) => a.langList.indexOf(l) > -1));
@@ -226,7 +236,7 @@ function Explore() {
   };
 
   return (
-    <div className="explore-page page xp-page">
+    <div className={XP_PAGE}>
       <BackButton fallback="/" />
       {active ? (
         <Block id="results" title={catObj ? catObj[0] : "Search results"} count={results.length + " astrologer" + (results.length === 1 ? "" : "s")} onFind={() => setFind(true)}

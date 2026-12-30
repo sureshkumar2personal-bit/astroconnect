@@ -4,6 +4,9 @@ import { useApp } from "../../context/AppContext";
 import { CATS, istKey } from "../../data/notifications";
 import { dayDiff, weekStartKey, fShort, fTime } from "./activityData";
 import { Svg, KI, Ic, Pager, groupByDay, PAGE } from "./activityUi";
+import { SEARCH, FIELD, HIDDEN, LINK, DAY_TITLE, FEED, ROW, TIME, CHEVRON, CHEVRON_OPEN, SUMMARY, SUM_LIST, SUM_LABEL, SUM_VALUE, EMPTY_BOX, EMPTY_ICON, EMPTY_TEXT, BTN_GHOST, KIND, KIND_COLOR } from "./activityUi";
+
+const PRIORITY = { critical: "bg-[rgba(240,120,120,.2)] text-red", important: "bg-[rgba(var(--gd),.22)] text-gold" };
 
 const ICON = { Appointments: "appointment", Questions: "question", Calls: "call", Chats: "chat", "Wallet / Payments": "wallet", Subscriptions: "subscription", Remedies: "remedy", Security: "security", General: "general" };
 const STATUS = [["all", "All"], ["unread", "Unread"], ["read", "Read"]];
@@ -45,21 +48,21 @@ export default function NotificationsTab() {
   const row = (n) => {
     const open = openId === n.id;
     return (
-      <div key={n.id} className={"ax-nrow nf" + (open ? " open" : "") + (n.read ? "" : " unread")}>
-        <button className="ax-nhead" aria-expanded={open} onClick={() => toggle(n)}>
-          <span className={"ax-dotu" + (n.read ? "" : " on")} role="img" aria-label={n.read ? "Read" : "Unread"} />
-          <span className={"ax-ki ax-" + ICON[n.cat]} aria-hidden="true"><Svg size={14} w={2.2} d={KI[ICON[n.cat]]} /></span>
-          <span className="ax-nbody"><span className="ax-ntitle">{n.title}{n.pri !== "Normal" ? <i className={"ax-pri " + n.pri.toLowerCase()}>{n.pri}</i> : null}</span><span className="ax-nmsg">{n.text}</span></span>
-          <span className="ax-ntime">{when(n)}</span>
-          <span className="ax-nchev" aria-hidden="true">{Ic.chev}</span>
+      <div key={n.id} className={n.read ? undefined : "bg-[color-mix(in_srgb,rgb(var(--gd))_8%,transparent)]"}>
+        <button className={ROW + " to-720:flex-wrap to-720:items-start to-720:gap-y-0"} aria-expanded={open} onClick={() => toggle(n)}>
+          <span className={"size-[8px] flex-none rounded-[50%] to-720:mt-[3px] " + (n.read ? "bg-transparent" : "bg-[#f6c244]")} role="img" aria-label={n.read ? "Read" : "Unread"} />
+          <span className={KIND + KIND_COLOR[ICON[n.cat]] + " to-720:mt-[3px]"} aria-hidden="true"><Svg size={14} w={2.2} d={KI[ICON[n.cat]]} /></span>
+          <span className="flex min-w-0 flex-1 flex-col gap-[1px]"><span className={"flex flex-wrap items-center gap-[8px] text-[14px] " + (n.read ? "font-medium" : "font-semibold")}>{n.title}{n.pri !== "Normal" ? <i className={"rounded-[999px] px-[8px] py-[1px] text-[11px] font-bold not-italic " + PRIORITY[n.pri.toLowerCase()]}>{n.pri}</i> : null}</span><span className="line-clamp-1 text-[13px] text-muted [overflow-wrap:anywhere] to-720:line-clamp-2">{n.text}</span></span>
+          <span className={TIME + " to-720:order-9 to-720:mt-[2px] to-720:flex-[1_0_100%] to-720:pl-[50px]"}>{when(n)}</span>
+          <span className={CHEVRON + " to-720:mt-[3px]" + (open ? CHEVRON_OPEN : "")} aria-hidden="true">{Ic.chev}</span>
         </button>
         {open ? (
           <>
-            <button className="ax-sum" onClick={() => go(n)} aria-label={"Open " + n.title}>
-              <dl>{n.sum.map((x) => (<div key={x[0]}><dt>{x[0]}</dt><dd>{x[1]}</dd></div>))}</dl>
-              <span className="ax-go" aria-hidden="true">{Ic.chev}</span>
+            <button className={SUMMARY} onClick={() => go(n)} aria-label={"Open " + n.title}>
+              <dl className={SUM_LIST}>{n.sum.map((x) => (<div key={x[0]}><dt className={SUM_LABEL}>{x[0]}</dt><dd className={SUM_VALUE}>{x[1]}</dd></div>))}</dl>
+              <span className="flex-none text-acc" aria-hidden="true">{Ic.chev}</span>
             </button>
-            <div className="ax-nfoot"><button className="ax-linkbtn" onClick={() => app.nfSetRead([n.id], !n.read)}>{n.read ? "Mark as unread" : "Mark as read"}</button></div>
+            <div className="pt-0 pr-[14px] pb-[8px] pl-[56px] to-720:pl-[14px]"><button className={LINK + " min-h-[36px]"} onClick={() => app.nfSetRead([n.id], !n.read)}>{n.read ? "Mark as unread" : "Mark as read"}</button></div>
           </>
         ) : null}
       </div>
@@ -68,30 +71,30 @@ export default function NotificationsTab() {
 
   return (
     <div>
-      <div className="ax-filterbar">
-        <label className="ax-search">{Ic.search}<span className="ax-vh">Search notifications</span><input type="search" placeholder="Search notifications…" value={q} onChange={change(setQ)} /></label>
-        <label className="ax-fld">Category
+      <div className="mb-[10px] flex flex-wrap items-end gap-[10px]">
+        <label className={SEARCH}>{Ic.search}<span className={HIDDEN}>Search notifications</span><input type="search" placeholder="Search notifications…" value={q} onChange={change(setQ)} /></label>
+        <label className={FIELD}>Category
           <select value={cat} onChange={change(setCat)}>
             <option value="all">{"All categories (" + pre.length + ")"}</option>
             {CATS.map((c) => (<option key={c} value={c}>{c + " (" + pre.filter((n) => n.cat === c).length + ")"}</option>))}
           </select>
         </label>
-        <label className="ax-fld">Date
+        <label className={FIELD}>Date
           <select value={range} onChange={change(setRange)}>
             <option value="any">All dates</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range…</option>
           </select>
         </label>
       </div>
       {range === "custom" ? (
-        <div className="ax-custom">
-          <label className="ax-fld">From<input type="date" max={today} value={from} onChange={change(setFrom)} /></label>
-          <label className="ax-fld">To<input type="date" max={today} value={to} onChange={change(setTo)} /></label>
+        <div className="mb-[10px] flex flex-wrap gap-[10px]">
+          <label className={FIELD}>From<input type="date" max={today} value={from} onChange={change(setFrom)} /></label>
+          <label className={FIELD}>To<input type="date" max={today} value={to} onChange={change(setTo)} /></label>
         </div>
       ) : null}
-      <div className="ax-resline"><span className="ax-muted ax-sm" role="status">{list.length + (list.length === 1 ? " notification" : " notifications") + " · newest first"}</span>{anyFilter ? <button className="ax-linkbtn" onClick={clear}>Clear filters</button> : null}</div>
-      {sections.map((sec) => (<section key={sec.title} aria-label={sec.title}><h2 className="ax-sec-title">{sec.title}</h2><div className="ax-feed">{sec.items.map(row)}</div></section>))}
+      <div className="mb-[4px] flex min-h-[44px] items-center justify-between gap-[8px]"><span className="text-[13px] text-muted" role="status">{list.length + (list.length === 1 ? " notification" : " notifications") + " · newest first"}</span>{anyFilter ? <button className={LINK + " min-h-[44px]"} onClick={clear}>Clear filters</button> : null}</div>
+      {sections.map((sec) => (<section key={sec.title} aria-label={sec.title}><h2 className={DAY_TITLE}>{sec.title}</h2><div className={FEED}>{sec.items.map(row)}</div></section>))}
       {list.length === 0 ? (
-        <div className="ax-empty"><span className="ax-eicon">{Ic.star}</span><p>{all.length ? "No notifications match your filters." : "You have no notifications yet."}</p>{all.length && anyFilter ? <button className="ax-btn ax-btn-ghost" onClick={clear}>Clear filters</button> : null}</div>
+        <div className={EMPTY_BOX}><span className={EMPTY_ICON}>{Ic.star}</span><p className={EMPTY_TEXT}>{all.length ? "No notifications match your filters." : "You have no notifications yet."}</p>{all.length && anyFilter ? <button className={BTN_GHOST} onClick={clear}>Clear filters</button> : null}</div>
       ) : null}
       <Pager page={pg} pages={pages} total={list.length} word="notifications" setPage={(n) => { setPageN(n); setOpenId(""); }} />
     </div>

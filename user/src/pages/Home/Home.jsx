@@ -1,6 +1,6 @@
 import React, { Fragment, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useApp, cssToStyle } from "../../context/AppContext";
+import { useApp } from "../../context/AppContext";
 import heroImg from "../../assets/images/hero.jpg";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import AstroRibbons from "../../components/AstroRibbons/AstroRibbons";
@@ -12,14 +12,42 @@ import { useBlocked } from "../../data/blockStore";
 
 const PERK_NAMES = { 0: "Meenakshi Iyer", 1: "Arvind Nair", 3: "Karthik Subramanian" };
 import { rateOf, offersService } from "../../data/instantRates";
-import "./Home.css";
 
-const S = cssToStyle;
+
+// Tailwind classes used in more than one place. light: gives the light theme's own colour where it differs.
+const PAGE = "text-ink font-text text-[15px]/[1.5] [&_*]:box-border";
+const DIM = "text-muted light:text-[#5E6866] ";
+const LINK_INK = "text-acc light:text-[#0E4D4A] ";
+const OUTLINE = "border-[1.5px] border-solid border-acc light:border-[#0E4D4A] ";
+const GLASS = "bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] light:bg-[rgba(255,255,255,.55)] ";
+const PANEL = "border border-[rgba(var(--ln),.22)] bg-[color-mix(in_srgb,rgb(var(--gl))_6%,var(--glass-base))] light:border-[rgba(255,255,255,.75)] light:bg-[rgba(255,255,255,.5)] light:shadow-[0_6px_24px_rgba(40,80,170,.14),inset_0_1px_0_rgba(255,255,255,.85)] light:[backdrop-filter:blur(16px)_saturate(1.4)] ";
+const SECTION = "flex flex-col gap-[18px]";
+const HEAD = "flex items-center justify-between gap-[12px]";
+const H2 = "m-0 font-text text-[32px] font-bold to-640:text-[26px]";
+const LINK_BASE = "items-center border-0 bg-transparent py-0 font-bold whitespace-nowrap " + LINK_INK, LINK = LINK_BASE + "h-[40px] px-[6px] text-[14.5px] ";
+const LINK_BOX = "inline-flex items-center rounded-[12px] bg-transparent px-[14px] py-0 text-[13.5px] font-bold whitespace-nowrap to-640:h-[42px] " + OUTLINE + LINK_INK;
+const ACT_FILL = "bg-acc2 text-(--ctaink) light:bg-[#0E4D4A] ", ACT_LINE = GLASS + LINK_INK + OUTLINE + "light:[backdrop-filter:blur(12px)] ";
+const ACT_ROW = "h-[34px] rounded-[12px] border-0 px-[14px] py-0 text-[13.5px] font-bold whitespace-nowrap to-640:h-[42px] " + ACT_FILL;
+const ROWS = "flex flex-col gap-[12px]";
+const ROW = PANEL + "overflow-hidden rounded-[20px]";
+const ROW_HEAD = "flex w-full min-w-0 items-center gap-[14px] border-0 bg-transparent px-[18px] py-[14px] text-left text-inherit to-640:gap-[10px] to-640:px-[14px] to-640:py-[12px]";
+const ROW_ICON = "flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[color-mix(in_srgb,rgb(var(--gl))_14%,var(--glass-base))] text-green light:bg-[#E5F0E8] light:text-[#2F6B47]";
+const ROW_MAIN = "flex min-w-0 flex-1 flex-col gap-[2px]";
+const ROW_TITLE = "text-[15.5px] font-bold";
+const ROW_SUM = "truncate text-[13.5px] " + DIM;
+const BADGE = "rounded-[999px] px-[10px] py-[4px] text-[12px] font-bold whitespace-nowrap to-640:hidden ";
+const BADGE_GOLD = "bg-[color-mix(in_srgb,rgb(var(--gd))_10%,var(--glass-base))] text-gold light:bg-[#FBF1DE] light:text-[#7D5E1E]", BADGE_RED = "bg-[#b3261e] text-white", BADGE_QUIET = "bg-[rgba(var(--ln),.22)] text-inherit";
+const ARROW = "shrink-0 [transition:transform_.2s_ease] " + DIM, ARROW_RIGHT = "[transform:rotate(-90deg)]";
+const TEXT = "m-0 text-[14px]/[1.45]";
+const PAN_CELL = "m-0 py-[9px] text-[14.5px] [border-bottom:1px_dashed_rgba(var(--ln),.22)] last-of-type:[border-bottom:0]! light:[border-bottom:1px_dashed_#EFE4CF] ";
+const GUIDE = "flex min-w-0 flex-col items-start gap-[14px] rounded-[22px] border border-solid border-[rgba(28,43,42,.05)] p-[18px] text-left text-ink [background-image:radial-gradient(circle_260px_at_100%_0%,rgba(195,169,255,.3),rgba(195,169,255,.1)_45%,transparent_100%)] [backdrop-filter:blur(12px)_saturate(1.15)] [transition:transform_.15s_ease,box-shadow_.15s_ease] to-1024:gap-[10px] active:[transform:translateY(0)_scale(.995)]! light:text-[#1C2B2A] light:shadow-[0_6px_24px_rgba(40,80,170,.14),inset_0_1px_0_rgba(255,255,255,.85)] light:[background-image:radial-gradient(circle_260px_at_100%_0%,rgba(154,124,255,.2),rgba(154,124,255,.07)_45%,transparent_100%)] light:[backdrop-filter:blur(16px)_saturate(1.4)] [&:hover]:shadow-[0_10px_24px_rgba(28,43,42,.1)] [&:hover]:[transform:translateY(-2px)] ";
+const LINE = "truncate text-[13px] " + DIM;
+
 const SVC = {
-  "Text Question": { desc: "Have a question? Get a personal answer from an astrologer.", bg: "var(--sv-text-bg)", ink: "var(--sv-text-ink)", btn: "var(--sv-text-btn)" },
-  Appointment: { desc: "Schedule a personal session at your convenient time.", bg: "var(--sv-appt-bg)", ink: "var(--sv-appt-ink)", btn: "var(--sv-appt-btn)" },
-  Call: { desc: "Talk or chat with an astrologer and get guidance right away.", bg: "var(--sv-call-bg)", ink: "var(--sv-call-ink)", btn: "var(--sv-call-btn)" },
-  Live: { desc: "Join free live sessions from master astrologers.", bg: "var(--sv-chat-bg)", ink: "var(--sv-chat-ink)", btn: "var(--sv-chat-btn)" },
+  "Text Question": { desc: "Have a question? Get a personal answer from an astrologer.", bg: "bg-[color-mix(in_srgb,rgb(240,176,96)_13%,var(--glass-base))] light:bg-[rgba(253,240,225,.55)]", ink: "text-[#f0b060] light:text-[#9A5B13]", btn: "bg-[#e9a24a] light:bg-[#8A4E0E]" },
+  Appointment: { desc: "Schedule a personal session at your convenient time.", bg: "bg-[color-mix(in_srgb,rgb(120,170,240)_14%,var(--glass-base))] light:bg-[rgba(230,238,248,.55)]", ink: "text-[#8fb8ec] light:text-[#2B5C93]", btn: "bg-[#7fb0ea] light:bg-[#24507F]" },
+  Call: { desc: "Talk or chat with an astrologer and get guidance right away.", bg: "bg-[color-mix(in_srgb,rgb(var(--gn))_14%,var(--glass-base))] light:bg-[rgba(229,240,232,.55)]", ink: "text-green light:text-[#2F6B47]", btn: "bg-[#5fd699] light:bg-[#275C3C]" },
+  Live: { desc: "Join free live sessions from master astrologers.", bg: "bg-[color-mix(in_srgb,rgb(200,150,236)_14%,var(--glass-base))] light:bg-[rgba(241,233,246,.55)]", ink: "text-[#d0a8ec] light:text-[#6B3F86]", btn: "bg-[#c898ea] light:bg-[#5E3478]" },
 };
 const ICONS = {
   cal: <><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path><path d="m9 15 2 2 4-4"></path></>,
@@ -34,48 +62,48 @@ const VIS_LABEL = { "Followers Only": "Followers", "Subscribers Only": "Subscrib
 function AttentionItem({ item, open, onToggle }) {
   const m = item.rem; // today's remedy: progress and its actions
   return (
-    <article className={"hm-att" + (open ? " open" : "")}>
-      <button className="hm-att-head" onClick={item.direct || onToggle} aria-expanded={item.direct ? undefined : open}>
-        <span className="hm-att-ico" aria-hidden="true">
+    <article className={ROW + (open ? " flex flex-1 flex-col" : "")}>
+      <button className={ROW_HEAD + (open ? " flex-none" : "")} onClick={item.direct || onToggle} aria-expanded={item.direct ? undefined : open}>
+        <span className={ROW_ICON} aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICONS[item.icon] || ICONS.q}</svg>
         </span>
-        <span className="hm-att-main">
-          <span className="hm-att-title">{item.label}</span>
-          <span className="hm-att-sum">{item.summary}</span>
-          {item.badge ? <span className={"hm-att-due" + (item.n ? "" : " hm-quiet")}>{item.badge}</span> : null}
+        <span className={ROW_MAIN}>
+          <span className={ROW_TITLE}>{item.label}</span>
+          <span className={ROW_SUM}>{item.summary}</span>
+          {item.badge ? <span className={"hidden text-[12.5px] to-640:block " + (item.n ? "font-bold text-gold light:text-[#7D5E1E]" : "font-semibold " + DIM)}>{item.badge}</span> : null}
         </span>
-        {item.badge ? <span className={"hm-badge" + (item.urgent ? " hm-urgent" : item.n ? "" : " hm-quiet")}>{item.badge}</span> : null}
-        <svg className={"hm-chev" + (item.direct ? " hm-chev-go" : "")} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+        {item.badge ? <span className={BADGE + (item.urgent ? BADGE_RED : item.n ? BADGE_GOLD : BADGE_QUIET)}>{item.badge}</span> : null}
+        <svg className={ARROW + (item.direct ? ARROW_RIGHT : open ? "[transform:rotate(180deg)]" : "")} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
       </button>
       {open ? (
-        <div className="hm-att-body">
-          {item.text ? <p className="hm-att-text">{item.text}</p> : null}
+        <div className="flex flex-1 flex-col gap-[10px] pt-0 pr-[18px] pb-[12px] pl-[72px] to-640:px-[14px] to-640:pb-[16px]">
+          {item.text ? <p className={TEXT}>{item.text}</p> : null}
           {m ? (
             <>
-              <p className="hm-att-text"><b>{m.title}</b></p>
-              <div className="hm-prog">
-                <span className="hm-prog-bar" aria-hidden="true"><i style={{ width: Math.round((m.doneN / m.daysN) * 100) + "%" }} /></span>
+              <p className={TEXT}><b>{m.title}</b></p>
+              <div className={"flex items-center gap-[12px] text-[13px] whitespace-nowrap " + DIM}>
+                <span className="h-[8px] flex-1 overflow-hidden rounded-[999px] bg-[rgba(var(--ln),.28)]" aria-hidden="true"><i className="block h-full rounded-[999px] bg-acc" style={{ width: Math.round((m.doneN / m.daysN) * 100) + "%" }} /></span>
                 <span>{m.doneN + " of " + m.daysN + (m.daysN === 1 ? " day done" : " days done")}</span>
               </div>
-              <div className="hm-att-acts">
-                <button className="hm-act" onClick={m.needsProof ? m.open : m.done}>{m.needsProof ? "Add photo proof" : "Mark as Completed"}</button>
-                <button className="hm-link" onClick={m.open}>View</button>
+              <div className="mt-auto flex items-center gap-[10px] to-640:flex-wrap">
+                <button className={ACT_ROW} onClick={m.needsProof ? m.open : m.done}>{m.needsProof ? "Add photo proof" : "Mark as Completed"}</button>
+                <button className={LINK_BOX + "h-[34px]"} onClick={m.open}>View</button>
               </div>
             </>
           ) : null}
           {item.rows ? (
-            <div className="hm-kv">
+            <div className="grid grid-cols-[110px_1fr] gap-x-[12px] gap-y-[6px] text-[14px] to-640:grid-cols-[96px_1fr] [&_span]:text-muted light:[&_span]:text-[#5E6866]">
               {item.rows.map((r, i) => (<Fragment key={i}><span>{r[0]}</span><b>{r[1]}</b></Fragment>))}
             </div>
           ) : null}
           {item.choices && item.choices.length ? (
-            <div className="hm-times" role="group" aria-label={item.choicesLabel}>
-              {item.choices.map((c) => (<button key={c.t} className="hm-link" onClick={c.go}>{c.label}</button>))}
+            <div className="flex flex-wrap gap-[8px]" role="group" aria-label={item.choicesLabel}>
+              {item.choices.map((c) => (<button key={c.t} className={LINK_BOX + "h-[38px]"} onClick={c.go}>{c.label}</button>))}
             </div>
           ) : null}
           {item.cta ? (
-            <div className="hm-att-acts">
-              <button className="hm-act" onClick={item.go}>{item.cta}</button>
+            <div className="mt-auto flex items-center gap-[10px] to-640:flex-wrap">
+              <button className={ACT_ROW} onClick={item.go}>{item.cta}</button>
             </div>
           ) : null}
         </div>
@@ -169,122 +197,122 @@ function Home() {
   const updates = astrologyUpdates(app.homeRel, now, 3, blocked);
 
   return (
-    <div className="home-page page">
-      <div className="home-dash">
-<main className="d-wrap">
-  <div className="d-top">
-    <section className="d-hero" style={S("position: relative; overflow: hidden; border-radius: 28px; background: #0E4D4A; color: #FFFFFF; padding: 32px; min-height: 260px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; box-shadow: 0 14px 30px rgba(14,77,74,0.18)")}>
-      <img src={heroImg} alt="" aria-hidden="true" style={S("position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none")} />
+    <div className="page">
+      <div className={PAGE}>
+<main className="mx-auto my-0 flex max-w-[1200px] flex-col gap-[40px] px-[32px] pt-[32px] pb-[56px] to-1024:px-[24px] to-1024:pt-[24px] to-1024:pb-[48px] to-640:gap-[28px] to-640:px-[16px] to-640:pt-[18px] to-640:pb-[56px]">
+  <div className="grid grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-[20px] to-1024:grid-cols-1">
+    <section className="relative flex min-h-[260px] flex-col justify-between gap-[20px] overflow-hidden rounded-[28px] bg-[#0E4D4A] p-[32px] text-white shadow-[0_14px_30px_rgba(14,77,74,.18)] to-640:min-h-0 to-640:p-[22px] light:border light:border-[rgba(255,255,255,.8)] light:bg-[#cfe0ff] light:text-[#1d1440] light:shadow-[0_6px_24px_rgba(40,80,170,.18)]">
+      <img src={heroImg} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center light:hidden" />
       <HeroWheel />
-      <div aria-hidden="true" style={S("position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14,10,38,0.78), rgba(14,10,38,0.35) 55%, rgba(14,10,38,0.05)); pointer-events: none")} />
-      <div style={S("position: relative; display: flex; flex-direction: column; gap: 4px")}>
-        <div style={S("display: flex; gap: 10px; align-items: center; flex-wrap: wrap")}>
-          <span style={S("color: #CFE3DF; font-size: 15px")}>{greeting},</span>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(14,10,38,.78),rgba(14,10,38,.35)_55%,rgba(14,10,38,.05))] light:bg-[linear-gradient(90deg,rgba(255,255,255,.62),rgba(255,255,255,.25)_50%,rgba(255,255,255,0)_70%)]" />
+      <div className="relative flex flex-col gap-[4px]">
+        <div className="flex flex-wrap items-center gap-[10px]">
+          <span className="text-[15px] text-[#CFE3DF] light:text-[#3d3566]">{greeting},</span>
         </div>
-        <h1 style={S("margin: 0; font-family: var(--font-body); font-size: 44px; font-weight: 700; line-height: 1.05")}>{app.pname}{" "}<span aria-hidden="true">🙏</span></h1>
+        <h1 className="m-0 font-text text-[44px]/[1.05] font-bold to-640:text-[34px]">{app.pname}{" "}<span aria-hidden="true">🙏</span></h1>
       </div>
-      <div className="hero-quote-wrap" style={S("position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 460px")}>
-        <span className="hero-quote-line" aria-hidden="true" />
-        <p className="hero-quote"><span className="hero-quote-mark" aria-hidden="true">“</span>A calm mind is a quiet strength.</p>
+      <div className="relative flex max-w-[460px] flex-col gap-[12px]">
+        <span className="h-[2px] w-[44px] rounded-[2px] bg-[linear-gradient(90deg,#E8C987,rgba(232,201,135,0))] light:bg-[linear-gradient(90deg,#8a5a12,rgba(138,90,18,0))]" aria-hidden="true" />
+        <p className="relative m-0 [font-family:'Cormorant_Garamond',Georgia,'Times_New_Roman',serif] text-[34px]/[1.18] font-semibold tracking-[.2px] italic [text-shadow:0_2px_14px_rgba(14,10,38,.55)] to-1024:text-[27px] light:[text-shadow:none]"><span className="mr-[4px] align-[-.12em] text-[1.25em] leading-[0] text-[#E8C987] light:text-[#3d3566]" aria-hidden="true">“</span>A calm mind is a quiet strength.</p>
       </div>
     </section>
-    <section id="home-astro" className="hm-astro" aria-label="Today's Astrology">
-      <div className="hm-astro-top">
-        <h2 className="hm-astro-h">Today's Astrology</h2>
+    <section id="home-astro" className={PANEL + "flex min-w-0 flex-col gap-[12px] rounded-[22px] p-[22px] to-640:p-[18px]"} aria-label="Today's Astrology">
+      <div className="flex items-center justify-between gap-[10px]">
+        <h2 className="m-0 font-text text-[28px]/[normal] font-bold normal-nums to-640:text-[22px]">Today's Astrology</h2>
       </div>
-      <div className="hm-astro-date">{pan.dayText} · {pan.dateText}</div>
-      <dl className="hm-pan">
-        {pan.rows.map((r) => (<Fragment key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></Fragment>))}
+      <div className={"text-[14px] " + DIM}>{pan.dayText} · {pan.dateText}</div>
+      <dl className="m-0 grid flex-1 grid-cols-[auto_1fr] content-between gap-x-0">
+        {pan.rows.map((r) => (<Fragment key={r[0]}><dt className={PAN_CELL + "pr-[24px] " + DIM}>{r[0]}</dt><dd className={PAN_CELL + "text-right font-bold"}>{r[1]}</dd></Fragment>))}
       </dl>
     </section>
   </div>
-  <div className="hm-split">
-  <section className="hm-sec">
-    <div className="hm-att-top">
-      <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Needs Your Attention{attCount ? <span className="hm-att-n" aria-label={attCount + (attCount === 1 ? " item" : " items")}>{attCount}</span> : null}</h2>
+  <div className="grid grid-cols-2 items-stretch gap-[24px] to-1024:grid-cols-1">
+  <section className={SECTION + " min-w-0"}>
+    <div className={HEAD}>
+      <h2 className={H2}>Needs Your Attention{attCount ? <span className="ml-[12px] box-border inline-block min-w-[28px] rounded-[999px] bg-[#5a3cc0] px-[8px] py-0 text-center align-middle text-[15px]/[28px] text-white to-640:ml-[8px]" aria-label={attCount + (attCount === 1 ? " item" : " items")}>{attCount}</span> : null}</h2>
     </div>
-    <div className={"hm-att-list" + (opened ? " one" : "")}>
+    <div className={ROWS + (opened ? " flex-1" : "")}>
       {attShown.map((x) => (<AttentionItem key={x.key} item={x} open={x === opened} onToggle={() => setOpenKey(x === opened ? null : x.key)} />))}
     </div>
   </section>
-  <section className="hm-sec">
-    <div className="hm-sec-head">
-      <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Astrology Updates</h2>
-      <button onClick={() => navigate("/perks/contents")} className="hm-link">View All →</button>
+  <section className={SECTION + " min-w-0"}>
+    <div className={HEAD}>
+      <h2 className={H2}>Astrology Updates</h2>
+      <button onClick={() => navigate("/perks/contents")} className={LINK + "inline-flex"}>View All →</button>
     </div>
-    <div className="hm-att-list">
+    <div className={ROWS}>
       {updates.map(({ p, locked, name }) => (
-        <article key={p.id} className="hm-att">
-          <button className="hm-att-head hm-upd-row" onClick={() => navigate("/perks/contents?post=" + p.id)}>
-            <span className={"hm-att-ico hm-upd-ico" + (locked ? " locked" : "")} aria-hidden="true">
-              {p.img ? <img src={p.img} alt="" /> : <span>✦</span>}
-              {locked ? <span className="hm-upd-lock">🔒</span> : null}
+        <article key={p.id} className={ROW}>
+          <button className={ROW_HEAD} onClick={() => navigate("/perks/contents?post=" + p.id)}>
+            <span className={ROW_ICON + " relative overflow-hidden"} aria-hidden="true">
+              {p.img ? <img className={"block h-full w-full object-cover" + (locked ? " [filter:blur(4px)_brightness(.8)]" : "")} src={p.img} alt="" /> : <span>✦</span>}
+              {locked ? <span className="absolute inset-0 grid place-items-center text-[16px]">🔒</span> : null}
             </span>
-            <span className="hm-att-main">
-              <span className="hm-att-title">{p.t}</span>
-              <span className="hm-att-sum">{locked ? (p.vis === "Followers Only" ? "Follow " + name + " to read this" : "Subscription required") : name + " · " + p.d}</span>
+            <span className={ROW_MAIN}>
+              <span className={ROW_TITLE}>{p.t}</span>
+              <span className={ROW_SUM}>{locked ? (p.vis === "Followers Only" ? "Follow " + name + " to read this" : "Subscription required") : name + " · " + p.d}</span>
             </span>
-            <span className="hm-badge">{p.vis !== "Public" ? VIS_LABEL[p.vis] : p.cat.replace(" Predictions", "")}</span>
-            <svg className="hm-chev hm-go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+            <span className={BADGE + BADGE_GOLD}>{p.vis !== "Public" ? VIS_LABEL[p.vis] : p.cat.replace(" Predictions", "")}</span>
+            <svg className={ARROW + ARROW_RIGHT} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
           </button>
         </article>
       ))}
     </div>
   </section>
   </div>
-  <section style={S("display: flex; flex-direction: column; gap: 18px")}>
+  <section className={SECTION}>
     <div>
-      <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Get Guidance Your Way</h2>
+      <h2 className={H2}>Get Guidance Your Way</h2>
     </div>
-    <div className="d-g2">
+    <div className="grid grid-cols-4 gap-[16px] to-1024:grid-cols-2 to-480:grid-cols-1 to-480:gap-[12px]">
       {guide.map((c, i_c) => (<Fragment key={i_c}>
-        <button onClick={c.go} className="g-card ac-card" style={S(`text-align: left; border: 1px solid rgba(28,43,42,0.05); border-radius: 22px; background: ${c.bg}; padding: 18px; color: var(--h-t-1C2B2A)`)}>
-          <span style={S(`width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; background: var(--h-b-FFFFFF); color: ${c.ink}; display: flex; align-items: center; justify-content: center`)}>
+        <button onClick={c.go} className={GUIDE + c.bg}>
+          <span className={GLASS + "flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] " + c.ink}>
             {c.isText ? (<><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg></>) : null}
             {c.isAppt ? (<><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path><circle cx="12" cy="15" r="1.4"></circle></svg></>) : null}
             {c.isCall ? (<><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg></>) : null}
             {c.isLive ? (<><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4z"></path><path d="M17 10.5 21.5 8v8L17 13.5"></path></svg></>) : null}
           </span>
-          <span style={S("display: flex; flex-direction: column; gap: 3px; min-width: 0")}>
-            <span style={S("font-weight: 700; font-size: 16.5px")}>{c.title}</span>
-            <span className="g-desc" style={S("color: var(--h-t-484E50); font-size: 13.5px; line-height: 1.4")}>{c.desc}</span>
+          <span className="flex min-w-0 flex-col gap-[3px]">
+            <span className="text-[16.5px] font-bold">{c.title}</span>
+            <span className="text-[13.5px]/[1.4] text-muted light:text-[#484E50]">{c.desc}</span>
           </span>
-          <span className="g-cta" style={S(`flex-shrink: 0; height: 38px; padding: 0 16px; border-radius: 999px; background: ${c.btn}; color: var(--h-t-FFFFFF); font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; white-space: nowrap`)}>{c.label}</span>
+          <span className={"mt-auto inline-flex h-[38px] max-w-full shrink-0 items-center rounded-[999px] px-[16px] py-0 text-[13.5px] font-bold whitespace-nowrap text-(--ctaink) " + c.btn}>{c.label}</span>
         </button>
       </Fragment>))}
     </div>
   </section>
-  <section className="hm-sec">
-    <div className="hm-sec-head">
-      <h2 className="d-h2" style={S("margin: 0; font-family: var(--font-body); font-size: 32px; font-weight: 700")}>Astrologers Available Now</h2>
-      <button onClick={app.goExplore} className="hm-link see-top">See All →</button>
+  <section className={SECTION}>
+    <div className={HEAD}>
+      <h2 className={H2}>Astrologers Available Now</h2>
+      <button onClick={app.goExplore} className={LINK + "inline-flex to-640:hidden"}>See All →</button>
     </div>
     {astros.length ? (
-      <div className="hm-astros">
+      <div className="grid grid-cols-3 gap-[16px] to-1024:grid-cols-2 to-640:grid-cols-1">
         {astros.map((a) => (
-          <article key={a.id} className="hm-ac">
+          <article key={a.id} className={PANEL + "flex min-w-0 flex-col gap-[12px] rounded-[20px] p-[16px]"}>
             <AstroRibbons tier={a.tier} following={a.fol} />
-            <button className="hm-ac-info" onClick={a.open} aria-label={"Open " + a.name + " profile, " + a.status}>
-              <span className="hm-ac-av">
+            <button className="flex min-w-0 items-center gap-[12px] border-0 bg-transparent p-0 text-left text-inherit" onClick={a.open} aria-label={"Open " + a.name + " profile, " + a.status}>
+              <span className="shrink-0">
                 <AstroAvatar id={a.id} size={62} name={a.name} status={a.status} />
               </span>
-              <span className="hm-ac-text">
-                <span className="hm-ac-name">{a.name}</span>
-                <span className="hm-ac-spec">{a.spec}</span>
-                <span className="hm-ac-spec">{a.langs}</span>
-                <span className="hm-ac-meta">{a.years + " yrs exp · "}<span className="hm-star">★</span> {a.rating} <span className="hm-dim">({a.reviews})</span></span>
+              <span className="flex min-w-0 flex-col gap-[1px]">
+                <span className="truncate font-text text-[21px]/[1.15] font-bold normal-nums">{a.name}</span>
+                <span className={LINE}>{a.spec}</span>
+                <span className={LINE}>{a.langs}</span>
+                <span className="text-[13px]">{a.years + " yrs exp · "}<span className="text-gold light:text-[#B07F1F]">★</span> {a.rating} <span className={"text-[12.5px] font-medium " + DIM}>({a.reviews})</span></span>
               </span>
             </button>
-            <div className="hm-ac-acts">
-              {a.kinds.map((s) => (<button key={s.k} className={"hm-act" + (s.k === "chat" ? " hm-act-o" : "") + (s.takes ? "" : " hm-act-off")} disabled={!s.takes} onClick={s.go}>{s.name}{s.takes ? " ₹" + rateOf(a.id, s.k) + "/min" : <small>Not available</small>}</button>))}
+            <div className="mt-auto grid grid-cols-2 gap-[10px]">
+              {a.kinds.map((s) => (<button key={s.k} className={"h-[40px] rounded-[12px] p-0 text-[14px] font-bold whitespace-nowrap " + (s.k === "chat" ? ACT_LINE : "border-0 " + ACT_FILL) + (s.takes ? "" : "cursor-not-allowed opacity-50")} disabled={!s.takes} onClick={s.go}>{s.name}{s.takes ? " ₹" + rateOf(a.id, s.k) + "/min" : <small className="block text-[11px]/[1]">Not available</small>}</button>))}
             </div>
           </article>
         ))}
       </div>
     ) : (
-      <div className="hm-empty">No astrologers are available right now. See All lists every astrologer.</div>
+      <div className={"rounded-[20px] border border-dashed border-[rgba(var(--ln),.22)] bg-[color-mix(in_srgb,rgb(var(--gl))_6%,var(--glass-base))] p-[20px] text-center light:border-[#EFE4CF] light:bg-[#FFFCF6] " + DIM}>No astrologers are available right now. See All lists every astrologer.</div>
     )}
-    <button onClick={app.goExplore} className="see-bottom hm-link-b">See All Astrologers →</button>
+    <button onClick={app.goExplore} className={ACT_LINE + "hidden h-[48px] items-center justify-center rounded-[14px] text-[14.5px] font-bold to-640:flex"}>See All Astrologers →</button>
   </section>
 </main>
       </div>

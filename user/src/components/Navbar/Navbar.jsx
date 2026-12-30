@@ -1,7 +1,33 @@
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
-import "./Navbar.css";
+
+// "navbar" (glass effect in global.css) and "navbar-bell" (NotifDropdown.jsx) are names other files look for.
+// Fixed at the top; on phones it slides away while scrolling down. z-40 keeps its menus above the page content.
+const BAR = "navbar fixed top-0 right-0 left-0 z-40 flex-none border-b border-[rgba(var(--ln),.22)]! bg-[color-mix(in_srgb,rgb(var(--bg0))_70%,var(--glass-base))] will-change-transform [transition:transform_.25s_ease] motion-reduce:[transition:none]";
+// 1100 px or less: the tabs get their own scrolling row and the actions move into the ⋮ menu
+const ROW = "mx-auto my-0 flex max-w-[1312px] items-center gap-[24px] px-[24px] py-[12px] to-1100:flex-wrap to-1100:gap-x-[10px] to-1100:gap-y-[8px] to-1100:px-[12px] to-1100:py-[10px]";
+const LOGO = "flex min-h-[44px] items-center gap-[12px] border-0 bg-transparent p-0 to-1100:mr-auto to-480:min-w-0 to-480:flex-[1_1_0] to-480:gap-[8px] to-480:overflow-hidden";
+const LOGO_TEXT = "[font-family:Jost,Futura,sans-serif] text-[24px] font-medium tracking-[.08em] to-900:text-[20px] to-480:text-[17px] to-480:tracking-[.06em] to-480:whitespace-nowrap";
+const TABS = "flex flex-1 gap-[4px] to-1100:order-3 to-1100:flex-[1_0_100%] to-1100:overflow-x-auto to-1100:pb-[2px] to-1100:[-webkit-overflow-scrolling:touch] to-1100:[scrollbar-width:none] to-1100:[&::-webkit-scrollbar]:hidden";
+const MORE = "nv group inline-flex items-center gap-[8px] py-0 pr-[8px] pl-[16px]";
+const CARET = "inline-flex h-[24px] w-[24px] flex-none items-center justify-center rounded-[999px] border border-solid [transition:background-color_.2s,color_.2s,border-color_.2s,box-shadow_.2s,transform_.25s_cubic-bezier(.4,.2,.2,1)] ";
+const CARET_ON = "border-[rgba(255,255,255,.5)] bg-[rgba(255,255,255,.22)] text-[#fff] shadow-none"; // on the purple tab
+const CARET_OFF = "bg-[color-mix(in_srgb,rgb(var(--gl))_22%,var(--glass-base))] shadow-[0_1px_6px_rgba(var(--gl),.25)] [.group:hover_&]:border-acc2 [.group:hover_&]:shadow-[0_2px_10px_rgba(var(--gl),.45)] ";
+const CARET_SHUT = "border-[rgba(var(--ln2),.45)] text-acc";
+const CARET_OPEN = "border-transparent [background-image:linear-gradient(135deg,var(--cta1),var(--cta2))] text-(--ctaink)";
+const caret = (on, open) => CARET + (on ? CARET_ON : CARET_OFF + (open ? CARET_OPEN : CARET_SHUT)) + (open ? " [transform:rotate(180deg)]" : "");
+const MENU = "card absolute top-[calc(100%+8px)] flex flex-col gap-[2px] bg-(--surf)! bg-repeat! p-[8px] shadow-[0_10px_30px_rgba(8,4,30,.6)]! to-1100:max-w-[calc(100vw-24px)] to-1100:min-w-[min(260px,calc(100vw-24px))] ";
+const MENU_RIGHT = MENU + "right-0 z-25 min-w-[180px]";
+// The scrolling tab row would cut this menu off, so there it is a fixed panel under the button
+const MENU_MORE = MENU + "left-0 z-25 min-w-[280px] to-1100:fixed to-1100:top-auto to-1100:left-auto to-1100:z-60 to-1100:mt-[8px]";
+const ITEM = "min-h-[44px] rounded-[10px] border-0 py-[10px] pr-[14px] text-left ";
+const item = (on, sub) => ITEM + (sub ? "pl-[28px] text-[15px] " : "pl-[14px] text-[17px] ") + (on ? "bg-[#5a3cc0] text-[#fff]" : "bg-transparent text-ink [&:hover]:bg-[color-mix(in_srgb,rgb(var(--gl))_15%,var(--glass-base))]");
+const WALLET = "ico mr-[-12px] flex-none cursor-pointer py-0 pr-[14px] pl-[12px] text-[16px] font-bold whitespace-nowrap to-1100:mr-0 to-480:gap-[6px] to-480:pr-[11px] to-480:pl-[9px] to-480:text-[15px]";
+const WALLET_ON = " border-transparent! bg-[#5a3cc0]! text-[#fff]! shadow-none!"; // no glass edge on the solid colour
+const BADGE = "absolute top-[-4px] right-[-4px] box-border h-[18px] min-w-[18px] rounded-[999px] border-2 border-solid border-[var(--surf)] bg-[#f6c244] px-[5px] py-0 text-center font-text text-[11px]/[14px] font-bold normal-nums text-[#26175c]";
+// Phones: "More" is a group inside the ⋮ menu instead of a tab
+const MOB_MORE = "hidden to-720:mt-[4px] to-720:flex to-720:flex-col to-720:border-t to-720:border-[rgba(var(--ln),.2)] to-720:pt-[4px]";
 
 // ₹500, ₹1,25,000 or ₹500.50 (paise only when there are any)
 const rupees = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -88,11 +114,11 @@ function Navbar() {
 
   return (
     <>
-    <div className="navbar-spacer" aria-hidden="true" />
-    <header ref={headRef} className={"navbar" + (isHidden ? " navbar-hidden" : "")}>
-      <nav className="navbar-1" aria-label="Main">
-        <button className="navbar-2" onClick={app.goHome}>
-          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+    <div className="h-[var(--nav-full,72px)] flex-none" aria-hidden="true" />
+    <header ref={headRef} className={BAR + (isHidden ? " [transform:translateY(-100%)]" : "")}>
+      <nav className={ROW} aria-label="Main">
+        <button className={LOGO} onClick={app.goHome}>
+          <svg className="to-480:h-[24px] to-480:w-[24px] to-480:flex-none" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 1.5 13.6 10.4 22.5 12 13.6 13.6 12 22.5 10.4 13.6 1.5 12 10.4 10.4Z" fill="var(--em)" />
             <path
               d="M12 5.5 12.9 11.1 18.5 12 12.9 12.9 12 18.5 11.1 12.9 5.5 12 11.1 11.1Z"
@@ -100,34 +126,34 @@ function Navbar() {
               transform="rotate(45 12 12)"
             />
           </svg>
-          <span className="navbar-3">ASTROCONNECT</span>
+          <span className={LOGO_TEXT}>ASTROCONNECT</span>
         </button>
-        <div className="navbar-4">
+        <div className={TABS}>
           {["Home", "Explore", "Services"].map((l) => byLabel(l) && (
             <button key={l} className={byLabel(l).cls} onClick={byLabel(l).go}>{l}</button>
           ))}
-          <div className="navbar-more" ref={moreRef}>
-            <button className={"nv navbar-morebtn" + (moreOn ? " on" : "")} onClick={() => setMoreOpen(!moreOpen)} aria-haspopup="menu" aria-expanded={moreOpen}>
-              <span className="navbar-moretxt">More</span>
-              <span className={"navbar-caretbox" + (moreOpen ? " open" : "")} aria-hidden="true">
-                <svg className="navbar-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+          <div className="relative to-720:hidden" ref={moreRef}>
+            <button className={MORE + (moreOn ? " on" : " text-em!")} onClick={() => setMoreOpen(!moreOpen)} aria-haspopup="menu" aria-expanded={moreOpen}>
+              <span>More</span>
+              <span className={caret(moreOn, moreOpen)} aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
               </span>
             </button>
             {moreOpen ? (
-              <div className="card navbar-menu navbar-more-menu" role="menu" aria-label="More">
+              <div className={MENU_MORE} role="menu" aria-label="More">
                 {moreItems.map((it) => (
-                  <button key={it.label} className={"navbar-item" + (itemOn(it) ? " on" : "")} role="menuitem" aria-current={itemOn(it) ? "page" : undefined} onClick={() => { setMoreOpen(false); it.go(); }}>{it.label}</button>
+                  <button key={it.label} className={item(itemOn(it))} role="menuitem" aria-current={itemOn(it) ? "page" : undefined} onClick={() => { setMoreOpen(false); it.go(); }}>{it.label}</button>
                 ))}
               </div>
             ) : null}
           </div>
         </div>
         {/* Wallet balance: always visible (beside the ⋮ menu on phones); opens the Wallet page */}
-        <button className={"ico navbar-wallet" + (onWallet ? " on" : "")} onClick={app.goWallet} aria-label={"Wallet, balance " + rupees(app.walletNow)} aria-current={onWallet ? "page" : undefined} title="Wallet">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5M16.500 13.500h.01" /></svg>
+        <button className={WALLET + (onWallet ? WALLET_ON : "")} onClick={app.goWallet} aria-label={"Wallet, balance " + rupees(app.walletNow)} aria-current={onWallet ? "page" : undefined} title="Wallet">
+          <svg className={"flex-none " + (onWallet ? "text-[#fff]" : "text-acc")} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5M16.500 13.500h.01" /></svg>
           <span>{rupees(app.walletNow)}</span>
         </button>
-        <div className="navbar-desktop-actions">
+        <div className="flex items-center gap-[12px] to-1100:hidden">
         <button className="ico" onClick={app.toggleTheme} aria-label={app.themeLabel} title={app.themeLabel}>
           {app.isDark ? (
             <svg
@@ -158,8 +184,8 @@ function Navbar() {
             </svg>
           ) : null}
         </button>
-        <button className="ico navbar-bell" onClick={app.toggleNotif} aria-label={app.nfUnread ? "Notifications, " + app.nfUnread + " unread" : "Notifications"} aria-haspopup="dialog" aria-expanded={!!app.notifOpen}>
-          {app.nfUnread ? <span className="navbar-badge" aria-hidden="true">{app.nfUnread > 9 ? "9+" : app.nfUnread}</span> : null}
+        <button className="ico navbar-bell relative" onClick={app.toggleNotif} aria-label={app.nfUnread ? "Notifications, " + app.nfUnread + " unread" : "Notifications"} aria-haspopup="dialog" aria-expanded={!!app.notifOpen}>
+          {app.nfUnread ? <span className={BADGE} aria-hidden="true">{app.nfUnread > 9 ? "9+" : app.nfUnread}</span> : null}
           <svg
             width="20"
             height="20"
@@ -173,20 +199,20 @@ function Navbar() {
             <path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4" />
           </svg>
         </button>
-        <div className="navbar-prof" ref={profRef}>
-          <button className="ico navbar-5" onClick={app.toggleProf} aria-label="Profile" aria-haspopup="menu" aria-expanded={app.profMenu}>{app.pini}</button>
+        <div className="relative" ref={profRef}>
+          <button className="ico w-[44px] p-0 font-heading text-[20px] font-bold" onClick={app.toggleProf} aria-label="Profile" aria-haspopup="menu" aria-expanded={app.profMenu}>{app.pini}</button>
           {app.profMenu ? (
-            <div className="card navbar-menu" role="menu" aria-label="Profile menu">
-              <button className="navbar-item" role="menuitem" onClick={app.viewProfile}>View profile</button>
-              <button className="navbar-item" role="menuitem" onClick={app.logout}>Log out</button>
+            <div className={MENU_RIGHT} role="menu" aria-label="Profile menu">
+              <button className={item()} role="menuitem" onClick={app.viewProfile}>View profile</button>
+              <button className={item()} role="menuitem" onClick={app.logout}>Log out</button>
             </div>
           ) : null}
         </div>
         </div>
-        <div className="navbar-mobile-actions" ref={mobileRef}>
+        <div className="relative hidden to-1100:block" ref={mobileRef}>
           <button
             type="button"
-            className="ico navbar-dots-btn"
+            className="ico"
             aria-label="Quick actions"
             aria-haspopup="menu"
             aria-expanded={mobileOpen}
@@ -199,10 +225,10 @@ function Navbar() {
             </svg>
           </button>
           {mobileOpen ? (
-            <div className="card navbar-menu" role="menu" aria-label="Quick actions">
+            <div className={MENU_RIGHT} role="menu" aria-label="Quick actions">
               <button
                 type="button"
-                className="navbar-item"
+                className={item()}
                 role="menuitem"
                 onClick={() => { app.toggleTheme(); setMobileOpen(false); }}
               >
@@ -210,7 +236,7 @@ function Navbar() {
               </button>
               <button
                 type="button"
-                className="navbar-item"
+                className={item()}
                 role="menuitem"
                 onClick={() => { app.toggleNotif(); setMobileOpen(false); }}
               >
@@ -218,29 +244,29 @@ function Navbar() {
               </button>
               <button
                 type="button"
-                className="navbar-item"
+                className={item()}
                 role="menuitem"
                 onClick={() => { app.viewProfile(); setMobileOpen(false); }}
               >
                 Profile
               </button>
               {/* Phones: the More links live here instead of in the tab row */}
-              <div className="navbar-mob-more">
+              <div className={MOB_MORE}>
                 <button
                   type="button"
-                  className={"navbar-item navbar-mob-morebtn" + (moreOn ? " on" : "")}
+                  className={item(moreOn) + " box-border flex w-full items-center justify-between"}
                   aria-expanded={mobMore}
                   onClick={() => setMobMore((v) => !v)}
                 >
                   More
-                  <svg className={"navbar-caret" + (mobMore ? " open" : "")} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
+                  <svg className={"[transition:transform_.2s_ease]" + (mobMore ? " [transform:rotate(180deg)]" : "")} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" /></svg>
                 </button>
                 {mobMore ? moreItems.map((it) => (
                   <button
                     key={it.label}
                     type="button"
                     role="menuitem"
-                    className={"navbar-item navbar-subitem" + (itemOn(it) ? " on" : "")}
+                    className={item(itemOn(it), true) + " box-border w-full"}
                     onClick={() => { it.go(); setMobileOpen(false); setMobMore(false); }}
                   >
                     {it.label}

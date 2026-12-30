@@ -1,14 +1,14 @@
 import React from "react";
 import { SOURCES, DEFAULT_CATS, ALL_OFF, CRITICAL } from "./profileData";
-import { Group, H, Note, Switch } from "./ui";
+import { Group, H, Note, Switch, ROW_TEXT, MUTED, TEXT, ROW } from "./ui";
 
 // Notification preferences. Every source can be switched off by hand, one by one or all at once; the channels are push and in-app.
 export default function NotifPrefs({ s, set, toast }) {
   const anyOn = SOURCES.some(([k]) => !CRITICAL.includes(k) && s.cats[k]);
   const row = (key, label, desc, on, fn, warn, locked) => (
-    <div className="pf-row" key={key}>
-      <span className="pf-rt"><span className="pf-t">{label}</span>{desc ? <span className={"pf-mut" + (warn ? " pf-warn" : "")}>{desc}</span> : null}</span>
-      {locked ? <span className="pf-mut">Always on</span> : null}
+    <div className={ROW} key={key}>
+      <span className={ROW_TEXT}><span className={TEXT}>{label}</span>{desc ? <span className={"text-[14px]/[1.4] " + (warn ? "text-gold" : "text-muted")}>{desc}</span> : null}</span>
+      {locked ? <span className={MUTED}>Always on</span> : null}
       <Switch on={on} label={label} onClick={fn} locked={locked} />
     </div>
   );

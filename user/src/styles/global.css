@@ -109,34 +109,29 @@ html,body{margin:0;background:var(--page)}
 :root[data-theme="light"] .app-shell.has-art::before,
 :root[data-theme="light"] .app-shell.has-art::after { opacity: 0.2; }
 
+/* Text only for screen readers, and hidden file inputs */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 /* ===== Glass surfaces: one knob for how see-through cards and buttons are (lower % = more see-through) ===== */
 :root { --glass-base: color-mix(in srgb, var(--sky) 60%, transparent); }
 :root[data-theme="light"] { --glass-base: color-mix(in srgb, var(--sky) 72%, transparent); }
 :root .card,
-:root .d-panel,
-:root .ac-card,
 :root .btn-g,
 :root .chip,
 :root .ico,
 :root .inp,
 :root .navbar,
 :root .xp-search,
-:root .xp-filterbtn,
 :root .xp-tile {
   -webkit-backdrop-filter: blur(12px) saturate(1.15);
   backdrop-filter: blur(12px) saturate(1.15);
 }
 
 /* ===== Card corner light: a soft glow in the top-right of every card, painted in the background (no shadow) ===== */
-:root .card,
-:root .d-panel,
-:root .ac-card {
+:root .card {
   background-image: radial-gradient(circle 260px at 100% 0%, rgba(195, 169, 255, 0.3), rgba(195, 169, 255, 0.1) 45%, transparent 100%) !important;
   background-repeat: no-repeat;
 }
-:root[data-theme="light"] .card,
-:root[data-theme="light"] .d-panel,
-:root[data-theme="light"] .ac-card {
+:root[data-theme="light"] .card {
   background-image: radial-gradient(circle 260px at 100% 0%, rgba(154, 124, 255, 0.2), rgba(154, 124, 255, 0.07) 45%, transparent 100%) !important;
 }
 
@@ -209,12 +204,6 @@ html,body{margin:0;background:var(--page)}
   font-size:15px;
 }
 
-:root .sky .u-14 {
-  padding:28px;
-  text-align:center;
-  color:var(--muted);
-}
-
 :root .sky .u-15 {
   margin:0;
   color:var(--subtle);
@@ -225,18 +214,10 @@ html,body{margin:0;background:var(--page)}
   padding:6px 18px;
 }
 
-:root .sky .u-17 {
-  color:var(--subtle);
-}
-
 :root .sky .u-18 {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:16px;
-}
-
-:root .sky .u-19 {
-  flex:1;
 }
 
 :root .sky .u-20 {
@@ -332,14 +313,6 @@ html,body{margin:0;background:var(--page)}
   flex-wrap:wrap;
 }
 
-:root .sky .u-37 {
-  padding:6px 20px;
-}
-
-:root .sky .u-38 {
-  font-size:18px;
-}
-
 :root .sky .u-39 {
   padding:32px 24px;
   text-align:center;
@@ -353,34 +326,9 @@ html,body{margin:0;background:var(--page)}
   font:600 24px var(--font-head); font-variant-numeric:lining-nums;
 }
 
-:root .sky .u-41 {
-  margin:0;
-  font:600 22px var(--font-head); font-variant-numeric:lining-nums;
-}
-
 :root .sky .u-42 {
   opacity:.5;
   cursor:not-allowed;
-}
-
-:root .sky .u-43 {
-  padding:20px;
-  display:flex;
-  flex-direction:column;
-  gap:16px;
-}
-
-:root .sky .u-44 {
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-:root .sky .u-45 {
-  padding:20px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
 }
 
 :root .sky .u-46 {
@@ -415,24 +363,19 @@ html,body{margin:0;background:var(--page)}
 :root[data-theme="light"] .sky { background-image: none; }
 :root[data-theme="light"] { --glass-base: rgba(255, 255, 255, 0.58); }
 :root[data-theme="light"] .card,
-:root[data-theme="light"] .d-panel,
-:root[data-theme="light"] .ac-card,
 :root[data-theme="light"] .btn-g,
 :root[data-theme="light"] .chip,
 :root[data-theme="light"] .ico,
 :root[data-theme="light"] .inp,
 :root[data-theme="light"] .navbar,
 :root[data-theme="light"] .xp-search,
-:root[data-theme="light"] .xp-filterbtn,
 :root[data-theme="light"] .xp-tile {
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
   border-color: rgba(255, 255, 255, 0.7);
   box-shadow: 0 6px 24px rgba(40, 80, 170, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
-:root[data-theme="light"] .card,
-:root[data-theme="light"] .d-panel,
-:root[data-theme="light"] .ac-card { background-color: rgba(255, 255, 255, 0.58); }
+:root[data-theme="light"] .card { background-color: rgba(255, 255, 255, 0.58); }
 :root[data-theme="light"] .btn-g,
 :root[data-theme="light"] .chip,
 :root[data-theme="light"] .ico { background-color: rgba(255, 255, 255, 0.45); }
@@ -448,8 +391,7 @@ html,body{margin:0;background:var(--page)}
 :root[data-theme="light"] .app-shell.has-art .page h1,
 :root[data-theme="light"] .app-shell.has-art .page h2,
 :root[data-theme="light"] .app-shell.has-art .page > div > h1 + p { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85), 0 0 2px rgba(255, 255, 255, 0.6); }
-:root[data-theme="light"] [role="tablist"],
-:root[data-theme="light"] .apx .seg { -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+:root[data-theme="light"] [role="tablist"] { -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
 
 /* ===== Global responsive layout, grids, and touch-friendly controls ===== */
 @media (max-width: 1024px) {

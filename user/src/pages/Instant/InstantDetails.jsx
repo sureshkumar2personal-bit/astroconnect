@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import { useGoBack } from "../../components/BackButton/BackButton";
-import { useInstant } from "./InstantContext";
+import { useInstant, PAGE, CARD, ROW, LINK, FIELD, ERROR, SMALL_BTN, SCRIM, MODAL, HEADING, NOTE_SMALL } from "./InstantContext";
 import { KIND } from "./instantUtils";
 
 import { totalErr, limitText } from "../../data/uploadLimits";
@@ -52,63 +52,63 @@ function InstantDetails() {
   const f = det.file;
   const next = () => { if (validate()) navigate(wl ? "/services/instant/pay" : "/services/instant/request"); };
   return (
-    <div className="in-page page">
-      <div><button className="in-crumb" onClick={goBack}>← Back</button></div>
-      <div className="in-head">
-        <h1 className="in-h1">Your Consultation Details</h1>
+    <div className={PAGE}>
+      <div><button className="border-0 bg-transparent px-0 py-[6px] text-[15px] text-muted [&:hover]:text-ink" onClick={goBack}>← Back</button></div>
+      <div>
+        <h1 className="m-0 font-heading text-[40px]/[normal] font-semibold lining-nums">Your Consultation Details</h1>
       </div>
-      <div className="in-two-col">
-        <section className="card in-card">
-            <div className="in-row"><h2>Birth details</h2><button className="in-link" onClick={fillFromProfile}>Fill from my profile</button></div>
-            <label className="in-f"><span className="in-cap">Full name</span><input className="inp" value={det.name} onChange={set("name")} autoComplete="name" aria-invalid={!!e.name} />{e.name ? <em>{e.name}</em> : null}</label>
-            <div className="in-two">
-              <label className="in-f"><span className="in-cap">Date of birth</span><input className="inp" type="date" value={det.dob} max={new Date().toISOString().slice(0, 10)} onChange={set("dob")} aria-invalid={!!e.dob} />{e.dob ? <em>{e.dob}</em> : null}</label>
-              <label className="in-f"><span className="in-cap">Time of birth <small>If known</small></span><input className="inp" type="time" value={det.tob} onChange={set("tob")} /></label>
+      <div className="grid grid-cols-2 items-stretch gap-[18px] to-860:grid-cols-1">
+        <section className={CARD}>
+            <div className={ROW}><h2 className={HEADING}>Birth details</h2><button className={LINK} onClick={fillFromProfile}>Fill from my profile</button></div>
+            <label className={FIELD}><span className="flex min-h-[22px] items-baseline gap-[8px]">Full name</span><input className="inp" value={det.name} onChange={set("name")} autoComplete="name" aria-invalid={!!e.name} />{e.name ? <em>{e.name}</em> : null}</label>
+            <div className="grid grid-cols-2 items-start gap-[14px] to-860:grid-cols-1">
+              <label className={FIELD}><span className="flex min-h-[22px] items-baseline gap-[8px]">Date of birth</span><input className="inp" type="date" value={det.dob} max={new Date().toISOString().slice(0, 10)} onChange={set("dob")} aria-invalid={!!e.dob} />{e.dob ? <em>{e.dob}</em> : null}</label>
+              <label className={FIELD}><span className="flex min-h-[22px] items-baseline gap-[8px]">Time of birth <small className={NOTE_SMALL}>If known</small></span><input className="inp" type="time" value={det.tob} onChange={set("tob")} /></label>
             </div>
-            <label className="in-f"><span className="in-cap">Place of birth <small>Optional</small></span><input className="inp" value={det.pob} placeholder="City, State" onChange={set("pob")} /></label>
+            <label className={FIELD}><span className="flex min-h-[22px] items-baseline gap-[8px]">Place of birth <small className={NOTE_SMALL}>Optional</small></span><input className="inp" value={det.pob} placeholder="City, State" onChange={set("pob")} /></label>
         </section>
-        <section className="card in-card">
-            <div className="in-row"><h2>Horoscope</h2><small className="in-opt-tag">Optional</small></div>
+        <section className={CARD}>
+            <div className={ROW}><h2 className={HEADING}>Horoscope</h2><small className="font-text text-[14px]/[normal] font-normal text-subtle normal-nums">Optional</small></div>
             <input ref={input} type="file" className="sr-only" accept="application/pdf,image/png,image/jpeg,image/webp" onChange={onFile} tabIndex={-1} aria-hidden="true" />
             {f ? (
-              <div className="in-file">
-                <div className="in-fileinfo">
+              <div className="flex flex-1 flex-wrap content-center items-center justify-between gap-[12px] rounded-[14px] bg-[color-mix(in_srgb,rgb(var(--gl))_8%,var(--glass-base))] p-[14px]">
+                <div className="flex min-w-0 flex-col gap-[4px] [&>small]:text-subtle">
                   <b>{f.name}</b>
                   <small>{f.status === "uploading" ? "Uploading… " + f.pct + "%" : "Uploaded, " + (f.kind === "pdf" ? "PDF" : "Image") + ", " + f.sizeTxt}</small>
-                  {f.status === "uploading" ? <span className="in-bar"><i style={{ width: f.pct + "%" }} /></span> : null}
+                  {f.status === "uploading" ? <span className="block h-[6px] w-[200px] max-w-full overflow-hidden rounded-[999px] bg-[color-mix(in_srgb,rgb(var(--ln))_25%,var(--glass-base))]"><i className="block h-full bg-acc2 [transition:width_.2s]" style={{ width: f.pct + "%" }} /></span> : null}
                 </div>
-                <div className="in-fileacts">
-                  <button className="btn-g in-sm" disabled={f.status !== "done"} onClick={() => setPreview(true)}>Preview</button>
-                  <button className="btn-g in-sm" onClick={() => input.current && input.current.click()}>Replace</button>
-                  <button className="btn-g in-sm" onClick={() => { setDet({ ...det, file: null }); setFileErr(""); }}>Remove</button>
+                <div className="flex flex-wrap gap-[8px]">
+                  <button className={SMALL_BTN} disabled={f.status !== "done"} onClick={() => setPreview(true)}>Preview</button>
+                  <button className={SMALL_BTN} onClick={() => input.current && input.current.click()}>Replace</button>
+                  <button className={SMALL_BTN} onClick={() => { setDet({ ...det, file: null }); setFileErr(""); }}>Remove</button>
                 </div>
               </div>
             ) : (
-              <div className="in-drop">
+              <div className="flex flex-1 flex-col items-center justify-center gap-[8px] rounded-[16px] border border-dashed border-[rgba(var(--ln),.4)] p-[18px] text-center">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></svg>
                 <b>Upload your horoscope</b>
-                <span>PDF, JPG, PNG or WEBP. {limitText} Optional: you can continue without one.</span>
-                <button className="btn-p in-choose" onClick={() => input.current && input.current.click()}>Choose file</button>
-                <button className="in-link" onClick={useSample}>No file handy? Use a sample chart</button>
+                <span className="text-[14px] text-muted">PDF, JPG, PNG or WEBP. {limitText} Optional: you can continue without one.</span>
+                <button className="btn-p min-h-[44px]" onClick={() => input.current && input.current.click()}>Choose file</button>
+                <button className={LINK} onClick={useSample}>No file handy? Use a sample chart</button>
               </div>
             )}
-            {fileErr ? <p className="in-err">{fileErr}</p> : null}
-            <p className="in-note">{"Shared only with " + a.name + " for this consultation."}</p>
+            {fileErr ? <p className={ERROR}>{fileErr}</p> : null}
+            <p className="m-0 text-[14px] text-subtle">{"Shared only with " + a.name + " for this consultation."}</p>
         </section>
       </div>
-      <div className="card in-foot">
-        <div className="in-footwho"><AstroAvatar id={a.id} size={44} name={a.name} /><div><small>{a.name}</small><b>{k.label + (wl ? " waiting list" : "")}</b></div></div>
-        <div className="in-footacts">
+      <div className="card flex flex-wrap items-center justify-between gap-[14px] px-[20px] py-[14px]">
+        <div className="flex items-center gap-[12px] [&>div]:flex [&>div]:flex-col [&_small]:text-[13px] [&_small]:text-subtle [&_b]:font-heading [&_b]:text-[20px]/[normal] [&_b]:font-semibold [&_b]:normal-nums"><AstroAvatar id={a.id} size={44} name={a.name} /><div><small>{a.name}</small><b>{k.label + (wl ? " waiting list" : "")}</b></div></div>
+        <div className="flex gap-[10px]">
           <button className="btn-g" onClick={goBack}>Back</button>
           <button className="btn-p" onClick={next}>{wl ? "Continue" : "Send Request"}</button>
         </div>
       </div>
       {preview && f ? (
         <>
-          <button className="in-scrim" aria-label="Close preview" onClick={() => setPreview(false)} />
-          <div className="in-modal in-prev" role="dialog" aria-modal="true" aria-label="Horoscope preview">
-            <div className="in-row"><b>{f.name}</b><button className="ico" onClick={() => setPreview(false)} aria-label="Close preview">✕</button></div>
-            {f.sample ? <div className="in-sample" aria-label="Sample chart">Sample birth chart</div> : f.kind === "pdf" ? <iframe title={f.name} src={f.url} /> : <img src={f.url} alt={f.name} />}
+          <button className={SCRIM} aria-label="Close preview" onClick={() => setPreview(false)} />
+          <div className={MODAL + " max-h-[calc(100vh-40px)] w-[min(640px,calc(100vw-24px))]! items-stretch!"} role="dialog" aria-modal="true" aria-label="Horoscope preview">
+            <div className={ROW}><b>{f.name}</b><button className="ico" onClick={() => setPreview(false)} aria-label="Close preview">✕</button></div>
+            {f.sample ? <div className="flex min-h-[300px] items-center justify-center rounded-[12px] border border-dashed border-[rgba(var(--ln),.4)] text-muted" aria-label="Sample chart">Sample birth chart</div> : f.kind === "pdf" ? <iframe className="max-h-[70vh] min-h-[300px] w-full rounded-[12px] border-0 bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] object-contain" title={f.name} src={f.url} /> : <img className="max-h-[70vh] min-h-[300px] w-full rounded-[12px] border-0 bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] object-contain" src={f.url} alt={f.name} />}
           </div>
         </>
       ) : null}

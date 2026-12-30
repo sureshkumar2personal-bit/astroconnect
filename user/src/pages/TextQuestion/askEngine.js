@@ -1,8 +1,107 @@
-import { holdChoices, takeChoices, balanceText, shortText } from "../../components/WalletPay/WalletPay";
+import { holdChoices, takeChoices, balanceText, shortText, PAY } from "../../components/WalletPay/WalletPay";
 import { getPerkQuestions } from "../../data/perkStore";
 import { totalErr, sumBytes, limitText } from "../../data/uploadLimits";
 import { planBadgeHtml } from "../../components/AstroRibbons/AstroRibbons";
 import { photoOf } from "../../components/AstroAvatar/AstroAvatar";
+import { TOAST } from "../../components/Toast/Toast";
+
+/* ---------- Styles: Tailwind classes used in more than one place below. Colours such as --surface and --line are set on the page wrapper (ROOT in TextQuestion.jsx). ---------- */
+const CTA = "bg-[linear-gradient(90deg,var(--cta1),var(--cta2))]";
+const BTN = "inline-flex cursor-pointer items-center justify-center gap-[8px] font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 ";
+const MD = BTN + "rounded-[10px] px-[16px] py-[10px] text-[14px] max-[700px]:min-h-[44px] ";
+const SM = BTN + "rounded-[8px] px-[12px] py-[7px] text-[13px] max-[700px]:min-h-[44px] ";
+const SLIM = BTN + "min-h-[36px] rounded-[10px] px-[14px] py-0 text-[14px] "; // in the banner of an answer
+const FILL = "border-0 bg-transparent text-(--ctaink) [&:hover:not(:disabled)]:brightness-[1.06] " + CTA;
+const LINED = "border border-solid border-(color:--line-2) bg-transparent text-em [&:hover]:bg-(--surface-2)";
+const RED = "border border-solid border-[#c0392b] bg-[#c0392b] text-white [&:hover]:bg-[#a93226]";
+const PRIMARY = MD + FILL, GHOST = MD + LINED, GHOST_SM = SM + LINED;
+const LINK0 = "cursor-pointer border-0 bg-transparent font-semibold ";
+const LINK = LINK0 + "px-[4px] py-[6px] text-green";
+const LINK_SM = LINK0 + "px-[2px] py-[4px] text-[12.5px] ";
+const GLASS = "[backdrop-filter:blur(12px)_saturate(1.15)] ";
+const BOX = "rounded-[14px] border border-(color:--line) p-[14px] ";
+const PANEL = BOX + "bg-(--surface) " + GLASS;
+const CUT = "overflow-hidden text-ellipsis whitespace-nowrap ";
+const CHIP = "chip inline-flex items-center rounded-[99px] border-(color:--line) bg-(--surface) px-[11px] py-[5px] text-[12.5px] font-semibold text-muted [&:hover]:bg-(--surface) aria-pressed:border-transparent! aria-pressed:bg-transparent! aria-pressed:bg-[linear-gradient(90deg,var(--cta1),var(--cta2))]! aria-pressed:bg-origin-border! aria-pressed:text-(--ctaink) aria-pressed:shadow-none! aria-pressed:[backdrop-filter:none]! ";
+const STAR = "size-[44px] cursor-pointer rounded-[10px] border border-solid text-[24px] ";
+const STAR_ON = "border-[#f5b301] bg-[rgba(245,179,1,.14)] text-[#f5b301]", STAR_OFF = "border-(color:--line-2) bg-(--surface) text-(--line-2)";
+/* Status marks */
+const PILL = "inline-flex items-center gap-[6px] rounded-[99px] px-[10px] py-[3px] text-[12.5px] font-semibold whitespace-nowrap before:size-[6px] before:rounded-[50%] before:bg-current before:content-[''] ";
+const AMBER = "bg-(--amber-soft) text-(--amber)", GREEN = "bg-(--teal-soft) text-green", BLUE = "bg-(--blue-soft) text-(--blue)", ROSE = "bg-(--red-soft) text-red", GREY = "bg-(--grey-soft) text-subtle";
+const SPECIAL = "inline-flex items-center gap-[4px] rounded-[6px] bg-(--gold-soft) px-[7px] py-[2px] text-[11.5px] font-bold whitespace-nowrap text-em";
+const OFF = "inline-block rounded-[6px] bg-green px-[7px] py-[2px] font-bold text-[#0a2a1a] light:text-white ";
+const DONE = "mt-[4px] block text-[12px] leading-[1.25] font-semibold ";
+/* Filters and lists */
+const FILTERS = "mb-[12px] grid grid-cols-[1fr_1fr] gap-[8px] ";
+const SEARCH = "col-span-full flex items-center gap-[8px] rounded-[10px] border border-(color:--line) bg-(--surface) px-[12px] focus-within:border-acc2 min-[760px]:col-auto [&>svg]:size-[16px] [&>svg]:flex-none [&>svg]:text-muted " + GLASS;
+const SEARCH_IN = "w-full min-w-0 border-0 bg-transparent px-0 py-[10px] outline-none! max-[700px]:text-[16px]";
+const SELECT = "w-full min-w-0 cursor-pointer appearance-none rounded-[10px] border border-solid border-(color:--line) bg-(--surface) bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2712%27%20height=%2712%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23999%27%20stroke-width=%272.5%27%3E%3Cpath%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E)] bg-[position:right_10px_center] bg-no-repeat py-[9px] pr-[30px] pl-[12px] text-[14px] max-[700px]:text-[16px] " + GLASS;
+const COUNT = "mx-[2px] mt-0 mb-[8px] flex items-center justify-between text-[13px] text-muted";
+const LIST = "overflow-hidden rounded-[14px] border border-(color:--line) bg-(--surface) " + GLASS;
+const EMPTY = "px-[16px] py-[36px] text-center text-muted", EMPTY_H = "mb-[6px] text-[18px]";
+/* One line of a list; on a computer the cells become table columns */
+const HEAD = "hidden gap-[12px] border-b border-b-(color:--line) bg-(--surface-2) px-[14px] py-[10px] text-[12.5px] font-semibold text-muted min-[860px]:grid ";
+const Q_COLS = "min-[860px]:grid-cols-[minmax(210px,1.7fr)_.85fr_.9fr_1.15fr_.7fr_1.35fr_28px] min-[860px]:[grid-template-areas:'a_id_cat_dt_amt_s_ch'] ";
+const P_COLS = "min-[860px]:grid-cols-[minmax(220px,1.8fr)_.8fr_.95fr_.8fr_1.05fr_1fr_28px] min-[860px]:[grid-template-areas:'a_id_dt_sl_ex_s_ch'] ";
+/* A row opened from Home glows (focusRow.js adds focus-flash): the list clips an outer glow, so it is drawn inside the row */
+const ROW = "scroll-mt-[110px]! border-t-(color:--line) [&+&]:border-t [&.focus-flash]:animate-none [&.focus-flash]:shadow-none [&.focus-flash]:after:pointer-events-none [&.focus-flash]:after:absolute [&.focus-flash]:after:inset-0 [&.focus-flash]:after:z-1 [&.focus-flash]:after:animate-[tq-flash_3.2s_ease-out_1] [&.focus-flash]:after:rounded-[4px] [&.focus-flash]:after:shadow-[inset_0_0_0_3px_#f6c244,inset_0_0_24px_rgba(246,194,68,.45)] motion-reduce:[&.focus-flash]:after:animate-none";
+const LINE = "grid w-full cursor-pointer grid-cols-[1fr_1fr_auto] items-center gap-x-[12px] gap-y-[8px] rounded-none border-0 bg-transparent px-[14px] py-[13px] text-start focus-visible:-outline-offset-2 aria-expanded:bg-(--surface-2) min-[860px]:gap-y-[12px] min-[860px]:py-[12px] [&:hover:not([aria-expanded=true])]:bg-[color-mix(in_srgb,var(--surface-2)_55%,transparent)] ";
+const WHO = "flex min-w-0 items-center gap-[10px] [grid-area:a]", WHO_B = "block font-semibold text-em " + CUT, WHO_S = "block " + CUT;
+const CELL = "min-w-0 text-[13.5px] [&>small]:block ";
+const LBL = "block text-[11.5px] text-muted min-[860px]:hidden";
+const NUM = "tabular-nums tracking-[.01em]";
+const RIGHT = "justify-self-end text-right min-[860px]:justify-self-start min-[860px]:text-left ";
+const STATUS = "justify-self-end [grid-area:s] min-[860px]:justify-self-start";
+const CHEV = "grid size-[28px] place-items-center justify-self-end rounded-[8px] text-muted [grid-area:ch] [transition:transform_.25s] [[aria-expanded=true]>&]:[transform:rotate(180deg)]";
+const FOLD = "grid grid-rows-[0fr] [transition:grid-template-rows_.28s_ease] [[aria-expanded=true]+&]:grid-rows-[1fr]", FOLD_IN = "min-h-0 overflow-hidden";
+/* The opened part of a row */
+const DETAIL = "relative grid grid-cols-[minmax(0,1fr)] gap-[14px] bg-(--surface-2) px-[14px] pt-[4px] pb-[18px] min-[860px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[860px]:pr-[18px] min-[860px]:pl-[58px]";
+const FULL = "min-[860px]:col-span-full";
+const SEC = "relative min-w-0 rounded-[12px] border border-(color:--line) bg-(--surface) p-[14px] wrap-anywhere [&_p]:max-w-[72ch] [&_p]:leading-[1.6]", SEC_H = "mb-[8px] text-[16px]";
+const TL = "relative pb-[12px] pl-[22px] last:pb-0 before:absolute before:rounded-[50%] before:content-[''] after:absolute after:top-[18px] after:bottom-0 after:left-[8px] after:w-px after:bg-(--line-2) after:content-[''] last:after:hidden before:top-[7px] ";
+const DOT = "before:left-[4px] before:size-[9px] ";
+const TL_DOT = {"": DOT + "before:bg-green", alert: DOT + "before:bg-red", muted: DOT + "before:bg-(--line-2)", next: "before:left-[3.5px] before:size-[10px] before:border-2 before:border-(color:--amber) before:bg-(--surface)"};
+const FILES = "flex flex-wrap gap-[8px]";
+const FILE = "inline-flex max-w-full items-center gap-[8px] rounded-[9px] border border-(color:--line) bg-(--surface-2) px-[10px] py-[6px] text-[13px] [&>small]:whitespace-nowrap [&>span]:overflow-hidden [&>span]:text-ellipsis [&>span]:whitespace-nowrap [&>svg]:size-[16px] [&>svg]:flex-none [&>svg]:text-acc2";
+const THUMBS = "flex flex-wrap items-start gap-[10px]";
+const KV = "m-0 grid grid-cols-[auto_1fr] gap-x-[16px] gap-y-[6px] text-[14px] [&_dd]:m-0 [&_dd]:min-w-0 [&_dd]:font-medium [&_dd]:wrap-anywhere [&_dt]:text-muted";
+const NOTE = "flex items-start gap-[10px] rounded-[10px] px-[12px] py-[10px] text-[13.5px] leading-[1.5] text-ink [&>svg]:mt-px [&>svg]:size-[18px] [&>svg]:flex-none ";
+const NOTE_GREEN = NOTE + "bg-(--teal-soft) [&>svg]:text-green", NOTE_AMBER = NOTE + "bg-(--amber-soft) [&>svg]:text-(--amber)", NOTE_RED = NOTE + "bg-(--red-soft) [&>svg]:text-red", NOTE_GOLD = NOTE + "bg-(--gold-soft) [&>svg]:text-em";
+const BANNER = "col-span-full flex flex-wrap items-center justify-between gap-[14px] rounded-[12px] border px-[14px] py-[12px] [&_span]:block [&_span]:max-w-[560px] [&_span]:text-[13.5px] [&_span]:text-muted [&>div>b]:block ";
+const CALM = BANNER + "border-(color:--line-2) [&>div>b]:text-ink ";
+const WARN = BANNER + "border-[rgba(246,194,68,.65)] border-l-[4px] border-l-[#f6c244] bg-[rgba(246,194,68,.14)] before:flex-none before:text-[22px] before:leading-none before:text-acc2 before:content-['⚠'] [&>div>b]:text-acc2 [&>div:first-of-type]:min-w-0 [&>div:first-of-type]:flex-1";
+const INLINE = "ml-auto flex flex-col items-end gap-[6px]";
+/* The small window with the full text, or the rating, in the middle of the opened part */
+const POP = "z-5 rounded-[12px] border border-(color:--line-2) bg-(--surface) px-[12px] py-[10px] text-ink [backdrop-filter:blur(10px)] ";
+const POP_MID = "absolute top-[50%] left-[50%] w-[min(560px,92%)] shadow-[0_14px_40px_rgba(0,0,0,.35)] [transform:translate(-50%,-50%)] ";
+const POP_HEAD = "mb-[4px] flex items-center justify-between gap-[8px]";
+/* Buying */
+const LOCK = "flex items-center gap-[6px] text-[13px] text-muted [&>svg]:size-[14px] ";
+const PRICE_S = "text-[12.5px] text-muted", PRICE_NOW = "text-[15px] font-bold text-em";
+const STEPPER = "inline-flex items-center overflow-hidden rounded-[10px] border border-(color:--line-2) bg-(--surface) [&>button]:size-[36px] [&>button]:cursor-pointer [&>button]:border-0 [&>button]:bg-transparent [&>button]:text-[18px] [&>button]:text-em [&>button:disabled]:cursor-not-allowed [&>button:disabled]:opacity-30 [&>output]:min-w-[34px] [&>output]:text-center [&>output]:font-bold ";
+const SUM = "mb-[12px] grid gap-[4px] pt-[10px] text-[14px] [border-top:1px_dashed_var(--line-2)] ";
+const SUM_ROW = "flex justify-between gap-[12px] ", SUM_TOTAL = SUM_ROW + "pt-[4px] text-[16px] font-bold text-em";
+/* Windows. data-still: the window was already open, so its content changes without fading in again. */
+const SCRIM = "fixed inset-0 flex justify-center bg-[rgba(10,6,28,.6)] animate-[tq-fade_.18s_ease] ";
+const ASK = SCRIM + "z-60 items-center p-[20px]"; // a short question on top of the window
+const ASK_BOX = "grid w-full max-w-[400px] animate-[tq-up_.2s_ease] gap-[14px] rounded-[16px] bg-(--surf) p-[20px]", ASK_ROW = "flex justify-end gap-[8px]";
+const ICON = "grid size-[34px] flex-none cursor-pointer place-items-center rounded-[10px] border-0 bg-(--surface-2) text-ink disabled:cursor-not-allowed disabled:opacity-40 [&>svg]:size-[18px] ";
+const HALVES = "flex gap-[8px] [&>button]:flex-1";
+const OK = "grid justify-items-center gap-[6px] px-0 py-[4px] text-center", OK_IC = "grid size-[52px] place-items-center rounded-[50%] bg-(--teal-soft) text-green [&>svg]:size-[26px]";
+/* The question form */
+const FIELD = "grid gap-[6px]";
+const LABEL = "flex items-baseline justify-between gap-[8px] text-[14px] font-semibold", LABEL_S = "flex items-baseline justify-between gap-[8px] text-[13px] font-medium";
+const INPUT0 = "w-full min-w-0 rounded-[10px] border border-solid border-(color:--line-2) bg-(--surface) px-[12px] py-[10px] focus:border-acc2 focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--acc2)_20%,transparent)] focus:outline-none max-[700px]:text-[16px] ";
+const INPUT = INPUT0 + "max-[700px]:min-h-[44px]";
+const TAG = "ml-[6px] inline-block rounded-[6px] border border-(color:--line) bg-(--surface-2) px-[6px] py-px text-[11.5px] font-semibold tracking-[.04em] text-muted";
+const RADIO = "relative row-span-2 size-[18px] rounded-[50%] border-[1.5px] border-(color:--line-2) group-aria-checked:border-green group-aria-checked:after:absolute group-aria-checked:after:inset-[3px] group-aria-checked:after:rounded-[50%] group-aria-checked:after:bg-green group-aria-checked:after:content-['']";
+const ADD = "flex cursor-pointer items-center justify-center gap-[8px] rounded-[10px] border-[1.5px] border-dashed border-(color:--line-2) bg-transparent px-[12px] py-[10px] text-[13.5px] font-semibold text-em disabled:cursor-not-allowed disabled:opacity-45";
+const CHECK = "flex cursor-pointer items-center gap-[8px] text-[13.5px] [&>input]:m-0 [&>input]:size-[18px] [&>input]:flex-none [&>input]:accent-green";
+const ITEM = "flex min-w-0 items-center gap-[10px] rounded-[10px] border px-[10px] py-[8px] ";
+const ITEM_IC = "grid size-[34px] flex-none place-items-center overflow-hidden rounded-[7px] bg-(--surface-2) text-em [&>img]:size-full [&>img]:object-cover [&>svg]:size-[18px]";
+const ITEM_T = "min-w-0 flex-1 [&>b]:block [&>b]:overflow-hidden [&>b]:text-[13.5px] [&>b]:font-semibold [&>b]:text-ellipsis [&>b]:whitespace-nowrap [&>small]:block";
+const TEXTAREA = "resize-y rounded-[10px] border border-solid border-(color:--line-2) bg-(--surface) px-[12px] py-[10px] font-normal";
+const counterCls = (n) => "text-[12.5px] font-medium " + (n >= 1000 ? "text-red" : n >= 900 ? "text-(--amber)" : "text-muted");
 /* Ported from the approved "Ask an Astrologer" prototype. The sample questions, slots and campaigns are local to this screen; the astrologers are the app's own. */
 // Bought slots and asked questions are saved in the browser, like the Wallet balance that pays for them.
 const KEY = "ac-tq-v1";
@@ -118,8 +217,8 @@ const cPct = (c,t) => (c.offers&&c.offers[t])||0;
 const cFrom = c => Math.min(...Object.keys(TYPE).filter(t=>c.prices[t]).map(t=>disc(c.prices[t],cPct(c,t))));
 const cFromOrig = c => { const t=Object.keys(TYPE).filter(t=>c.prices[t]).sort((x,y)=>disc(c.prices[x],cPct(c,x))-disc(c.prices[y],cPct(c,y)))[0]; return {orig:c.prices[t],pct:cPct(c,t)}; };
 const maxOff = c => Math.max(0,...Object.values(c.offers||{}));
-const offBadge = c => { const vals=Object.keys(TYPE).filter(t=>c.prices[t]).map(t=>cPct(c,t)); const mx=Math.max(...vals); if(!mx) return ''; return `<span class="off">${vals.every(v=>v===mx)?'':'Up to '}${mx}% off</span>`; };
-const spc = c => c.kind==='special'?'<span class="spc">✦ Special Campaign</span>':'';
+const offBadge = c => { const vals=Object.keys(TYPE).filter(t=>c.prices[t]).map(t=>cPct(c,t)); const mx=Math.max(...vals); if(!mx) return ''; return `<span class="${OFF}flex-none text-[11.5px]">${vals.every(v=>v===mx)?'':'Up to '}${mx}% off</span>`; };
+const spc = c => c.kind==='special'?`<span class="${SPECIAL}">✦ Special Campaign</span>`:'';
 
 let QUESTIONS = [
  {id:'Q-24140',astro:'x12',camp:null,cat:'Ask Anything',type:'personal',submitted:at(1,21,40),amount:279,status:'waiting',lang:'Tamil',who:snap(ME),
@@ -277,20 +376,20 @@ const ic = {
   upload:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
   warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20z"/><path d="M12 10v4M12 17h.01"/></svg>'
 };
-const av = (a,s='sm') => `<span class="av av-${s}" style="--av:${a.color}" aria-hidden="true"><img src="${photoOf(String(a.id).slice(1))}" alt=""></span>`;
+const av = (a,s='sm') => `<span class="inline-grid flex-none place-items-center overflow-hidden rounded-[50%] bg-(--av) font-heading text-[#FFF8E8] shadow-[0_0_0_2px_var(--surface),0_0_0_3px_color-mix(in_srgb,var(--acc2)_55%,transparent)] ${s==='md'?'size-[42px] text-[15px]':'size-[34px] text-[13px]'}" style="--av:${a.color}" aria-hidden="true"><img class="block size-full object-cover object-[center_20%]" src="${photoOf(String(a.id).slice(1))}" alt=""></span>`;
 const isImg = n => /\.(jpe?g|png|gif|webp|heic)$/i.test(n);
 function left(ms){ if(ms<=0) return 'Expired'; const d=Math.floor(ms/DAY), h=Math.floor((ms%DAY)/HR); if(d>0) return `${d} day${d>1?'s':''} ${h} hr left`; const m=Math.max(1,Math.floor((ms%HR)/6e4)); return `${h} hr ${m} min left`; }
 
 const QS = {
-  waiting:{l:'Waiting for answer',c:'p-amber'},
-  answered:{l:'Answered',c:'p-blue'},
-  completed:{l:'Completed',c:'p-teal'},
-  refunded:{l:'Cancelled, refunded',c:'p-grey'},
-  refund_processing:{l:'Cancelled, refund processing',c:'p-red'},
-  cancelled:{l:'Cancelled',c:'p-grey'},
-  disputed:{l:'Disputed',c:'p-red'},
-  dispute_answered:{l:'Dispute answered',c:'p-teal'},
-  admin_review:{l:'Admin review',c:'p-amber'}
+  waiting:{l:'Waiting for answer',c:AMBER},
+  answered:{l:'Answered',c:BLUE},
+  completed:{l:'Completed',c:GREEN},
+  refunded:{l:'Cancelled, refunded',c:GREY},
+  refund_processing:{l:'Cancelled, refund processing',c:ROSE},
+  cancelled:{l:'Cancelled',c:GREY},
+  disputed:{l:'Disputed',c:ROSE},
+  dispute_answered:{l:'Dispute answered',c:GREEN},
+  admin_review:{l:'Admin review',c:AMBER}
 };
 function pState(p){
   const avail = p.count-p.used;
@@ -303,15 +402,15 @@ function pState(p){
 const WINDOW = 7;
 const winLeft = x => Math.ceil(WINDOW - (NOW - x.answeredAt)/DAY);
 const settle = x => { if(x.status==='answered' && x.answeredAt && winLeft(x)<=0){ x.status='completed'; x.auto=true; x.autoAt=new Date(x.answeredAt.getTime()+WINDOW*DAY); } };
-const doneTag = x => x.status!=='completed' ? '' : x.review ? '' : x.auto ? '<span class="done-tag auto">Auto-completed, 7 days passed</span>' : '';
+const doneTag = x => x.status!=='completed' ? '' : x.review ? '' : x.auto ? `<span class="${DONE}text-muted">Auto-completed, 7 days passed</span>` : '';
 QUESTIONS.forEach(settle);
-const PS = {active:{l:'Active',c:'p-teal'},expiring:{l:'Expiring soon',c:'p-amber'},expired:{l:'Expired',c:'p-grey'},used:{l:'Used',c:'p-blue'}};
+const PS = {active:{l:'Active',c:GREEN},expiring:{l:'Expiring soon',c:AMBER},expired:{l:'Expired',c:GREY},used:{l:'Used',c:BLUE}};
 const availNow = p => pState(p)==='expired'?0:p.count-p.used;
-const pill = (s,map)=>`<span class="pill ${map[s].c}">${map[s].l}</span>`;
+const pill = (s,map)=>`<span class="${PILL+map[s].c}">${map[s].l}</span>`;
 
 function toast(msg){
   const h=$id('toast-host');
-  h.innerHTML=`<div class="toast">${msg}</div>`;
+  h.innerHTML=`<div class="${TOAST} animate-[tq-up_.2s_ease]">${msg}</div>`;
   clearTimeout(toast.t); toast.t=setTimeout(()=>h.innerHTML='',3200);
 }
 
@@ -320,7 +419,7 @@ function renderTabs(){
   const avail = PURCHASES.reduce((s,p)=>s+availNow(p),0);
   const tabs=[['questions','My Questions'],['new','Ask New'],['slots','Purchased Slots']];
   $id('tabs').innerHTML = tabs.map(([k,l])=>
-    `<button class="tab" role="tab" aria-selected="${S.tab===k}" data-action="tab" data-k="${k}">${l}${k==='slots'&&avail?`<span class="count" aria-label="${avail} slots available">${avail}</span>`:''}</button>`).join('');
+    `<button class="flex flex-1 cursor-pointer items-center justify-center gap-[6px] rounded-[9px] border-0 bg-transparent px-[6px] py-[9px] text-[14px] font-semibold whitespace-nowrap text-muted aria-selected:bg-[#5a3cc0] aria-selected:text-white to-480:flex-none to-480:px-[12px]" role="tab" aria-selected="${S.tab===k}" data-action="tab" data-k="${k}">${l}${k==='slots'&&avail?`<span class="inline-grid h-[18px] min-w-[18px] place-items-center rounded-[99px] bg-green px-[5px] py-0 text-[11px] text-(--ctaink)" aria-label="${avail} slots available">${avail}</span>`:''}</button>`).join('');
 }
 function renderPanel(){
   renderTabs();
@@ -334,11 +433,11 @@ function renderPanel(){
 function renderMQ(){
   const f=S.mq;
   const opt=(v,l,cur)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
-  return `<div class="filters">
-    <label class="search">${ic.search}<span class="sr">Search</span><input id="mq-q" type="search" placeholder="Search by astrologer or question ID" value="${esc(f.q)}"></label>
-    <select class="sel" id="mq-status" aria-label="Filter by status">${opt('','All statuses',f.status)}${Object.entries(QS).filter(([k])=>k!=='cancelled').map(([k,v])=>opt(k,v.l,f.status)).join('')}</select>
-    <select class="sel" id="mq-cat" aria-label="Filter by category">${opt('','All categories',f.cat)}${['Ask Anything',...CATS,'Benefit question'].map(c=>opt(c,c,f.cat)).join('')}</select>
-    <select class="sel" id="mq-date" aria-label="Filter by date">${opt('','Any date',f.date)}${opt('7','Last 7 days',f.date)}${opt('30','Last 30 days',f.date)}${opt('90','Last 90 days',f.date)}</select>
+  return `<div class="${FILTERS}min-[760px]:grid-cols-[minmax(220px,2fr)_repeat(3,minmax(140px,1fr))]">
+    <label class="${SEARCH}">${ic.search}<span class="sr-only">Search</span><input class="${SEARCH_IN}" id="mq-q" type="search" placeholder="Search by astrologer or question ID" value="${esc(f.q)}"></label>
+    <select class="${SELECT}" id="mq-status" aria-label="Filter by status">${opt('','All statuses',f.status)}${Object.entries(QS).filter(([k])=>k!=='cancelled').map(([k,v])=>opt(k,v.l,f.status)).join('')}</select>
+    <select class="${SELECT}" id="mq-cat" aria-label="Filter by category">${opt('','All categories',f.cat)}${['Ask Anything',...CATS,'Benefit question'].map(c=>opt(c,c,f.cat)).join('')}</select>
+    <select class="${SELECT}" id="mq-date" aria-label="Filter by date">${opt('','Any date',f.date)}${opt('7','Last 7 days',f.date)}${opt('30','Last 30 days',f.date)}${opt('90','Last 90 days',f.date)}</select>
   </div>
   <div id="mq-list"></div>`;
 }
@@ -355,7 +454,7 @@ function renderMQList(){
   const filtered = f.q||f.status||f.cat||f.date;
   const el=$id('mq-list');
   if(!rows.length){
-    el.innerHTML=`<div class="list"><div class="empty"><h3>No questions match these filters</h3><p>Try a different search or clear the filters.</p><p style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-action="clear-mq">Clear filters</button></p></div></div>`;
+    el.innerHTML=`<div class="${LIST}"><div class="${EMPTY}"><h3 class="${EMPTY_H}">No questions match these filters</h3><p>Try a different search or clear the filters.</p><p class="mt-[12px]"><button class="${GHOST_SM}" data-action="clear-mq">Clear filters</button></p></div></div>`;
     return;
   }
   rows.sort((a,b)=>b.submitted-a.submitted);
@@ -363,29 +462,29 @@ function renderMQList(){
   const shown=rows.slice((cur-1)*PAGE,cur*PAGE);
   const mLabel=d=>d.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
   let body='', last='';
-  shown.forEach(x=>{ const m=mLabel(x.submitted); if(m!==last){ const n=rows.filter(r=>mLabel(r.submitted)===m).length; body+=`<div class="month-h"><h3>${m}</h3><span>${n} question${n>1?'s':''}</span></div>`; last=m; } body+=qRow(x); });
-  const pg=(p,l,dis,aria)=>`<button class="pg${p===cur&&!dis?' on':''}" data-action="mq-page" data-p="${p}"${dis?' disabled':''}${p===cur&&!dis?' aria-current="page"':''}${aria?` aria-label="${aria}"`:''}>${l}</button>`;
+  shown.forEach(x=>{ const m=mLabel(x.submitted); if(m!==last){ const n=rows.filter(r=>mLabel(r.submitted)===m).length; body+=`<div class="flex items-baseline gap-[10px] border-t border-t-(color:--line) bg-(--surface-2) px-[16px] pt-[12px] pb-[8px]"><h3 class="text-[17px]">${m}</h3><span class="text-[13px] text-muted">${n} question${n>1?'s':''}</span></div>`; last=m; } body+=qRow(x); });
+  const pg=(p,l,dis,aria)=>`<button class="h-[40px] min-w-[40px] cursor-pointer rounded-[10px] border border-solid px-[14px] py-0 font-semibold disabled:cursor-not-allowed disabled:opacity-45 [&:hover:not(:disabled)]:border-acc2 ${GLASS}${p===cur&&!dis?'border-transparent bg-transparent text-(--ctaink) '+CTA:'border-(color:--line-2) bg-(--surface) text-ink'}" data-action="mq-page" data-p="${p}"${dis?' disabled':''}${p===cur&&!dis?' aria-current="page"':''}${aria?` aria-label="${aria}"`:''}>${l}</button>`;
   let nums=''; for(let p=1;p<=pages;p++) nums+=pg(p,p,false,'Page '+p);
-  const pager=pages>1?`<nav class="pager" aria-label="Questions pages">${pg(cur-1,'Previous',cur===1)}${nums}${pg(cur+1,'Next',cur===pages)}</nav>`:'';
-  el.innerHTML=`<div class="result-line"><span>${rows.length} question${rows.length>1?'s':''}${pages>1?` · page ${cur} of ${pages}`:''}</span>${filtered?'<button class="btn-text" data-action="clear-mq">Clear filters</button>':''}</div>
-  <div class="list">
-    <div class="lh q-cols"><span>Astrologer</span><span>Question ID</span><span>Category</span><span>Submitted</span><span>Paid</span><span>Status</span><span></span></div>
+  const pager=pages>1?`<nav class="mx-0 mt-[16px] mb-[4px] flex flex-wrap items-center justify-center gap-[6px]" aria-label="Questions pages">${pg(cur-1,'Previous',cur===1)}${nums}${pg(cur+1,'Next',cur===pages)}</nav>`:'';
+  el.innerHTML=`<div class="${COUNT}"><span>${rows.length} question${rows.length>1?'s':''}${pages>1?` · page ${cur} of ${pages}`:''}</span>${filtered?`<button class="${LINK}" data-action="clear-mq">Clear filters</button>`:''}</div>
+  <div class="${LIST}">
+    <div class="${HEAD+Q_COLS}"><span>Astrologer</span><span>Question ID</span><span>Category</span><span>Submitted</span><span>Paid</span><span>Status</span><span></span></div>
     ${body}
   </div>${pager}`;
 }
 function qRow(x){
   const a=A(x.astro), c=x.camp?C(x.camp):null, open=S.openQ.has(x.id);
-  return `<article class="row q-row${open?' open':''}" data-id="${x.id}" data-focus="${x.id}">
-    <button class="row-main q-cols" data-action="toggle-q" data-id="${x.id}" aria-expanded="${open}">
-      <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${c?esc(c.name):'Ask anything'}${x.benefit?', '+esc(x.benefit):''}</small></span></span>
-      <span class="cell gid"><span class="lbl">Question ID</span><span class="mono">${x.id}</span></span>
-      <span class="cell gcat"><span class="lbl">Category</span>${x.cat}</span>
-      <span class="cell gdt"><span class="lbl">Submitted</span>${fD(x.submitted)}<small>${fT(x.submitted)}</small></span>
-      <span class="cell gamt"><span class="lbl">Paid</span><span class="mono">${x.benefit?'Included':inr(x.amount)}</span></span>
-      <span class="gs">${pill(x.status,QS)}${doneTag(x)}${x.status==='answered'?`<span class="done-tag left">${Math.max(1,winLeft(x))} day${winLeft(x)>1?'s':''} left to act</span>`:''}</span>
-      <span class="chev gch">${ic.chev}</span>
+  return `<article class="${ROW}" data-row data-id="${x.id}" data-focus="${x.id}">
+    <button class="${LINE+Q_COLS}[grid-template-areas:'a_a_s'_'id_cat_amt'_'dt_dt_ch']" data-action="toggle-q" data-id="${x.id}" aria-expanded="${open}">
+      <span class="${WHO}">${av(a)}<span class="min-w-0"><b class="${WHO_B}">${esc(a.name)}</b><small class="${WHO_S}">${c?esc(c.name):'Ask anything'}${x.benefit?', '+esc(x.benefit):''}</small></span></span>
+      <span class="${CELL}[grid-area:id]"><span class="${LBL}">Question ID</span><span class="${NUM}">${x.id}</span></span>
+      <span class="${CELL}[grid-area:cat]"><span class="${LBL}">Category</span>${x.cat}</span>
+      <span class="${CELL}[grid-area:dt]"><span class="${LBL}">Submitted</span>${fD(x.submitted)}<small>${fT(x.submitted)}</small></span>
+      <span class="${CELL+RIGHT}[grid-area:amt]"><span class="${LBL}">Paid</span><span class="${NUM}">${x.benefit?'Included':inr(x.amount)}</span></span>
+      <span class="${STATUS}">${pill(x.status,QS)}${doneTag(x)}${x.status==='answered'?`<span class="${DONE}text-(--amber)">${Math.max(1,winLeft(x))} day${winLeft(x)>1?'s':''} left to act</span>`:''}</span>
+      <span class="${CHEV}">${ic.chev}</span>
     </button>
-    <div class="row-detail"><div>${qDetail(x)}</div></div>
+    <div class="${FOLD}"><div class="${FOLD_IN}">${qDetail(x)}</div></div>
   </article>`;
 }
 function timeline(x){
@@ -414,91 +513,91 @@ function timeline(x){
     else ev.push({t:'Refund in progress',d:null,s:'next',n:'The refund goes to your Wallet.'});
   }
   ev.sort((a,b)=>(a.d?a.d.getTime():Infinity)-(b.d?b.d.getTime():Infinity));
-  return `<ul class="tl">${ev.map(e=>`<li class="${e.s}"><b>${e.t}</b>${e.d?`<span class="when">${fDT(e.d)}</span>`:''}${e.n?`<span class="note">${e.n}</span>`:''}</li>`).join('')}</ul>`;
+  return `<ul class="m-0 grid list-none gap-0 p-0">${ev.map(e=>`<li class="${TL+TL_DOT[e.s]}"><b class="text-[14px] font-semibold">${e.t}</b>${e.d?`<span class="ml-[6px] text-[13px] text-muted">${fDT(e.d)}</span>`:''}${e.n?`<span class="mt-px block text-[13px] text-muted">${e.n}</span>`:''}</li>`).join('')}</ul>`;
 }
 function attView(f){
-  if(f.src) return `<button class="thumb" data-action="lightbox" data-img="${imgRef(f.src)}" data-name="${esc(f.name)}" aria-label="View ${esc(f.name)}"><img src="${f.src}" alt=""><span>${esc(f.name)}</span></button>`;
-  if(f.linked) return `<span class="file">${ic.chart}<span>${esc(f.name)}</span><small>Linked horoscope</small></span>`;
-  if(f.saved) return `<span class="file">${ic.chart}<span>${esc(f.name)}</span><small>Saved horoscope</small></span>`;
-  return `<span class="file">${isImg(f.name)?ic.img:ic.file}<span>${esc(f.name)}</span>${f.size?`<small>${f.size}</small>`:''}</span>`;
+  if(f.src) return `<button class="box-content grid w-[116px] cursor-zoom-in gap-[4px] border-0 bg-transparent p-0 text-start focus-visible:rounded-[8px]" data-action="lightbox" data-img="${imgRef(f.src)}" data-name="${esc(f.name)}" aria-label="View ${esc(f.name)}"><img class="h-[86px] w-[116px] rounded-[8px] border border-(color:--line) bg-(--surface-2) object-cover" src="${f.src}" alt=""><span class="overflow-hidden text-[12px] text-ellipsis whitespace-nowrap text-muted">${esc(f.name)}</span></button>`;
+  if(f.linked) return `<span class="${FILE}">${ic.chart}<span>${esc(f.name)}</span><small>Linked horoscope</small></span>`;
+  if(f.saved) return `<span class="${FILE}">${ic.chart}<span>${esc(f.name)}</span><small>Saved horoscope</small></span>`;
+  return `<span class="${FILE}">${isImg(f.name)?ic.img:ic.file}<span>${esc(f.name)}</span>${f.size?`<small>${f.size}</small>`:''}</span>`;
 }
 function attGroup(title,list){
   const imgs=list.filter(f=>f.src), rest=list.filter(f=>!f.src);
-  return `<div class="att-group"><h5>${title}</h5>${imgs.length?`<div class="thumbs">${imgs.map(attView).join('')}</div>`:''}${rest.length?`<div class="files"${imgs.length?' style="margin-top:8px"':''}>${rest.map(attView).join('')}</div>`:''}</div>`;
+  return `<div class="[&+&]:mt-[12px]"><h5 class="m-0 mb-[6px] text-[13px]/[normal] font-semibold text-muted">${title}</h5>${imgs.length?`<div class="${THUMBS}">${imgs.map(attView).join('')}</div>`:''}${rest.length?`<div class="${FILES}${imgs.length?' mt-[8px]':''}">${rest.map(attView).join('')}</div>`:''}</div>`;
 }
 function actionBannerBase(x){
-  if(x.status==='answered'){ const d=Math.max(1,winLeft(x)); return `<div class="act-banner warn"><div><b>Your answer has arrived</b><span>You have ${d} day${d>1?'s':''} left to rate it or raise a dispute. With no action, the question completes automatically after 7 days.</span></div></div>`; }
-  if(x.status==='disputed'){ const due=new Date(x.dispute.date.getTime()+3*DAY); return `<div class="act-banner"><div><b>Waiting for your astrologer’s answer</b><span>You raised a dispute on ${fD(x.dispute.date)}. Your astrologer answers once, within 3 days (by ${fD(due)}).</span></div></div>`; }
-  if(x.status==='dispute_answered') return `<div class="act-banner ok"><div><b>Your astrologer answered your dispute</b><span>Answered on ${fD(x.dispute.answeredAt)}. A dispute is answered once, so no further dispute can be raised.</span></div></div>`;
-  if(x.status==='admin_review') return `<div class="act-banner"><div><b>With Admin Review</b><span>Your astrologer did not answer the dispute within 3 days, so AstroConnect Admin is reviewing it.</span></div></div>`;
-  if(x.status==='completed' && x.review) return `<div class="act-banner ok"><div><b>Completed after your rating</b><span>You rated this answer ${x.review.stars} out of 5 on ${fD(x.review.date)}.</span></div></div>`;
-  if(x.status==='completed' && x.auto) return `<div class="act-banner muted"><div><b>Completed automatically</b><span>You did not rate or dispute this answer within 7 days (closed ${fD(x.autoAt)}), so it was marked completed. Rating and disputes are now closed.</span></div></div>`;
+  if(x.status==='answered'){ const d=Math.max(1,winLeft(x)); return `<div class="${WARN}"><div><b>Your answer has arrived</b><span>You have ${d} day${d>1?'s':''} left to rate it or raise a dispute. With no action, the question completes automatically after 7 days.</span></div></div>`; }
+  if(x.status==='disputed'){ const due=new Date(x.dispute.date.getTime()+3*DAY); return `<div class="${CALM}bg-(--blue-soft)"><div><b>Waiting for your astrologer’s answer</b><span>You raised a dispute on ${fD(x.dispute.date)}. Your astrologer answers once, within 3 days (by ${fD(due)}).</span></div></div>`; }
+  if(x.status==='dispute_answered') return `<div class="${CALM}bg-(--teal-soft)"><div><b>Your astrologer answered your dispute</b><span>Answered on ${fD(x.dispute.answeredAt)}. A dispute is answered once, so no further dispute can be raised.</span></div></div>`;
+  if(x.status==='admin_review') return `<div class="${CALM}bg-(--blue-soft)"><div><b>With Admin Review</b><span>Your astrologer did not answer the dispute within 3 days, so AstroConnect Admin is reviewing it.</span></div></div>`;
+  if(x.status==='completed' && x.review) return `<div class="${CALM}bg-(--teal-soft)"><div><b>Completed after your rating</b><span>You rated this answer ${x.review.stars} out of 5 on ${fD(x.review.date)}.</span></div></div>`;
+  if(x.status==='completed' && x.auto) return `<div class="${CALM}bg-(--grey-soft)"><div><b>Completed automatically</b><span>You did not rate or dispute this answer within 7 days (closed ${fD(x.autoAt)}), so it was marked completed. Rating and disputes are now closed.</span></div></div>`;
   return '';
 }
 /* Long text is clipped to two lines; clicking it opens a small popup, inside the same section, with the full text. */
 function clipped(x,kind,title,text,prefix){
   const full=(prefix||'')+text;
-  if(text.length<110) return `<p${kind==='resp'?' class="answer"':''}>${prefix?`<b>${esc(prefix)}</b>`:''}${esc(text)}</p>`;
+  if(text.length<110) return `<p${kind==='resp'?' class="border-l-[3px] border-l-acc2 pl-[12px]"':''}>${prefix?`<b>${esc(prefix)}</b>`:''}${esc(text)}</p>`;
   const open=S.pop&&S.pop.id===x.id&&S.pop.kind===kind;
-  return `<button type="button" class="clip${kind==='resp'?' answer':''}" data-action="pop-open" data-id="${x.id}" data-kind="${kind}" aria-haspopup="dialog" aria-expanded="${open?'true':'false'}">${esc(full)}</button>`;
+  return `<button type="button" class="line-clamp-2 w-full cursor-pointer rounded-none border-0 bg-transparent p-0 text-start leading-[1.45] focus-visible:rounded-[6px] aria-expanded:invisible [&:hover]:[text-decoration:underline_dotted]" data-action="pop-open" data-id="${x.id}" data-kind="${kind}" aria-haspopup="dialog" aria-expanded="${open?'true':'false'}">${esc(full)}</button>`;
 }
 /* Star rating inside the right side of the top banner: stars, then a short comment and Submit once a star is chosen. */
 function canRate(x){ return !(x.review||x.auto||!x.answeredAt||!['answered','completed','dispute_answered'].includes(x.status)); }
 function ratingInline(x){
   if(!canRate(x)||(S.rtOpen===x.id&&S.rtAuto===x.id)) return '';
-  return `<div class="rate-inline"><button class="btn btn-primary" data-action="rt-open" data-id="${x.id}">Share your experience</button></div>`;
+  return `<div class="${INLINE}"><button class="${SLIM}border-0 bg-transparent bg-[linear-gradient(90deg,#5a3cc0,#7a54e6)] text-white shadow-[0_2px_10px_rgba(90,60,192,.35)] [&:hover:not(:disabled)]:brightness-[1.06]" data-action="rt-open" data-id="${x.id}">Share your experience</button></div>`;
 }
 /* Platform Complaint: once per question, within 7 days of the dispute answer; only for questions kept in the app's records. */
 function complaintInline(x){
   if(!x.act||!x.dispute||!x.dispute.answeredAt) return '';
-  if(x.complained) return '<span class="cp-done">Platform Complaint submitted</span>';
+  if(x.complained) return '<span class="font-semibold">Platform Complaint submitted</span>';
   const left=7-Math.floor((Date.now()-x.dispute.answeredAt.getTime())/DAY);
-  return left>0?`<button class="btn btn-ghost" data-action="complain" data-id="${x.id}">Raise Platform Complaint</button>`:'';
+  return left>0?`<button class="${SLIM+LINED}" data-action="complain" data-id="${x.id}">Raise Platform Complaint</button>`:'';
 }
 function actionBanner(x){
-  const b=actionBannerBase(x), c=complaintInline(x), r=ratingInline(x)+(c?`<div class="rate-inline">${c}</div>`:'');
+  const b=actionBannerBase(x), c=complaintInline(x), r=ratingInline(x)+(c?`<div class="${INLINE}">${c}</div>`:'');
   if(!r) return b;
-  if(!b) return `<div class="act-banner warn"><div><b>Rate this answer</b><span>Tell us how helpful the answer was.</span></div>${r}</div>`;
+  if(!b) return `<div class="${WARN}"><div><b>Rate this answer</b><span>Tell us how helpful the answer was.</span></div>${r}</div>`;
   return b.replace(/<\/div>$/,r+'</div>');
 }
 function ratePopup(x){
   if(S.rtOpen!==x.id) return '';
   const r=(S.rt&&S.rt.id===x.id)?S.rt:{stars:0};
-  const stars=[1,2,3,4,5].map(n=>`<button type="button" class="star${n<=r.stars?' on':''}" data-action="rt-star" data-id="${x.id}" data-n="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n<=r.stars}">★</button>`).join('');
-  return `<div class="aa-pop rate-pop${S.rtAuto===x.id?' rate-auto':''}" role="${S.rtAuto===x.id?'group':'dialog'}" aria-label="Rate this answer"><div class="aa-pop-h"><b>Rate this answer <span class="req" title="Required">*</span></b><button type="button" class="btn-text" data-action="rt-close" aria-label="Close">✕</button></div><div class="star-row" role="group" aria-label="Rating (required)">${stars}</div><label class="rt-fb"><span>Feedback <small>(optional)</small></span><textarea id="rt-text" class="rt-text" rows="3" maxlength="300" data-id="${x.id}" placeholder="Share a few words about this answer">${esc(r.text||'')}</textarea></label><div class="rate-act"><button class="btn btn-primary" data-action="rt-submit" data-id="${x.id}"${r.stars?'':' disabled'}>Submit</button></div></div>`;
+  const stars=[1,2,3,4,5].map(n=>`<button type="button" class="${STAR+(n<=r.stars?STAR_ON:STAR_OFF)}" data-action="rt-star" data-id="${x.id}" data-n="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n<=r.stars}">★</button>`).join('');
+  return `<div class="${POP}${S.rtAuto===x.id?'col-span-full':POP_MID}" role="${S.rtAuto===x.id?'group':'dialog'}" aria-label="Rate this answer"><div class="${POP_HEAD}"><b>Rate this answer <span title="Required">*</span></b><button type="button" class="${LINK}" data-action="rt-close" aria-label="Close">✕</button></div><div class="flex gap-[6px]" role="group" aria-label="Rating (required)">${stars}</div><label class="mt-[10px] block text-[13px] font-semibold"><span>Feedback <small class="font-normal">(optional)</small></span><textarea id="rt-text" class="mt-[4px] block w-full resize-y rounded-[10px] border border-solid border-(color:--line-2) bg-(--surface) px-[10px] py-[8px] text-ink" rows="3" maxlength="300" data-id="${x.id}" placeholder="Share a few words about this answer">${esc(r.text||'')}</textarea></label><div class="mt-[8px] flex justify-end"><button class="${PRIMARY}" data-action="rt-submit" data-id="${x.id}"${r.stars?'':' disabled'}>Submit</button></div></div>`;
 }
 function popup(x){
   if(S.rtOpen===x.id) return ratePopup(x);
   if(!S.pop||S.pop.id!==x.id||!x.dispute) return '';
   const resp=S.pop.kind==='resp', title=resp?'Astrologer’s response':'Your reason', text=resp?x.dispute.answer:x.dispute.reason;
   if(!text) return '';
-  return `<div class="aa-pop" role="dialog" aria-label="${title}"><div class="aa-pop-h"><b>${title}</b><button type="button" class="btn-text" data-action="pop-close" aria-label="Close">✕</button></div><p>${esc(text)}</p></div>`;
+  return `<div class="${POP+POP_MID}max-h-[260px] overflow-auto" role="dialog" aria-label="${title}"><div class="${POP_HEAD}"><b>${title}</b><button type="button" class="${LINK}" data-action="pop-close" aria-label="Close">✕</button></div><p class="text-[14.5px] leading-[1.5]">${esc(text)}</p></div>`;
 }
 function qDetail(x){
   const mine=(x.type==='personal'?(x.files||[]):[]), theirs=x.refs||[];
-  const meta = (x.who||x.lang)?`<div class="qmeta">${x.who?`<span>Question for <b>${esc(x.who.name)}</b> (${esc(x.who.rel)}), ${esc(birthLine(x.who))}</span>`:''}${x.lang?`<span>Answer language: <b>${x.lang}</b></span>`:''}</div>`:'';
-  let h=`<div class="detail">
-    <section class="sec"><h4>Question timeline</h4>${timeline(x)}</section>
-    <section class="sec"><h4>Your question</h4><p>${esc(x.text)}</p>${meta}</section>`;
-  if(x.answer) h+=`<section class="sec${mine.length||theirs.length||x.review?'':' full'}${x.status==='answered'?' has-disp':''}"><div class="ans-head"><h4>Astrologer’s answer</h4>${x.status==='answered'?`<button class="btn btn-danger btn-sm" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="answer">${esc(x.answer)}</p>${(x.links||[]).map(l=>`<p><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></p>`).join('')}${x.remedyId?`<p><button type="button" class="btn-text" data-action="remedy" data-id="${x.id}">View remedy →</button></p>`:''}</section>`;
-  if(mine.length||theirs.length) h+=`<section class="sec"><h4>Attachments and references</h4>${theirs.length?attGroup('From the astrologer',theirs):''}${mine.length?attGroup('From you',mine):''}</section>`;
+  const meta = (x.who||x.lang)?`<div class="mt-[10px] grid gap-[2px] text-[13.5px] text-muted [&_b]:font-semibold [&_b]:text-ink">${x.who?`<span>Question for <b>${esc(x.who.name)}</b> (${esc(x.who.rel)}), ${esc(birthLine(x.who))}</span>`:''}${x.lang?`<span>Answer language: <b>${x.lang}</b></span>`:''}</div>`:'';
+  let h=`<div class="${DETAIL}">
+    <section class="${SEC}"><h4 class="${SEC_H}">Question timeline</h4>${timeline(x)}</section>
+    <section class="${SEC}"><h4 class="${SEC_H}">Your question</h4><p>${esc(x.text)}</p>${meta}</section>`;
+  if(x.answer) h+=`<section class="${SEC}${mine.length||theirs.length||x.review?'':' '+FULL}${x.status==='answered'?' pr-[170px]!':''}"><div class="mb-[6px] flex items-center justify-between gap-[10px]"><h4 class="text-[16px]">Astrologer’s answer</h4>${x.status==='answered'?`<button class="${SM+RED} absolute top-[50%] right-[16px] [transform:translateY(-50%)]" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button>`:''}</div><p class="border-l-[3px] border-l-acc2 pl-[12px]">${esc(x.answer)}</p>${(x.links||[]).map(l=>`<p><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a></p>`).join('')}${x.remedyId?`<p><button type="button" class="${LINK}" data-action="remedy" data-id="${x.id}">View remedy →</button></p>`:''}</section>`;
+  if(mine.length||theirs.length) h+=`<section class="${SEC}"><h4 class="${SEC_H}">Attachments and references</h4>${theirs.length?attGroup('From the astrologer',theirs):''}${mine.length?attGroup('From you',mine):''}</section>`;
   if(x.dispute){
-    h+=`<section class="sec"><h4>Your dispute</h4>${x.dispute.reason?clipped(x,'reason','Your reason',x.dispute.reason,'Your reason: '):'<p class="muted">No reason was recorded for this dispute.</p>'}</section>`;
-    if(x.dispute.answer) h+=`<section class="sec"><h4>Astrologer’s response</h4>${clipped(x,'resp','Astrologer’s response',x.dispute.answer)}</section>`;
+    h+=`<section class="${SEC}"><h4 class="${SEC_H}">Your dispute</h4>${x.dispute.reason?clipped(x,'reason','Your reason',x.dispute.reason,'Your reason: '):'<p>No reason was recorded for this dispute.</p>'}</section>`;
+    if(x.dispute.answer) h+=`<section class="${SEC}"><h4 class="${SEC_H}">Astrologer’s response</h4>${clipped(x,'resp','Astrologer’s response',x.dispute.answer)}</section>`;
   }
-  if(x.review) h+=`<section class="sec"><h4>Your review</h4><div class="stars" aria-label="${x.review.stars} out of 5 stars">${'★'.repeat(x.review.stars)}${'☆'.repeat(5-x.review.stars)}</div><p style="margin-top:4px">${esc(x.review.text)}</p></section>`;
+  if(x.review) h+=`<section class="${SEC}"><h4 class="${SEC_H}">Your review</h4><div class="text-[15px] tracking-[2px] text-[#f5b301]" aria-label="${x.review.stars} out of 5 stars">${'★'.repeat(x.review.stars)}${'☆'.repeat(5-x.review.stars)}</div><p class="mt-[4px]">${esc(x.review.text)}</p></section>`;
   h+=popup(x);
   h+=actionBanner(x);
-  if(x.status==='answered' && !x.answer) h+=`<div class="act-row"><button class="btn btn-danger" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button></div>`;
+  if(x.status==='answered' && !x.answer) h+=`<div class="col-span-full mt-[6px] flex flex-wrap justify-end gap-[10px]"><button class="${MD+RED}" data-action="dispute-open" data-id="${x.id}">Raise a dispute</button></div>`;
   return h+'</div>';
 }
 
 /* ---------- Purchased Slots ---------- */
 function renderPS(){
   const f=S.ps, opt=(v,l,cur)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`;
-  return `<div class="filters f2">
-    <label class="search">${ic.search}<span class="sr">Search</span><input id="ps-q" type="search" placeholder="Search by astrologer or purchase ID" value="${esc(f.q)}"></label>
-    <select class="sel" id="ps-status" aria-label="Filter by status">${opt('','All statuses',f.status)}${Object.entries(PS).map(([k,v])=>opt(k,v.l,f.status)).join('')}</select>
+  return `<div class="${FILTERS}min-[760px]:grid-cols-[minmax(220px,2fr)_minmax(150px,1fr)]">
+    <label class="${SEARCH}">${ic.search}<span class="sr-only">Search</span><input class="${SEARCH_IN}" id="ps-q" type="search" placeholder="Search by astrologer or purchase ID" value="${esc(f.q)}"></label>
+    <select class="${SELECT}" id="ps-status" aria-label="Filter by status">${opt('','All statuses',f.status)}${Object.entries(PS).map(([k,v])=>opt(k,v.l,f.status)).join('')}</select>
   </div>
   <div id="ps-list"></div>`;
 }
@@ -513,79 +612,79 @@ function renderPSList(){
   });
   const el=$id('ps-list');
   if(!rows.length){
-    el.innerHTML=`<div class="list"><div class="empty"><h3>No purchases match these filters</h3><p>Clear the filters, or buy slots from Ask New.</p><p style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-action="clear-ps">Clear filters</button><button class="btn btn-primary btn-sm" data-action="tab" data-k="new">Go to Ask New</button></p></div></div>`;
+    el.innerHTML=`<div class="${LIST}"><div class="${EMPTY}"><h3 class="${EMPTY_H}">No purchases match these filters</h3><p>Clear the filters, or buy slots from Ask New.</p><p class="mt-[12px] flex flex-wrap justify-center gap-[8px]"><button class="${GHOST_SM}" data-action="clear-ps">Clear filters</button><button class="${SM+FILL}" data-action="tab" data-k="new">Go to Ask New</button></p></div></div>`;
     return;
   }
-  el.innerHTML=`<div class="result-line"><span>${rows.length} purchase${rows.length>1?'s':''}</span>${(f.q||f.status||f.type)?'<button class="btn-text" data-action="clear-ps">Clear filters</button>':''}</div>
-  <div class="list">
-    <div class="lh p-cols"><span>Astrologer</span><span>Purchase ID</span><span>Purchased</span><span>Available</span><span>Expires</span><span>Status</span><span></span></div>
+  el.innerHTML=`<div class="${COUNT}"><span>${rows.length} purchase${rows.length>1?'s':''}</span>${(f.q||f.status||f.type)?`<button class="${LINK}" data-action="clear-ps">Clear filters</button>`:''}</div>
+  <div class="${LIST}">
+    <div class="${HEAD+P_COLS}"><span>Astrologer</span><span>Purchase ID</span><span>Purchased</span><span>Available</span><span>Expires</span><span>Status</span><span></span></div>
     ${rows.map(pRow).join('')}
   </div>`;
 }
 function pRow(p){
   const a=A(p.astro), c=p.camp?C(p.camp):null, st=pState(p), open=S.openP.has(p.id);
   const av_=availNow(p);
-  return `<article class="row p-row${open?' open':''}" data-id="${p.id}" data-focus="${p.id}">
-    <button class="row-main p-cols" data-action="toggle-p" data-id="${p.id}" aria-expanded="${open}">
-      <span class="c-astro ga">${av(a)}<span><b>${esc(a.name)}</b><small>${c?esc(c.name):esc(p.label||'Ask Anything')}</small></span></span>
-      <span class="cell gid"><span class="lbl">Purchase ID</span><span class="mono">${p.id}</span></span>
-      <span class="cell gdt"><span class="lbl">Purchased</span>${fD(p.date)}<small>${fT(p.date)}</small></span>
-      <span class="cell gsl"><span class="lbl">Available</span><span class="mono"><b>${av_}</b> of ${p.count}</span><span class="bar p-bar" aria-hidden="true"><i style="width:${Math.round(p.used/p.count*100)}%"></i></span></span>
-      <span class="cell gex"><span class="lbl">Expires</span>${st==='used'?'<small style="display:inline">Not applicable</small>':fD(p.expiry)}${(st==='active'||st==='expiring')?`<small style="color:${st==='expiring'?'var(--amber)':'var(--muted)'}">${left(p.expiry-NOW)}</small>`:''}</span>
-      <span class="gs">${pill(st,PS)}</span>
-      <span class="chev gch">${ic.chev}</span>
+  return `<article class="${ROW}" data-row data-id="${p.id}" data-focus="${p.id}">
+    <button class="${LINE+P_COLS}[grid-template-areas:'a_a_s'_'id_dt_sl'_'ex_ex_ch']" data-action="toggle-p" data-id="${p.id}" aria-expanded="${open}">
+      <span class="${WHO}">${av(a)}<span class="min-w-0"><b class="${WHO_B}">${esc(a.name)}</b><small class="${WHO_S}">${c?esc(c.name):esc(p.label||'Ask Anything')}</small></span></span>
+      <span class="${CELL}[grid-area:id]"><span class="${LBL}">Purchase ID</span><span class="${NUM}">${p.id}</span></span>
+      <span class="${CELL}[grid-area:dt]"><span class="${LBL}">Purchased</span>${fD(p.date)}<small>${fT(p.date)}</small></span>
+      <span class="${CELL+RIGHT}[grid-area:sl]"><span class="${LBL}">Available</span><span class="${NUM}"><b>${av_}</b> of ${p.count}</span><span class="mt-[6px] block h-[6px] min-w-[70px] overflow-hidden rounded-[99px] bg-(--surface-2)" aria-hidden="true"><i class="block h-full rounded-[99px] bg-acc2" style="width:${Math.round(p.used/p.count*100)}%"></i></span></span>
+      <span class="min-w-0 text-[13.5px] [grid-area:ex]"><span class="${LBL}">Expires</span>${st==='used'?'<small>Not applicable</small>':fD(p.expiry)}${(st==='active'||st==='expiring')?`<small class="block ${st==='expiring'?'text-(--amber)':''}">${left(p.expiry-NOW)}</small>`:''}</span>
+      <span class="${STATUS}">${pill(st,PS)}</span>
+      <span class="${CHEV}">${ic.chev}</span>
     </button>
-    <div class="row-detail"><div>${pDetail(p)}</div></div>
+    <div class="${FOLD}"><div class="${FOLD_IN}">${pDetail(p)}</div></div>
   </article>`;
 }
 function pDetail(p){
   const a=A(p.astro), c=p.camp?C(p.camp):null, st=pState(p), exp=st==='expired'?p.count-p.used:0;
   const note = st==='expired'
-    ? `<div class="callout co-red">${ic.info}<span>${exp} unused slot${exp>1?'s':''} expired on ${fDT(p.expiry)}. Expired slots can’t be used or refunded.</span></div>`
+    ? `<div class="${NOTE_RED}">${ic.info}<span>${exp} unused slot${exp>1?'s':''} expired on ${fDT(p.expiry)}. Expired slots can’t be used or refunded.</span></div>`
     : st==='used'
-    ? `<div class="callout co-teal">${ic.check}<span>All slots from this purchase have been used. Track your questions in My Questions.</span></div>`
-    : `<div class="callout ${st==='expiring'?'co-amber':'co-gold'}">${ic.clock}<span>Use ${availNow(p)>1?'these slots':'this slot'} by <b>${fDT(p.expiry)}</b> (${left(p.expiry-NOW)}). Unused slots expire 7 days after payment and aren’t refunded.</span></div>`;
-  return `<div class="detail">
-    <section class="sec"><h4>Purchase details</h4><dl class="kv">
-      <dt>Purchase ID</dt><dd class="mono">${p.id}</dd>
+    ? `<div class="${NOTE_GREEN}">${ic.check}<span>All slots from this purchase have been used. Track your questions in My Questions.</span></div>`
+    : `<div class="${st==='expiring'?NOTE_AMBER:NOTE_GOLD}">${ic.clock}<span>Use ${availNow(p)>1?'these slots':'this slot'} by <b>${fDT(p.expiry)}</b> (${left(p.expiry-NOW)}). Unused slots expire 7 days after payment and aren’t refunded.</span></div>`;
+  return `<div class="${DETAIL}">
+    <section class="${SEC}"><h4 class="${SEC_H}">Purchase details</h4><dl class="${KV}">
+      <dt>Purchase ID</dt><dd class="${NUM}">${p.id}</dd>
       <dt>Astrologer</dt><dd>${esc(a.name)}</dd>
       <dt>Campaign</dt><dd>${c?esc(c.name)+(c.kind==='special'?' '+spc(c):''):esc(p.label||'Ask Anything (no campaign)')}</dd>
       <dt>Purchased</dt><dd>${fDT(p.date)}</dd>
       <dt>Expiry</dt><dd>${fDT(p.expiry)}</dd>
     </dl></section>
-    <section class="sec"><h4>Slots</h4><dl class="kv">
+    <section class="${SEC}"><h4 class="${SEC_H}">Slots</h4><dl class="${KV}">
       <dt>Purchased</dt><dd>${p.count}</dd>
       <dt>Used</dt><dd>${p.used}</dd>
       ${exp?`<dt>Expired unused</dt><dd>${exp}</dd>`:''}
       <dt>Available</dt><dd><b>${availNow(p)}</b></dd>
       <dt>Slot status</dt><dd>${pill(st,PS)}</dd>
     </dl>
-    <h4 style="margin-top:14px">Transaction</h4><dl class="kv">
-      <dt>Transaction ID</dt><dd class="mono">${p.txn}</dd>
+    <h4 class="mt-[14px] ${SEC_H}">Transaction</h4><dl class="${KV}">
+      <dt>Transaction ID</dt><dd class="${NUM}">${p.txn}</dd>
       <dt>Price per slot</dt><dd>${inr(p.unit)}</dd>
       <dt>Amount paid</dt><dd>${inr(p.paid)}</dd>
     </dl></section>
-    <div class="full" style="display:grid;gap:10px">${note}
-      ${availNow(p)?`<div class="detail-actions"><button class="btn btn-primary" data-action="ask-now" data-id="${p.id}">Ask now</button><small>Opens the question form for ${esc(a.name)}${c?', '+esc(c.name):''}.</small></div>`:''}
+    <div class="grid gap-[10px] ${FULL}">${note}
+      ${availNow(p)?`<div class="flex flex-wrap items-center gap-[8px]"><button class="${PRIMARY}" data-action="ask-now" data-id="${p.id}">Ask now</button><small>Opens the question form for ${esc(a.name)}${c?', '+esc(c.name):''}.</small></div>`:''}
     </div>
   </div>`;
 }
 
 /* ---------- Ask New ---------- */
-const constellation = `<svg class="constellation" viewBox="0 0 240 150" aria-hidden="true"><g stroke="#C9A55A" stroke-width=".8" opacity=".55" fill="none"><path d="M30 110 L78 76 L120 92 L162 48 L208 64 L190 118 L120 92"/></g><g fill="#E7C77F"><circle cx="30" cy="110" r="2.2"/><circle cx="78" cy="76" r="3"/><circle cx="120" cy="92" r="2.4"/><circle cx="162" cy="48" r="3.4"/><circle cx="208" cy="64" r="2.2"/><circle cx="190" cy="118" r="2.6"/><circle cx="60" cy="30" r="1.2"/><circle cx="140" cy="20" r="1"/><circle cx="226" cy="24" r="1.4"/><circle cx="100" cy="132" r="1"/></g></svg>`;
+const constellation = `<svg class="pointer-events-none absolute top-[-6px] right-[-10px] h-[150px] w-[240px] opacity-90 to-560:w-[170px] to-560:opacity-45" viewBox="0 0 240 150" aria-hidden="true"><g stroke="#C9A55A" stroke-width=".8" opacity=".55" fill="none"><path d="M30 110 L78 76 L120 92 L162 48 L208 64 L190 118 L120 92"/></g><g fill="#E7C77F"><circle cx="30" cy="110" r="2.2"/><circle cx="78" cy="76" r="3"/><circle cx="120" cy="92" r="2.4"/><circle cx="162" cy="48" r="3.4"/><circle cx="208" cy="64" r="2.2"/><circle cx="190" cy="118" r="2.6"/><circle cx="60" cy="30" r="1.2"/><circle cx="140" cy="20" r="1"/><circle cx="226" cy="24" r="1.4"/><circle cx="100" cy="132" r="1"/></g></svg>`;
 const BROWSE_LIMIT = 4;
 function renderAN(){
   if(S.selAstro){ // next page: this astrologer's campaigns and Ask anything
-    return `<section class="aa buy-page" aria-label="Buy question slots"><div class="aa-body"><div id="ap">${astroPanel(A(S.selAstro))}</div></div></section>`;
+    return `<section class="mb-[28px] overflow-clip rounded-[18px] border border-(color:--line) bg-(--surface) ${GLASS}" aria-label="Buy question slots"><div class="p-[16px]"><div id="ap">${astroPanel(A(S.selAstro))}</div></div></section>`;
   }
-  return `<section class="aa" aria-labelledby="aa-h">
-    <div class="aa-hero">${constellation}
-      <h2 id="aa-h">Ask Anything</h2>
-      <div class="chips-mini"><span>Slots valid for 7 days</span><span>Full refund if unanswered</span></div>
+  return `<section class="mb-[28px] overflow-clip rounded-[18px] border border-(color:--line) bg-(--surface) ${GLASS}" aria-labelledby="aa-h">
+    <div class="relative overflow-hidden bg-(--hero) bg-[radial-gradient(circle_260px_at_100%_0%,color-mix(in_srgb,var(--acc2)_28%,transparent),transparent_70%)] px-[20px] pt-[22px] pb-[20px] text-ink">${constellation}
+      <h2 id="aa-h" class="mb-[4px] text-[28px] text-ink">Ask Anything</h2>
+      <div class="mt-[12px] flex flex-wrap gap-[6px] [&>span]:rounded-[99px] [&>span]:border [&>span]:border-[color-mix(in_srgb,var(--ink)_25%,transparent)] [&>span]:px-[10px] [&>span]:py-[3px] [&>span]:text-[12.5px]"><span>Slots valid for 7 days</span><span>Full refund if unanswered</span></div>
     </div>
-    <div class="aa-body">
-      <div class="step-h"><span class="n">1</span><h3>Choose an astrologer</h3></div>
-      <div class="astro-grid">${listed().map(astroCard).join('')}</div>
+    <div class="p-[16px]">
+      <div class="mb-[10px] flex items-center gap-[10px]"><span class="grid size-[24px] flex-none place-items-center rounded-[50%] bg-(--gold-soft) text-[13px] font-bold text-em">1</span><h3 class="text-[18px]">Choose an astrologer</h3></div>
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-[10px] to-560:grid-cols-[1fr]">${listed().map(astroCard).join('')}</div>
     </div>
   </section>`;
 }
@@ -605,45 +704,54 @@ function slotsChip(a){
   const cs=CAMPS.filter(c=>c.astro===a.id); if(!cs.length) return '';
   return slotChip({left:cs.reduce((x,c)=>x+c.left,0),total:cs.reduce((x,c)=>x+c.total,0)});
 }
+const SLOTS = {
+  green:'border-[color-mix(in_srgb,var(--green)_45%,transparent)] bg-[color-mix(in_srgb,var(--green)_14%,var(--glass-base))] text-green shadow-[0_0_10px_color-mix(in_srgb,var(--green)_55%,transparent)] ',
+  yellow:'border-[color-mix(in_srgb,#f6c244_55%,transparent)] bg-(--amber-soft) text-(--amber) shadow-[0_0_10px_color-mix(in_srgb,#f6c244_55%,transparent)] ',
+  red:'border-[color-mix(in_srgb,#ff6b5a_55%,transparent)] bg-(--red-soft) text-red shadow-[0_0_10px_color-mix(in_srgb,#ff6b5a_55%,transparent)] '
+};
 function slotChip(sl,bare){
   const r=sl.left/sl.total, tone=r>=0.8?'green':r>=0.5?'yellow':'red';
-  return `<span class="slots slots-${tone}" title="Question slots remaining">${sl.left}/${sl.total}${bare?'':'<small>slots left</small>'}</span>`;
+  return `<span class="${SLOTS[tone]}ml-auto inline-flex flex-none items-baseline gap-[3px] rounded-[999px] border px-[8px] py-[2px] text-[12px] font-bold" title="Question slots remaining">${sl.left}/${sl.total}${bare?'':'<small class="text-[10.5px] font-medium opacity-85 [@container(max-width:234px)]:hidden">slots left</small>'}</span>`;
 }
+/* The whole card is the button: it lifts under the mouse and presses in on a click or tap */
+const ASTRO = "relative flex min-w-0 cursor-pointer flex-col gap-[8px] rounded-[14px] border border-solid border-(color:--line) bg-(--surface) px-[12px] pb-[11px] text-start [container-type:inline-size] [transition:transform_.18s_ease,box-shadow_.18s_ease,border-color_.18s_ease] hover:border-acc2 hover:shadow-[0_0_0_1px_var(--acc2),0_10px_24px_rgba(20,12,60,.22)] hover:[transform:translateY(-3px)] active:border-acc2 active:[transform:scale(.985)] motion-reduce:[transform:none]! [&_.ar-plan]:top-[10px]! [&&]:pt-[12px]! " + GLASS;
 function astroCard(a){
-  return `<button class="astro-card" data-action="pick-astro" data-id="${a.id}">
-    <span class="ac-head">${av(a,'md')}<span class="ac-id"><b>${esc(a.name)}</b><span class="spec">${esc(a.spec)}</span><span class="spec">${esc(a.langs)}</span></span></span>
+  return `<button class="${ASTRO}" data-action="pick-astro" data-id="${a.id}">
+    <span class="flex min-w-0 items-center gap-[10px] ${a.sub?'pr-[32px]':''}">${av(a,'md')}<span class="min-w-0"><b class="block text-[14.5px] leading-[1.25] font-semibold text-em">${esc(a.name)}</b><span class="block text-[12.5px] text-muted ${CUT}">${esc(a.spec)}</span><span class="block text-[12.5px] text-muted ${CUT}">${esc(a.langs)}</span></span></span>
     ${a.sub?planBadgeHtml(a.tier||"Subscribed"):''}
-    <span class="ac-meta"><span>${a.exp} yrs exp</span><span class="rate">★ ${a.rating}</span>${slotsChip(a)}</span>
-    <span class="ac-foot"><span class="ac-from">From <span>${inr(shared.subFrom)}/month</span></span></span>
+    <span class="flex items-center gap-[6px] text-[12px] whitespace-nowrap"><span>${a.exp} yrs exp</span><span class="font-semibold text-em">★ ${a.rating}</span>${slotsChip(a)}</span>
+    <span class="mt-auto flex items-center justify-between gap-[10px] pt-[4px]"><span class="min-w-0 text-[12.5px] leading-[1.3] text-muted">From <span class="font-semibold whitespace-nowrap text-ink">${inr(shared.subFrom)}/month</span></span></span>
   </button>`;
 }
 function subGate(a, compact){
-  return `<div class="gate">
-    <div><h4>Subscribe to ${esc(a.name)} first</h4></div>
-    <div class="gate-price">From ${inr(shared.subFrom)} <small>for 30 days: Silver, Gold or Platinum</small></div>
-    ${compact?'':`<ul class="ticks"><li>Buy Ask Anything and campaign question slots</li><li>Weekly forecasts and posts from ${esc(shortName(a))}</li><li>Early access to new campaigns and live sessions</li></ul>`}
-    <div><button class="btn btn-gold" data-action="subscribe" data-id="${a.id}">Subscribe</button></div>
+  return `<div class="grid gap-[12px] ${GLASS}">
+    <div><h4 class="text-[18px]">Subscribe to ${esc(a.name)} first</h4></div>
+    <div class="font-heading text-[28px] text-em">From ${inr(shared.subFrom)} <small class="text-[14px]">for 30 days: Silver, Gold or Platinum</small></div>
+    ${compact?'':`<ul class="m-0 grid list-none gap-[6px] p-0 text-[14px] [&>li]:relative [&>li]:pl-[22px] [&>li]:before:absolute [&>li]:before:top-[5px] [&>li]:before:left-[3px] [&>li]:before:h-[9px] [&>li]:before:w-[5px] [&>li]:before:[transform:rotate(45deg)] [&>li]:before:border-0 [&>li]:before:border-r-2 [&>li]:before:border-b-2 [&>li]:before:border-green [&>li]:before:content-['']"><li>Buy Ask Anything and campaign question slots</li><li>Weekly forecasts and posts from ${esc(shortName(a))}</li><li>Early access to new campaigns and live sessions</li></ul>`}
+    <div><button class="${MD}border-0 text-(--ctaink) ${CTA}" data-action="subscribe" data-id="${a.id}">Subscribe</button></div>
   </div>`;
 }
+/* Payment bar: in its place below the cards; with something selected (data-on) it becomes a small bar that stays at the bottom of the screen */
+const TOTAL = BOX + "group/total mt-[14px] bg-(--surf) data-on:sticky data-on:bottom-0 data-on:z-3 data-on:flex data-on:animate-[tq-bar_.25s_ease] data-on:items-center data-on:gap-[12px] data-on:rounded-b-none data-on:pt-[10px] data-on:pb-[calc(10px_+_env(safe-area-inset-bottom,0px))] data-on:shadow-[0_-6px_20px_rgba(20,12,60,.18)]";
 function astroPanel(a){
-  return `<div class="ap" id="ap-box">
-    <div class="ap-head">${av(a,'md')}<div><h3>${esc(a.name)}</h3><small>${esc(a.spec)}</small></div>
-      <button class="btn btn-ghost btn-sm" data-action="close-astro">${ic.back} Astrologers</button></div>
-    ${a.sub?`<div class="sub-line"><span class="pill p-teal">Subscription active</span><small>Valid until ${fD(a.subUntil)}</small></div>
-      <div class="box opt ap-body">
-        <div class="cat-chips ap-tabs" role="group" aria-label="What to buy">${['camps','aa'].map(k=>`<button class="chip" aria-pressed="${apTab(a)===k}" data-action="ap-tab" data-a="${a.id}" data-k="${k}">${k==='camps'?'Campaigns':'Ask anything'}</button>`).join('')}</div>
-        <div class="ap-flip" id="ap-flip"><div class="ap-card">
+  return `<div class="rounded-[16px] border border-acc2 bg-(--surface-2) p-[14px]" id="ap-box">
+    <div class="mb-[12px] flex items-center gap-[12px]">${av(a,'md')}<div><h3 class="text-[20px] to-560:text-[18px]">${esc(a.name)}</h3><small>${esc(a.spec)}</small></div>
+      <button class="${GHOST_SM} ml-auto flex-none [&>svg]:size-[16px] [&>svg]:flex-none" data-action="close-astro">${ic.back} Astrologers</button></div>
+    ${a.sub?`<div class="mb-[12px] flex flex-wrap items-center gap-[8px] text-[13.5px]"><span class="${PILL+GREEN}">Subscription active</span><small>Valid until ${fD(a.subUntil)}</small></div>
+      <div class="flex flex-col gap-[2px] ${PANEL}">
+        <div class="mx-0 mt-0 mb-[12px] flex flex-wrap gap-[6px]" role="group" aria-label="What to buy">${['camps','aa'].map(k=>`<button class="${CHIP}gap-[6px]" aria-pressed="${apTab(a)===k}" data-action="ap-tab" data-a="${a.id}" data-k="${k}">${k==='camps'?'Campaigns':'Ask anything'}</button>`).join('')}</div>
+        <div class="[perspective:2400px]" id="ap-flip"><div>
           <div id="apc-box" role="group" aria-label="Campaigns"${apTab(a)==='camps'?'':' hidden'}>${apcInner(a,false)}</div>
           <div id="aa-config" role="group" aria-label="Ask anything"${apTab(a)==='aa'?'':' hidden'}>${aaConfig(a)}</div>
         </div></div>
       </div>
-      <div class="box ap-total${cartLines(a).length?' on':''}" id="ap-total" role="group" aria-label="Your payment">${totalInner(a)}</div>
-      <p class="fine ap-note">Slots expire 7 days after purchase.</p>`
-    :`<div class="box" style="margin-bottom:14px">${subGate(a)}</div>
-      <div class="lockline" style="justify-content:flex-start;margin:0 2px 8px">${ic.lock} Unlocks after subscribing</div>
-      <div class="ap-grid locked" inert>
-        <div class="box opt">${aaConfig(a,true)}</div>
-        <div class="box opt">${apcInner(a,true)}</div>
+      <div class="${TOTAL}"${cartLines(a).length?' data-on':''} id="ap-total" role="group" aria-label="Your payment">${totalInner(a)}</div>
+      <p class="mx-0 my-[8px] text-center text-[13px] text-muted">Slots expire 7 days after purchase.</p>`
+    :`<div class="mb-[14px] ${PANEL}">${subGate(a)}</div>
+      <div class="mx-[2px] mt-0 mb-[8px] justify-start ${LOCK}">${ic.lock} Unlocks after subscribing</div>
+      <div class="pointer-events-none grid gap-[14px] opacity-55 saturate-[.6] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] min-[900px]:items-start" inert>
+        <div class="flex flex-col gap-[2px] ${PANEL}">${aaConfig(a,true)}</div>
+        <div class="flex flex-col gap-[2px] ${PANEL}">${apcInner(a,true)}</div>
       </div>`}
   </div>`;
 }
@@ -679,12 +787,12 @@ const lineName = l => l.camp?esc(C(l.camp).name):'Ask anything';
 /* A campaign's remaining slots are shared by all types. */
 const campCap = (c,q) => t => { const others=Object.keys(q).filter(k=>k!==t).reduce((x,k)=>x+(q[k]||0),0); return Math.max(q[t]||0,Math.min(MAX_PER_TYPE,c.left-others)); };
 function summaryMulti(L){
-  if(!L.length) return `<div class="summary"><div class="tot"><span>Total payable</span><span>${inr(0)}</span></div></div>`;
+  if(!L.length) return `<div class="${SUM}"><div class="${SUM_TOTAL}"><span>Total payable</span><span>${inr(0)}</span></div></div>`;
   const orig=L.reduce((x,l)=>x+l.unit*l.qty,0), fin=linesTotal(L);
-  return `<div class="summary">
-    ${L.map(l=>`<div><span>${lineName(l)} (${inr(l.unit)} × ${l.qty})</span><span>${inr(l.unit*l.qty)}</span></div>`).join('')}
-    ${orig>fin?`<div class="disc"><span>Offer savings</span><span>−${inr(orig-fin)}</span></div>`:''}
-    <div class="tot"><span>Total payable (${linesQty(L)} question${linesQty(L)>1?'s':''})</span><span>${inr(fin)}</span></div>
+  return `<div class="${SUM}">
+    ${L.map(l=>`<div class="${SUM_ROW}"><span>${lineName(l)} (${inr(l.unit)} × ${l.qty})</span><span>${inr(l.unit*l.qty)}</span></div>`).join('')}
+    ${orig>fin?`<div class="${SUM_ROW}text-green"><span>Offer savings</span><span>−${inr(orig-fin)}</span></div>`:''}
+    <div class="${SUM_TOTAL}"><span>Total payable (${linesQty(L)} question${linesQty(L)>1?'s':''})</span><span>${inr(fin)}</span></div>
   </div>`;
 }
 function typeRows(prices,offers,q,capOf,scope){
@@ -698,20 +806,20 @@ function typeRows(prices,offers,q,capOf,scope){
 }
 function oneRow(prices,offers,q,max,scope,label,desc){
   const t=UT(prices), pct=(offers&&offers[t])||0, base=prices[t], now=disc(base,pct), n=q[t]||0;
-  return `<div class="type-row${n?' has':''}">
-    <div class="tr-main"><b>${label}</b>${desc?`<span class="td">${desc}</span>`:''}
-      <span class="tr-price"><span class="now">${inr(now)}</span>${pct?` <s>${inr(base)}</s> <span class="off">${pct}% off</span>`:''}<small> per question</small></span></div>
-    <span class="stepper"><button data-action="qty" data-t="${t}" data-d="-1" ${scope} aria-label="Fewer questions" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-t="${t}" data-d="1" ${scope} aria-label="More questions" ${n>=max?'disabled':''}>+</button></span>
+  return `<div class="flex items-center justify-between gap-[12px] rounded-[12px] border px-[12px] py-[11px] ${n?'border-green bg-[color-mix(in_srgb,var(--teal-soft)_40%,var(--surface))] shadow-[0_0_0_1px_var(--green)]':'border-(color:--line) bg-(--surface)'}">
+    <div class="grid min-w-0 gap-[2px]"><b class="text-[14.5px] font-semibold">${label}</b>${desc?`<span class="${PRICE_S}">${desc}</span>`:''}
+      <span class="${PRICE_S}"><span class="${PRICE_NOW}">${inr(now)}</span>${pct?` <s class="text-muted">${inr(base)}</s> <span class="${OFF}text-[12px]">${pct}% off</span>`:''}<small> per question</small></span></div>
+    <span class="shrink-0 ${STEPPER}"><button data-action="qty" data-t="${t}" data-d="-1" ${scope} aria-label="Fewer questions" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-t="${t}" data-d="1" ${scope} aria-label="More questions" ${n>=max?'disabled':''}>+</button></span>
   </div>`;
 }
 function buyButton(L,action,id){
-  return `<button class="btn btn-primary btn-block" data-action="${action}" data-id="${id}" ${L.length?'':'disabled'}>${L.length?`<span><span class="bp-long">Review and pay</span><span class="bp-short">Pay</span> ${inr(linesTotal(L))}</span>`:'Choose at least one question'}</button>`;
+  return `<button class="${PRIMARY} w-full group-data-on/total:w-auto group-data-on/total:flex-none" data-action="${action}" data-id="${id}" ${L.length?'':'disabled'}>${L.length?`<span><span class="to-560:group-data-on/total:hidden">Review and pay</span><span class="hidden to-560:group-data-on/total:inline">Pay</span> ${inr(linesTotal(L))}</span>`:'Choose at least one question'}</button>`;
 }
 function aaConfig(a,locked){
   const st=S.aa[a.id]||(S.aa[a.id]={q:{}});
   const scope=`data-scope="aa" data-id="${a.id}"`;
   const t=UT(a.prices), pct=(a.offers&&a.offers[t])||0, now=disc(a.prices[t],pct);
-  if(locked) return `<div class="opt-h"><h4>Ask anything</h4></div><p class="td" style="margin-top:8px">Any question, no fixed topic.</p><p class="tr-price"><span class="now">${inr(now)}</span>${pct?` <s>${inr(a.prices[t])}</s>`:''}<small> per question</small></p>`;
+  if(locked) return `<div><h4 class="text-[19px]">Ask anything</h4></div><p class="mt-[8px]">Any question, no fixed topic.</p><p class="${PRICE_S}"><span class="${PRICE_NOW}">${inr(now)}</span>${pct?` <s class="text-muted">${inr(a.prices[t])}</s>`:''}<small> per question</small></p>`;
   return `${oneRow(a.prices,a.offers,st.q,AA_MAX,scope,'Ask anything','Any question, no fixed topic')}`;
 }
 /* One payment for this astrologer: Ask Anything questions and the picked campaign together. */
@@ -724,29 +832,29 @@ const apTab = a => (S.apc[a.id]&&S.apc[a.id].tab) || (CAMPS.some(c=>c.astro===a.
 const totalInner = a => {
   const L=cartLines(a);
   const n=linesQty(L), list=L.map(l=>`${lineName(l)} × ${l.qty}`).join(', ');
-  return `<p class="ap-cart">${n?`<b>${n} question${n>1?'s':''}</b><span title="${list}">${list}</span>`:'Nothing selected yet'}</p>`+buyButton(L,'buy-all',a.id);
+  return `<p class="mb-[10px] text-[14px] leading-[1.4] group-data-on/total:mb-0 group-data-on/total:min-w-0 group-data-on/total:flex-1">${n?`<b class="block ${CUT}">${n} question${n>1?'s':''}</b><span class="block text-[13px] text-muted ${CUT}" title="${list}">${list}</span>`:'Nothing selected yet'}</p>`+buyButton(L,'buy-all',a.id);
 };
-/* The bar follows the scroll only while something is selected (class on) */
-function refreshTotal(aid){ const el=$id('ap-total'); if(el){ el.innerHTML=totalInner(A(aid)); el.classList.toggle('on',cartLines(A(aid)).length>0); } }
+/* The bar follows the scroll only while something is selected (data-on) */
+function refreshTotal(aid){ const el=$id('ap-total'); if(el){ el.innerHTML=totalInner(A(aid)); el.toggleAttribute('data-on',cartLines(A(aid)).length>0); } }
 /* Selected astrologer's campaigns: one card each, with its own quantity steppers. One order can mix several campaigns and Ask Anything. */
 function apcInner(a,locked){
   const st=S.apc[a.id]||(S.apc[a.id]={info:new Set()}); if(!st.info) st.info=new Set();
   const all=CAMPS.filter(c=>c.astro===a.id);
-  const head=locked?`<div class="opt-h"><h4>Campaigns</h4></div>`:''; // when open, the tab above already names it
-  if(!all.length) return head+`<p style="margin-top:${locked?12:0}px;font-size:14px;color:var(--muted)">No active campaigns from this astrologer right now. Ask anything is always available.</p>`;
+  const head=locked?`<div><h4 class="text-[19px]">Campaigns</h4></div>`:''; // when open, the tab above already names it
+  if(!all.length) return head+`<p class="text-[14px] text-muted ${locked?'mt-[12px]':''}">No active campaigns from this astrologer right now. Ask anything is always available.</p>`;
   const cards=all.map(c=>{
     const pc=(S.pc[c.id]&&S.pc[c.id].q)||{}, t=UT(c.prices), n=pc[t]||0, pct=(c.offers&&c.offers[t])||0, now=disc(c.prices[t],pct);
     const info=st.info.has(c.id), sold=c.left<=0;
-    return `<div class="cbuy${n?' on':''}${sold?' sold':''}">
-      <div class="cb-top">${spc(c).replace(' Campaign','<span class="cb-word"> Campaign</span>')}${offBadge(c)}<span class="cb-left ${sold?'out':''}">${sold?'Sold out':`${c.left} <span class="cb-long">slots available</span><span class="cb-short">left</span>`}</span></div>
-      <b class="cb-n">${esc(c.name)}</b>
+    return `<div class="flex min-w-0 flex-col gap-[6px] rounded-[16px] border-2 bg-(--surface) p-[14px] [container-type:inline-size] ${n?'border-green':'border-(color:--line)'}${sold?' opacity-65':''}">
+      <div class="flex min-h-[26px] items-center gap-[5px] whitespace-nowrap *:flex-none">${spc(c).replace(' Campaign','<span class="[@container(max-width:262px)]:hidden"> Campaign</span>')}${offBadge(c)}<span class="ml-auto min-w-0 flex-initial! rounded-[12px] px-[8px] py-[3px] text-[11.5px] font-semibold ${CUT}${sold?'bg-(--red-soft) text-red':'bg-(--teal-soft) text-em'}">${sold?'Sold out':`${c.left} <span class="[@container(max-width:314px)]:hidden">slots available</span><span class="hidden [@container(max-width:314px)]:inline">left</span>`}</span></div>
+      <b class="block text-[17px] leading-[1.3] text-em ${CUT}">${esc(c.name)}</b>
       <small>${c.cat}, valid until ${fD(c.to)}</small>
-      <span class="cb-p"><b>${inr(now)}</b>${pct?`<s>${inr(c.prices[t])}</s>`:''}<small> per question</small></span>
-      <small class="cb-o">${maxOff(c)?esc(c.offer||'Offer price'):'&nbsp;'}</small>
-      ${info?`<p class="crow-d" style="padding:0">${esc(c.long)}</p>`:''}
-      <div class="cb-foot"><button class="btn-text" data-action="camp-info" data-a="${a.id}" data-id="${c.id}" aria-expanded="${info}">${info?'Hide details':'Details'}</button>${locked||sold?'':`<span class="stepper cb-step"><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="-1" aria-label="Decrease quantity" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="1" aria-label="Increase quantity" ${n>=c.left?'disabled':''}>+</button></span>`}</div>
+      <span class="flex min-h-[30px] items-baseline text-[13px] text-muted"><b class="mr-[6px] text-[20px] text-em">${inr(now)}</b>${pct?`<s class="mx-[4px]">${inr(c.prices[t])}</s>`:''}<small class="ml-[2px]"> per question</small></span>
+      <small class="min-h-[1.3em]">${maxOff(c)?esc(c.offer||'Offer price'):'&nbsp;'}</small>
+      ${info?`<p class="text-[13px] leading-[1.55]">${esc(c.long)}</p>`:''}
+      <div class="mt-auto flex items-center justify-between gap-[8px] pt-[8px]"><button class="${LINK}" data-action="camp-info" data-a="${a.id}" data-id="${c.id}" aria-expanded="${info}">${info?'Hide details':'Details'}</button>${locked||sold?'':`<span class="ml-auto ${STEPPER}"><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="-1" aria-label="Decrease quantity" ${n<=0?'disabled':''}>−</button><output aria-live="polite">${n}</output><button data-action="qty" data-scope="pc" data-id="${c.id}" data-t="${t}" data-d="1" aria-label="Increase quantity" ${n>=c.left?'disabled':''}>+</button></span>`}</div>
     </div>`;}).join('');
-  return head+`<div class="cbuys">${cards}</div>`;
+  return head+`<div class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-[12px]${locked?' mt-[12px]':''}">${cards}</div>`;
 }
 /* Tab change: the content turns over like a card (Ask anything one way, Campaigns back the other way); the tabs stay still. */
 const FLIP_MS=520;
@@ -755,13 +863,13 @@ function flipAp(k){
   const card=wrap.firstElementChild, show=x=>{ camps.hidden=x!=='camps'; aa.hidden=x!=='aa'; };
   const from=camps.hidden?'aa':'camps', h0=wrap.offsetHeight;
   [wrap,card].forEach(el=>el.getAnimations().forEach(x=>x.cancel())); // a quick second click starts again from what is on screen
-  wrap.classList.remove('flipping');
+  wrap.classList.remove('overflow-clip');
   if(from===k||matchMedia('(prefers-reduced-motion:reduce)').matches){ show(k); return; }
   show(k); const h1=wrap.offsetHeight; show(from);
   const way=k==='aa'?-1:1, half=FLIP_MS/2;
-  wrap.classList.add('flipping');
+  wrap.classList.add('overflow-clip');
   const size=wrap.animate([{height:h0+'px'},{height:h1+'px'}],{duration:FLIP_MS,easing:'ease-in-out'});
-  size.onfinish=()=>wrap.classList.remove('flipping');
+  size.onfinish=()=>wrap.classList.remove('overflow-clip');
   card.animate([{transform:'rotateY(0deg)'},{transform:`rotateY(${90*way}deg)`}],{duration:half,easing:'ease-in',fill:'forwards'}).onfinish=e=>{
     show(k);
     card.animate([{transform:`rotateY(${-90*way}deg)`},{transform:'rotateY(0deg)'}],{duration:half,easing:'ease-out'});
@@ -813,22 +921,22 @@ function payBody(){
     const purs=p.purs.map(P), sameDay=purs.every(x=>+x.expiry===+purs[0].expiry);
     const useBy=sameDay?`Use your slot${linesQty(p.lines)>1?'s':''} by <b>${fDT(purs[0].expiry)}</b>.`:purs.map((x,i)=>`${lineName(p.lines[i])}: use by <b>${fDT(x.expiry)}</b>.`).join('<br>');
     return {title:'Payment successful',body:`
-      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>Payment successful</h4><p style="color:var(--muted);font-size:14px">Your slots are ready to use.</p></div>
-      <dl class="kv"><dt>Transaction ID</dt><dd class="mono">${p.txn}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${p.lines.map((l,i)=>`<dt>${lineName(l)}</dt><dd>${l.qty} · <span class="mono">${purs[i].id}</span></dd>`).join('')}<dt>Total slots</dt><dd>${linesQty(p.lines)}</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Paid with</dt><dd>${esc(p.via)}</dd></dl>
-      <div class="callout co-gold">${ic.clock}<span>${useBy} Unused slots expire and aren’t refunded.</span></div>`,
-      foot:`<div class="row2"><button class="btn btn-ghost" data-action="pay-later">Ask later</button><button class="btn btn-primary" data-action="pay-now">Ask now</button></div>`};
+      <div class="${OK}"><span class="${OK_IC}">${ic.check}</span><h4 class="text-[22px]">Payment successful</h4><p class="text-[14px] text-muted">Your slots are ready to use.</p></div>
+      <dl class="${KV}"><dt>Transaction ID</dt><dd class="${NUM}">${p.txn}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${p.lines.map((l,i)=>`<dt>${lineName(l)}</dt><dd>${l.qty} · <span class="${NUM}">${purs[i].id}</span></dd>`).join('')}<dt>Total slots</dt><dd>${linesQty(p.lines)}</dd><dt>Amount paid</dt><dd>${inr(p.final)}</dd><dt>Paid with</dt><dd>${esc(p.via)}</dd></dl>
+      <div class="${NOTE_GOLD}">${ic.clock}<span>${useBy} Unused slots expire and aren’t refunded.</span></div>`,
+      foot:`<div class="${HALVES}"><button class="${GHOST}" data-action="pay-later">Ask later</button><button class="${PRIMARY}" data-main data-action="pay-now">Ask now</button></div>`};
   }
   const proc=p.status==='processing';
-  const failBox=p.status==='failed'?`<div class="callout co-red" role="alert">${ic.warn}<span><b>Payment failed.</b> You weren’t charged and no slots were added. Please try again.</span></div>`:'';
+  const failBox=p.status==='failed'?`<div class="${NOTE_RED}" role="alert">${ic.warn}<span><b>Payment failed.</b> You weren’t charged and no slots were added. Please try again.</span></div>`:'';
   const low=pay.balance()<p.final;
-  const methods=`<div><div class="fl" style="font-weight:600;font-size:14px">Pay with</div><div class="wp"><div class="wp-box${low?' low':''}"><b>AstroConnect Wallet</b><span>${balanceText(pay.balance())}</span></div>
-    ${low&&!proc?`<p class="wp-low" role="status">${shortText(pay.balance(),p.final)} <button type="button" class="wp-link" data-action="pay-recharge">Recharge now</button></p>`:''}</div></div>`;
-  const btn=`<button class="btn btn-primary btn-block" data-action="pay-go" ${proc||low?'disabled':''}>${proc?'<span class="spin"></span> Processing payment…':(p.status==='failed'?`Try again, pay ${inr(p.final)}`:`Pay ${inr(p.final)}`)}</button>`;
+  const methods=`<div><div class="text-[14px] font-semibold">Pay with</div><div class="${PAY.all}"><div class="${PAY.box(low)}"><b>AstroConnect Wallet</b><span class="${PAY.balance}">${balanceText(pay.balance())}</span></div>
+    ${low&&!proc?`<p class="${PAY.low}" role="status">${shortText(pay.balance(),p.final)} <button type="button" class="${PAY.link}" data-action="pay-recharge">Recharge now</button></p>`:''}</div></div>`;
+  const btn=`<button class="${PRIMARY} w-full" data-main data-action="pay-go" ${proc||low?'disabled':''}>${proc?'<span class="size-[16px] animate-[in-spin_.7s_linear_infinite] rounded-[50%] border-2 border-current border-r-transparent"></span> Processing payment…':(p.status==='failed'?`Try again, pay ${inr(p.final)}`:`Pay ${inr(p.final)}`)}</button>`;
   return {title:'Purchase summary',body:`${failBox}
-    <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd></dl>
+    <dl class="${KV}"><dt>Astrologer</dt><dd>${esc(a.name)}</dd></dl>
     ${summaryMulti(p.lines)}
     ${methods}
-    <div class="callout co-gold">${ic.clock}<span>Slots must be used within 7 days of payment, or before the campaign ends if that is earlier. Unused slots expire and aren’t refunded.</span></div>`,
+    <div class="${NOTE_GOLD}">${ic.clock}<span>Slots must be used within 7 days of payment, or before the campaign ends if that is earlier. Unused slots expire and aren’t refunded.</span></div>`,
     foot:btn};
 }
 function doPay(){
@@ -841,7 +949,7 @@ function doPay(){
       const a=A(p.astro);
       const paidRef=pay.charge(p.final,`Text question slots · ${a.name}`,p.lines.map(l=>({n:l.camp?C(l.camp).name:'Ask anything',q:l.qty,p:disc(l.unit,l.pct)})));
       if(!paidRef){ p.status='review'; renderOverlay(); return; }
-      p.via='AstroConnect Wallet'; p.txn=paidRef; // the Wallet's reference, also on the receipt
+      p.via='AstroConnect Wallet'; p.txn=paidRef; // the Wallet's reference
       {
         // One payment, one transaction ID, and one purchase record per question type and source.
         const purs=p.lines.map(l=>{ const pur={id:'P-'+(pSeq++),astro:p.astro,camp:l.camp,type:l.type,date:new Date(),count:l.qty,used:0,txn:p.txn,unit:disc(l.unit,l.pct),paid:l.final}; // D-07: 7 days from purchase, or the campaign's end if that is earlier
@@ -879,13 +987,13 @@ function startAsk(pids){
 const pickCount = () => S.pick.items.reduce((x,i)=>x+i.n,0);
 function pickBody(){
   const n=pickCount(), a=A(P(S.pick.items[0].pid).astro);
-  return {title:'Choose the slots to use now',body:`<p class="sp-lead">${esc(a.name)}. You write one question for each slot.</p>
-    <div class="sp-list">${S.pick.items.map((it,i)=>{ const p=P(it.pid), name=esc(slotName(p)); return `<div class="sp-row${it.n?' on':''}">
-      <button class="sp-main" role="checkbox" aria-checked="${it.n>0}" data-action="pick-toggle" data-i="${i}"><span class="sp-tick" aria-hidden="true">${it.n?ic.check:''}</span><span><b>${name}</b><small>${it.max} slot${it.max>1?'s':''} available, use by ${fD(p.expiry)}</small></span></button>
-      ${it.max>1?`<span class="stepper"><button data-action="pick-qty" data-i="${i}" data-d="-1" aria-label="Fewer questions for ${name}" ${it.n<=0?'disabled':''}>−</button><output aria-live="polite">${it.n}</output><button data-action="pick-qty" data-i="${i}" data-d="1" aria-label="More questions for ${name}" ${it.n>=it.max?'disabled':''}>+</button></span>`:''}
+  return {title:'Choose the slots to use now',body:`<p class="text-[14px] text-muted">${esc(a.name)}. You write one question for each slot.</p>
+    <div class="grid gap-[8px]">${S.pick.items.map((it,i)=>{ const p=P(it.pid), name=esc(slotName(p)); return `<div class="flex items-center gap-[10px] rounded-[12px] border bg-(--surface) px-[12px] py-[10px] ${it.n?'border-green':'border-(color:--line)'}">
+      <button class="group flex min-h-[40px] min-w-0 flex-1 cursor-pointer items-center gap-[10px] rounded-none border-0 bg-transparent p-0 text-start focus-visible:rounded-[6px] focus-visible:outline-offset-4" role="checkbox" aria-checked="${it.n>0}" data-action="pick-toggle" data-i="${i}"><span class="grid size-[20px] flex-none place-items-center rounded-[5px] border-[1.5px] border-(color:--line-2) group-aria-checked:border-green group-aria-checked:bg-green group-aria-checked:text-[#0c2a1a] light:group-aria-checked:text-white [&>svg]:size-[14px]" aria-hidden="true">${it.n?ic.check:''}</span><span><b class="block text-[14.5px] font-semibold">${name}</b><small class="block">${it.max} slot${it.max>1?'s':''} available, use by ${fD(p.expiry)}</small></span></button>
+      ${it.max>1?`<span class="flex-none ${STEPPER}"><button data-action="pick-qty" data-i="${i}" data-d="-1" aria-label="Fewer questions for ${name}" ${it.n<=0?'disabled':''}>−</button><output aria-live="polite">${it.n}</output><button data-action="pick-qty" data-i="${i}" data-d="1" aria-label="More questions for ${name}" ${it.n>=it.max?'disabled':''}>+</button></span>`:''}
     </div>`; }).join('')}</div>`,
-    foot:`<small style="text-align:center">Slots you don’t choose stay in Purchased Slots.</small>
-      <button class="btn btn-primary btn-block" data-action="pick-go" ${n?'':'disabled'}>${n?`Write ${n} question${n>1?'s':''}`:'Choose at least one slot'}</button>`};
+    foot:`<small class="text-center">Slots you don’t choose stay in Purchased Slots.</small>
+      <button class="${PRIMARY} w-full" data-main data-action="pick-go" ${n?'':'disabled'}>${n?`Write ${n} question${n>1?'s':''}`:'Choose at least one slot'}</button>`};
 }
 const isReady = f => !f.qid && formValid(f);
 const openForms = () => S.batch?S.batch.forms.filter(f=>!f.qid):(S.form&&!S.form.qid?[S.form]:[]);
@@ -899,16 +1007,16 @@ function formLabel(f){
 function batchTabs(){
   const pv=S.form.step==='preview';
   return (pv?previewList():S.batch.forms).map(f=>{ const cur=f===S.form, ok=pv?!!f.qid:!!(f.qid||formValid(f)), st=f.qid?'submitted':pv?'waiting':ok?'complete':'not complete';
-    return `<button class="chip q-tab${ok?' ok':''}" aria-pressed="${cur}" data-action="batch-tab" data-i="${S.batch.forms.indexOf(f)}"${f.qid?' disabled':''}>${ok?ic.check:''}<span>${formLabel(f)}</span><span class="sr-only">, ${st}</span></button>`; }).join('');
+    return `<button class="${CHIP}min-h-[36px] max-w-full gap-[5px] disabled:cursor-default disabled:opacity-70 [&>svg]:size-[14px] [&>svg]:flex-none${ok&&!cur?' [&>svg]:text-green':''}" aria-pressed="${cur}" data-action="batch-tab" data-i="${S.batch.forms.indexOf(f)}"${f.qid?' disabled':''}>${ok?ic.check:''}<span class="overflow-hidden text-[12px] font-medium text-ellipsis opacity-75">${formLabel(f)}</span><span class="sr-only">, ${st}</span></button>`; }).join('');
 }
 function batchFoot(){
   const f=S.form, miss=missing(f), left=openForms(), ready=left.filter(isReady).length, others=left.filter(x=>x!==f&&!isReady(x)).length;
-  const all=`<button class="btn btn-primary btn-block" id="qf-preview" data-action="form-preview" ${miss?'disabled':''}>Preview ${left.length>1?`${left.length} questions`:'question'}</button>`;
-  const some=n=>`<button class="btn btn-ghost" data-action="form-preview">Preview ${n} complete</button>`;
-  const next=`<button class="btn btn-primary" data-action="batch-next" ${miss?'disabled':''}>Next question</button>`;
-  return `<p class="lockline">${ic.lock} Once submitted, a question cannot be edited.</p>
-    ${others?`<div class="row2">${ready?some(ready):''}${next}</div>`:miss&&ready?`<div class="row2">${some(ready)}${all}</div>`:all}
-    <small id="qf-hint" style="text-align:center">${miss}</small>`;
+  const all=`<button class="${PRIMARY} w-full" data-main id="qf-preview" data-action="form-preview" ${miss?'disabled':''}>Preview ${left.length>1?`${left.length} questions`:'question'}</button>`;
+  const some=n=>`<button class="${GHOST}" data-action="form-preview">Preview ${n} complete</button>`;
+  const next=`<button class="${PRIMARY}" data-main data-action="batch-next" ${miss?'disabled':''}>Next question</button>`;
+  return `<p class="justify-center ${LOCK}">${ic.lock} Once submitted, a question cannot be edited.</p>
+    ${others?`<div class="${HALVES}">${ready?some(ready):''}${next}</div>`:miss&&ready?`<div class="${HALVES}">${some(ready)}${all}</div>`:all}
+    <small id="qf-hint" class="text-center">${miss}</small>`;
 }
 function showForm(f,step){ stopVoice(); f.step=step; S.form=f; renderOverlay(); }
 const people = f => SAVED.concat(f.temp);
@@ -924,113 +1032,114 @@ function missing(f){
 const formValid = f => !missing(f);
 function prefill(f){
   const p=P(f.pid), a=A(p.astro), c=p.camp?C(p.camp):null;
-  return `<div class="prefill"><dl class="kv">
+  return `<div class="rounded-[12px] border border-(color:--line) bg-(--surface-2) p-[12px]"><dl class="${KV}">
     <dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)} ${spc(c)}</dd>`:''}
     <dt>Slot</dt><dd>${p.id}, ${availNow(p)} of ${p.count} available, use by ${fD(p.expiry)}</dd>
   </dl></div>`;
 }
 function seg(items,cur,action,label){
-  return `<div class="seg" role="radiogroup" aria-label="${label}">${items.map(([v,l])=>`<button role="radio" aria-checked="${cur===v}" data-action="${action}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  return `<div class="flex flex-wrap gap-[6px]" role="radiogroup" aria-label="${label}">${items.map(([v,l])=>`<button class="min-w-[88px] flex-1 cursor-pointer rounded-[10px] border border-solid border-(color:--line-2) bg-(--surface) px-[10px] py-[9px] text-[14px] font-semibold text-ink aria-checked:border-green aria-checked:bg-(--teal-soft) aria-checked:text-green max-[700px]:min-h-[44px]" role="radio" aria-checked="${cur===v}" data-action="${action}" data-v="${v}">${l}</button>`).join('')}</div>`;
 }
 function personArea(f){
   if(!f.who) return '';
   const list = f.who==='self' ? [ME] : people(f).filter(h=>h.group===f.who);
-  const cards = list.map(h=>`<button class="pcard" role="radio" aria-checked="${f.personId===h.id}" data-action="pick-person" data-id="${h.id}">
-      <span class="radio"></span><span><b>${esc(h.name)}</b><span class="tag">${esc(h.rel)}</span>${h.temp?'<span class="tag">This question only</span>':''}</span>
-      <small>${esc(birthLine(h))}</small></button>`).join('');
+  const cards = list.map(h=>`<button class="group grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-[10px] gap-y-[2px] rounded-[12px] border border-solid border-(color:--line) bg-(--surface) px-[12px] py-[10px] text-start aria-checked:border-green aria-checked:shadow-[0_0_0_1px_var(--green)]" role="radio" aria-checked="${f.personId===h.id}" data-action="pick-person" data-id="${h.id}">
+      <span class="${RADIO}"></span><span><b class="text-[14px] font-semibold">${esc(h.name)}</b><span class="${TAG}">${esc(h.rel)}</span>${h.temp?`<span class="${TAG}">This question only</span>`:''}</span>
+      <small class="col-2 block">${esc(birthLine(h))}</small></button>`).join('');
   let extra='';
   if(f.who==='self') extra=`<small>From your profile. To change these details, edit your profile.</small>`;
   else if(f.adding) extra=addPersonForm(f);
-  else extra=`${list.length?'':`<p style="font-size:13.5px;color:var(--muted)">No saved ${f.who==='family'?'family':'other'} horoscopes yet.</p>`}<button class="att-add" data-action="addp-open">${ic.plus} Add a person</button>`;
-  return `<div class="people" role="radiogroup" aria-label="Horoscope">${cards}${extra}</div>`;
+  else extra=`${list.length?'':`<p class="text-[13.5px] text-muted">No saved ${f.who==='family'?'family':'other'} horoscopes yet.</p>`}<button class="${ADD}" data-action="addp-open">${ic.plus} Add a person</button>`;
+  return `<div class="grid gap-[8px]" role="radiogroup" aria-label="Horoscope">${cards}${extra}</div>`;
 }
 function addPersonForm(f){
   const n=f.np, fam=f.who==='family';
   const rels=['Husband','Wife','Father','Mother','Son','Daughter','Brother','Sister','Grandparent','Other'];
-  return `<div class="addp"><h5>Add a ${fam?'family member':'person'}</h5>
-    <div class="grid2">
-      <div class="field"><label for="np-name">Name</label><input id="np-name" data-np="name" value="${esc(n.name)}" autocomplete="off"></div>
-      <div class="field"><label for="np-rel">Relationship</label>${fam?`<select id="np-rel" data-np="rel"><option value="">Select</option>${rels.map(r=>`<option${n.rel===r?' selected':''}>${r}</option>`).join('')}</select>`:`<input id="np-rel" data-np="rel" placeholder="e.g. Friend, colleague" value="${esc(n.rel)}">`}</div>
-      <div class="field"><label for="np-dob">Date of birth</label><input type="date" id="np-dob" data-np="dob" value="${n.dob}"></div>
-      <div class="field"><label for="np-time">Birth time</label><input type="time" id="np-time" data-np="time" value="${n.time}" ${n.unknown?'disabled':''}></div>
-      <div class="field"><label for="np-place">Birth place</label><input id="np-place" data-np="place" placeholder="City, state" value="${esc(n.place)}"></div>
-      <div class="field"><label for="np-gen">Gender</label><select id="np-gen" data-np="gender"><option value="">Select</option>${['Female','Male','Other'].map(g=>`<option${n.gender===g?' selected':''}>${g}</option>`).join('')}</select></div>
+  return `<div class="grid gap-[10px] rounded-[12px] border border-(color:--line) bg-(--surface-2) p-[12px]"><h5 class="m-0 text-[14px]/[normal] font-semibold text-em">Add a ${fam?'family member':'person'}</h5>
+    <div class="grid grid-cols-[1fr_1fr] gap-[10px] to-420:grid-cols-[1fr]">
+      <div class="${FIELD}"><label class="${LABEL_S}" for="np-name">Name</label><input class="${INPUT}" id="np-name" data-np="name" value="${esc(n.name)}" autocomplete="off"></div>
+      <div class="${FIELD}"><label class="${LABEL_S}" for="np-rel">Relationship</label>${fam?`<select class="${INPUT}" id="np-rel" data-np="rel"><option value="">Select</option>${rels.map(r=>`<option${n.rel===r?' selected':''}>${r}</option>`).join('')}</select>`:`<input class="${INPUT}" id="np-rel" data-np="rel" placeholder="e.g. Friend, colleague" value="${esc(n.rel)}">`}</div>
+      <div class="${FIELD}"><label class="${LABEL_S}" for="np-dob">Date of birth</label><input class="${INPUT}" type="date" id="np-dob" data-np="dob" value="${n.dob}"></div>
+      <div class="${FIELD}"><label class="${LABEL_S}" for="np-time">Birth time</label><input class="${INPUT}" type="time" id="np-time" data-np="time" value="${n.time}" ${n.unknown?'disabled':''}></div>
+      <div class="${FIELD}"><label class="${LABEL_S}" for="np-place">Birth place</label><input class="${INPUT}" id="np-place" data-np="place" placeholder="City, state" value="${esc(n.place)}"></div>
+      <div class="${FIELD}"><label class="${LABEL_S}" for="np-gen">Gender</label><select class="${INPUT}" id="np-gen" data-np="gender"><option value="">Select</option>${['Female','Male','Other'].map(g=>`<option${n.gender===g?' selected':''}>${g}</option>`).join('')}</select></div>
     </div>
-    <label class="chk"><input type="checkbox" data-np="unknown" ${n.unknown?'checked':''}> Birth time unknown</label>
-    <label class="chk"><input type="checkbox" data-np="save" ${n.save?'checked':''}> Save to my horoscopes for next time</label>
-    ${f.npErr?`<p class="err" role="alert">${f.npErr}</p>`:''}
-    <div class="row2" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-ghost btn-sm" data-action="addp-cancel">Cancel</button><button class="btn btn-primary btn-sm" data-action="addp-save">Add and select</button></div>
+    <label class="${CHECK}"><input type="checkbox" data-np="unknown" ${n.unknown?'checked':''}> Birth time unknown</label>
+    <label class="${CHECK}"><input type="checkbox" data-np="save" ${n.save?'checked':''}> Save to my horoscopes for next time</label>
+    ${f.npErr?`<p class="text-[12.5px] text-red" role="alert">${f.npErr}</p>`:''}
+    <div class="${ASK_ROW}"><button class="${GHOST_SM}" data-action="addp-cancel">Cancel</button><button class="${SM+FILL}" data-action="addp-save">Add and select</button></div>
   </div>`;
 }
 /* Attachments: rendered ONLY for Personal questions. The check depends solely on the purchased question type. */
 function attSection(f){
   const linked=f.personId?personById(f,f.personId):null;
-  const items=f.files.map((x,i)=>`<div class="att-item"><span class="ai-ic">${x.src?`<img src="${x.src}" alt="">`:ic.chart}</span>
-      <span class="ai-t"><b>${esc(x.name)}</b><small>${x.saved?'Saved horoscope':'Image, '+x.size}</small></span>
-      <button class="btn-text" data-action="att-replace" data-i="${i}">Replace</button><button class="btn-text" style="color:var(--red)" data-action="att-remove" data-i="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>`).join('');
-  const pinned = linked?`<div class="att-item pinned"><span class="ai-ic">${ic.chart}</span><span class="ai-t"><b>Horoscope of ${esc(linked.name)}</b><small>Linked horoscope, included automatically</small></span></div>`:'';
+  const items=f.files.map((x,i)=>`<div class="${ITEM}border-(color:--line) bg-(--surface)"><span class="${ITEM_IC}">${x.src?`<img src="${x.src}" alt="">`:ic.chart}</span>
+      <span class="${ITEM_T}"><b>${esc(x.name)}</b><small>${x.saved?'Saved horoscope':'Image, '+x.size}</small></span>
+      <button class="${LINK_SM}text-green" data-action="att-replace" data-i="${i}">Replace</button><button class="${LINK_SM}text-red" data-action="att-remove" data-i="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>`).join('');
+  const pinned = linked?`<div class="${ITEM}border-[color-mix(in_srgb,var(--acc2)_40%,transparent)] bg-(--gold-soft)"><span class="${ITEM_IC}">${ic.chart}</span><span class="${ITEM_T}"><b>Horoscope of ${esc(linked.name)}</b><small>Linked horoscope, included automatically</small></span></div>`:'';
   let picker='';
   if(f.picker!==null){
     const taken=new Set(f.files.filter(x=>x.saved).map(x=>x.hid)); if(linked) taken.add(linked.id);
     const opts=people(f).filter(h=>!taken.has(h.id));
-    picker=`<div class="picker"><h5>${f.picker==='new'?'Add a saved horoscope':'Replace with a saved horoscope'}</h5>
-      ${opts.length?opts.map(h=>`<div class="pick-row"><span><b>${esc(h.name)}</b> (${esc(h.rel)})<small>${esc(birthLine(h))}</small></span><button class="btn btn-ghost btn-sm" data-action="att-pick" data-id="${h.id}">Attach</button></div>`).join(''):'<p style="font-size:13.5px;color:var(--muted)">All your saved horoscopes are already included.</p>'}
-      <div style="text-align:right"><button class="btn-text" data-action="att-picker-cancel">Cancel</button></div></div>`;
+    picker=`<div class="grid gap-[6px] rounded-[12px] border border-(color:--line) bg-(--surface-2) p-[10px]"><h5 class="m-0 mb-[2px] text-[13.5px]/[normal] font-semibold">${f.picker==='new'?'Add a saved horoscope':'Replace with a saved horoscope'}</h5>
+      ${opts.length?opts.map(h=>`<div class="flex items-center gap-[10px] rounded-[10px] border border-(color:--line) bg-(--surface) px-[10px] py-[8px]"><span class="min-w-0 flex-1 text-[13.5px]"><b>${esc(h.name)}</b> (${esc(h.rel)})<small class="block">${esc(birthLine(h))}</small></span><button class="${GHOST_SM}" data-action="att-pick" data-id="${h.id}">Attach</button></div>`).join(''):'<p class="text-[13.5px] text-muted">All your saved horoscopes are already included.</p>'}
+      <div class="text-right"><button class="${LINK}" data-action="att-picker-cancel">Cancel</button></div></div>`;
   }
   const full=f.files.length>=2;
   // Upload image is always offered (disabled at the limit). Add saved horoscope only while no person's horoscope is linked.
-  const savedBtn=linked?'':`<button class="att-add" data-action="att-saved"${full?' disabled':''}>${ic.chart.replace('<svg','<svg width="16" height="16"')} Add saved horoscope</button>`;
-  return `<div class="att-list">${pinned}${items}</div>
-    ${picker || `<div class="att-btns"><button class="att-add" data-action="att-upload"${full?' disabled':''}>${ic.upload} Upload image</button>${savedBtn}</div>${full?`<small>Attachment limit reached. Remove or replace one to change it.</small>`:''}`}`;
+  const savedBtn=linked?'':`<button class="${ADD}" data-action="att-saved"${full?' disabled':''}>${ic.chart.replace('<svg','<svg width="16" height="16"')} Add saved horoscope</button>`;
+  return `<div class="grid gap-[8px]">${pinned}${items}</div>
+    ${picker || `<div class="grid grid-cols-[1fr_1fr] gap-[8px] to-380:grid-cols-[1fr]"><button class="${ADD}" data-action="att-upload"${full?' disabled':''}>${ic.upload} Upload image</button>${savedBtn}</div>${full?`<small>Attachment limit reached. Remove or replace one to change it.</small>`:''}`}`;
 }
+const STEP = "flex-1 border-t-[3px] pt-[6px] ", STEP_ON = "border-t-acc2 font-semibold text-em", STEP_OFF = "border-t-(color:--line)";
 function formBody(){
   const f=S.form, p=P(f.pid), a=A(p.astro), c=p.camp?C(p.camp):null, personal=isPersonal(f);
-  const steps=`<div class="steps"><span class="${f.step==='form'?'on':''}">1. Write</span><span class="${f.step==='preview'?'on':''}">2. Preview</span><span class="${f.step==='done'?'on':''}">3. Submitted</span></div>`
-    +(S.batch&&f.step!=='done'?`<div class="q-tabs" id="qf-tabs" role="group" aria-label="Your questions">${batchTabs()}</div>`:'');
+  const steps=`<div class="flex gap-[6px] px-[16px] pt-[10px] text-[12.5px] text-muted"><span class="${STEP+(f.step==='form'?STEP_ON:STEP_OFF)}">1. Write</span><span class="${STEP+(f.step==='preview'?STEP_ON:STEP_OFF)}">2. Preview</span><span class="${STEP+(f.step==='done'?STEP_ON:STEP_OFF)}">3. Submitted</span></div>`
+    +(S.batch&&f.step!=='done'?`<div class="flex max-h-[96px] flex-none flex-wrap gap-[6px] overflow-auto px-[16px] pt-[10px] pb-[2px]" id="qf-tabs" role="group" aria-label="Your questions">${batchTabs()}</div>`:'');
   if(f.step==='done'&&S.batch){
     const qs=S.batch.forms.map(x=>QUESTIONS.find(q=>q.id===x.qid)), left=S.batch.pids.reduce((x,id)=>x+availNow(P(id)),0);
     return {title:'Questions submitted',steps,body:`
-      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>All ${qs.length} questions submitted</h4></div>
-      <dl class="kv">${S.batch.forms.map((x,i)=>`<dt>${formLabel(x)}</dt><dd><span class="mono">${qs[i].id}</span> · ${esc(qs[i].who.name)}, ${qs[i].lang}</dd>`).join('')}</dl>
-      ${left?`<div class="callout co-gold">${ic.clock}<span>${left} slot${left>1?'s':''} from this purchase ${left>1?'are':'is'} still in Purchased Slots.</span></div>`:''}
-      <div class="callout co-teal">${ic.refund}<span>If there is no answer, your money is refunded.</span></div>`,
-      foot:`<button class="btn btn-primary btn-block" data-action="view-q">View My Questions</button>`};
+      <div class="${OK}"><span class="${OK_IC}">${ic.check}</span><h4 class="text-[22px]">All ${qs.length} questions submitted</h4></div>
+      <dl class="${KV}">${S.batch.forms.map((x,i)=>`<dt>${formLabel(x)}</dt><dd><span class="${NUM}">${qs[i].id}</span> · ${esc(qs[i].who.name)}, ${qs[i].lang}</dd>`).join('')}</dl>
+      ${left?`<div class="${NOTE_GOLD}">${ic.clock}<span>${left} slot${left>1?'s':''} from this purchase ${left>1?'are':'is'} still in Purchased Slots.</span></div>`:''}
+      <div class="${NOTE_GREEN}">${ic.refund}<span>If there is no answer, your money is refunded.</span></div>`,
+      foot:`<button class="${PRIMARY} w-full" data-main data-action="view-q">View My Questions</button>`};
   }
   if(f.step==='done'){
     const q=QUESTIONS.find(x=>x.id===f.qid);
     return {title:'Question submitted',steps,body:`
-      <div class="ok-head"><span class="ok-ic">${ic.check}</span><h4>Question submitted successfully</h4></div>
-      <dl class="kv"><dt>Question ID</dt><dd class="mono">${q.id}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd><dt>Question for</dt><dd>${esc(q.who.name)} (${esc(q.who.rel)})</dd><dt>Answer language</dt><dd>${q.lang}</dd><dt>Submitted</dt><dd>${fDT(q.submitted)}</dd></dl>
-      <div class="callout co-teal">${ic.refund}<span>If there is no answer, your money is refunded.</span></div>`,
-      foot:`<button class="btn btn-primary btn-block" data-action="view-q">View My Questions</button>`};
+      <div class="${OK}"><span class="${OK_IC}">${ic.check}</span><h4 class="text-[22px]">Question submitted successfully</h4></div>
+      <dl class="${KV}"><dt>Question ID</dt><dd class="${NUM}">${q.id}</dd><dt>Astrologer</dt><dd>${esc(a.name)}</dd><dt>Question for</dt><dd>${esc(q.who.name)} (${esc(q.who.rel)})</dd><dt>Answer language</dt><dd>${q.lang}</dd><dt>Submitted</dt><dd>${fDT(q.submitted)}</dd></dl>
+      <div class="${NOTE_GREEN}">${ic.refund}<span>If there is no answer, your money is refunded.</span></div>`,
+      foot:`<button class="${PRIMARY} w-full" data-main data-action="view-q">View My Questions</button>`};
   }
   const person=f.personId?personById(f,f.personId):null;
   if(f.step==='preview'){
     const atts = personal ? [{linked:true,name:'Horoscope of '+person.name},...f.files.map(x=>x.saved?{saved:true,name:x.name}:{name:x.name,size:x.size,src:x.src})] : [];
     const list=S.batch?previewList():null;
     return {title:list&&list.length>1?`Preview question ${list.indexOf(f)+1} of ${list.length}`:'Preview your question',steps,body:`${S.batch&&S.batch.msg?`
-      <div class="callout co-teal" role="status">${ic.check}<span>${S.batch.msg}</span></div>`:''}
-      <dl class="kv"><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)} ${spc(c)}</dd>`:''}<dt>Answer language</dt><dd>${f.lang}</dd></dl>
-      <div class="field"><span class="fl">Your question</span><div class="pv-q">${esc(f.text.trim())}</div></div>
-      <div class="field"><span class="fl">Question for</span><dl class="kv"><dt>Name</dt><dd>${esc(person.name)} (${esc(person.rel)})</dd><dt>Date of birth</dt><dd>${fDob(person.dob)}</dd><dt>Birth time</dt><dd>${person.time?fTime24(person.time):'Unknown'}</dd><dt>Birth place</dt><dd>${esc(person.place)}</dd><dt>Gender</dt><dd>${esc(person.gender)}</dd></dl></div>
-      ${personal?`<div class="field"><span class="fl">Attachments</span><div class="thumbs">${atts.filter(x=>x.src).map(attView).join('')}</div><div class="files">${atts.filter(x=>!x.src).map(attView).join('')}</div></div>`:''}
-      <div class="notice"><b>Important Notice</b><p>Please review your question and attachments carefully before submitting.</p><p>Once submitted, your question cannot be edited or modified.</p></div>`,
-      foot:`<div class="row2"><button class="btn btn-ghost" data-action="form-edit">Edit question</button><button class="btn btn-primary" data-action="form-submit">Final submit</button></div>`};
+      <div class="${NOTE_GREEN}" role="status">${ic.check}<span>${S.batch.msg}</span></div>`:''}
+      <dl class="${KV}"><dt>Astrologer</dt><dd>${esc(a.name)}</dd>${c?`<dt>Campaign</dt><dd>${esc(c.name)} ${spc(c)}</dd>`:''}<dt>Answer language</dt><dd>${f.lang}</dd></dl>
+      <div class="${FIELD}"><span class="${LABEL}">Your question</span><div class="rounded-[10px] bg-(--surface-2) p-[12px] text-[14.5px] leading-[1.6] wrap-anywhere whitespace-pre-wrap">${esc(f.text.trim())}</div></div>
+      <div class="${FIELD}"><span class="${LABEL}">Question for</span><dl class="${KV}"><dt>Name</dt><dd>${esc(person.name)} (${esc(person.rel)})</dd><dt>Date of birth</dt><dd>${fDob(person.dob)}</dd><dt>Birth time</dt><dd>${person.time?fTime24(person.time):'Unknown'}</dd><dt>Birth place</dt><dd>${esc(person.place)}</dd><dt>Gender</dt><dd>${esc(person.gender)}</dd></dl></div>
+      ${personal?`<div class="${FIELD}"><span class="${LABEL}">Attachments</span><div class="${THUMBS}">${atts.filter(x=>x.src).map(attView).join('')}</div><div class="${FILES}">${atts.filter(x=>!x.src).map(attView).join('')}</div></div>`:''}
+      <div class="rounded-[12px] border border-[color-mix(in_srgb,var(--amber)_45%,transparent)] bg-(--amber-soft) px-[14px] py-[12px] text-[13.5px] leading-[1.55] [&>p+p]:mt-[6px]"><b class="mb-[4px] block text-[14px] text-(--amber)">Important Notice</b><p>Please review your question and attachments carefully before submitting.</p><p>Once submitted, your question cannot be edited or modified.</p></div>`,
+      foot:`<div class="${HALVES}"><button class="${GHOST}" data-action="form-edit">Edit question</button><button class="${PRIMARY}" data-main data-action="form-submit">Final submit</button></div>`};
   }
   const n=f.text.length, miss=missing(f);
   return {title:S.batch?`Question ${S.batch.forms.indexOf(f)+1} of ${S.batch.forms.length}`:'Ask your question',steps,body:`${S.batch&&S.batch.msg?`
-    <div class="callout co-teal" role="status">${ic.check}<span>${S.batch.msg}</span></div>`:''}
+    <div class="${NOTE_GREEN}" role="status">${ic.check}<span>${S.batch.msg}</span></div>`:''}
     ${prefill(f)}
-    <div class="field"><span class="fl">Who is this question for?</span>${seg([['self','Myself'],['family','Family'],['others','Others']],f.who,'set-who','Who is this question for')}
+    <div class="${FIELD}"><span class="${LABEL}">Who is this question for?</span>${seg([['self','Myself'],['family','Family'],['others','Others']],f.who,'set-who','Who is this question for')}
       <div id="qf-people">${personArea(f)}</div></div>
-    <div class="field"><span class="fl">Preferred answer language</span>${seg(LANGS.map(l=>[l,l]),f.lang,'set-lang','Preferred answer language')}</div>
-    <div class="field"><label for="qf-text">Your question <span class="counter ${n>=1000?'full':n>=900?'near':''}" id="qf-count">${n.toLocaleString('en-IN')} / 1,000</span></label>
-      <textarea id="qf-text" maxlength="1000" placeholder="Describe your situation and what you’d like to know. Include any dates or details that matter.">${esc(f.text)}</textarea>${voiceBtn()}</div>
-    ${personal?`<div class="field"><span class="fl">Attachments <small>Optional, up to 2 images or saved horoscopes. ${limitText}</small></span><div id="qf-att" style="display:grid;gap:8px">${attSection(f)}</div>
+    <div class="${FIELD}"><span class="${LABEL}">Preferred answer language</span>${seg(LANGS.map(l=>[l,l]),f.lang,'set-lang','Preferred answer language')}</div>
+    <div class="${FIELD}"><label class="${LABEL}" for="qf-text">Your question <span class="${counterCls(n)}" id="qf-count">${n.toLocaleString('en-IN')} / 1,000</span></label>
+      <textarea class="${INPUT0}min-h-[160px] resize-y leading-[1.55]" id="qf-text" maxlength="1000" placeholder="Describe your situation and what you’d like to know. Include any dates or details that matter.">${esc(f.text)}</textarea>${voiceBtn()}</div>
+    ${personal?`<div class="${FIELD}"><span class="${LABEL}">Attachments <small>Optional, up to 2 images or saved horoscopes. ${limitText}</small></span><div id="qf-att" class="grid gap-[8px]">${attSection(f)}</div>
       <input type="file" id="qf-file" accept="image/jpeg,image/png,image/webp" hidden></div>`:''}`,
-    foot:S.batch?batchFoot():`<p class="lockline">${ic.lock} Once submitted, this question cannot be edited.</p>
-      <button class="btn btn-primary btn-block" id="qf-preview" data-action="form-preview" ${miss?'disabled':''}>Preview question</button>
-      <small id="qf-hint" style="text-align:center">${miss}</small>`};
+    foot:S.batch?batchFoot():`<p class="justify-center ${LOCK}">${ic.lock} Once submitted, this question cannot be edited.</p>
+      <button class="${PRIMARY} w-full" data-main id="qf-preview" data-action="form-preview" ${miss?'disabled':''}>Preview question</button>
+      <small id="qf-hint" class="text-center">${miss}</small>`};
 }
 /* ---------- Voice input: speech to text for the question box ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1039,17 +1148,17 @@ let rec = null;
 const micIc = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>';
 function voiceBtn(){
   if(!SR) return '';
-  return `<div class="voice-row"><button type="button" class="mic${rec?' on':''}" id="qf-mic" data-action="voice-toggle" aria-pressed="${!!rec}">${micIc}<span class="mic-lab">${rec?'Listening… tap to stop':'Speak your question'}</span></button><small>Your words are added to the box, and you can edit them before sending.</small></div>`;
+  return `<div class="mt-[8px] flex flex-wrap items-center gap-[10px]"><button type="button" class="inline-flex min-h-[40px] cursor-pointer items-center gap-[8px] rounded-[999px] border border-solid border-(color:--line-2) bg-(--surface) px-[14px] py-0 text-[14px] font-semibold text-em aria-pressed:border-[#e5484d] aria-pressed:text-[#e5484d] aria-pressed:shadow-[0_0_0_3px_color-mix(in_srgb,#e5484d_18%,transparent)] [&:hover:not([aria-pressed=true])]:border-green [&[aria-pressed=true]>svg]:animate-[tq-mic_1.1s_ease-in-out_infinite]" id="qf-mic" data-action="voice-toggle" aria-pressed="${!!rec}">${micIc}<span>${rec?'Listening… tap to stop':'Speak your question'}</span></button><small>Your words are added to the box, and you can edit them before sending.</small></div>`;
 }
 function micUI(){
   const b=$id('qf-mic'); if(!b) return;
-  b.classList.toggle('on',!!rec); b.setAttribute('aria-pressed',String(!!rec));
-  b.querySelector('.mic-lab').textContent=rec?'Listening… tap to stop':'Speak your question';
+  b.setAttribute('aria-pressed',String(!!rec));
+  b.querySelector('span').textContent=rec?'Listening… tap to stop':'Speak your question';
 }
 function stopVoice(){ if(rec){ const r=rec; rec=null; try{ r.stop(); }catch(e){ /* already stopped */ } } micUI(); }
 function updateCounter(){
   const n=S.form.text.length, c=$id('qf-count'); if(!c) return;
-  c.textContent=`${n.toLocaleString('en-IN')} / 1,000`; c.className='counter'+(n>=1000?' full':n>=900?' near':'');
+  c.textContent=`${n.toLocaleString('en-IN')} / 1,000`; c.className=counterCls(n);
 }
 function startVoice(){
   if(!S.form||!SR) return;
@@ -1077,7 +1186,7 @@ function updateFormState(){
   const f=S.form, b=$id('qf-preview'), h=$id('qf-hint');
   if(S.batch){
     if(!f||f.step!=='form') return;
-    const foot=root.querySelector('#overlay .sh-foot'), tabs=$id('qf-tabs');
+    const foot=root.querySelector('#overlay [data-foot]'), tabs=$id('qf-tabs');
     if(foot) foot.innerHTML=batchFoot();
     if(tabs) tabs.innerHTML=batchTabs();
     return;
@@ -1107,17 +1216,17 @@ function submitQuestion(){
 
 /* ---------- Overlay rendering ---------- */
 function sheet(o,wide,closeAction,closeDisabled,backAction){
-  return `<div class="scrim" data-scrim="${closeAction}"><div class="sheet${wide?' wide':''}" role="dialog" aria-modal="true" aria-labelledby="sh-t">
-    <div class="sh-head">${backAction?`<button class="icon-btn" data-action="${backAction}" aria-label="Back">${ic.back}</button>`:''}<h3 id="sh-t">${o.title}</h3><button class="icon-btn" data-action="${closeAction}" aria-label="Close" ${closeDisabled?'disabled':''}>${ic.x}</button></div>
+  return `<div class="${SCRIM}z-50 items-end min-[700px]:items-center min-[700px]:p-[24px] [[data-still]_&]:animate-none" data-scrim="${closeAction}"><div class="flex max-h-[calc(100%_-_env(safe-area-inset-top,0px)_-_24px)] w-full animate-[tq-up_.24s_ease] flex-col rounded-t-[18px] bg-(--surf) pb-[env(safe-area-inset-bottom,0px)] min-[700px]:max-h-[calc(100vh_-_48px)] min-[700px]:rounded-b-[18px] [[data-still]_&]:animate-none ${wide?'max-w-[720px]':'max-w-[560px]'}" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="flex items-center gap-[10px] border-b border-b-(color:--line) px-[16px] py-[14px]">${backAction?`<button class="${ICON}" data-action="${backAction}" aria-label="Back">${ic.back}</button>`:''}<h3 id="sh-t" class="flex-1 text-[20px]">${o.title}</h3><button class="${ICON}" data-action="${closeAction}" aria-label="Close" ${closeDisabled?'disabled':''}>${ic.x}</button></div>
     ${o.steps||''}
-    <div class="sh-body">${o.body}</div>
-    <div class="sh-foot">${o.foot}</div>
+    <div class="grid gap-[14px] overflow-auto p-[16px] max-[700px]:p-[14px]" data-body>${o.body}</div>
+    <div class="grid gap-[8px] border-t border-t-(color:--line) px-[16px] py-[12px]" data-foot>${o.foot}</div>
   </div></div>`;
 }
 let lastKey='';
 function renderOverlay(){
   const host=$id('overlay'); let h='';
-  const prevBody=host.querySelector('.sh-body'), prevScroll=prevBody?prevBody.scrollTop:0;
+  const prevBody=host.querySelector('[data-body]'), prevScroll=prevBody?prevBody.scrollTop:0;
   const key = S.pay?'pay':S.pick?'pick':(S.form?'form-'+S.form.step+(S.batch?S.batch.forms.indexOf(S.form):''):(S.rev?'rev-'+S.rev.mode:''));
   if(S.pay){
     const proc=S.pay.status==='processing', succ=S.pay.status==='success';
@@ -1129,34 +1238,34 @@ function renderOverlay(){
   }
   if(S.rev){
     const x=QUESTIONS.find(q=>q.id===S.rev.id), r=S.rev, a=A(x.astro);
-    const stars=[1,2,3,4,5].map(n=>`<button class="star${n<=r.stars?' on':''}" data-action="rev-star" data-n="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n<=r.stars}">★</button>`).join('');
+    const stars=[1,2,3,4,5].map(n=>`<button class="${STAR+(n<=r.stars?STAR_ON:STAR_OFF)}" data-action="rev-star" data-n="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n<=r.stars}">★</button>`).join('');
     h+=r.mode==='rate'
-      ? sheet({title:'Rate this answer',body:`<p>${esc(a.name)}, question ${x.id}</p><div class="star-row" role="group" aria-label="Rating">${stars}</div><label class="fld"><span>Comment (optional)</span><textarea id="rev-text" rows="3" maxlength="300" placeholder="Share what was helpful">${esc(r.text)}</textarea></label>`,foot:`<button class="btn btn-primary" data-action="rev-rate"${r.stars?'':' disabled'}>Submit rating</button><button class="btn btn-ghost" data-action="rev-to-dispute">Not satisfied? Raise a dispute</button>`},false,'rev-close')
-      : sheet({title:'Raise a dispute',body:`<p>Tell us what was wrong with the answer. AstroConnect support will review it.</p><label class="fld"><span>Reason</span><textarea id="rev-reason" rows="4" maxlength="500" placeholder="Describe the problem">${esc(r.reason)}</textarea></label>`,foot:`<button class="btn btn-primary" data-action="rev-dispute"${r.reason.trim()?'':' disabled'}>Raise dispute</button><button class="btn btn-ghost" data-action="rev-to-rate">Back to rating</button>`},false,'rev-close');
+      ? sheet({title:'Rate this answer',body:`<p>${esc(a.name)}, question ${x.id}</p><div class="flex gap-[6px]" role="group" aria-label="Rating">${stars}</div><label class="grid gap-[6px] text-[14px] font-semibold"><span>Comment (optional)</span><textarea class="${TEXTAREA}" id="rev-text" rows="3" maxlength="300" placeholder="Share what was helpful">${esc(r.text)}</textarea></label>`,foot:`<button class="${PRIMARY}" data-main data-action="rev-rate"${r.stars?'':' disabled'}>Submit rating</button><button class="${GHOST}" data-action="rev-to-dispute">Not satisfied? Raise a dispute</button>`},false,'rev-close')
+      : sheet({title:'Raise a dispute',body:`<p>Tell us what was wrong with the answer. AstroConnect support will review it.</p><label class="grid gap-[6px] text-[14px] font-semibold"><span>Reason</span><textarea class="${TEXTAREA}" id="rev-reason" rows="4" maxlength="500" placeholder="Describe the problem">${esc(r.reason)}</textarea></label>`,foot:`<button class="${PRIMARY}" data-main data-action="rev-dispute"${r.reason.trim()?'':' disabled'}>Raise dispute</button><button class="${GHOST}" data-action="rev-to-rate">Back to rating</button>`},false,'rev-close');
   }
   if(S.confirm){
-    h+=`<div class="scrim dialog-scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cf-t" aria-describedby="cf-d">
-      <h3 id="cf-t">Submit this question?</h3><p id="cf-d">Are you sure you want to submit? You won’t be able to edit this question after submission.</p>
-      <div class="row2"><button class="btn btn-ghost" data-action="confirm-no">Cancel</button><button class="btn btn-primary" data-action="confirm-yes">Yes, submit</button></div></div></div>`;
+    h+=`<div class="${ASK}"><div class="${ASK_BOX}" role="alertdialog" aria-modal="true" aria-labelledby="cf-t" aria-describedby="cf-d">
+      <h3 id="cf-t" class="text-[20px]">Submit this question?</h3><p id="cf-d">Are you sure you want to submit? You won’t be able to edit this question after submission.</p>
+      <div class="${ASK_ROW}"><button class="${GHOST}" data-action="confirm-no">Cancel</button><button class="${PRIMARY}" data-action="confirm-yes">Yes, submit</button></div></div></div>`;
   }
   if(S.leave){
     const n=openForms().filter(f=>f.text.trim()).length;
-    h+=`<div class="scrim dialog-scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="lv-t" aria-describedby="lv-d">
-      <h3 id="lv-t">Close without submitting?</h3><p id="lv-d">The text of ${n>1?`${n} questions`:'your question'} will be lost. The unused slot${openForms().length>1?'s stay':' stays'} in Purchased Slots.</p>
-      <div class="row2"><button class="btn btn-ghost" data-action="leave-yes">Close</button><button class="btn btn-primary" data-action="leave-no">Keep writing</button></div></div></div>`;
+    h+=`<div class="${ASK}"><div class="${ASK_BOX}" role="alertdialog" aria-modal="true" aria-labelledby="lv-t" aria-describedby="lv-d">
+      <h3 id="lv-t" class="text-[20px]">Close without submitting?</h3><p id="lv-d">The text of ${n>1?`${n} questions`:'your question'} will be lost. The unused slot${openForms().length>1?'s stay':' stays'} in Purchased Slots.</p>
+      <div class="${ASK_ROW}"><button class="${GHOST}" data-action="leave-yes">Close</button><button class="${PRIMARY}" data-action="leave-no">Keep writing</button></div></div></div>`;
   }
   if(S.lb){
-    h+=`<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(S.lb.name)}"><button class="icon-btn" data-action="lb-close" aria-label="Close">${ic.x}</button><figure><img src="${IMGS[S.lb.i]}" alt="${esc(S.lb.name)}"><figcaption>${esc(S.lb.name)}</figcaption></figure></div>`;
+    h+=`<div class="fixed inset-0 z-65 grid animate-[tq-fade_.18s_ease] place-items-center bg-[rgba(10,14,24,.85)] p-[20px]" data-lb role="dialog" aria-modal="true" aria-label="${esc(S.lb.name)}"><button class="${ICON}absolute top-[calc(14px_+_env(safe-area-inset-top,0px))] right-[14px]" data-action="lb-close" aria-label="Close">${ic.x}</button><figure class="m-0 grid max-w-[min(900px,100%)] justify-items-center gap-[10px]"><img class="max-h-[78vh] max-w-full rounded-[10px] bg-white" src="${IMGS[S.lb.i]}" alt="${esc(S.lb.name)}"><figcaption class="text-[14px] text-[#F3E9D0]">${esc(S.lb.name)}</figcaption></figure></div>`;
   }
-  host.classList.toggle('still',!!prevBody); // the window is already open: change its content without fading in again
+  host.toggleAttribute('data-still',!!prevBody); // the window is already open: change its content without fading in again
   host.innerHTML=h;
-  document.body.classList.toggle('no-scroll',!!h);
-  const nb=host.querySelector('.sh-body'); if(nb && key===lastKey) nb.scrollTop=prevScroll;
+  document.body.classList.toggle('overflow-hidden',!!h);
+  const nb=host.querySelector('[data-body]'); if(nb && key===lastKey) nb.scrollTop=prevScroll;
   const changed = key!==lastKey; lastKey=key;
-  if(S.lb){ const b=host.querySelector('.lb .icon-btn'); b&&b.focus({preventScroll:true}); return; }
+  if(S.lb){ const b=host.querySelector('[data-action="lb-close"]'); b&&b.focus({preventScroll:true}); return; }
   if(S.leave){ const b=host.querySelector('[data-action="leave-no"]'); b&&b.focus({preventScroll:true}); return; }
   if(S.confirm){ const b=host.querySelector('[data-action="confirm-yes"]'); b&&b.focus({preventScroll:true}); return; }
-  if(changed && !(S.form&&S.form.step==='form')){ const b=host.querySelector('.sh-foot .btn-primary:not([disabled])'); b&&b.focus({preventScroll:true}); }
+  if(changed && !(S.form&&S.form.step==='form')){ const b=host.querySelector('[data-foot] [data-main]:not([disabled])'); b&&b.focus({preventScroll:true}); }
 }
 
 /* ---------- Events ---------- */
@@ -1279,7 +1388,7 @@ const act = {
   'att-remove':t=>{ S.form.files.splice(+t.dataset.i,1); S.form.picker=null; rerenderAtt(); },
   lightbox:t=>{ S.lb={i:+t.dataset.img,name:t.dataset.name}; renderOverlay(); },
   'lb-close':()=>{ S.lb=null; renderOverlay(); },
-  'view-q':()=>{ const id=S.form.qid; S.form=null; S.batch=null; renderOverlay(); S.tab='questions'; S.mq={q:'',status:'',cat:'',date:''}; S.openQ.add(id); renderPanel(); const el=root.querySelector(`.q-row[data-id="${id}"]`); el&&el.scrollIntoView({behavior:'smooth',block:'center'}); }
+  'view-q':()=>{ const id=S.form.qid; S.form=null; S.batch=null; renderOverlay(); S.tab='questions'; S.mq={q:'',status:'',cat:'',date:''}; S.openQ.add(id); renderPanel(); const el=root.querySelector(`[data-row][data-id="${id}"]`); el&&el.scrollIntoView({behavior:'smooth',block:'center'}); }
 };
 function closeForm(){
   const f=S.form, sent=S.batch?S.batch.forms.filter(x=>x.qid).length:0, text=hasText(); S.form=null; S.batch=null; renderOverlay();
@@ -1294,15 +1403,15 @@ function afterCampChange(id,ctx,sel){
 }
 function focusSame(sel){ const el=root.querySelector(sel); el&&!el.disabled&&el.focus({preventScroll:true}); }
 function toggleRow(t,set){
-  const row=t.closest('.row'), id=t.dataset.id, open=!set.has(id);
+  const id=t.dataset.id, open=!set.has(id);
   open?set.add(id):set.delete(id);
-  row.classList.toggle('open',open); t.setAttribute('aria-expanded',open);
+  t.setAttribute('aria-expanded',open);
 }
 on('click',e=>{
   const t=e.target.closest('[data-action]');
   if(t){ if(t.disabled) return; const f=act[t.dataset.action]; if(f){ e.preventDefault(); f(t,e); } return; }
-  if(e.target.classList&&e.target.classList.contains('lb')){ act['lb-close'](); return; }
-  const scrim=e.target.classList&&e.target.classList.contains('scrim')&&e.target.dataset.scrim;
+  if(e.target.dataset&&'lb' in e.target.dataset){ act['lb-close'](); return; }
+  const scrim=e.target.dataset&&e.target.dataset.scrim;
   if(scrim && !S.confirm && !S.leave){
     if(scrim==='form-close' && S.form && S.form.step!=='done' && hasText()) return;
     const f=act[scrim]; f&&f(e.target);
@@ -1377,11 +1486,11 @@ if(openId && QUESTIONS.some(q=>q.id===openId)){ S.tab='questions'; S.openQ.add(o
 if(openId && P(openId)){ S.tab='slots'; S.openP.add(openId); }
 renderPanel();
 if(kept) renderOverlay();
-if(openId){ setTimeout(()=>{ const el=root.querySelector(`.row[data-id="${openId}"]`); if(el) el.scrollIntoView({block:'start'}); },80); }
+if(openId){ setTimeout(()=>{ const el=root.querySelector(`[data-row][data-id="${openId}"]`); if(el) el.scrollIntoView({block:'start'}); },80); }
 
 /* The app's subscriptions or slots changed while this page is open, for example after subscribing here. */
 const sync=(astros,slots)=>{ PEOPLE=astros.map(toAstro); PURCHASES=slots.filter(x=>!P(x.pid)).map(toSlot).concat(PURCHASES).sort((a,b)=>b.date-a.date); renderPanel(); renderTabs(); };
-const stop=()=>{ S.pay=null; /* leaving during "Processing" charges nothing */ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('no-scroll'); };
+const stop=()=>{ S.pay=null; /* leaving during "Processing" charges nothing */ cleanups.forEach(f=>f()); clearTimeout(toast.t); document.body.classList.remove('overflow-hidden'); };
 stop.sync=sync;
 /* The Wallet balance changed while the payment window is open. */
 stop.payChanged=()=>{ if(S.pay && S.pay.status!=='success') renderOverlay(); };
