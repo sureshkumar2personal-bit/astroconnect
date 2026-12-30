@@ -1,5 +1,7 @@
 # Receipts for every payment
 
+> **Removed on 2026-12-30.** The user asked to remove the whole receipts idea because it looks funny. The printer window, the Receipts button and pages, View receipt in Transaction details and the `framer-motion` package are gone. D-54 is withdrawn and P-10-07 is open again. Old `/wallet/receipts` links open the Wallet. Transaction History still shows every payment with its amount, date, method and reference. The text below is history.
+
 **Date:** 2026-12-26
 **Decision:** D-54 (P-10-07 Resolved)
 

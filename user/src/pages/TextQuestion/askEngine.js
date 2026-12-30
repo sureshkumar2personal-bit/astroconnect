@@ -841,7 +841,7 @@ function doPay(){
       const a=A(p.astro);
       const paidRef=pay.charge(p.final,`Text question slots · ${a.name}`,p.lines.map(l=>({n:l.camp?C(l.camp).name:'Ask anything',q:l.qty,p:disc(l.unit,l.pct)})));
       if(!paidRef){ p.status='review'; renderOverlay(); return; }
-      p.via='AstroConnect Wallet'; p.txn=paidRef; // the Wallet's reference, also on the receipt
+      p.via='AstroConnect Wallet'; p.txn=paidRef; // the Wallet's reference
       {
         // One payment, one transaction ID, and one purchase record per question type and source.
         const purs=p.lines.map(l=>{ const pur={id:'P-'+(pSeq++),astro:p.astro,camp:l.camp,type:l.type,date:new Date(),count:l.qty,used:0,txn:p.txn,unit:disc(l.unit,l.pct),paid:l.final}; // D-07: 7 days from purchase, or the campaign's end if that is earlier

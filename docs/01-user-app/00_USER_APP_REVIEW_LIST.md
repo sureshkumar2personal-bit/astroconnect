@@ -125,7 +125,7 @@ instead of repeating the full rule.
 | D-51 | **Remedy Tracker links:** notes, remedies, recommendations, and reports that an astrologer attaches after an Appointment also appear in the user's Remedy Tracker, and each item links back to its originating Appointment/Consultation. | 16 | 07 | ✅ |
 | D-52 | **Share and report an astrologer profile:** a user can share a link to an astrologer's profile (copy the link, WhatsApp, email, or the phone's own share list); the person who opens it must be logged in. A user can report an astrologer from the profile by choosing a reason (rude or abusive behaviour, wrong or misleading information, asked for payment outside the app, fake profile, other) and adding details. The report becomes a ticket in Help and Support. The astrologer is not told who reported. | 05 | 17 | ✅ |
 | D-53 | **Block an astrologer:** a user can block an astrologer from the profile, after a confirmation. A blocked astrologer is hidden from Home, Explore, Instant Call and Chat, My Astrologers, and new bookings, and the follow is removed. Blocking is allowed with an active plan or a booked appointment, after a warning: what is already paid continues until it ends, with no automatic refund. The user can unblock from Profile → Privacy → Blocked accounts. | 05 | 12, 14 | ✅ |
-| D-54 | **Payment receipts:** every payment made from the Wallet, and every Wallet recharge, gets a receipt. It is shown right after the payment, except for Instant Call, Instant Chat, and their extensions, where the paid time is already running. All receipts are stored in one place, **Receipts** on the Wallet page: the user chooses a service, sees its receipts, and opens one. A receipt can also be opened from Transaction details. It shows the reference, date and time, astrologer, what was bought, the total, and the payment method. Refunds and withdrawals have no receipt; they stay in Transaction History. Tax and tips are not shown (tax is open in P-10-08). | 10 | 06, 07, 08, 09, 14 | ✅ |
+| D-54 | **Payment receipts:** every payment made from the Wallet, and every Wallet recharge, gets a receipt. It is shown right after the payment, except for Instant Call, Instant Chat, and their extensions, where the paid time is already running. All receipts are stored in one place, **Receipts** on the Wallet page: the user chooses a service, sees its receipts, and opens one. A receipt can also be opened from Transaction details. It shows the reference, date and time, astrologer, what was bought, the total, and the payment method. Refunds and withdrawals have no receipt; they stay in Transaction History. Tax and tips are not shown (tax is open in P-10-08). *(Withdrawn 2026-12-30: the user asked to remove receipts. Payments stay visible in Transaction History; P-10-07 is open again.)* | 10 | 06, 07, 08, 09, 14 | Withdrawn |
 
 ### Documentation process decisions
 
@@ -281,7 +281,7 @@ are not restored.
 | P-10-04 | Can users pay directly without using the wallet? | Resolved — No: services are paid only from the Wallet (D-33, amended 2026-12-23) |
 | P-10-05 | Where do refunds go (wallet or original payment method)? | Resolved — all refunds go to the in-app Wallet (D-32) |
 | P-10-06 | Can users withdraw wallet balance? | Resolved — withdrawal to a bank account is allowed for the amount above a ₹500 minimum balance (D-32) |
-| P-10-07 | Invoices and receipts. | Resolved — every payment gets a receipt, stored by service in Receipts (D-54) |
+| P-10-07 | Invoices and receipts. | Open (reopened 2026-12-30; D-54 withdrawn) |
 | P-10-08 | Tax (e.g. GST) handling and display. | Open |
 | P-10-09 | What does the wallet transaction history show, and how does it relate to Activity? | Open |
 
@@ -429,6 +429,7 @@ Run this across the whole document set.
 | 2026-12-24 | `00`, `05`, `17`, `18` | **D-52 added** (share and report an astrologer profile) and **D-53 added** (block an astrologer). **Resolved (IDs kept):** P-05-05, P-17-05 → D-52. **Reason:** the user asked for a three-dots menu on the astrologer profile. | User | Approved |
 | 2026-12-26 | `00`, `10` | **D-54 added** (payment receipts, stored by service in one place). **Resolved (ID kept):** P-10-07 → D-54. P-10-08 (tax) stays Open. **Reason:** the user asked for a receipt for every payment. | User | Approved |
 | 2026-12-26 | `00`, `14` | **D-50 amended (dated, in the decision text):** users can also Like and Comment on subscriber-only posts that their active subscription opens; General Posts on the astrologer profile open only for followers and subscribers. **Reason:** the user's design for posts on the astrologer profile, and the user's request to ask for a follow or subscription. Astrologer App text is not aligned yet. | User | Approved |
+| 2026-12-30 | `00`, `10` | **D-54 withdrawn** (payment receipts); the ID is not reused. **P-10-07 reopened** (invoices and receipts). P-10-08 (tax) stays Open. **Reason:** the user asked to remove receipts from the app. | User | Approved |
 
 **Retired IDs (never reuse):** P-06-02, P-06-04, P-06-05, P-06-08, P-06-09, P-06-10, P-06-11, P-06-17, P-16-02, P-06-01
 
