@@ -194,6 +194,7 @@
 | Text Questions page and its windows moved from plain CSS to Tailwind with the same design. | 2026-12-30 | **Reason:** the user wants Tailwind CSS instead of plain CSS | [Note](styling/tailwind-migration.md) |
 | Seven small shared parts (profile picture, plan medal, highlighted row, place field, save button, pop-up message, wallet row) moved from plain CSS to Tailwind with the same design. | 2026-12-30 | **Reason:** the user wants Tailwind CSS instead of plain CSS | [Note](styling/tailwind-migration.md) |
 | Five bigger shared parts (top menu, shared windows, notification list, Add a card and top-up steps, Home wheel) moved from plain CSS to Tailwind with the same design. | 2026-12-30 | **Reason:** the user wants Tailwind CSS instead of plain CSS | [Note](styling/tailwind-migration.md) |
+| `global.css` cleaned: unused styles removed, the small `u-…` classes moved to Tailwind with the same design, unused Login page deleted. The move to Tailwind is finished. | 2026-12-31 | **Reason:** the user wants Tailwind CSS instead of plain CSS | [Note](styling/tailwind-migration.md) |
 | Keep the top bar (including More) on screen on wider screens, and stop the scrolling tab row from cutting off the More dropdown up to 1100 px; the bar still hides on scroll on phones. | 2026-12-23 | **Reason:** the user could not see the More button or its menu at 1096 px wide | [Note](navigation/navbar-always-visible-correction.md) |
 
 ## 🟡 In progress (1)

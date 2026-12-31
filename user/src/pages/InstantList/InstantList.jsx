@@ -42,8 +42,8 @@ function InstantList() {
   if (!k) {
     return (
       <div className={XP_PAGE}>
-        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
-        <div className="card u-39"><div className="u-40">This service was not found</div></div>
+        <div><button className="btn-g px-[18px] py-[6px]" onClick={goBack}>← Back</button></div>
+        <div className="card flex flex-col items-center gap-[10px] px-[24px] py-[32px] text-center"><div className="font-heading text-[24px]/[normal] font-semibold lining-nums">This service was not found</div></div>
       </div>
     );
   }
@@ -62,7 +62,7 @@ function InstantList() {
   const begin = (a, mode, service) => inst.begin(a, service, mode);
   return (
     <div className={XP_PAGE}>
-      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
+      <div><button className="btn-g px-[18px] py-[6px]" onClick={goBack}>← Back</button></div>
       <div className="flex flex-col gap-[4px]">
         <h1 className="text-[44px]/[1.1] font-semibold">Instant Call &amp; Chat</h1>
         <div className="mx-0 mt-[12px] mb-[4px] flex gap-[8px]" role="tablist" aria-label="Instant Call & Chat or History">

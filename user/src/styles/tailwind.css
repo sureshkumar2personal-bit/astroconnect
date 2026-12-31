@@ -1,7 +1,8 @@
-/* Tailwind for the pages already moved from plain CSS (list: corrections/styling/tailwind-migration.md).
-   - No preflight: Tailwind's reset would change the pages that still use plain CSS.
+/* Tailwind for every page and shared part (history: corrections/styling/tailwind-migration.md).
+   - global.css keeps the colours, the backgrounds and the shared card, button and input styles.
+   - No preflight: Tailwind's reset would change those shared styles and the browser defaults the pages rely on.
    - Utilities have no layer: styles in a layer always lose to the plain CSS in global.css.
-   - Only the files named under @source are read, so words in other files make no classes. Add each page here when it is moved. */
+   - Only the files named under @source are read, so words in other files make no classes. Add new files here. */
 @layer theme;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" source(none);
@@ -32,6 +33,7 @@
 @source "../components/SaveAstroButton/SaveAstroButton.jsx";
 @source "../components/Toast/Toast.jsx";
 @source "../components/WalletPay/WalletPay.jsx";
+@source "../components/BackButton/BackButton.jsx";
 @source "../components/Dialog/Dialog.jsx";
 @source "../components/HeroWheel/HeroWheel.jsx";
 @source "../components/Navbar/Navbar.jsx";

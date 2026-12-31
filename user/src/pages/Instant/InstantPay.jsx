@@ -27,7 +27,7 @@ function InstantPay() {
     : [["Service", k.label], ["Your rate", inr(rate) + " / min"], ["Selected duration", bk.mins + " min"], ["Package total", inr(price)], ["Wallet balance", inr(wallet)], ["Paying with", "AstroConnect Wallet"]];
   return (
     <div className={PAGE}>
-      <div><button className="btn-g u-16" onClick={() => navigate(wl ? "/services/instant/details" : "/services/" + bk.kind)}>{wl ? "← Your Consultation Details" : "← " + k.label}</button></div>
+      <div><button className="btn-g px-[18px] py-[6px]" onClick={() => navigate(wl ? "/services/instant/details" : "/services/" + bk.kind)}>{wl ? "← Your Consultation Details" : "← " + k.label}</button></div>
       <div>
         <h1 className="m-0 font-heading text-[40px]/[normal] font-semibold lining-nums">{wl ? "Join Waiting List" : "Booking & Payment"}</h1>
       </div>

@@ -1,26 +1,24 @@
 # User App — Handoff note
 
-Last updated: 2026-12-30 · Branch: `user-side`
+Last updated: 2026-12-31 · Branch: `user-side`
 
 ## Where things stand
-- `main` and `user-side` are both at `7037706` (PR #122, merged 2026-12-30). When this note was written, the only uncommitted change was this note.
+- **The move to Tailwind CSS is finished.** Most of it is in `main` through PR #122. The last step (`global.css` clean-up) and this note are committed on `user-side` only; they have no pull request yet. Check with `git log origin/main..user-side`.
 - **Finished work is recorded in `corrections/CORRECTION_TRACKER.md`**, with a note per item. The `.xlsx` tracker is not updated any more, at the user's request.
 
-## What changed (PR #122)
-- **Plain CSS moved to Tailwind CSS with the same design:** all pages in use and all shared parts that had their own CSS file. Method, rules and results per page: `corrections/styling/tailwind-migration.md`. After pulling, run `npm install` in `user/` (new packages `tailwindcss`, `@tailwindcss/vite`).
+## What changed
+- **Plain CSS moved to Tailwind CSS with the same design:** every page and shared part. Method, rules and results: `corrections/styling/tailwind-migration.md`. After pulling, run `npm install` in `user/` (packages `tailwindcss`, `@tailwindcss/vite`).
+- **`src/styles/global.css` stays on purpose:** colours, backgrounds and the shared card, button, chip and input styles. New files with Tailwind classes must be added under `@source` in `src/styles/tailwind.css`.
+- **Unused `src/pages/Login/` deleted.** The real login page is in `gateway/`.
 - **Receipts removed** (D-54 withdrawn, P-10-07 open again).
 
 ## Tested and not tested
 - Tested: the build passes. Old and new screens were compared in Firefox, light and dark, computer and phone sizes. They match, apart from colour differences too small to see and a few differences caused by the test itself.
-- Not tested: Chrome, Safari, a real phone, a screen reader, and whether the Vercel build of PR #122 finished. Tailwind 4 needs Safari 16.4, Chrome 111 or Firefox 128, or newer.
+- Not tested: Chrome, Safari, a real phone, a screen reader, the waiting list while the user is in it, and whether the Vercel build of PR #122 finished. Tailwind 4 needs Safari 16.4, Chrome 111 or Firefox 128, or newer.
 
-## Next step: `global.css` clean-up (the last Tailwind step)
-Proposed to the user, **not approved yet**. The user approves it by saying "next page".
-- Remove styles nothing uses from `src/styles/global.css`. Keep the colours, backgrounds and shared card, button and input styles.
-- Move the small `u-…` classes still in use to Tailwind: `Session`, `Remedy`, `InstantList`, `InstantPay`, `InstantWaiting`, `Perks`, `Appointment`, `AstrologerProfile`, `TextQuestion`, `BackButton` (`.jsx`). Add `BackButton.jsx` under `@source` in `tailwind.css`.
-- Delete the unused `src/pages/Login/`. The real login page is in `gateway/`.
-- Also change `tailwind.css` and the two notes (migration note and tracker).
-- How the user wants it: styling only, same look, before and after screenshots in the report, nothing copied from the Astrologer App.
+## Next step
+- Look around the app in Chrome and on a phone, then create the pull request for the last step when the user asks.
+- After that, wait for the user's next correction or pick an open item below with them.
 
 ## Open items
 - US-34 in progress; US-27 and US-33 not started; US-12 and US-13 left at the user's request; US-23 and US-28 wait for a decision.
