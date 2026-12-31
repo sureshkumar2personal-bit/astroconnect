@@ -81,7 +81,7 @@ and the owning file. Open items are listed in the
 | **Appointment** | A voice-only consultation booked in advance for a specific date and time. | D-09, D-10, D-30, D-40 – D-43 → 07 |
 | **Instant Call** | A call started immediately with an available astrologer, without prior booking, paid as a prepaid package. | D-09, D-10, D-44 – D-46 → 08 |
 | **Instant Chat** | A chat started immediately with an available astrologer, without prior booking, paid as a prepaid package; messages visible for 24 hours. | D-09, D-10, D-44 – D-47 → 09 |
-| **Subscribe / Subscription** | A paid subscription to an astrologer; subscribing automatically follows. Benefit questions: Silver 1, Gold 3, Platinum 4 (D-31). Price, duration, renewal, and cancellation: on hold (P-14-02 – P-14-05). | D-04 → 06; D-31, D-36 → 14 |
+| **Subscribe / Subscription** | A paid subscription to an astrologer; subscribing automatically follows. Silver is the only plan, with 1 benefit question (D-31). Price, duration, renewal, and cancellation: on hold (P-14-02 – P-14-05). | D-04 → 06; D-31, D-36 → 14 |
 | **Follow** | Free action to follow an astrologer; never subscribes automatically. | D-36 → 14 |
 | **Campaign** | An astrologer's active offering from which users purchase question slots. User-facing content: D-20; per-user purchase limit: `PENDING DISCUSSION` (P-06-13; owning file [`06_TEXT_QUESTION_SERVICE.md`](docs/01-user-app/06_TEXT_QUESTION_SERVICE.md)). | D-05 → 06 |
 | **Question slot** | A purchased entitlement used to ask an astrologer a Text Question. | D-05, D-06, D-07 → 06 |
