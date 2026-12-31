@@ -115,14 +115,14 @@ function AstrologerProfile() {
       <div className="relative z-[1] m-[-56px_auto_0] box-border flex w-full max-w-[1024px] flex-col gap-[40px] px-[24px] pt-0 pb-[64px] to-640:gap-[24px] to-640:px-[4px] to-640:pb-[36px]">
       {block ? (
         <section className="card flex flex-col gap-[12px] p-[24px]">
-          <h2 className="u-28">You blocked {app.cur.name}</h2>
-          <p className="u-30">Unblock to see this profile again. What you already paid for continues.</p>
+          <h2 className="m-0 font-heading text-[22px]/[1.2] font-semibold lining-nums">You blocked {app.cur.name}</h2>
+          <p className="m-0 leading-[1.4] text-muted">Unblock to see this profile again. What you already paid for continues.</p>
           <div><button type="button" className="btn-p" onClick={() => { unblock(block.id); app.homeToast(app.cur.name + " unblocked"); }}>Unblock</button></div>
         </section>
       ) : app.pf.dnd ? (
         <section className="card flex flex-col gap-[12px] p-[24px]">
-          <h2 className="u-28">This astrologer is unavailable</h2>
-          <p className="u-30">
+          <h2 className="m-0 font-heading text-[22px]/[1.2] font-semibold lining-nums">This astrologer is unavailable</h2>
+          <p className="m-0 leading-[1.4] text-muted">
             The profile is hidden while the astrologer is in Do Not Disturb. Nothing can be bought, booked, asked or started right now. Your existing confirmed appointments and valid slots keep their rules.
           </p>
         </section>

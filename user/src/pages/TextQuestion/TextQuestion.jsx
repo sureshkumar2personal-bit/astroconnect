@@ -60,7 +60,7 @@ function TextQuestionPage() {
   return (
     <div className="page max-w-[1160px]">
       <div>
-        <button className="btn-g u-16" onClick={goBack}>← Back</button>
+        <button className="btn-g px-[18px] py-[6px]" onClick={goBack}>← Back</button>
       </div>
       <div className={ROOT} ref={ref}>
         <div className="mb-[14px] flex flex-wrap items-baseline gap-x-[14px] gap-y-[4px]">

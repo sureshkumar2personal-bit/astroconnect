@@ -16,7 +16,7 @@ function InstantWaiting() {
   if (!wait) {
     return (
       <div className={PAGE}>
-        <div><button className="btn-g u-16" onClick={() => navigate("/services/call")}>← Instant consultations</button></div>
+        <div><button className="btn-g px-[18px] py-[6px]" onClick={() => navigate("/services/call")}>← Instant consultations</button></div>
         <div className={CARD + " max-w-[560px] items-start"}><h2 className={HEADING}>Waiting list</h2><p>You are not on a waiting list.</p></div>
       </div>
     );
@@ -27,7 +27,7 @@ function InstantWaiting() {
   const rows = [["Charged so far", inr(0)], ["Rate", inr(rateOf(a.id, wait.kind)) + " / min"], ["Minimum prepaid when you start", MIN_PREPAID + " min = " + inr(minTotal(a.id, wait.kind))], ["Notifications", "On for position changes"]];
   return (
     <div className={PAGE}>
-      <div><button className="btn-g u-16" onClick={() => navigate("/services/" + wait.kind)}>← Instant consultations</button></div>
+      <div><button className="btn-g px-[18px] py-[6px]" onClick={() => navigate("/services/" + wait.kind)}>← Instant consultations</button></div>
       <section className={CARD + " mx-auto my-0 box-border w-full max-w-[640px]"}>
         <div className={WHO}><AstroAvatar id={a.id} size={52} name={a.name} /><div><small>{ready ? "Your turn with" : "Waiting for"}</small><b>{a.name}</b></div><span className={PILL}>{k.label}</span></div>
         {ready ? (

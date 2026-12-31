@@ -651,7 +651,7 @@ Appointment.prototype.render = function render() {
 <div className={PAGE}>
 
 <main className={"mx-auto my-0 px-[16px] pt-[20px] pb-[64px] " + v.wrapCls}>
-{v.showBack ? (<div className="mb-[12px]"><button className="btn-g u-16" onClick={this.props.onBack}>← Back</button></div>) : null}
+{v.showBack ? (<div className="mb-[12px]"><button className="btn-g px-[18px] py-[6px]" onClick={this.props.onBack}>← Back</button></div>) : null}
 
 {v.showTabs ? (<>
   <div className="mb-[18px] flex gap-[8px] rounded-[16px] bg-[color-mix(in_srgb,rgb(var(--gl))_16%,var(--glass-base))] p-[6px]" role="tablist" aria-label="Appointment sections">

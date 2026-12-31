@@ -898,7 +898,7 @@ function Perks() {
     <div className={PAGE}>
       {openPost ? null : <BackButton fallback="/profile" />}
       <div className="flex flex-col items-start gap-[10px]">
-        {openPost ? <button className="btn-g u-16" onClick={() => (postIsStep ? navigate(-1) : postParam ? goBackFromLink() : setOpen(null))}>← Perks &amp; Benefits</button> : null}
+        {openPost ? <button className="btn-g px-[18px] py-[6px]" onClick={() => (postIsStep ? navigate(-1) : postParam ? goBackFromLink() : setOpen(null))}>← Perks &amp; Benefits</button> : null}
         <h1 className={HEAD + "m-0 text-[40px]/[normal] to-600:text-[32px]"}>{openPost ? "Content" : "Perks & Benefits"}</h1>
       </div>
       {openPost ? postDetail(openPost) : (

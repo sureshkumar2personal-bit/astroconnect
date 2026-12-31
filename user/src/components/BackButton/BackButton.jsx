@@ -39,7 +39,7 @@ export default function BackButton({ fallback = "/", className = "" }) {
   const goBack = useGoBack(fallback);
   return (
     <div className={className}>
-      <button type="button" className="btn-g u-16" onClick={goBack}>← Back</button>
+      <button type="button" className="btn-g px-[18px] py-[6px]" onClick={goBack}>← Back</button>
     </div>
   );
 }

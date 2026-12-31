@@ -16,6 +16,11 @@ const fTime = (t) => { const d = ist(t); const h = d.getUTCHours(); return ((h %
 const LIST = "grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-[12px] to-560:grid-cols-1";
 const WRAP_6 = "flex flex-wrap gap-[6px]";
 const WRAP_8 = "flex flex-wrap gap-[8px]";
+const BACK = "btn-g px-[18px] py-[6px]";
+const H1 = "mx-0 mt-0 mb-[6px] font-heading text-[44px]/[1.1] font-semibold lining-nums";
+const LABEL = "text-[15px] text-subtle";
+const EMPTY = "card flex flex-col items-center gap-[10px] px-[24px] py-[32px] text-center";
+const EMPTY_TITLE = "font-heading text-[24px]/[normal] font-semibold lining-nums";
 const FILTER = "flex items-center gap-[12px]";
 const SPLIT = "flex flex-wrap items-center justify-between";
 const TRACK = "h-[6px] overflow-hidden rounded-[99px] bg-[color-mix(in_srgb,rgb(var(--gl))_20%,var(--glass-base))]";
@@ -92,28 +97,28 @@ function List() {
     const due = all.filter(isDue).sort((a, b) => b.v.doneN - a.v.doneN);
     return (
       <div className="page">
-        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
+        <div><button className={BACK} onClick={goBack}>← Back</button></div>
         <div className={SPLIT + " gap-[10px]"}>
-          <h1 className="u-22">{due.length ? due.length + (due.length === 1 ? " remedy" : " remedies") + " due today" : "All done for today"}</h1>
+          <h1 className={H1}>{due.length ? due.length + (due.length === 1 ? " remedy" : " remedies") + " due today" : "All done for today"}</h1>
           <button className={"btn-g" + SMALL_BTN} onClick={() => navigate("/remedy", { replace: true })}>Show all remedies</button>
         </div>
-        {due.length ? <div className={LIST}>{due.map((c) => (<Card key={c.id} c={c} onDone={onDone} />))}</div> : <div className="card u-39"><div className="u-40">You have completed every remedy due today.</div></div>}
+        {due.length ? <div className={LIST}>{due.map((c) => (<Card key={c.id} c={c} onDone={onDone} />))}</div> : <div className={EMPTY}><div className={EMPTY_TITLE}>You have completed every remedy due today.</div></div>}
       </div>
     );
   }
   return (
     <div className="page">
-      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
-      <div><h1 className="u-22">Atonement</h1></div>
+      <div><button className={BACK} onClick={goBack}>← Back</button></div>
+      <div><h1 className={H1}>Atonement</h1></div>
       <section className={"card " + SPLIT + " gap-x-[24px] gap-y-[12px] px-[20px] py-[16px]"}>
         <div className={FILTER}>
-          <span className="u-13">Source</span>
-          <div className="u-12">
+          <span className={LABEL}>Source</span>
+          <div className={WRAP_8}>
             {SOURCES.map((k) => (<button key={k} className={"chip" + (app.rmSrc === k ? " on" : "")} aria-pressed={app.rmSrc === k} onClick={() => app.setRm("rmSrc", k)}>{k + " (" + srcCount(k) + ")"}</button>))}
           </div>
         </div>
         <div className={FILTER}>
-          <label className="u-13" htmlFor="rm-status">Status</label>
+          <label className={LABEL} htmlFor="rm-status">Status</label>
           <select id="rm-status" className="inp w-[170px]! max-w-[200px] flex-none" value={app.rmStat} onChange={(e) => app.setRm("rmStat", e.target.value)}>
             {STATUSES.map((k) => (<option key={k} value={k}>{k + " (" + stCount(k) + ")"}</option>))}
           </select>
@@ -122,7 +127,7 @@ function List() {
       <h2 className="m-0 font-heading text-[26px]/[normal] font-semibold lining-nums">{"Your atonements" + (dueN ? " · " + dueN + " due today" : "")}</h2>
       <div className={LIST}>{active.map((c) => (<Card key={c.id} c={c} onDone={onDone} />))}</div>
       {active.length === 0 && done.length === 0 ? (
-        <div className="card u-39"><div className="u-40">No atonements found</div><div>Remedies prescribed in any service appear here. Try another filter.</div></div>
+        <div className={EMPTY}><div className={EMPTY_TITLE}>No atonements found</div><div>Remedies prescribed in any service appear here. Try another filter.</div></div>
       ) : null}
       {done.length ? (
         <section>
@@ -168,8 +173,8 @@ function Detail({ id }) {
   if (!d) {
     return (
       <div className="page">
-        <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
-        <div className="card u-39"><div className="u-40">This atonement was not found</div></div>
+        <div><button className={BACK} onClick={goBack}>← Back</button></div>
+        <div className={EMPTY}><div className={EMPTY_TITLE}>This atonement was not found</div></div>
       </div>
     );
   }
@@ -192,9 +197,9 @@ function Detail({ id }) {
   const proofImg = (p) => (p && p.thumb ? <img className="block w-[120px] max-w-full rounded-[10px] border border-[rgba(var(--ln),.3)]" src={p.thumb} alt={"Proof photo " + p.name} /> : p ? <span className="chip">{"Photo proof: " + p.name}</span> : null);
   return (
     <div className="page">
-      <div><button className="btn-g u-16" onClick={goBack}>← Back</button></div>
+      <div><button className={BACK} onClick={goBack}>← Back</button></div>
       <section className="card flex flex-col items-start gap-[12px] px-[20px] py-[18px]" data-focus="remedy">
-        <div className={FILTER}><AstroAvatar id={d.astro} size={56} name={d.who} /><div><div className="u-13">{d.who}</div><div className={WRAP_6 + " mt-[4px]"}><span className={KIND}>{d.sourceLabel}</span><span className={KIND}>{d.daysN + "-Day"}</span><span className={"pill " + TONE[v.status]}>{v.status}</span></div></div></div>
+        <div className={FILTER}><AstroAvatar id={d.astro} size={56} name={d.who} /><div><div className={LABEL}>{d.who}</div><div className={WRAP_6 + " mt-[4px]"}><span className={KIND}>{d.sourceLabel}</span><span className={KIND}>{d.daysN + "-Day"}</span><span className={"pill " + TONE[v.status]}>{v.status}</span></div></div></div>
         <h1 className="m-0 font-heading text-[28px]/[1.15] font-semibold normal-nums to-560:text-[23px]/[1.15]">{d.title}</h1>
         <dl className="m-0 grid w-full grid-cols-3 gap-x-[16px] gap-y-[10px] to-560:grid-cols-1"><div className={FACT}><dt>Start date</dt><dd>{fDate(v.startDate)}</dd></div><div className={FACT}><dt>Expected end</dt><dd>{fDate(v.endDate)}</dd></div><div className={FACT}><dt>Progress</dt><dd>{v.doneN + " of " + v.n + " days · " + v.pct + "%"}</dd></div></dl>
         <div className={TRACK + " w-full max-w-[520px]"} role="progressbar" aria-valuenow={v.doneN} aria-valuemin="0" aria-valuemax={v.n}><div className={FILL} style={{ width: v.pct + "%" }} /></div>
@@ -219,7 +224,7 @@ function Detail({ id }) {
                 {x.state === "Due Today" && needProof ? (
                   <div className="flex flex-col gap-[8px] rounded-[12px] bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] p-[10px]">
                     <strong>Final day: photo proof</strong>
-                    <span className="u-13">Add a photo of your completed pooja, then submit to complete the remedy. The photo stays on this device in the prototype. {"JPG, PNG or WEBP. " + limitText}</span>
+                    <span className={LABEL}>Add a photo of your completed pooja, then submit to complete the remedy. The photo stays on this device in the prototype. {"JPG, PNG or WEBP. " + limitText}</span>
                     {pick ? (
                       <div className="flex flex-wrap items-center gap-[12px]"><img className="w-[140px] max-w-full rounded-[10px] border border-[rgba(var(--ln),.3)]" src={pick.url} alt="Selected proof preview" /><div className={WRAP_8}><label className="chip cursor-pointer" htmlFor="rm-pf">Replace</label><button className="chip" onClick={() => { URL.revokeObjectURL(pick.url); setPick(null); }}>Remove</button></div></div>
                     ) : (<label className="flex min-h-[72px] cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-dashed border-acc font-semibold text-acc" htmlFor="rm-pf">+ Choose a photo</label>)}
