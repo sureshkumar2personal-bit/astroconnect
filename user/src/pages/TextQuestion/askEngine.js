@@ -121,7 +121,7 @@ const storeSaved = (s) => {
 // shared.slots: paid slots from the app's records, one question each; useSlot(id) marks one as used.
 // shared.rate: open the rating box of the linked question; complain(id) opens the Platform Complaint window; remedy(id) opens the Remedy Tracker.
 // shared.astros: every astrologer of the app with the user's subscription; shared.pick: the one opened from a profile, selected in Ask New;
-// shared.subFrom: the lowest plan price; subscribe(id) opens the app's Subscribe window. stop.sync updates the astrologers and slots.
+// shared.subFrom: the Silver plan price; subscribe(id) opens the app's Subscribe window. stop.sync updates the astrologers and slots.
 export function mountAsk(root,initialTab,openId,onTab,pay,shared){
 const $id=id=>root.querySelector('#'+CSS.escape(id));
 const cleanups=[];
@@ -720,13 +720,13 @@ function astroCard(a){
     <span class="flex min-w-0 items-center gap-[10px] ${a.sub?'pr-[32px]':''}">${av(a,'md')}<span class="min-w-0"><b class="block text-[14.5px] leading-[1.25] font-semibold text-em">${esc(a.name)}</b><span class="block text-[12.5px] text-muted ${CUT}">${esc(a.spec)}</span><span class="block text-[12.5px] text-muted ${CUT}">${esc(a.langs)}</span></span></span>
     ${a.sub?planBadgeHtml(a.tier||"Subscribed"):''}
     <span class="flex items-center gap-[6px] text-[12px] whitespace-nowrap"><span>${a.exp} yrs exp</span><span class="font-semibold text-em">★ ${a.rating}</span>${slotsChip(a)}</span>
-    <span class="mt-auto flex items-center justify-between gap-[10px] pt-[4px]"><span class="min-w-0 text-[12.5px] leading-[1.3] text-muted">From <span class="font-semibold whitespace-nowrap text-ink">${inr(shared.subFrom)}/month</span></span></span>
+    <span class="mt-auto flex items-center justify-between gap-[10px] pt-[4px]"><span class="min-w-0 text-[12.5px] leading-[1.3] text-muted">Silver <span class="font-semibold whitespace-nowrap text-ink">${inr(shared.subFrom)}/month</span></span></span>
   </button>`;
 }
 function subGate(a, compact){
   return `<div class="grid gap-[12px] ${GLASS}">
     <div><h4 class="text-[18px]">Subscribe to ${esc(a.name)} first</h4></div>
-    <div class="font-heading text-[28px] text-em">From ${inr(shared.subFrom)} <small class="text-[14px]">for 30 days: Silver, Gold or Platinum</small></div>
+    <div class="font-heading text-[28px] text-em">${inr(shared.subFrom)} <small class="text-[14px]">for 30 days, Silver plan</small></div>
     ${compact?'':`<ul class="m-0 grid list-none gap-[6px] p-0 text-[14px] [&>li]:relative [&>li]:pl-[22px] [&>li]:before:absolute [&>li]:before:top-[5px] [&>li]:before:left-[3px] [&>li]:before:h-[9px] [&>li]:before:w-[5px] [&>li]:before:[transform:rotate(45deg)] [&>li]:before:border-0 [&>li]:before:border-r-2 [&>li]:before:border-b-2 [&>li]:before:border-green [&>li]:before:content-['']"><li>Buy Ask Anything and campaign question slots</li><li>Weekly forecasts and posts from ${esc(shortName(a))}</li><li>Early access to new campaigns and live sessions</li></ul>`}
     <div><button class="${MD}border-0 text-(--ctaink) ${CTA}" data-action="subscribe" data-id="${a.id}">Subscribe</button></div>
   </div>`;
@@ -1301,7 +1301,7 @@ const act = {
     if(t.dataset.scope==='aa'){ const st=S.aa[t.dataset.id]; st.q[ty]=Math.max(0,Math.min(AA_MAX,(st.q[ty]||0)+d)); $id('aa-config').innerHTML=aaConfig(A(t.dataset.id)); refreshTotal(t.dataset.id); focusSame(`#aa-config [data-t="${ty}"][data-d="${d}"]`); }
     else { const c=C(t.dataset.id), st=S.cs[c.id]; st.q[ty]=Math.max(0,Math.min(campCap(c,st.q)(ty),(st.q[ty]||0)+d)); afterCampChange(c.id,t.dataset.ctx,`[data-t="${ty}"][data-d="${d}"]`); }
   },
-  subscribe:t=>shared.subscribe(Number(t.dataset.id.slice(1))), // the app's Silver / Gold / Platinum window
+  subscribe:t=>shared.subscribe(Number(t.dataset.id.slice(1))), // the app's Subscribe window
   'buy-all':t=>{ const L=cartLines(A(t.dataset.id)); if(L.length) openPay({kind:'slots',astro:t.dataset.id,cart:true,lines:L,final:linesTotal(L)}); },
   'buy-camp':t=>{ const c=C(t.dataset.id), L=buyLines(c.prices,c.offers,S.cs[c.id].q,c.id); if(L.length) openPay({kind:'slots',astro:c.astro,lines:L,final:linesTotal(L)}); },
   // Kept while the user recharges the Wallet; put back when they return to this page.

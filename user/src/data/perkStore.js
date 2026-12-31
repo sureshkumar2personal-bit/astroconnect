@@ -6,7 +6,7 @@ import { ASTRO } from "./mockData";
 const KEY = "ac-perks-v2";
 const DAY = 86400000;
 const NAMES = Object.fromEntries(ASTRO.map((a) => [a.id, a.name]));
-const TIERS = { Silver: 199, Gold: 449, Platinum: 699 };
+const TIERS = { Silver: 199 };
 const PLUS = 149;
 
 // First visit: sample purchases, a subscription history (one active, one expired, one cancelled), AstroConnect Plus and its payments.
@@ -22,7 +22,7 @@ const seed = () => {
     subUsed: {},
     subs: [
       { id: "SUB-20481", a: 0, tier: "Silver", p: 199, s: now - 10 * DAY, e: now + 20 * DAY, auto: false, st: "Active" },
-      { id: "SUB-19876", a: 1, tier: "Gold", p: 449, s: now - 71 * DAY, e: now - 41 * DAY, auto: false, st: "Active" },
+      { id: "SUB-19876", a: 1, tier: "Silver", p: 199, s: now - 71 * DAY, e: now - 41 * DAY, auto: false, st: "Active" },
       { id: "SUB-19211", a: 3, tier: "Silver", p: 199, s: now - 117 * DAY, e: now - 87 * DAY, auto: false, st: "Cancelled" },
     ],
     plat: { on: true, auto: true, next: now + 7 * DAY },
@@ -33,16 +33,22 @@ const seed = () => {
       { d: now - 53 * DAY, t: "AstroConnect Plus", r: "PLUS-1007", amt: PLUS, pl: 1 },
       { d: now - 27 * DAY, t: "Quick Question", r: "OFR-5390", amt: 149 },
       { d: now - 65 * DAY, t: "Muhurtham Selection", r: "OFR-5102", amt: 699 },
-      { d: now - 71 * DAY, t: "Gold · " + NAMES[1], r: "SUB-19876", amt: 449 },
+      { d: now - 71 * DAY, t: "Silver · " + NAMES[1], r: "SUB-19876", amt: 199 },
       { d: now - 117 * DAY, t: "Silver · " + NAMES[3], r: "SUB-19211", amt: 199 },
     ],
     questions: [],
   };
 };
+// Silver is the only plan (D-31): Gold and Platinum plans saved earlier become Silver, with the same dates.
+const toSilver = (s) => ({
+  ...s,
+  subs: (s.subs || []).map((x) => (TIERS[x.tier] ? x : { ...x, tier: "Silver", p: TIERS.Silver })),
+  pay: (s.pay || []).map((x) => (/^(Gold|Platinum) · /.test(x.t) ? { ...x, t: x.t.replace(/^\w+/, "Silver"), amt: TIERS.Silver } : x)),
+});
 const load = () => {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (s && s.v === 2 && Array.isArray(s.bought)) return s;
+    if (s && s.v === 2 && Array.isArray(s.bought)) return toSilver(s);
     const old = JSON.parse(localStorage.getItem("ac-perks-v1") || "null"); // keep purchases and sent questions from the first version
     if (old && Array.isArray(old.bought)) return { ...seed(), bought: old.bought, questions: old.questions || [] };
   } catch (e) { /* unreadable storage */ }

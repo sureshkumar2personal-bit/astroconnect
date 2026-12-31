@@ -6,7 +6,7 @@ const HEADING = "m-0 font-heading text-[18px]/[1.3] font-bold text-ink normal-nu
 const PART = "mt-[20px] border-t border-t-[rgba(var(--ln),.25)] pt-[20px]";
 
 // Subscription Details (My Plans): astrologer, price, what the plan includes, dates. Details only, no usage or counts.
-// Questions follow the tier (D-31); live access follows D-50.
+// Questions follow the Silver plan (D-31); live access follows D-50.
 export default function SubDetails({ sub, status, name, spec, onClose }) {
   const active = status === "Active", q = TIER_QUESTIONS[sub.tier];
   const benefits = [

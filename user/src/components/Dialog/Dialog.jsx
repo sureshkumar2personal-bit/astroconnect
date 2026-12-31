@@ -72,13 +72,7 @@ function Dialog() {
         {app.dSubscribe ? (
           <>
             <p className={LEAD}>{"Subscribe to "}{app.subDlgName}{". Subscribing also follows them automatically."}</p>
-            <div className="flex flex-wrap gap-[8px]">
-              {app.subTiers.map((t, i1) => (
-                <Fragment key={i1}>
-                  <button className={t.cls} onClick={t.go}>{t.label}</button>
-                </Fragment>
-              ))}
-            </div>
+            <p className="m-0 text-[17px]/[1.4] font-semibold text-ink">{"Silver plan · ₹"}{app.subPrice}{" for 30 days · 1 benefit question"}</p>
             <p className={NOTE}>Benefit questions are shown separately from questions you buy, and are valid for 7 days.</p>
             <label className="flex items-center gap-[8px]"><input type="checkbox" checked={!!app.autoRen} onChange={app.toggleAutoRen} />{" Auto-renew (optional, off by default)"}</label>
             <WalletPay price={app.subPrice} onLeave={app.holdDlg} />

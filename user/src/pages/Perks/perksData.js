@@ -1,11 +1,9 @@
 // Sample data for the Perks & Benefits page. Every figure here is an illustrative sample.
-// Tiers and benefit-question counts follow D-31 (Silver 1 / Gold 3 / Platinum 4); prices reuse the sample TIERS.
+// Silver is the only plan, with 1 benefit question (D-31); its price is in the sample TIERS.
 import { ASTRO, TIERS } from "../../data/mockData";
 
 export const DAY = 86400000;
 
-export const TIER_ORDER = ["Silver", "Gold", "Platinum"];
-export const TIER_RANK = { Silver: 1, Gold: 2, Platinum: 3 };
 export const TIER_QUESTIONS = Object.fromEntries(TIERS.map((t) => [t.name, t.benefit]));
 export const TIER_PRICE = Object.fromEntries(TIERS.map((t) => [t.name, t.price]));
 export const PLAN_DAYS = 30;
@@ -56,17 +54,17 @@ function art(k, glyph, c1, c2) {
 
 export const CATEGORIES = ["All", "Daily Predictions", "Weekly Predictions", "Monthly Predictions", "Special Events"];
 
-// vis: Public | Followers Only | Subscribers Only | Silver | Gold | Platinum
+// vis: Public | Followers Only | Silver
 export const POSTS = [
   { id: "p1", by: 0, cat: "Daily Predictions", vis: "Public", t: "Today’s Rasi Palan", d: "Today, 6:00 AM", pv: "The Moon moves through Kataka with supportive aspects, a gentle day for settling pending tasks.", img: art(1, "☾", "#7a3b8f", "#1b1030"), rs: 1, l: 248, cb: 32, body: "The Moon moves through Kataka with supportive aspects from Jupiter. Morning hours favour calm decisions, while the afternoon suits meetings and paperwork.\nBest hours: 9:15–10:45 AM and 4:30–6:00 PM. Avoid important starts during Rahu Kalam (9:00–10:30 AM)." },
   { id: "p2", by: 0, cat: "Weekly Predictions", vis: "Followers Only", t: "Weekly Forecast", d: "Yesterday, 8:30 PM", pv: "Mercury and Venus bring a communicative week; Tuesday and Thursday look strongest.", rs: 2, l: 176, cb: 21, body: "Mercury and Venus together make this a communicative week. Messages, negotiations and small travel go well. Tuesday and Thursday are the strongest days; keep Saturday light." },
-  { id: "p3", by: 0, cat: "Monthly Predictions", vis: "Subscribers Only", t: "Monthly Predictions for all Rasis", d: "Yesterday, 5:00 PM", pv: "A month of consolidation. Jupiter’s direct motion steadies career and finance for most Rasis.", img: art(3, "✦", "#E59A12", "#4A2257"), rs: 3, l: 312, cb: 44, body: "The month opens with Jupiter steady and strong, favouring consolidation over risk. Career movement is likely after the 12th; family matters ease by the third week." },
+  { id: "p3", by: 0, cat: "Monthly Predictions", vis: "Silver", t: "Monthly Predictions for all Rasis", d: "Yesterday, 5:00 PM", pv: "A month of consolidation. Jupiter’s direct motion steadies career and finance for most Rasis.", img: art(3, "✦", "#E59A12", "#4A2257"), rs: 3, l: 312, cb: 44, body: "The month opens with Jupiter steady and strong, favouring consolidation over risk. Career movement is likely after the 12th; family matters ease by the third week." },
   { id: "p4", by: 0, cat: "Special Events", vis: "Silver", t: "Pournami Special · Full Moon", d: "2 days ago, 7:15 PM", pv: "What the full moon means for your Rasi, with simple remedies and timings.", img: art(4, "○", "#c9d4ff", "#2b2a6b"), ev: { date: "Full Moon evening", det: ["Full Moon in Mithuna–Kataka axis", "Best observed: sunset to midnight", "Remedy: light a ghee lamp, chant the Chandra mantra"] }, l: 141, cb: 18, body: "The Pournami highlights emotional clarity and closure. Those with the Moon in Mithuna or Kataka should avoid heated conversations, while Dhanus and Meena can expect fresh support." },
   { id: "p5", by: 1, cat: "Daily Predictions", vis: "Public", t: "Daily Guidance", d: "Today, 5:45 AM", pv: "A relationship-focused reading for each Rasi, with one small action for the day.", rs: 5, l: 97, cb: 9, body: "Today’s focus is listening. Each Rasi has one small action below that keeps relationships steady." },
-  { id: "p6", by: 1, cat: "Special Events", vis: "Gold", t: "Year-End Planetary Alignment", d: "3 days ago, 9:00 PM", pv: "Detailed Rasi-wise outlook for the year-end alignment, with personal muhurat windows.", img: art(6, "✺", "#f4c14a", "#3a1b4a"), ev: { date: "Year-end", det: ["Multiple planets in close relationship", "Personal muhurat windows by Lagna", "Gold members receive remedies by Rasi"] }, l: 203, cb: 27, body: "This alignment concentrates energy around new beginnings. Detailed windows for each Lagna are listed below for members." },
+  { id: "p6", by: 1, cat: "Special Events", vis: "Silver", t: "Year-End Planetary Alignment", d: "3 days ago, 9:00 PM", pv: "Detailed Rasi-wise outlook for the year-end alignment, with personal muhurat windows.", img: art(6, "✺", "#f4c14a", "#3a1b4a"), ev: { date: "Year-end", det: ["Multiple planets in close relationship", "Personal muhurat windows by Lagna", "Silver members receive remedies by Rasi"] }, l: 203, cb: 27, body: "This alignment concentrates energy around new beginnings. Detailed windows for each Lagna are listed below for members." },
   { id: "p7", by: 1, cat: "Monthly Predictions", vis: "Followers Only", t: "Love & Relationships Outlook", d: "4 days ago, 6:30 PM", pv: "Venus brings warmth to partnerships. See what the month holds for your Rasi.", img: art(7, "♡", "#d9558a", "#2f2a6b"), rs: 7, l: 268, cb: 39, body: "Venus supports partnerships through the month. Singles may meet someone through family or work; couples benefit from honest planning conversations." },
-  { id: "p8", by: 3, cat: "Weekly Predictions", vis: "Subscribers Only", t: "Weekly Money Watch", d: "Yesterday, 10:00 AM", pv: "Which days favour financial decisions, and which Rasis should wait.", rs: 4, l: 88, cb: 12, body: "Wednesday and Friday favour financial discussions. Avoid large commitments on Saturday." },
-  { id: "p9", by: 3, cat: "Daily Predictions", vis: "Platinum", t: "Platinum Brief · Auspicious Windows", d: "Today, 7:00 AM", pv: "Lagna-wise auspicious windows for signing, buying and starting new work.", img: art(9, "☉", "#e59a12", "#1f6f6b"), rs: 6, l: 64, cb: 7, body: "Platinum members get Lagna-wise windows. Choose the window that matches your Lagna for signing or starting something new." },
+  { id: "p8", by: 3, cat: "Weekly Predictions", vis: "Silver", t: "Weekly Money Watch", d: "Yesterday, 10:00 AM", pv: "Which days favour financial decisions, and which Rasis should wait.", rs: 4, l: 88, cb: 12, body: "Wednesday and Friday favour financial discussions. Avoid large commitments on Saturday." },
+  { id: "p9", by: 3, cat: "Daily Predictions", vis: "Silver", t: "Daily Brief · Auspicious Windows", d: "Today, 7:00 AM", pv: "Lagna-wise auspicious windows for signing, buying and starting new work.", img: art(9, "☉", "#e59a12", "#1f6f6b"), rs: 6, l: 64, cb: 7, body: "Silver members get Lagna-wise windows. Choose the window that matches your Lagna for signing or starting something new." },
   { id: "p10", by: 3, cat: "Special Events", vis: "Public", t: "Amavasya · Rituals and Remedies", d: "2 days ago, 4:00 PM", pv: "A simple guide to observing the new moon.", ev: { date: "New Moon", det: ["New Moon in Vrischika", "Tarpanam after sunrise", "Charity favours Saturn-ruled items"] }, l: 152, cb: 15, body: "Amavasya is a day for remembrance and renewal. Perform tarpanam after sunrise and keep the evening quiet." },
 ];
 
@@ -83,9 +81,9 @@ export const OFFERS = [
   { id: "o4", by: 1, t: "Quick Question", ty: "Single question", d: "One question answered within 24 hours.", inc: "1 written question", q: 1, orig: 149, p: 149, days: 7 },
 ];
 
-// One plan per astrologer and tier.
+// One plan per astrologer.
 export const PLANS = ASTRO.flatMap(({ id: a }) =>
-  TIER_ORDER.map((tier) => ({ astro: Number(a), tier, price: TIER_PRICE[tier], days: PLAN_DAYS, q: TIER_QUESTIONS[tier] }))
+  TIERS.map(({ name: tier }) => ({ astro: Number(a), tier, price: TIER_PRICE[tier], days: PLAN_DAYS, q: TIER_QUESTIONS[tier] }))
 );
 
 export const PLATFORM_PERKS = [

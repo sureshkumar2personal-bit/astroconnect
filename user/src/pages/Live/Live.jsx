@@ -142,17 +142,12 @@ function Live() {
     const m = findLive(st.modalId);
     if (!m) return null;
     const first = m.name.split(" ")[0];
-    const tier = m.aud === "tier" ? m.audience.split(" ")[0] : "";
     let title, cta, plan = null, doneTitle;
     if (m.actionLabel === "Follow") {
       title = "Follow " + m.name; cta = "Follow"; doneTitle = "You’re following " + first;
-    } else if (m.actionLabel === "Subscribe") {
-      title = "Subscribe to " + m.name; cta = "Subscribe"; doneTitle = "You’re subscribed";
-      plan = [first + " · Subscriber plan", "All subscriber-only lives", "From ₹" + TIERS[0].price + " / month"];
     } else {
-      title = "Upgrade to " + tier + " tier"; cta = "Upgrade"; doneTitle = "You’re on " + tier + " tier";
-      const tp = TIERS.find((t) => t.name === tier);
-      plan = [tier + " tier", tier + " tier lives and everything in Basic", tp ? "₹" + tp.price + " / month" : ""];
+      title = "Subscribe to " + m.name; cta = "Subscribe"; doneTitle = "You’re subscribed";
+      plan = [first + " · Silver plan", "All Silver subscriber lives", "₹" + TIERS[0].price + " / month"];
     }
     const doneBody = m.isLive ? "This live is now unlocked. You can join it now." : "This session is now unlocked. Set a reminder from the Upcoming list.";
     return (

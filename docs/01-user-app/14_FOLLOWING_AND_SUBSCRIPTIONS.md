@@ -39,9 +39,9 @@ those relationships.
 
 | ID | Decision |
 |----|----------|
-| D-31 | **Subscription benefit questions:** a Silver subscription includes **1** benefit question, Gold includes **3**, and Platinum includes **4**. Benefit questions are shown separately from additional normal paid questions purchased by subscribers. Subscription benefit questions follow the existing **7-day purchased-slot validity** rule (D-07). *(Amended 2026-11-19.)* |
+| D-31 | **Subscription benefit questions:** **Silver** is the only subscription plan, and it includes **1** benefit question. Benefit questions are shown separately from additional normal paid questions purchased by subscribers. Subscription benefit questions follow the existing **7-day purchased-slot validity** rule (D-07). *(Amended 2026-11-19. Amended 2026-12-31: Silver is the only plan; Gold, with 3 benefit questions, and Platinum, with 4, are removed.)* |
 | D-36 | **Follow and Subscribe:** Follow is **free**, and following an astrologer never subscribes automatically. Subscribe is **paid**, and a successful subscription automatically follows that astrologer. Auto-renewal is optional and is **not enabled by default**. Subscription price, duration/term options, detailed renewal rules, and cancellation/refund rules are on hold (P-14-02 – P-14-05). |
-| D-50 | **Live Sessions and posts (user view):** Live Sessions are free; only the audience selected by the astrologer (Public, Followers, Subscribers, or specific subscription tiers) receives Live notifications and can comment; there is no recording or replay. On the astrologer profile, a General Post opens only for users who follow or subscribe to the astrologer; others see its title and short text and are asked to follow or subscribe. Users can Like and Comment on the posts they can open: General Posts, and subscriber-only posts that their active subscription opens. Subscriber-only content is available only to users with an active subscription of the selected tier; users with an expired subscription cannot access it. *(Amended 2026-12-26: Like and Comment added for subscriber-only posts, before only General Posts; General Posts on the profile need a follow or a subscription, before open to everyone.)* |
+| D-50 | **Live Sessions and posts (user view):** Live Sessions are free; only the audience selected by the astrologer (Public, Followers, or Silver Subscribers) receives Live notifications and can comment; there is no recording or replay. On the astrologer profile, a General Post opens only for users who follow or subscribe to the astrologer; others see its title and short text and are asked to follow or subscribe. Users can Like and Comment on the posts they can open: General Posts, and subscriber-only posts that their active subscription opens. Subscriber-only content is available only to users with an active Silver subscription; users with an expired subscription cannot access it. *(Amended 2026-12-26: Like and Comment added for subscriber-only posts, before only General Posts; General Posts on the profile need a follow or a subscription, before open to everyone. Amended 2026-12-31: Silver is the only plan, so there are no other subscription tiers.)* |
 
 **Referenced decisions**
 
@@ -61,7 +61,7 @@ those relationships.
 A subscription is required before the user can ask that astrologer a
 question (D-04 → [06](06_TEXT_QUESTION_SERVICE.md)).
 
-**Live Sessions and posts (D-50):** users in the audience selected by the astrologer receive Live notifications and can comment; Live is free and not recorded. A General Post on the profile opens for followers and subscribers. Users can Like and Comment on the posts they can open. Subscriber-only content is available only with an active subscription of the selected tier. Where users see Live Sessions and posts in the app: `PENDING DISCUSSION` (P-14-07).
+**Live Sessions and posts (D-50):** users in the audience selected by the astrologer receive Live notifications and can comment; Live is free and not recorded. A General Post on the profile opens for followers and subscribers. Users can Like and Comment on the posts they can open. Subscriber-only content is available only with an active Silver subscription. Where users see Live Sessions and posts in the app: `PENDING DISCUSSION` (P-14-07).
 
 ## 6. Screens and content
 
@@ -81,7 +81,7 @@ Confirmed rules owned by this module: R-14-01, R-14-02 (D-31), listed below.
 
 | # | Rule | Source |
 |---|------|--------|
-| R-14-01 | A Silver subscription includes 1 benefit question, Gold 3, and Platinum 4. | D-31 |
+| R-14-01 | Silver is the only subscription plan; it includes 1 benefit question. | D-31 |
 | R-14-02 | Benefit questions are shown separately from additional normal paid questions purchased by subscribers. | D-31 |
 | R-14-03 | Follow is free and never subscribes automatically. | D-36 |
 | R-14-04 | Subscribe is paid; a successful subscription automatically follows the astrologer. | D-36 |
@@ -142,7 +142,7 @@ Full wording in [`00_USER_APP_REVIEW_LIST.md` §4](00_USER_APP_REVIEW_LIST.md#4-
 ## 12. Acceptance criteria
 
 - [ ] Subscription alerts are handled as critical notifications under D-15 (→ [15](15_NOTIFICATIONS.md)).
-- [ ] Silver, Gold, and Platinum subscriptions include 1, 3, and 4 benefit questions, shown separately from additional paid questions (D-31).
+- [ ] Silver is the only subscription plan; it includes 1 benefit question, shown separately from additional paid questions (D-31).
 
 No other confirmed criteria owned by this module yet. The subscription
 prerequisite is verified in [06](06_TEXT_QUESTION_SERVICE.md).
@@ -161,3 +161,4 @@ prerequisite is verified in [06](06_TEXT_QUESTION_SERVICE.md).
 | 2026-11-19 | D-31 amended (7-day validity); D-36 added (Follow free; Subscribe paid and auto-follows; auto-renewal optional, off by default). P-14-01, P-14-06 Resolved; P-14-02 – P-14-05 on hold. |
 | 2026-11-20 | Aligned with the Astrologer App (X-22): D-50 added (Live Sessions and posts, user view); R-14-07, R-14-08 added; P-14-07 added. |
 | 2026-12-26 | D-50 amended — Like and Comment also on subscriber-only posts that the user's active plan opens; General Posts on the profile need a follow or a subscription. |
+| 2026-12-31 | D-31 and D-50 amended: Silver is the only subscription plan, with 1 benefit question; Gold and Platinum removed. R-14-01 and acceptance criteria updated. |

@@ -60,11 +60,9 @@ function AstrologerProfile() {
     const audKey =
       live.audience === "Followers"
         ? "followers"
-        : live.audience === "Subscribers"
-          ? "subs"
-          : live.audience === "Gold & Platinum"
-            ? "tier"
-            : "public";
+        : live.audience === "Public"
+          ? "public"
+          : "subs";
     navigate("/services/live/watch?id=" + encodeURIComponent(live.id || "mi-live"), {
       state: {
         fromAstro: true,
@@ -162,7 +160,7 @@ function AstrologerProfile() {
                     {app.fp.followLabel}
                   </button>
                   {app.isSub ? (
-                    <button className="btn-g" onClick={() => navigate("/perks/plans?focus=sub-" + app.cur.id + "-" + app.planInfo[app.cur.id].tier.toLowerCase() + "&manage=" + app.cur.id)}>Manage Subscription</button>
+                    <button className="btn-g" onClick={() => navigate("/perks/plans?focus=sub-" + app.cur.id + "-silver&manage=" + app.cur.id)}>Manage Subscription</button>
                   ) : (
                     <button className={app.subCls} onClick={app.toggleSub}>{app.subLabel}</button>
                   )}

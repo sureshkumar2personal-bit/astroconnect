@@ -4,7 +4,7 @@ import { useApp } from "../../context/AppContext";
 import AstroAvatar from "../../components/AstroAvatar/AstroAvatar";
 import {
   BENEFIT_DAYS, CATEGORIES, COMMENTS_SEED, DAY, OFFERS, PERK_ASTROS, PLANS, PLATFORM_PERKS, PLATFORM_PRICE, POSTS,
-  RASI, RASI_GLYPH, TIER_ORDER, TIER_PRICE, TIER_QUESTIONS, TIER_RANK, PLAN_DAYS, fmtDate, rasiLines,
+  RASI, RASI_GLYPH, TIER_PRICE, TIER_QUESTIONS, PLAN_DAYS, fmtDate, rasiLines,
 } from "./perksData";
 import { usePerkStore, addPurchase, sendQuestion, subscribeTo, renewSub, cancelSub, toggleAuto, togglePlatAuto, isLive, subStatus } from "../../data/perkStore";
 import { ASTRO, POSTS as PROFILE_POSTS } from "../../data/mockData";
@@ -39,7 +39,7 @@ const TAG = "inline-block rounded-[999px] border px-[10px] py-[3px] text-[13px] 
 const TAG_POST = "inline-block rounded-[999px] border px-[10px] py-[3px] text-[13px] font-semibold whitespace-nowrap to-480:px-[6px] to-480:py-[2px] to-480:text-[11px] to-480:whitespace-normal ";
 const PLAIN = "border-[rgba(var(--ln),.4)] ";
 const TONE = { ok: "border-green text-green", okOnPlan: "border-green text-green light:border-[#7ee8ab] light:text-[#7ee8ab]", warn: "border-gold text-gold", bad: "border-(--redb) text-(--redb) light:border-red light:text-red", plain: PLAIN + "text-em" };
-const VIS_TONE = { Public: TONE.ok, Gold: TONE.warn, Platinum: TONE.warn };
+const VIS_TONE = { Public: TONE.ok };
 const DANGER = " border-(--redb)! text-(--redb)!";
 const FEED = "mx-auto my-0 flex max-w-[640px] flex-col gap-[16px]";
 const MINI = "card flex flex-col px-[16px] pt-[14px] pb-[10px]";
@@ -68,12 +68,11 @@ const SUMMARY_SMALL = "[&_small]:block [&_small]:text-[12.5px] [&_small]:text-[#
 const TABS = ["Offers", "My Benefits", "Contents", "My Plans"];
 const TAB_OF = { offers: "Offers", benefits: "My Benefits", contents: "Contents", plans: "My Plans" };
 const FEEDS = ["Recommended", "Following", "My Subscriptions"];
-const VIS_ICON = { Public: "🌐", "Followers Only": "👥", "Subscribers Only": "⭐", Silver: "🥈", Gold: "🥇", Platinum: "💎" };
+const VIS_ICON = { Public: "🌐", "Followers Only": "👥", Silver: "🥈" };
 const nm = (a) => (ASTRO[a] || { name: "Astrologer" }).name; // My Plans can hold a plan with any astrologer
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
 const inr = (n) => "₹" + n.toLocaleString("en-IN");
-const TN = TIER_ORDER;
 const HFILTERS = ["All", "Active", "Expired", "Cancelled"];
 
 // Line icons for the Contents filters
@@ -192,14 +191,13 @@ function Perks() {
   const wasExpired = (a) => !liveSub(a) && subs.some((x) => x.a === Number(a) && subStatus(x, now) === "Expired");
   const following = (a) => (rel.follows || []).includes(Number(a)) || active(a);
 
-  // Who can read a post (Public, Followers Only, Subscribers Only, or a tier and above).
+  // Who can read a post (Public, Followers Only or Silver).
   const access = (p) => {
     if (p.vis === "Public") return { ok: true };
     if (p.vis === "Followers Only") return following(p.by) ? { ok: true } : { msg: "Follow this astrologer to access this content.", act: "follow" };
     const s = liveSub(p.by);
     if (!s && wasExpired(p.by)) return { msg: "Your subscription has expired.", ex: true, act: "plans" };
-    const ok = p.vis === "Subscribers Only" ? !!s : !!s && TIER_RANK[s.tier] >= TIER_RANK[p.vis];
-    return ok ? { ok: true } : { msg: p.vis === "Subscribers Only" ? "Subscribe to access this exclusive content." : p.vis + " membership or above required.", act: "plans" };
+    return s ? { ok: true } : { msg: "Subscribe to Silver to access this content.", act: "plans" };
   };
 
   const comments = (p) => cms[p.id] || COMMENTS_SEED.map((c) => ({ ...c, r: c.r.map((r) => ({ ...r, n: nm(p.by) })) }));
@@ -207,16 +205,16 @@ function Perks() {
   const toggle = (set, cur, id, on, off) => { const v = !cur[id]; set({ ...cur, [id]: v }); say(v ? on : off); };
 
   const doFollow = (a) => app.homeFollow(Number(a));
-  const goPlans = (a) => { setOpen(null); setTab("Offers"); window.scrollTo(0, 0); say("Choose a subscription plan"); setTimeout(() => { const el = document.getElementById("pk-m-" + a) || document.getElementById("pk-mems"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60); };
+  const goPlans = (a) => { setOpen(null); setTab("Offers"); window.scrollTo(0, 0); say("Subscribe with the Silver plan"); setTimeout(() => { const el = document.getElementById("pk-m-" + a) || document.getElementById("pk-mems"); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60); };
 
   // ---------- Contents ----------
-  const lockLabel = (p, x) => (x.ex ? "Subscription expired" : p.vis === "Followers Only" ? "Followers only" : p.vis === "Subscribers Only" ? "Subscribers only" : p.vis + " members and above");
+  const lockLabel = (p, x) => (x.ex ? "Subscription expired" : p.vis === "Followers Only" ? "Followers only" : "Silver members only");
   const lockBox = (p, x) => (
     <div className="mb-[10px] rounded-[14px] border-l-[4px] border-l-acc2 bg-[rgba(var(--gl),.12)] px-[14px] py-[12px] [&_b]:block [&_span]:text-[15px] [&_span]:text-muted">
       <b>{"🔒 " + lockLabel(p, x)}</b>
       <span>{x.msg}</span>
       <div className={ACTS}>
-        <button className={"btn-p " + SM} onClick={() => (x.act === "follow" ? doFollow(p.by) : goPlans(p.by))}>{x.act === "follow" ? "Follow astrologer" : "View subscription plans"}</button>
+        <button className={"btn-p " + SM} onClick={() => (x.act === "follow" ? doFollow(p.by) : goPlans(p.by))}>{x.act === "follow" ? "Follow astrologer" : "View Silver plan"}</button>
       </div>
     </div>
   );
@@ -276,7 +274,7 @@ function Perks() {
           <button className={IB_MINI + IB_OFF} onClick={() => say("Link copied to clipboard")}>↗ Share</button>
           <span className="flex-1" />
           {locked
-            ? <button className={"btn-p whitespace-nowrap " + SM} onClick={() => (x.act === "follow" ? doFollow(p.by) : goPlans(p.by))}>{x.act === "follow" ? "Follow" : "View plans"}</button>
+            ? <button className={"btn-p whitespace-nowrap " + SM} onClick={() => (x.act === "follow" ? doFollow(p.by) : goPlans(p.by))}>{x.act === "follow" ? "Follow" : "View plan"}</button>
             : <button className={"btn-p whitespace-nowrap " + SM} aria-label={"Read more: " + p.t} onClick={openIt}>Read more</button>}
         </div>
       </article>
@@ -409,21 +407,14 @@ function Perks() {
     );
   };
   const memberCard = (a) => {
-    const cur = liveSub(a);
+    const cur = liveSub(a), p = PLANS.find((x) => x.astro === Number(a));
     return (
-      <div key={a} className={CARD + "mb-[12px]"} id={"pk-m-" + a}>
-        <div className={ROW}><AstroAvatar id={Number(a)} size={56} name={nm(a)} /><div className={WHO}><b className={NAME}>{nm(a)}</b><small>30-day memberships · includes following</small></div></div>
-        <div className="mt-[8px] grid grid-cols-3 gap-[8px] to-600:grid-cols-[1fr]">
-          {PLANS.filter((p) => p.astro === Number(a)).map((p) => {
-            const isCur = !!cur && cur.tier === p.tier, down = !!cur && TIER_RANK[p.tier] < TIER_RANK[cur.tier];
-            return (
-              <div key={p.tier} className={"flex flex-col gap-[2px] rounded-[12px] border p-[10px] [&_small]:text-[12.5px] [&_small]:text-subtle " + (isCur ? "border-gold bg-[rgba(var(--gd),.12)]" : "border-[rgba(var(--ln),.3)]")}>
-                <b>{VIS_ICON[p.tier] + " " + p.tier}</b><span className="font-heading text-[22px]/[normal] font-semibold text-em normal-nums">{inr(p.price)}</span>
-                <small>{plural(p.q, "benefit question")}</small><small>{TN.slice(0, TIER_RANK[p.tier]).join(", ") + " posts"}</small>
-                <button className={(isCur ? "btn-g" : "btn-p") + " mt-[6px] min-h-[44px] rounded-[10px] px-[8px] py-[6px] text-[13px]"} disabled={isCur} onClick={() => setModal({ k: "plan", plan: p })}>{isCur ? "Current plan" : cur ? (down ? "Switch" : "Upgrade") : "Subscribe"}</button>
-              </div>
-            );
-          })}
+      <div key={a} className={CARD} id={"pk-m-" + a}>
+        <div className={ROW}><AstroAvatar id={Number(a)} size={56} name={nm(a)} /><div className={WHO}><b className={NAME}>{nm(a)}</b><small>{VIS_ICON[p.tier] + " " + p.tier + " plan · includes following"}</small></div></div>
+        <div className={MUTED}>{plural(p.q, "benefit question") + " · Silver posts"}</div>
+        <div className={ROW + "mt-auto justify-between pt-[8px]"}>
+          <span className={HEAD + "text-[24px]/[normal] text-em"}>{inr(p.price)}<small className="ml-[6px] font-text text-[13px]/[normal] font-normal text-subtle normal-nums">{"/ " + p.days + " days"}</small></span>
+          <button className={(cur ? "btn-g " : "btn-p ") + SM} disabled={!!cur} onClick={() => setModal({ k: "plan", plan: p })}>{cur ? "Current plan" : "Subscribe"}</button>
         </div>
       </div>
     );
@@ -434,7 +425,7 @@ function Perks() {
       {offerCard(OFFERS[0], true)}
       <div className={GRID}>{OFFERS.slice(1).map((o) => offerCard(o))}</div>
       <h2 className={SEC_NEXT} id="pk-mems">Astrologer memberships</h2>
-      {Object.keys(PERK_ASTROS).map(memberCard)}
+      <div className={GRID}>{Object.keys(PERK_ASTROS).map(memberCard)}</div>
     </>
   );
 
@@ -443,7 +434,7 @@ function Perks() {
     const L = [];
     subs.filter((s) => isLive(s, now)).forEach((s) => {
       const link = nm(s.a) + " · " + s.tier, u = perk.subUsed[s.id] || { used: 0, sent: [] };
-      L.push({ n: "Subscriber predictions", d: "Read Subscribers Only and " + TN.slice(0, TIER_RANK[s.tier]).join(", ") + " posts.", tot: 0, used: 0, src: 0, link, exp: s.e, st: "Active", act: { type: "read" } });
+      L.push({ n: "Subscriber predictions", d: "Read Silver posts.", tot: 0, used: 0, src: 0, link, exp: s.e, st: "Active", act: { type: "read" } });
       L.push({ n: "Benefit questions", d: "Ask your astrologer directly. Valid " + BENEFIT_DAYS + " days from receipt.", tot: TIER_QUESTIONS[s.tier], used: u.used, src: 0, link, exp: s.e, st: u.used >= TIER_QUESTIONS[s.tier] ? "Used" : "Active", sent: u.sent,
         log: [{ d: s.s, t: "Subscription started" }].concat(u.sent.map((x, i) => ({ d: x.at, t: "Question " + (i + 1) + " submitted: " + x.q }))), act: { type: "ask", ref: { kind: "sub", key: s.id, astro: s.a } } });
     });
@@ -521,7 +512,7 @@ function Perks() {
           <div><small>Auto-renew</small>{s.auto ? "On" : "Off"}</div>
           <div><small>Benefit questions</small>{Math.max(0, q - u) + " of " + q + " left"}</div>
         </div>
-        <ul className={LIST + "text-[#f6ead0]"}><li>{plural(q, "benefit question")}</li><li>{TN.slice(0, TIER_RANK[s.tier]).join(", ") + " & Subscribers Only posts"}</li></ul>
+        <ul className={LIST + "text-[#f6ead0]"}><li>{plural(q, "benefit question")}</li><li>Silver posts</li></ul>
         <div className={ACTS}><button className={"btn-p bg-gold bg-none text-[#2a1a33] light:bg-[#f6c244] " + SM} onClick={() => setModal({ k: "manage", id: s.id })}>Manage Plan</button><button className={"btn-g border-[rgba(246,234,208,.5)]! bg-transparent! text-[#f6ead0]! " + SM} onClick={() => setModal({ k: "det", id: s.id })}>View Details</button></div>
       </article>
     );
@@ -533,7 +524,7 @@ function Perks() {
       <>
         <h2 className={SEC_FIRST}>Astrologer subscriptions</h2>
         {act.length ? <div className={GRID}>{act.map(memCard)}</div> : (
-          <div className={EMPTY}><b>No active astrologer subscription</b><p>Subscribe to unlock exclusive content and benefit questions.</p><button className={"btn-p " + SM} onClick={() => goPlans()}>View Subscription Plans</button></div>
+          <div className={EMPTY}><b>No active astrologer subscription</b><p>Subscribe to unlock exclusive content and benefit questions.</p><button className={"btn-p " + SM} onClick={() => goPlans()}>View Silver plan</button></div>
         )}
         <h2 className={SEC_NEXT}>Platform subscription</h2>
         {plat.on ? (
@@ -764,14 +755,14 @@ function Perks() {
       );
     }
     if (m.k === "plan") {
-      const p = m.plan, cur = liveSub(p.astro);
+      const p = m.plan;
       return (
         <>
           <h2 className={H2}>{VIS_ICON[p.tier] + " " + p.tier + " with " + nm(p.astro)}</h2>
           <div className={KV}><span>Benefit questions</span><span>{p.q + " (valid " + BENEFIT_DAYS + " days)"}</span></div>
-          <div className={KV}><span>Access</span><span>{TN.slice(0, TIER_RANK[p.tier]).join(", ") + " & Subscribers Only"}</span></div>
+          <div className={KV}><span>Access</span><span>Silver posts</span></div>
           <div className={KV}><span>Billing</span><span>{inr(p.price) + " / " + p.days + " days"}</span></div>
-          <p className={MUTED + " mx-0 mt-[10px] mb-0"}>{cur ? "This replaces your current " + cur.tier + " plan." : "Subscribing also follows this astrologer. Auto-renew is off by default."}</p>
+          <p className={MUTED + " mx-0 mt-[10px] mb-0"}>Subscribing also follows this astrologer. Auto-renew is off by default.</p>
           {payPick(p.price)}
           <div className={ACTS}>
             <button className={"btn-p " + SM} disabled={low(p.price)} onClick={() => { const via = charge(p.price, p.tier + " subscription · " + nm(p.astro)); if (!via) return; const n = subscribeTo(p.astro, p.tier, via); setModal({ k: "msg", t: "Subscription active", b: p.tier + " with " + nm(p.astro) + " runs until " + fmtDate(n.e) + ". You’re now following them. Paid with " + via + ".", btn: "View My Plans", go: "My Plans" }); }}>{"Pay " + inr(p.price)}</button>
@@ -801,9 +792,6 @@ function Perks() {
     if (m.k === "manage") {
       const s = subs.find((x) => x.id === m.id);
       if (!s) return <>{close}</>;
-      // Every higher tier is an upgrade (lowest first); every lower tier is a downgrade (highest first).
-      const ups = TN.slice(TIER_RANK[s.tier]), downs = TN.slice(0, TIER_RANK[s.tier] - 1).reverse();
-      const planOf = (t) => PLANS.find((p) => p.astro === s.a && p.tier === t);
       return (
         <>
           <h2 className={H2}>Manage plan</h2>
@@ -811,8 +799,6 @@ function Perks() {
           <div className={KV}><span>Auto-renew</span><button className={"relative h-[24px] w-[44px] flex-none rounded-[99px] border-0 p-0 after:absolute after:top-[3px] after:h-[18px] after:w-[18px] after:rounded-[50%] after:bg-white after:[transition:.2s] " + (s.auto ? "bg-green after:left-[23px]" : "bg-[rgba(var(--ln),.4)] after:left-[3px]")} role="switch" aria-checked={s.auto} aria-label="Auto-renew" onClick={() => toggleAuto(s.id)} /></div>
           <div className="mt-[8px] flex flex-col flex-wrap items-stretch gap-[8px]">
             <button className={"btn-p " + SM} onClick={() => setModal({ k: "renew", id: s.id })}>{"Renew +30 days · " + inr(TIER_PRICE[s.tier])}</button>
-            {ups.map((t) => <button key={"up-" + t} className={"btn-g " + SM} onClick={() => setModal({ k: "plan", plan: planOf(t) })}>{"Upgrade to " + t}</button>)}
-            {downs.map((t) => <button key={"dn-" + t} className={"btn-g " + SM} onClick={() => setModal({ k: "plan", plan: planOf(t) })}>{"Downgrade to " + t}</button>)}
             <button className={"btn-g " + SM} onClick={() => setModal({ k: "det", id: s.id })}>View details</button>
             <button className={"btn-g " + SM + DANGER} onClick={() => setModal({ k: "cx", id: s.id })}>Cancel plan</button>
           </div>

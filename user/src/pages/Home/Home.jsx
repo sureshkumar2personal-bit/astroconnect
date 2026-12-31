@@ -55,7 +55,7 @@ const ICONS = {
   rm: <><path d="M12 21c-5-3-8-7-8-12 4 0 6.5 1.5 8 4 1.5-2.5 4-4 8-4 0 5-3 9-8 12z"></path></>,
 };
 const DAY_MS = 86400000;
-const VIS_LABEL = { "Followers Only": "Followers", "Subscribers Only": "Subscribers", Silver: "Silver members", Gold: "Gold members", Platinum: "Platinum members" };
+const VIS_LABEL = { "Followers Only": "Followers", Silver: "Silver members" };
 
 // One "Needs Your Attention" row: a summary line that expands inline to show the details and the action, or opens its page at once (direct).
 // The body holds rows (label, value), a short text or a set of choices (new times).

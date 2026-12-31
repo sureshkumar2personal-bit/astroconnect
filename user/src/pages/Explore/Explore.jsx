@@ -16,8 +16,14 @@ const SMALL = "text-[14px] text-subtle";
 const LINE = "text-[13.5px] text-muted";
 const TAG = "box-border max-w-[62%] flex-none truncate rounded-[999px] border border-solid px-[10px] py-[2px] text-[12.5px] last:min-w-[36px] last:flex-[0_1_auto] ";
 const TAG_HIT = "border-[#5a3cc0] bg-[#5a3cc0] font-semibold text-white", TAG_OWN = "border-[rgba(var(--ln),.25)] bg-[color-mix(in_srgb,rgb(var(--gl))_12%,var(--glass-base))] text-em";
-const CTA = "btn-p flex min-h-[46px] w-full min-w-0 flex-[1_1_0] flex-col items-center justify-center rounded-[12px] pt-[4px] pb-[4px] leading-[1.15] whitespace-nowrap [&_small]:text-[11px] [&_small]:font-semibold";
-const CTA_OFF = " cursor-not-allowed opacity-50 [transform:none]!";
+// One service on a card: small icon, name and price, no button box.
+const SVC = "flex min-h-[36px] min-w-0 cursor-pointer items-center gap-[5px] rounded-[8px] border-0 bg-transparent p-0 text-left [font:inherit] disabled:cursor-not-allowed disabled:opacity-50 to-640:min-h-[44px] [&:hover:not(:disabled)]:text-acc ";
+const SVC_ICON = {
+  text: "M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z",
+  appt: "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18M9 16l2 2 4-4",
+  call: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z",
+  chat: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z",
+};
 const OPT = "inline-flex min-h-[36px] items-center gap-[6px] rounded-[999px] border border-solid px-[12px] py-0 text-[14px] [&_span]:text-[12px] ";
 const OPT_ON = "border-acc2 bg-[#5a3cc0] text-white [&_span]:text-[rgba(255,255,255,.8)]", OPT_OFF = "border-[rgba(var(--ln),.3)] bg-[color-mix(in_srgb,rgb(var(--gl))_10%,var(--glass-base))] text-em [&_span]:text-subtle";
 
@@ -79,13 +85,17 @@ function cardTags(a, hits) {
   return hits.map((t) => [t, true]).concat(own.map((t) => [t, false])).slice(0, 3);
 }
 
-export function ExCard({ a, mode, hits = [] }) {
+export function ExCard({ a, hits = [] }) {
   // Call and Chat use the same flow as Home: consultation details -> request -> Booking & Payment.
   const inst = useInstant();
   const tags = cardTags(a, hits);
-  const busy = a.avail === "Busy"; // in another call or chat: no new request (D-44)
-  // Each button shows its own price per minute; it is greyed out when the astrologer is busy or does not take the service. Offline: no buttons, so the prices are text.
-  const kinds = ["call", "chat"].filter((k) => !mode || k === mode).map((k) => ({ k, takes: offersService(a.id, k), name: k === "call" ? "Call" : "Chat", price: "₹" + rateOf(a.id, k) + "/min" }));
+  // All four services with their prices ("+": from). Call and Chat are greyed out when the astrologer is busy (no new request, D-44) or offline; Text and Appt still work then.
+  const plan = (k, name, full, { from, go }) => ({ k, name, full, note: from ? "₹" + from + "+" : "–", say: from ? "from ₹" + from : "not available", go: from ? go : null });
+  const now = (k, name, full) => {
+    const takes = offersService(a.id, k), price = "₹" + rateOf(a.id, k) + "/min", ready = takes && a.avail === "Online";
+    return { k, name, full, note: !takes ? "–" : ready ? price : a.avail, say: !takes ? "not available" : ready ? price : price + ", " + a.avail.toLowerCase(), go: ready ? () => inst.begin(a, k) : null };
+  };
+  const services = [plan("text", "Text", "Ask a text question to ", a.text), plan("appt", "Appt", "Book an appointment with ", a.appt), now("call", "Call", "Call "), now("chat", "Chat", "Chat with ")];
   return (
     <article className="card relative flex min-w-0 flex-col gap-[10px] p-[16px]" aria-label={a.name}>
       <AstroRibbons tier={a.sub ? a.planText.split(" ")[0] : ""} following={a.fol} />
@@ -103,13 +113,14 @@ export function ExCard({ a, mode, hits = [] }) {
         </button>
         <SaveAstroButton id={a.id} name={a.name} />
       </div>
-      {a.canContact ? (
-        <div className="mt-auto flex gap-[8px]">
-          {kinds.map((s) => (<button key={s.k} className={CTA + (s.takes && !busy ? "" : CTA_OFF)} disabled={!s.takes || busy} onClick={() => inst.begin(a, s.k)} aria-label={(s.k === "call" ? "Call " : "Chat with ") + a.name + ", " + (s.takes ? s.price + (busy ? ", busy" : "") : "not available")}>{s.name + (s.takes ? " " + s.price : "")}{!s.takes ? <small>Not available</small> : busy ? <small>Busy</small> : null}</button>))}
-        </div>
-      ) : (
-        <div className="mt-auto border-t border-t-[rgba(var(--ln),.18)] pt-[10px] text-[15px] font-semibold">{kinds.map((s) => s.name + " " + (s.takes ? s.price : "–")).join(" · ")}</div>
-      )}
+      <div className="mt-auto grid grid-cols-4 gap-x-[4px] border-t border-t-[rgba(var(--ln),.18)] pt-[8px]">
+        {services.map((v) => (
+          <button key={v.k} type="button" className={SVC + (v.go ? "text-ink [&_svg]:text-acc" : "text-muted")} disabled={!v.go} onClick={v.go || undefined} aria-label={v.full + a.name + ", " + v.say}>
+            <svg className="h-[16px] w-[16px] flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={SVC_ICON[v.k]} /></svg>
+            <span className="flex min-w-0 flex-col text-[12.5px]/[1.2] font-semibold">{v.name}<small className="text-[11px]/[1.2] font-medium whitespace-nowrap text-muted">{v.note}</small></span>
+          </button>
+        ))}
+      </div>
     </article>
   );
 }
