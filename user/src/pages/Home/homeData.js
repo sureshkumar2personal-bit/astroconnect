@@ -1,6 +1,6 @@
 // Home dashboard helpers: sample Panchang, and Astrology Updates selection.
 // The Panchang here is an approximation computed from the date; it is not an almanac.
-import { POSTS, TIER_RANK, PERK_ASTROS } from "../Perks/perksData";
+import { POSTS, PERK_ASTROS } from "../Perks/perksData";
 
 const NAKSHATRA = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"];
 const TITHI = ["Prathama", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"];
@@ -64,8 +64,7 @@ export function astrologyUpdates(rel, now, limit = 3, blocked = []) {
     if (p.vis !== "Public" && !fol) return; // never surface exclusive content from astrologers the user has no link with
     let ok = true;
     if (p.vis === "Followers Only") ok = fol;
-    else if (p.vis === "Subscribers Only") ok = sub;
-    else if (TIER_RANK[p.vis]) ok = sub && TIER_RANK[subs[p.by].tier] >= TIER_RANK[p.vis];
+    else if (p.vis === "Silver") ok = sub;
     out.push({ p, locked: !ok, name: PERK_ASTROS[p.by].name, score: ageOf(p.d) - (sub ? 2160 : fol ? 720 : 0) });
   });
   return out.sort((a, b) => a.score - b.score).slice(0, limit);

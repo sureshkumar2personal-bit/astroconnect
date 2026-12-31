@@ -66,7 +66,7 @@ function migrate(o) {
     if (!o.lives || o.lives.length === 0) {
       o.lives = [
         { id: "mock-live-1", astro: 0, title: "Live Q&A: Planetary Transits & Marriage Timing", audience: "Public" },
-        { id: "mock-live-2", astro: 0, title: "Subscriber Circle: Monthly Rashi & Remedies", audience: "Subscribers" },
+        { id: "mock-live-2", astro: 0, title: "Subscriber Circle: Monthly Rashi & Remedies", audience: "Silver Subscribers" },
       ];
     }
   }
@@ -282,7 +282,7 @@ export function AppProvider({ children }) {
   const { pathname } = useLocation();
   const st = pathname === "/" ? "home" : pathname.split("/")[1];
 
-  const [state, setRaw] = useState(() => loadState({slotLog:[],slotFilter:'Total',txStep:'pick',rmSrc:'All Sources',rmStat:'All',rdFile:'',consentChk:false,focusId:null,follows:[0,6,7,8,9,10,11,12,13],subInfo:{0:{tier:'Silver',startedAt:Date.now()-10*86400000,expiresAt:Date.now()+20*86400000,autoRenew:false}},lives:[],liveIn:{},liveCm:{},liveDraft:'',postLike:{},postCm:{},cmDraft:{},subTier:'Gold',autoRen:false,revSt:{},pendBio:{},apprBio:{},tqSusp:{},campOv:{},payMode:'wallet',upi:'',payM:'UPI',wdAmt:'',req:null,sess:null,pkgMins:5,skew:0,dnd:{},hold:null,apptDur:30,apptDay:1,apptSlot:null,apptWeek:0,reschedId:null,reschedFree:false,notifLog:[],astro:0,campBase:Date.now(),askType:'General',qFiles:[],useSaved:false,preview:false,q:'',cat:'All',online:false,ntRead:{},subs:[0],slots:[{id:'seed-slot-1',astro:0,type:'General',label:'Quick Answer',boughtAt:Date.now()-1*DAY,expiresAt:Date.now()+5*DAY+3*3600000,price:99}],qty:1,wallet:500,txns:[{label:'Money added',when:'Last week',amt:500,sign:1}],actTab:'All',acts:ACTS0,disputed:{},reviewed:{},toggles:{push:true,inapp:true},modal:false,amt:500,toast:'',notifOpen:false,theme:T0,draft:'',day:0,time:0,kind:'Call',phase:'idle',msgs:[],chatDraft:'',lastId:0,bps:[{name:'Self',dob:'01 Jan 1990',tob:'06:30 AM',pob:'Chennai'},{name:'Family member',dob:'12 Aug 1962',tob:'09:10 PM',pob:'Madurai'}],bp:0,files:[],remedies:seedRemedies(Date.now()),faq:-1,loginStep:1,dlg:null,rate:0,note:'',ansId:1,prof:{email:'',gender:'',dob:'',city:'',lang:'English',hideName:false,kundliOnly:true},pname:'Priya Raman',empty:false}));
+  const [state, setRaw] = useState(() => loadState({slotLog:[],slotFilter:'Total',txStep:'pick',rmSrc:'All Sources',rmStat:'All',rdFile:'',consentChk:false,focusId:null,follows:[0,6,7,8,9,10,11,12,13],subInfo:{0:{tier:'Silver',startedAt:Date.now()-10*86400000,expiresAt:Date.now()+20*86400000,autoRenew:false}},lives:[],liveIn:{},liveCm:{},liveDraft:'',postLike:{},postCm:{},cmDraft:{},autoRen:false,revSt:{},pendBio:{},apprBio:{},tqSusp:{},campOv:{},payMode:'wallet',upi:'',payM:'UPI',wdAmt:'',req:null,sess:null,pkgMins:5,skew:0,dnd:{},hold:null,apptDur:30,apptDay:1,apptSlot:null,apptWeek:0,reschedId:null,reschedFree:false,notifLog:[],astro:0,campBase:Date.now(),askType:'General',qFiles:[],useSaved:false,preview:false,q:'',cat:'All',online:false,ntRead:{},subs:[0],slots:[{id:'seed-slot-1',astro:0,type:'General',label:'Quick Answer',boughtAt:Date.now()-1*DAY,expiresAt:Date.now()+5*DAY+3*3600000,price:99}],qty:1,wallet:500,txns:[{label:'Money added',when:'Last week',amt:500,sign:1}],actTab:'All',acts:ACTS0,disputed:{},reviewed:{},toggles:{push:true,inapp:true},modal:false,amt:500,toast:'',notifOpen:false,theme:T0,draft:'',day:0,time:0,kind:'Call',phase:'idle',msgs:[],chatDraft:'',lastId:0,bps:[{name:'Self',dob:'01 Jan 1990',tob:'06:30 AM',pob:'Chennai'},{name:'Family member',dob:'12 Aug 1962',tob:'09:10 PM',pob:'Madurai'}],bp:0,files:[],remedies:seedRemedies(Date.now()),faq:-1,loginStep:1,dlg:null,rate:0,note:'',ansId:1,prof:{email:'',gender:'',dob:'',city:'',lang:'English',hideName:false,kundliOnly:true},pname:'Priya Raman',empty:false}));
   const ref = useRef(state);
   const timer = useRef(null);
 
@@ -332,7 +332,7 @@ export function AppProvider({ children }) {
   // Back from recharging the Wallet: the Subscribe window the user left opens again.
   const { key: stepNow } = useLocation();
   useEffect(() => { const kept = takeChoices("dialog"); if (kept) setState(kept); }, [stepNow]);
-  const holdDlg = () => { const c = ref.current; holdChoices("dialog", { dlg: c.dlg, astro: c.astro, subTier: c.subTier, autoRen: c.autoRen }); setState({ dlg: null }); };
+  const holdDlg = () => { const c = ref.current; holdChoices("dialog", { dlg: c.dlg, astro: c.astro, autoRen: c.autoRen }); setState({ dlg: null }); };
   useEffect(() => {
     runAdvance();
     const t = setInterval(runAdvance, 3000);
@@ -502,30 +502,30 @@ const mySlots=s.slots.filter(x=>x.expiresAt>nowT).slice().sort((a,b)=>a.expiresA
 const tierOf=id=>(isSub(id)&&s.subInfo[id])?s.subInfo[id].tier:null;
 const isFol=i=>s.follows.includes(i);
 const expiredSub=id=>!isSub(id)&&!!s.subInfo[id];
-const openSub=(id)=>()=>{if(isSub(id)){showToast('Already subscribed. Manage your plan in My Plans');return;}setState({astro:id,dlg:{k:'subscribe'},note:'',subTier:'Gold',autoRen:false});};
+const openSub=(id)=>()=>{if(isSub(id)){showToast('Already subscribed. Manage your plan in My Plans');return;}setState({astro:id,dlg:{k:'subscribe'},note:'',autoRen:false});};
 const subscribeTier=()=>{if(!ref.current.dlg)return; // already paid: a double tap must not pay twice
-const t=TIERS.find(x=>x.name===s.subTier)||TIERS[1],id=s.astro,nm=ASTRO[id].name;
+const t=TIERS[0],id=s.astro,nm=ASTRO[id].name;
 if(isSub(id)){showToast('Already subscribed');return;}
 charge(t.price,t.name+' subscription · '+nm,c=>{const bens=[];for(let n=0;n<t.benefit;n++)bens.push({id:nowT+'-b'+n,astro:id,type:'Benefit',benefit:true,label:'Subscription benefit ('+t.name+')',boughtAt:nowT,expiresAt:nowT+7*DAY,price:0});
 subscribeTo(id,t.name,'AstroConnect Wallet',s.autoRen);
 return{dlg:null,slots:c.slots.concat(bens),
 notifLog:(c.notifLog||[]).concat([{id:nowT+'-sub',cat:'Subscription',go:'follow',cta:'Manage subscriptions',at:nowT,text:'You subscribed to '+nm+' ('+t.name+'). You now follow them too, and you received '+t.benefit+' benefit question(s) valid for 7 days.'}])};},
 'Subscribed to '+nm+' - you now follow them too and got '+t.benefit+' benefit question(s)');};
-const eligAud=aud=>aud==='Public'||(aud==='Followers'&&isFol(cur.id))||(aud==='Subscribers'&&isSub(cur.id))||(aud==='Gold & Platinum'&&['Gold','Platinum'].indexOf(tierOf(cur.id))>=0);
-const lockWhy=p=>{const tr=tierOf(p.astro);if(p.kind==='General'||(tr&&p.tiers.includes(tr)))return '';return expiredSub(p.astro)?'Your subscription has ended, so subscriber-only content is locked.':!tr?'Subscribers only ('+p.tiers.join(', ')+'). Subscribe to read.':'Available to '+p.tiers.join(' and ')+' subscribers.';};
+const eligAud=aud=>aud==='Public'||(aud==='Followers'&&isFol(cur.id))||(aud!=='Followers'&&isSub(cur.id));
+const lockWhy=p=>p.kind==='General'||isSub(p.astro)?'':expiredSub(p.astro)?'Your subscription has ended, so Silver posts are locked.':'Silver subscribers only. Subscribe to read.';
 const fp=(()=>{
 const tr=tierOf(cur.id),inf=s.subInfo[cur.id];
 const rawLives=s.lives.filter(l=>l.astro===cur.id);
 const effectiveLives=rawLives.length||!cur.online?rawLives:[ // sample lives, not for an offline astrologer
 {id:'mock-live-1-'+cur.id,astro:cur.id,title:'Live Q&A with '+cur.name,audience:'Public'},
-{id:'mock-live-2-'+cur.id,astro:cur.id,title:'Subscriber Circle: Monthly Rashi & Remedies',audience:'Subscribers'}
+{id:'mock-live-2-'+cur.id,astro:cur.id,title:'Subscriber Circle: Monthly Rashi & Remedies',audience:'Silver Subscribers'}
 ];
 const lives=effectiveLives.map(l=>{const el=eligAud(l.audience),jn=!!s.liveIn[l.id];return{id:l.id,title:l.title,audience:l.audience,aud:'Audience: '+l.audience,eligible:el,joined:jn&&el,comments:(s.liveCm[l.id]||[]),
 join:()=>setState({liveIn:{...s.liveIn,[l.id]:true}}),leave:()=>setState({liveIn:{...s.liveIn,[l.id]:false}}),
 send:()=>{const t=(s.liveDraft||'').trim();if(!t)return;setState({liveCm:{...s.liveCm,[l.id]:(s.liveCm[l.id]||[]).concat([t])},liveDraft:''});},end:()=>setState({lives:s.lives.filter(x=>x.id!==l.id)})};});
-const posts=POSTS.filter(p=>p.astro===cur.id).map(p=>{const why=lockWhy(p),locked=!!why;return{id:p.id,cat:p.cat,when:agoText(p.days*DAY),rasi:p.rasi,title:p.title,kind:p.kind==='General'?'General post':'Subscriber post',locked,why,text:locked?'':p.text,general:p.kind==='General',
-// need: what the user must do before reading: '' (can read), 'follow', 'subscribe' or 'upgrade' (has a lower plan).
-need:locked?(tr?'upgrade':'subscribe'):p.kind==='General'&&!isFol(cur.id)&&!isSub(cur.id)?'follow':'',plans:(p.tiers||[]).join(' or '),body:locked||(!isFol(cur.id)&&!isSub(cur.id))?[]:p.body,
+const posts=POSTS.filter(p=>p.astro===cur.id).map(p=>{const why=lockWhy(p),locked=!!why;return{id:p.id,cat:p.cat,when:agoText(p.days*DAY),rasi:p.rasi,title:p.title,kind:p.kind==='General'?'General post':'Silver post',locked,why,text:locked?'':p.text,general:p.kind==='General',
+// need: what the user must do before reading: '' (can read), 'follow' or 'subscribe'.
+need:locked?'subscribe':p.kind==='General'&&!isFol(cur.id)&&!isSub(cur.id)?'follow':'',body:locked||(!isFol(cur.id)&&!isSub(cur.id))?[]:p.body,
 liked:!!s.postLike[p.id],likes:(s.postLike[p.id]?1:0)+3,like:()=>setState({postLike:{...s.postLike,[p.id]:!s.postLike[p.id]}}),
 comments:(s.postCm[p.id]||[]),draft:s.cmDraft[p.id]||'',onDraft:e=>setState({cmDraft:{...s.cmDraft,[p.id]:e.target.value}}),
 comment:()=>{const t=(s.cmDraft[p.id]||'').trim();if(!t)return;setState({postCm:{...s.postCm,[p.id]:(s.postCm[p.id]||[]).concat([t])},cmDraft:{...s.cmDraft,[p.id]:''}});}};});
@@ -537,21 +537,23 @@ return{fp:{followLabel:isFol(cur.id)?'Following ✓':'Follow',followCls:isFol(cu
 toggleFollow:()=>{if(isFol(cur.id)){setState({follows:s.follows.filter(x=>x!==cur.id)});showToast('Unfollowed');}else{setState({follows:s.follows.concat(cur.id)});showToast('Following '+cur.name+' (free). Following never subscribes you automatically');}},
 subStatus:tr?'Subscribed · '+tr+' · until '+fmtIST(inf.expiresAt)+' (IST)':expiredSub(cur.id)?'Subscription ended':'Not subscribed',isSubd:isSub(cur.id),
 openSub:openSub(cur.id),lives,hasLive:lives.length>0,posts,liveDraft:s.liveDraft,onLiveDraft:e=>setState({liveDraft:e.target.value}),
-goLiveBtns:['Public','Followers','Subscribers','Gold & Platinum'].map(a=>({label:'Go live: '+a,go:goLive(a)}))}};})();
-const subVals={subTiers:TIERS.map(t=>({label:t.name+' · ₹'+t.price+' · '+t.benefit+' benefit question'+(t.benefit>1?'s':''),cls:'chip'+(s.subTier===t.name?' on':''),go:()=>setState({subTier:t.name})})),
-subPrice:(TIERS.find(x=>x.name===s.subTier)||TIERS[1]).price,subTierName:s.subTier,autoRen:s.autoRen,toggleAutoRen:()=>setState({autoRen:!s.autoRen}),confirmSubscribe:subscribeTier,dSubscribe:dk==='subscribe',subDlgName:cur.name,
+goLiveBtns:['Public','Followers','Silver Subscribers'].map(a=>({label:'Go live: '+a,go:goLive(a)}))}};})();
+const subVals={subPrice:TIERS[0].price,autoRen:s.autoRen,toggleAutoRen:()=>setState({autoRen:!s.autoRen}),confirmSubscribe:subscribeTier,dSubscribe:dk==='subscribe',subDlgName:cur.name,
 followList:ASTRO.filter(a=>isFol(a.id)&&vis(a)).map(a=>({...card(a),tierText:tierOf(a.id)||'',unfollow:()=>{setState({follows:s.follows.filter(x=>x!==a.id)});showToast('Unfollowed');}})),noFollows:s.follows.length===0,
 otherList:ASTRO.filter(a=>!isFol(a.id)&&!isSub(a.id)&&vis(a)).slice(0,4).map(a=>({...card(a),follow:()=>{setState({follows:s.follows.concat(a.id)});showToast('Following '+a.name+' (free)');},subscribe:openSub(a.id)}))};
 // Explore cards (sample facts; per-minute prices are not used: Instant Call and Chat are prepaid packages, D-45).
 const xcard=a=>{const mt=ASTRO_META[a.id]||{},busy=(REQ_BEHAVIOR[a.id]||'')==='busy',av2=!a.online?'Offline':busy?'Busy':'Online';
 const go2=kind=>()=>{setState({astro:a.id,kind,notifOpen:false,dlg:null});navigate('/session');};
 return{...card(a),avail:av2,availCls:'ex-'+av2.toLowerCase(),years:(mt.years||0)+' Years',followers:(mt.followers||'0')+' Followers',expertise:mt.exp||[],langList:a.langs.split(', '),
-ratingAvg:(ratingOf(a.id)||{}).avg||'–',ratingN:(ratingOf(a.id)||{}).n||0,yearsN:mt.years||0,fol:isFol(a.id),callFrom:minTotal(a.id,'call'),chatFrom:minTotal(a.id,'chat'),priceText:'Call ₹'+rateOf(a.id,'call')+'/min · Chat ₹'+rateOf(a.id,'chat')+'/min (prepaid, 5 min minimum)',canContact:a.online,call:go2('Call'),chat:go2('Chat')};};
+ratingAvg:(ratingOf(a.id)||{}).avg||'–',ratingN:(ratingOf(a.id)||{}).n||0,yearsN:mt.years||0,fol:isFol(a.id),callFrom:minTotal(a.id,'call'),chatFrom:minTotal(a.id,'chat'),priceText:'Call ₹'+rateOf(a.id,'call')+'/min · Chat ₹'+rateOf(a.id,'chat')+'/min (prepaid, 5 min minimum)',call:go2('Call'),chat:go2('Chat')};};
 const ratingNum=id=>{const r=ratingOf(id);return r?parseFloat(r.avg):0;};
 const exSubs=ASTRO.filter(a=>isSub(a.id)&&vis(a)),exFol=ASTRO.filter(a=>isFol(a.id)&&!isSub(a.id)&&vis(a)),
 exSug=ASTRO.filter(a=>!isFol(a.id)&&!isSub(a.id)&&vis(a)).slice().sort((a,b)=>ratingNum(b.id)-ratingNum(a.id));
 const numF=v=>{const m=String(v||'0').match(/([\d.]+)\s*([KM]?)/i);return Math.round(parseFloat(m[1])*(m[2].toUpperCase()==='K'?1000:m[2].toUpperCase()==='M'?1000000:1));};
-const exCard=a=>{const x=xcard(a),mt=ASTRO_META[a.id]||{},inf=s.subInfo[a.id];return{...x,online:a.online,specLabel:mt.specLabel||a.spec,topics:mt.topics||[],joinedDays:mt.joinedDays||999,isNew:(mt.joinedDays||999)<=45,followersN:numF(mt.followers),planText:isSub(a.id)&&inf?inf.tier+' plan · until '+fmtIST(inf.expiresAt)+' (IST)':'',toggleFollow:()=>{const on=isFol(a.id);setState({follows:on?s.follows.filter(i=>i!==a.id):s.follows.concat(a.id)});}};};
+// Text Questions and Appointments of one astrologer, for the Explore card and the profile: the lowest price (0: not offered) and where a click goes. Both need a subscription.
+const textFrom=(o=>Math.min(o.general.price,o.personal.price))(CAMPS.find(c=>c.id==='open'));
+const planSvc=id=>{const to=path=>isSub(id)?()=>navigate(path+id):openSub(id);return{text:{from:textFrom,go:to('/text/new?astro=')},appt:{from:APPT_IDS.includes(id)?Math.min(...Object.values(APPT_PRICE)):0,go:to('/appt/book?astro=')}};};
+const exCard=a=>{const x=xcard(a),mt=ASTRO_META[a.id]||{},inf=s.subInfo[a.id];return{...x,...planSvc(a.id),online:a.online,specLabel:mt.specLabel||a.spec,topics:mt.topics||[],joinedDays:mt.joinedDays||999,isNew:(mt.joinedDays||999)<=45,followersN:numF(mt.followers),planText:isSub(a.id)&&inf?inf.tier+' plan · until '+fmtIST(inf.expiresAt)+' (IST)':'',toggleFollow:()=>{const on=isFol(a.id);setState({follows:on?s.follows.filter(i=>i!==a.id):s.follows.concat(a.id)});}};};
 const exGroups={subscribed:{title:'Subscribed Astrologers',list:exSubs,empty:'You have no subscriptions yet.'},followed:{title:'Followed Astrologers',list:exFol,empty:'You are not following anyone else yet.'},suggested:{title:'Suggested Astrologers',list:exSug,empty:'No suggestions right now.'}};
 const qq=(s.q||'').trim().toLowerCase();
 const exFound=qq?ASTRO.filter(a=>vis(a)&&(a.name+' '+a.spec+' '+a.langs+' '+((ASTRO_META[a.id]||{}).exp||[]).join(' ')).toLowerCase().indexOf(qq)>=0).map(xcard):[];
@@ -701,7 +703,7 @@ const instantExtend=mins=>{const sx0=s.sess;if(!sx0||sx0.status!=='live')return;
 const CHAT_REPLIES=['Thank you for the details. I have your chart open now.','I see a supportive period ahead. Let me look at the timing more closely.','That is a good question. Give me a moment while I check your chart.','Based on your chart, steady effort will pay off. Would you like specific dates?','Understood. I will explain the reason behind this in simple terms.'];
 const instantChatSend=(text,att)=>{const c0=ref.current.sess;if(!c0||c0.status!=='live'||!(text||att))return;const t=Date.now()+(ref.current.skew||0);setState({sess:{...c0,msgs:c0.msgs.concat([{me:true,t:text||'',at:t,att:att||null}])}});
 setTimeout(()=>{const c2=ref.current.sess;if(c2&&c2.status==='live'){const n=c2.msgs.filter(m=>!m.me&&!m.sys).length;setState({sess:{...c2,msgs:c2.msgs.concat([{me:false,t:CHAT_REPLIES[n%CHAT_REPLIES.length],at:Date.now()+(ref.current.skew||0)}])}});}},1600);};
-const txVals={textComplain,textAstros,textSubFrom:Math.min(...TIERS.map(t=>t.price)),textAnswers,textSave,textSlots,textUseSlot,walletTxn,holdDlg,subscribeAstro:id=>openSub(id)(),planInfo:s.subInfo,subIds:s.subs,walletLog:s.txns,instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeRemedies,homeToast:showToast,goKundli:go('kundli'),homeActions,apptAstroInfo:Object.fromEntries(ASTRO.filter(a=>APPT_IDS.includes(a.id)).map(a=>{const x=xcard(a);return[a.id,{avg:x.ratingAvg,n:x.ratingN,yrs:x.yearsN,langs:a.langs}];})),instantActs:s.acts.filter(x=>x.type==='Call'||x.type==='Chat').map(x=>({...x,rem:s.remedies.find(r=>r.actId===x.id&&r.startDate)})),apptActs:s.acts.filter(x=>x.type==='Appointment'),apptRatings:Object.fromEntries(s.acts.filter(x=>x.type==='Appointment').map(x=>[x.id,x.rating||0])),apptRate:id=>openDlg('qrate',{id})(),homeRel:{follows:s.follows,subs:Object.fromEntries(ASTRO.filter(a=>isSub(a.id)&&s.subInfo[a.id]).map(a=>[a.id,s.subInfo[a.id]]))},homeAvail:ASTRO.filter(a=>a.online&&vis(a)&&(REQ_BEHAVIOR[a.id]||'')!=='busy').slice(0,3).map(xcard),homeFollow:id=>{const c=ref.current.follows||[];if(c.indexOf(id)<0){setState({follows:c.concat(id)});showToast('Following '+(ASTRO[id]?ASTRO[id].name:'astrologer'));}},homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
+const txVals={textComplain,textAstros,textSubFrom:TIERS[0].price,textAnswers,textSave,textSlots,textUseSlot,walletTxn,holdDlg,subscribeAstro:id=>openSub(id)(),planInfo:s.subInfo,subIds:s.subs,walletLog:s.txns,instantChatSend,instantExtend,instantPay,instantRefund,instantStartSess,instantSend,instantBp:s.bps[s.bp]||{},walletNow:s.wallet,homeRemedies,homeToast:showToast,goKundli:go('kundli'),homeActions,apptAstroInfo:Object.fromEntries(ASTRO.filter(a=>APPT_IDS.includes(a.id)).map(a=>{const x=xcard(a);return[a.id,{avg:x.ratingAvg,n:x.ratingN,yrs:x.yearsN,langs:a.langs}];})),instantActs:s.acts.filter(x=>x.type==='Call'||x.type==='Chat').map(x=>({...x,rem:s.remedies.find(r=>r.actId===x.id&&r.startDate)})),apptActs:s.acts.filter(x=>x.type==='Appointment'),apptRatings:Object.fromEntries(s.acts.filter(x=>x.type==='Appointment').map(x=>[x.id,x.rating||0])),apptRate:id=>openDlg('qrate',{id})(),homeRel:{follows:s.follows,subs:Object.fromEntries(ASTRO.filter(a=>isSub(a.id)&&s.subInfo[a.id]).map(a=>[a.id,s.subInfo[a.id]]))},homeAvail:ASTRO.filter(a=>a.online&&vis(a)&&(REQ_BEHAVIOR[a.id]||'')!=='busy').slice(0,3).map(xcard),homeFollow:id=>{const c=ref.current.follows||[];if(c.indexOf(id)<0){setState({follows:c.concat(id)});showToast('Following '+(ASTRO[id]?ASTRO[id].name:'astrologer'));}},homeLog,nowMs:nowT,apptHist,goApptHistory:()=>navigate('/appt/my'),histQs,histMonths,myQs,myQMonths,slotBatches:batches,slotFilter:s.slotFilter,slotOpts:['Total','Available','Used','Expired'].map(f=>({value:f,label:(f==='Total'?'Total Purchased':f)+' ('+cnt(f)+')'})),onSlotFilter:e=>setState({slotFilter:e.target.value}),buySlots:()=>{setState({txStep:'pick'});navigate('/text/new');},txStep:s.txStep,changeAstro:()=>setState({txStep:'pick'}),
 txSub:ASTRO.filter(a=>isSub(a.id)&&notDnd(a)).map(a=>{const inf=s.subInfo[a.id];return{...xcard(a),days:inf?Math.max(0,Math.ceil((inf.expiresAt-nowT)/DAY)):0,tier:inf?inf.tier:'',susp:!!s.tqSusp[a.id],pick:()=>setState({astro:a.id,txStep:'buy',preview:false})};}),
 txRec:ASTRO.filter(a=>!isSub(a.id)&&vis(a)).map(a=>({...xcard(a),susp:!!s.tqSusp[a.id],subscribe:openSub(a.id)})),
 txCounts:{q:s.acts.filter(x=>x.type==='Question').length,slots:liveSlots.length}};
@@ -716,12 +718,11 @@ q:s.q,onQ:e=>setState({q:e.target.value}),onlineCls:'chip'+(s.online?' on':''),t
 cats:CATS.map(c=>({label:c,cls:'chip'+(s.cat===c?' on':''),go:()=>setState({cat:c})})),exploreList:list,noResults:list.length===0,
 cur:{...cur,ini:ini(cur),avL:av(cur.id,96)},subCls:isSub(cur.id)?'btn-g':'btn-p',subLabel:isSub(cur.id)?'Subscribed ✓':'Subscribe',
 toggleSub:openSub(cur.id),
-astroSvc:(()=>{const id=cur.id,sub=isSub(id),st=xcard(cur).avail,OPEN=CAMPS.find(c=>c.id==='open'),lock={label:'Subscribe to access',go:openSub(id)};
+astroSvc:(()=>{const id=cur.id,sub=isSub(id),st=xcard(cur).avail,{text,appt}=planSvc(id),label=t=>sub?t:'Subscribe to access';
 // Text Questions and Appointments need a subscription; Instant Call and Instant Chat do not.
 const inst=(name,kind,label)=>{const takes=offersService(id,kind);return{name,kind,price:'₹'+rateOf(id,kind)+'/min',note:'Minimum 5 min',label:!takes?'Not available':st==='Online'?label:st,off:!takes||st!=='Online'};};
-const appt=APPT_IDS.includes(id);
-return[{name:'Text Question',price:'From ₹'+Math.min(OPEN.general.price,OPEN.personal.price),note:s.tqSusp[id]?'Suspended: new slots cannot be bought. Your valid slots stay usable':'Written answer',...(sub?{label:'Ask Now',go:()=>navigate('/text/new?astro='+id)}:lock)},
-{name:'Appointment',price:appt?'From ₹'+Math.min(...Object.values(APPT_PRICE)):'',note:appt?'Scheduled voice call':'No booking times from this astrologer',...(!appt?{label:'Not available',off:true}:sub?{label:'Book Now',go:()=>navigate('/appt/book?astro='+id)}:lock)},
+return[{name:'Text Question',price:'From ₹'+text.from,note:s.tqSusp[id]?'Suspended: new slots cannot be bought. Your valid slots stay usable':'Written answer',label:label('Ask Now'),go:text.go},
+{name:'Appointment',price:appt.from?'From ₹'+appt.from:'',note:appt.from?'Scheduled voice call':'No booking times from this astrologer',...(appt.from?{label:label('Book Now'),go:appt.go}:{label:'Not available',off:true})},
 inst('Instant Call','call','Call Now'),inst('Instant Chat','chat','Chat Now')];})(),
 pickList:ASTRO.filter(vis).map(a=>({name:a.name,cls:'chip'+(s.astro===a.id?' on':''),go:()=>setState({astro:a.id})})),
 notSub:!isSub(cur.id),isSub:isSub(cur.id),subscribeNow:openSub(cur.id),

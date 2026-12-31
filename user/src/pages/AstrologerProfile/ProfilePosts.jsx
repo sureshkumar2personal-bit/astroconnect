@@ -79,23 +79,22 @@ const Picture = ({ p }) => <div className={PIC + "h-[170px] to-640:h-[150px] " +
 // What the user must do before reading a post (D-50), with its buttons. before runs first (closes the window). onRead runs after a follow, which opens the post.
 export function Need({ p, before, onRead }) {
   const app = useApp();
-  const navigate = useNavigate();
   const { id, name } = app.cur;
   const act = (fn) => () => { if (before) before(); fn(); };
-  const plan = p.need === "upgrade" ? act(() => navigate("/perks/plans?focus=sub-" + id + "-" + app.planInfo[id].tier.toLowerCase() + "&manage=" + id)) : act(app.fp.openSub);
+  const plan = act(app.fp.openSub);
   return (
     <>
-      <p>{p.need === "follow" ? "Follow " + name + " to read this post. Following is free." : p.need === "upgrade" ? "Your plan does not include this post. It is available with " + p.plans + "." : "Subscribe to " + name + " to read this post. Available with " + p.plans + "."}</p>
+      <p>{p.need === "follow" ? "Follow " + name + " to read this post. Following is free." : "Subscribe to " + name + " to read this post. Available with the Silver plan."}</p>
       <div className={WIN_ACTS}>
         {p.need === "follow" ? <button type="button" className="btn-p" onClick={act(() => { app.homeFollow(id); if (onRead) onRead(); })}>Follow</button> : null}
-        <button type="button" className={p.need === "follow" ? "btn-g" : "btn-p"} onClick={plan}>{p.need === "upgrade" ? "Upgrade plan" : "Subscribe"}</button>
+        <button type="button" className={p.need === "follow" ? "btn-g" : "btn-p"} onClick={plan}>Subscribe</button>
       </div>
     </>
   );
 }
 function NeedWindow({ p, onRead, onClose }) {
   const shut = useRef(null);
-  return <Win title={p.need === "follow" ? "Follow to read" : p.need === "upgrade" ? "Upgrade to read" : "Subscribe to read"} onClose={onClose} shut={shut}><Need p={p} before={() => shut.current()} onRead={onRead} /></Win>;
+  return <Win title={p.need === "follow" ? "Follow to read" : "Subscribe to read"} onClose={onClose} shut={shut}><Need p={p} before={() => shut.current()} onRead={onRead} /></Win>;
 }
 
 let leftAt = null; // where the profile was scrolled when a post was opened, for Back

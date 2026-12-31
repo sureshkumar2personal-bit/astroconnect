@@ -9,8 +9,6 @@ const BAND = "absolute top-[15px] left-[-36px] h-[18px] w-[120px] bg-[#5a3cc0] t
 const PLAN = ROOM + "ar-plan pointer-events-auto absolute top-[3px] right-[12px] z-2 ";
 const COLOURS = {
   silver: "[--ar-seal:#c3c7d0] [--ar-face:#eceef3] [--ar-line:#6d7384] [--ar-tail:#3fa9e0]",
-  gold: "[--ar-seal:#eeb021] [--ar-face:#ffdf7a] [--ar-line:#8f5f00] [--ar-tail:#6a2c91]",
-  platinum: "[--ar-seal:#858b99] [--ar-face:#c4c9d3] [--ar-line:#3b4152] [--ar-tail:#d3202f]",
   subscribed: "[--ar-seal:#0f8a7e] [--ar-face:#8ee0d4] [--ar-line:#0b5a53] [--ar-tail:#0f766e]",
 };
 
@@ -22,7 +20,7 @@ const MEDAL = '<svg class="block flex-none [filter:drop-shadow(0_1px_1.5px_rgba(
   + '<path class="fill-(--ar-seal)" d="' + SEAL + '"/><circle class="fill-(--ar-face) stroke-(--ar-line) [stroke-width:.8]" cx="14" cy="12.5" r="8.2"/><path class="fill-(--ar-line)" d="' + STAR + '"/></svg>';
 
 // The medal with its name for screen readers and as a tooltip; HTML text, also used by askEngine.js (Text Questions), which builds its cards as text.
-// label: Silver, Gold, Platinum, or Subscribed where no plan is known. Fixed words only, never user text.
+// label: Silver, or Subscribed where no plan is known. Fixed words only, never user text.
 const badgeName = (label) => (label === "Subscribed" ? label : label + " plan");
 const badgeInner = (label) => '<span class="sr-only">' + badgeName(label) + "</span>" + MEDAL;
 const badgeCls = (label) => PLAN + (COLOURS[label.toLowerCase()] || "");

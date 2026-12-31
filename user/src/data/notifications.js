@@ -54,7 +54,7 @@ export const makeSeeds = (base) => [
   { id: "seed-pay-3", cat: "Wallet / Payments", title: "Refund credited", text: "₹349 was refunded to your wallet for a cancelled appointment.", at: base - 10 * DAY + 3 * HOUR, to: "/wallet?focus=w-refund-349|w-refund", sum: [["Amount", "₹349"], ["Reason", "Appointment cancelled"], ["Credited to", "Wallet"]] },
   { id: "seed-pay-4", cat: "Wallet / Payments", title: "AutoPay debit", text: "₹149 was debited for AstroConnect Plus.", at: base - 23 * DAY, to: "/perks/plans?focus=plus", sum: [["Amount", "₹149"], ["Plan", "AstroConnect Plus"], ["Paid by", "UPI ••42"]] },
   { id: "seed-sub-1", cat: "Subscriptions", title: "Subscription activated", text: "Your Silver subscription with Meenakshi Iyer is active.", at: base - 10 * DAY, to: "/perks/plans?focus=SUB-20481|sub-0-silver", sum: [["Plan", "Silver · Meenakshi Iyer"], ["Valid", "30 days"], ["Auto-renew", "Off"]] },
-  { id: "seed-sub-2", cat: "Subscriptions", title: "Subscription ended", text: "Your Gold subscription with Arvind Nair has ended.", at: base - 41 * DAY, to: "/perks/plans?focus=SUB-19876|sub-1-gold", sum: [["Plan", "Gold · Arvind Nair"], ["Status", "Expired"], ["Following", "You keep following"]] },
+  { id: "seed-sub-2", cat: "Subscriptions", title: "Subscription ended", text: "Your Silver subscription with Arvind Nair has ended.", at: base - 41 * DAY, to: "/perks/plans?focus=SUB-19876|sub-1-silver", sum: [["Plan", "Silver · Arvind Nair"], ["Status", "Expired"], ["Following", "You keep following"]] },
   { id: "seed-gen-1", cat: "General", title: "New post from Meenakshi Iyer", text: "Weekly Forecast is now available to read.", at: base - 1 * DAY - 3 * HOUR, to: "/perks/contents?focus=post-p2", sum: [["From", "Meenakshi Iyer"], ["Post", "Weekly Forecast"], ["Access", "Followers"]] },
   { id: "seed-gen-2", cat: "General", title: "Instant Call and Chat prices", text: "Each astrologer now shows their own price per minute.", at: base - 5 * DAY, to: "/services/call", sum: [["What changed", "Individual per-minute prices"], ["Minimum", "5 minutes prepaid"]] },
 ];
@@ -92,7 +92,7 @@ export function buildNotifications({ log, acts, slots, cards, seed, now }) {
     }
     if (cat === "Subscriptions") {
       const a = ASTRO.find((x) => l.text.includes(x.name));
-      if (a) to = withFocus(to, ["gold", "silver", "platinum"].filter((x) => !/\((\w+)\)/.test(l.text) || l.text.toLowerCase().includes("(" + x + ")")).map((x) => "sub-" + a.id + "-" + x));
+      if (a) to = withFocus(to, ["sub-" + a.id + "-silver"]);
     }
     const sum = l.kind === "apptRem"
       ? [["Appointment", fmtDT(l.start) + " IST"], ["With", l.who], ["Reminder", l.lb + " before"], ["Sent", fmtDT(l.at) + " IST"]]

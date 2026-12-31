@@ -1123,9 +1123,9 @@ Appointment.prototype.render = function render() {
       <AstroAvatar id={v.selAppId} size={44} name={v.selName} />
       <div className={WHO}><div className={NAME}>{v.selName}</div><div className={WHO_DIM}>{v.selSpec}</div></div>
     </div>
-    <p className="m-0 text-muted">Choose a Silver, Gold or Platinum plan for 30 days. It is paid from your Wallet.</p>
+    <p className="m-0 text-muted">The Silver plan runs for 30 days. It is paid from your Wallet.</p>
     <p className={DIM + " m-0"}>After subscribing you return to your booking with {v.selName} still selected.</p>
-    <button className={GOLD + BIG} onClick={v.completeSub}>Choose a plan</button>
+    <button className={GOLD + BIG} onClick={v.completeSub}>Subscribe</button>
     <button className={GHOST + BIG} onClick={v.toB1}>Not now</button>
   </div>
 </section>

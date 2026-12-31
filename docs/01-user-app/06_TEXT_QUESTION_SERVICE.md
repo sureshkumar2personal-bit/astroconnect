@@ -95,7 +95,7 @@ and raising a Platform Complaint.
 3. The user sees the original price, discount percentage, and final payable price for the chosen type (D-20).
 4. If the campaign is within 3 days of expiry, the user is warned before purchase (D-26).
 5. The user purchases one or more question slots (D-05). Payment → [10](10_WALLET_AND_PAYMENTS.md).
-   - Subscription benefit questions (Silver 1, Gold 3, Platinum 4) are separate from additional paid questions (D-31 → [14](14_FOLLOWING_AND_SUBSCRIPTIONS.md)).
+   - Subscription benefit questions (Silver, 1 question) are separate from additional paid questions (D-31 → [14](14_FOLLOWING_AND_SUBSCRIPTIONS.md)).
    - Per-user purchase limit for a campaign: `PENDING DISCUSSION` (P-06-13).
 
 ### 5.2 Use or hold a slot
@@ -335,3 +335,4 @@ Retired: P-06-01 (→ D-31); P-06-02 (→ D-06, D-07); P-06-04 (→ D-21); P-06-
 | 2026-11-20 | Aligned with the Astrologer App (X-16, X-18, X-25): D-17, D-20, D-21 re-quoted (amended — mandatory rating; mandatory Special Campaign label; refund on campaign cancellation). §5.1, §5.4, §5.7, R-06-14, R-06-18, R-06-19, R-06-29, edge cases, and acceptance criteria updated. |
 | 2026-12-22 | D-17 re-quoted (amended — rating optional, with Skip and Close; correction US-26). §5, R-06-14 and acceptance criteria updated. |
 | 2026-12-23 | D-33 amended — services are paid only from the Wallet; UPI, cards and bank only recharge it. |
+| 2026-12-31 | D-31 amended: benefit questions come only with the Silver plan (1 question). |
